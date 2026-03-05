@@ -7282,6 +7282,8 @@ struct lava_burst_t : public shaman_spell_t
         p()->action.lava_burst_pf->execute_on_target( t );
       }
       p()->buff.purging_flames->decrement();
+
+      this->target_cache.is_valid = false;
     }
 
     // [BUG] 2024-08-23 Supercharge works on Lava Burst in-game
