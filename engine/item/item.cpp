@@ -1468,6 +1468,10 @@ bool item_t::verify_slot()
     case SLOT_TRINKET_1:
     case SLOT_TRINKET_2:
       return it == INVTYPE_TRINKET;
+    case SLOT_RANGED:
+      // Forever keeps a dedicated ranged slot (bow/gun/crossbow). translate_invtype
+      // maps these to MAIN_HAND for default loadouts, so verify explicitly here.
+      return it == INVTYPE_RANGED || it == INVTYPE_RANGEDRIGHT || it == INVTYPE_THROWN;
     // Rest of the slots can be checked with translator
     default:
       return slot == util::translate_invtype( it );

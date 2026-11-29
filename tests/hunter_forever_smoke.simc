@@ -1,0 +1,18 @@
+# Forever Hunter v1 smoke
+# Auto Shot uses ranged= (bow/gun/crossbow). Melee can occupy main_hand separately.
+# Expect: nonzero DPS; auto_shot + spenders; aspect_of_the_hawk; serpent_sting ticks.
+hunter=TestHunter,Hunter,Night_Elf,1
+level=60
+race=Night_Elf
+role=attack
+position=ranged_back
+main_hand=Black_Duskwood_Staff,id=937
+ranged=Gorewood_Bow,id=16996
+gear_agility=200
+gear_attack_power=300
+gear_intellect=100
+gear_spirit=150
+iterations=50
+max_time=60
+fight_style=Patchwerk
+optimal_raid=1

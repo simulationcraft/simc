@@ -12296,6 +12296,8 @@ void player_t::create_options()
   add_option( opt_string( "back", items[ SLOT_BACK ].options_str ) );
   add_option( opt_string( "main_hand", items[ SLOT_MAIN_HAND ].options_str ) );
   add_option( opt_string( "off_hand", items[ SLOT_OFF_HAND ].options_str ) );
+  // Forever hunters: melee MH/OH + separate bow/gun/crossbow (classic inventory).
+  add_option( opt_string( "ranged", items[ SLOT_RANGED ].options_str ) );
   add_option( opt_string( "tabard", items[ SLOT_TABARD ].options_str ) );
 
   // Set Bonus
