@@ -5983,6 +5983,7 @@ static constexpr unsigned OMNIUM_ITEM_LEVEL = 289;
 // Rune of Critical Mass: 1324904 driver
 struct critical_mass_spell_t
 {
+  unsigned core_driver_id;
   unsigned core_id;
   unsigned spell_id;
   bool orbs;
@@ -5990,35 +5991,12 @@ struct critical_mass_spell_t
 
 // Only the damage versions are modeled
 static constexpr std::array<critical_mass_spell_t, 2> critical_mass_spells = { {
-    { 1286970, 1325140, false },  // Rune of Unleashed Fire damage
-    { 1286716, 1325431, true },   // Rune of Void-Touched Orbs damage
+    { 1279599, 1286970, 1325140, false },  // Rune of Unleashed Fire damage
+    { 1279596, 1286716, 1325431, true },   // Rune of Void-Touched Orbs damage
 } };
 
 // The spell's description variables multiply effect #2 by 3 ($fireAOEDmg = basePoints * s2 * 3)
 static constexpr double CRITICAL_MASS_MULT = 3.0;
-
-// Rune of Critical Mass proc.
-// Observation (12.1.7 PTR): It only procced off Lingering ticks (never off the core hit)
-// and always hit the player's target, whichever enemy the Lingering rune was ticking on.
-struct critical_mass_proc_t
-{
-  action_t* action = nullptr;
-  real_ppm_t* rppm = nullptr;
-  unsigned orbs    = 1;
-
-  void trigger() const
-  {
-    if ( !action || !rppm->trigger() )
-      return;
-
-    player_t* t = action->player->target;
-    if ( !t )
-      return;
-
-    for ( unsigned i = 0; i < orbs; i++ )
-      action->execute_on_target( t );
-  }
-};
 
 struct rune_of_echoes_debuff_t : public buff_t
 {
@@ -6058,11 +6036,10 @@ struct lingering_rune_t : public BASE
   bool has_echoes;
   double echo_coeff;
   action_t* echo;
-  critical_mass_proc_t critical_mass;
 
   lingering_rune_t( const special_effect_t& e, std::string_view n, const spell_data_t* s, bool ech, double coef,
-                    action_t* d, const critical_mass_proc_t& cm )
-    : BASE( e, n, s ), has_echoes( ech ), echo_coeff( coef ), echo( d ), critical_mass( cm )
+                    action_t* d )
+    : BASE( e, n, s ), has_echoes( ech ), echo_coeff( coef ), echo( d )
   {
     if ( has_echoes )
       BASE::target_debuff = e.player->find_spell( 1289063 );
@@ -6084,9 +6061,6 @@ struct lingering_rune_t : public BASE
   void tick( dot_t* d ) override
   {
     BASE::tick( d );
-
-    critical_mass.trigger();
-
     if ( !has_echoes )
       return;
 
@@ -6105,7 +6079,6 @@ struct omnium_core_rune_t : public BASE
   bool has_echoes;
   double echo_coeff;
   action_t* echo;
-  critical_mass_proc_t critical_mass;
 
   omnium_core_rune_t( const special_effect_t& e, std::string_view n, unsigned id )
     : BASE( e, n, id ),
@@ -6122,34 +6095,6 @@ struct omnium_core_rune_t : public BASE
       BASE::name_str_reporting = "Heal";
 
     BASE::base_dd_min = BASE::base_dd_max = dmg_coeff * BASE::data().effectN( 2 ).base_value();
-
-    // Rune of Critical Mass: 1324904 driver
-    if ( auto critical = find_special_effect( e.player, 1324904 ); critical && !heal )
-    {
-      // The damage is split evenly amongst enemies hit, and the total goes up 30% per extra target like other
-      // generic AOE procs. The tooltip doesn't mention this scaling (as of 2026-11-30).
-      for ( const auto& cm : critical_mass_spells )
-      {
-        if ( cm.core_id != id )
-          continue;
-
-        if ( cm.orbs )
-          critical_mass.orbs =
-              as<unsigned>( std::max( 1, e.player->find_spell( 1325431 )->effectN( 1 ).misc_value1() ) );
-
-        auto action = create_proc_action<generic_aoe_proc_t>( fmt::format( "{}_critical_mass", n ), e, cm.spell_id );
-        action->base_dd_min = action->base_dd_max =
-            dmg_coeff * CRITICAL_MASS_MULT * action->data().effectN( 2 ).base_value() / critical_mass.orbs;
-        action->name_str_reporting = "rune_of_critical_mass";
-
-        if ( !action->stats->parent )
-          BASE::add_child( action );
-
-        critical_mass.action = action;
-        critical_mass.rppm   = e.player->get_rppm( "rune_of_critical_mass", critical->driver() );
-        break;
-      }
-    }
 
     has_echoes = find_special_effect( e.player, 1279616 ) != nullptr;
     if ( has_echoes )
@@ -6170,7 +6115,7 @@ struct omnium_core_rune_t : public BASE
       auto name = fmt::format( "{}_lingering", n );
       auto dot  = create_proc_action<lingering_rune_t<BASE>>(
           name, e, name, heal ? e.player->find_spell( 1287665 ) : e.player->find_spell( 1287663 ), has_echoes,
-          echo_coeff, echo, critical_mass );
+          echo_coeff, echo );
 
       dot->base_td = dmg_coeff * dot->data().effectN( 2 ).base_value() / dot->dot_duration.value().total_seconds();
       dot->name_str_reporting = "rune_of_lingering";
@@ -6350,6 +6295,56 @@ void rune_of_voidtouched_orbs( special_effect_t& effect )
 
   auto orb_cb = new dbc_proc_callback_t( effect.player, *orb );
   orb_cb->activate_with_buff( orb_buff );
+}
+
+// 1324904 driver
+// 1325140 unleashed fire damage
+// 1325431 void-touched orbs damage
+void rune_of_critical_mass( special_effect_t& effect )
+{
+  for ( const auto& cm : critical_mass_spells )
+  {
+    auto core = find_special_effect( effect.player, cm.core_driver_id );
+    if ( !core )
+      continue;
+
+    const spelleffect_data_t& coeff_effect = core->driver()->effectN( 2 ).trigger()->effectN( 1 );
+    const double coeff = std::floor( coeff_effect.average_no_item( effect.player, OMNIUM_ITEM_LEVEL ) ) * 0.01;
+
+    // The damage is split evenly amongst enemies hit, and the total goes up 30% per extra target like other generic
+    // AOE procs. The tooltip doesn't mention this scaling.
+    const unsigned orbs =
+        cm.orbs ? as<unsigned>( std::max( 1, effect.player->find_spell( 1325431 )->effectN( 1 ).misc_value1() ) ) : 1;
+
+    auto action         = create_proc_action<generic_aoe_proc_t>( "rune_of_critical_mass", effect, cm.spell_id );
+    action->base_dd_min = action->base_dd_max =
+        coeff * CRITICAL_MASS_MULT * action->data().effectN( 2 ).base_value() / orbs;
+
+    effect.execute_action = action;
+    effect.set_can_proc_from_procs( true );
+    effect.set_can_only_proc_from_class_abilities( false );
+
+    // Only the core rune's own damage rolls the proc, not the player's abilities
+    effect.player->callbacks.register_callback_trigger_function(
+        effect.spell_id, dbc_proc_callback_t::trigger_fn_type::CONDITION,
+        [ id = cm.core_id ]( auto, const auto&, auto, action_state_t* s, auto ) {
+          return s && s->action->data().id() == id;
+        } );
+
+    // Each orb is its own hit, all assumed to land at the same time
+    if ( orbs > 1 )
+    {
+      auto callback = [ action, orbs ]( auto, auto, player_t* t, auto ) {
+        for ( unsigned i = 0; i < orbs; i++ )
+          action->execute_on_target( t );
+      };
+
+      effect.player->callbacks.register_callback_execute_function( effect.spell_id, callback );
+    }
+
+    new dbc_proc_callback_t( effect.player, effect );
+    return;
+  }
 }
 }  // namespace omnium
 
@@ -6708,7 +6703,7 @@ void register_special_effects()
   register_special_effect( 1279616, DISABLED_EFFECT );  // rune of echoes
   set_min_version( "12.1.7" );
   register_special_effect( 1324888, DISABLED_EFFECT );  // Rune of Empowerment
-  register_special_effect( 1324904, DISABLED_EFFECT );  // Rune of Critical Mass
+  register_special_effect( 1324904, omnium::rune_of_critical_mass );
   reset_version_check();
 }
 
