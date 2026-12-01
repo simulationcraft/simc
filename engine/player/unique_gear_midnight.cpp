@@ -5983,17 +5983,20 @@ static constexpr unsigned OMNIUM_ITEM_LEVEL = 289;
 // Rune of Critical Mass: 1324904 driver
 struct critical_mass_spell_t
 {
+  unsigned core_driver_id;
   unsigned core_id;
   unsigned spell_id;
   bool orbs;
 };
 
-static constexpr std::array<critical_mass_spell_t, 4> critical_mass_spells = { {
-    { 1286970, 1325140, false },  // Rune of Unleashed Fire damage
-    { 1263002, 1325540, false },  // Rune of Unleashed Fire heal
-    { 1286716, 1325431, true },   // Rune of Void-Touched Orbs damage
-    { 1286721, 1325432, true },   // Rune of Void-Touched Orbs heal
+// Only the damage versions are modeled
+static constexpr std::array<critical_mass_spell_t, 2> critical_mass_spells = { {
+    { 1279599, 1286970, 1325140, false },  // Rune of Unleashed Fire damage
+    { 1279596, 1286716, 1325431, true },   // Rune of Void-Touched Orbs damage
 } };
+
+// The spell's description variables multiply effect #2 by 3 ($fireAOEDmg = basePoints * s2 * 3)
+static constexpr double CRITICAL_MASS_MULT = 3.0;
 
 struct rune_of_echoes_debuff_t : public buff_t
 {
@@ -6076,9 +6079,6 @@ struct omnium_core_rune_t : public BASE
   bool has_echoes;
   double echo_coeff;
   action_t* echo;
-  action_t* critical_mass;
-  real_ppm_t* critical_mass_rppm;
-  unsigned critical_mass_orbs;
 
   omnium_core_rune_t( const special_effect_t& e, std::string_view n, unsigned id )
     : BASE( e, n, id ),
@@ -6087,10 +6087,7 @@ struct omnium_core_rune_t : public BASE
       stat_coeff( std::floor( coeff->effectN( 3 ).average_no_item( BASE::player, OMNIUM_ITEM_LEVEL ) ) * 0.01 ),
       has_echoes( false ),
       echo_coeff( 0 ),
-      echo( nullptr ),
-      critical_mass( nullptr ),
-      critical_mass_rppm( nullptr ),
-      critical_mass_orbs( 1 )
+      echo( nullptr )
   {
     constexpr bool heal = std::is_base_of_v<heal_t, BASE>;
 
@@ -6135,40 +6132,6 @@ struct omnium_core_rune_t : public BASE
     // Rune of Overload: 1279614 driver
     if ( auto overload = find_special_effect( e.player, 1279614 ) )
       BASE::base_multiplier *= 1.0 + overload->driver()->effectN( 1 ).percent();
-
-    // Rune of Critical Mass: 1324904 driver
-    if ( auto critical = find_special_effect( e.player, 1324904 ) )
-    {
-      if ( !heal )
-      {
-        e.player->sim->error(
-            UNVERIFIED_IMPLEMENTATION,
-            "Rune of Critical Mass: RPPM is assumed to be rolled on every core rune hit or heal, "
-            "rather than on every player ability." );
-      }
-
-      for ( const auto& cm : critical_mass_spells )
-      {
-        if ( cm.core_id != id )
-          continue;
-
-        if ( cm.orbs )
-          critical_mass_orbs =
-              as<unsigned>( std::max( 1, e.player->find_spell( 1325431 )->effectN( 1 ).misc_value1() ) );
-
-        critical_mass              = create_proc_action<BASE>( fmt::format( "{}_critical_mass", n ), e, cm.spell_id );
-        critical_mass->base_dd_min = critical_mass->base_dd_max =
-            dmg_coeff * critical_mass->data().effectN( 2 ).base_value() / critical_mass_orbs;
-        critical_mass->split_aoe_damage   = true;
-        critical_mass->name_str_reporting = "rune_of_critical_mass";
-
-        if ( !critical_mass->stats->parent )
-          BASE::add_child( critical_mass );
-
-        critical_mass_rppm = e.player->get_rppm( "rune_of_critical_mass", critical->driver() );
-        break;
-      }
-    }
   }
 
   buff_t* create_debuff( player_t* t ) override
@@ -6187,12 +6150,6 @@ struct omnium_core_rune_t : public BASE
   void impact( action_state_t* s ) override
   {
     BASE::impact( s );
-
-    if ( critical_mass && critical_mass_rppm->trigger() )
-    {
-      for ( unsigned i = 0; i < critical_mass_orbs; i++ )
-        critical_mass->execute_on_target( s->target );
-    }
 
     if ( !has_echoes )
       return;
@@ -6338,6 +6295,56 @@ void rune_of_voidtouched_orbs( special_effect_t& effect )
 
   auto orb_cb = new dbc_proc_callback_t( effect.player, *orb );
   orb_cb->activate_with_buff( orb_buff );
+}
+
+// 1324904 driver
+// 1325140 unleashed fire damage
+// 1325431 void-touched orbs damage
+void rune_of_critical_mass( special_effect_t& effect )
+{
+  for ( const auto& cm : critical_mass_spells )
+  {
+    auto core = find_special_effect( effect.player, cm.core_driver_id );
+    if ( !core )
+      continue;
+
+    const spelleffect_data_t& coeff_effect = core->driver()->effectN( 2 ).trigger()->effectN( 1 );
+    const double coeff = std::floor( coeff_effect.average_no_item( effect.player, OMNIUM_ITEM_LEVEL ) ) * 0.01;
+
+    // The damage is split evenly amongst enemies hit, and the total goes up 30% per extra target like other generic
+    // AOE procs. The tooltip doesn't mention this scaling.
+    const unsigned orbs =
+        cm.orbs ? as<unsigned>( std::max( 1, effect.player->find_spell( 1325431 )->effectN( 1 ).misc_value1() ) ) : 1;
+
+    auto action         = create_proc_action<generic_aoe_proc_t>( "rune_of_critical_mass", effect, cm.spell_id );
+    action->base_dd_min = action->base_dd_max =
+        coeff * CRITICAL_MASS_MULT * action->data().effectN( 2 ).base_value() / orbs;
+
+    effect.execute_action = action;
+    effect.set_can_proc_from_procs( true );
+    effect.set_can_only_proc_from_class_abilities( false );
+
+    // Only the core rune's own damage rolls the proc, not the player's abilities
+    effect.player->callbacks.register_callback_trigger_function(
+        effect.spell_id, dbc_proc_callback_t::trigger_fn_type::CONDITION,
+        [ id = cm.core_id ]( auto, const auto&, auto, action_state_t* s, auto ) {
+          return s && s->action->data().id() == id;
+        } );
+
+    // Each orb is its own hit, all assumed to land at the same time
+    if ( orbs > 1 )
+    {
+      auto callback = [ action, orbs ]( auto, auto, player_t* t, auto ) {
+        for ( unsigned i = 0; i < orbs; i++ )
+          action->execute_on_target( t );
+      };
+
+      effect.player->callbacks.register_callback_execute_function( effect.spell_id, callback );
+    }
+
+    new dbc_proc_callback_t( effect.player, effect );
+    return;
+  }
 }
 }  // namespace omnium
 
@@ -6696,7 +6703,7 @@ void register_special_effects()
   register_special_effect( 1279616, DISABLED_EFFECT );  // rune of echoes
   set_min_version( "12.1.7" );
   register_special_effect( 1324888, DISABLED_EFFECT );  // Rune of Empowerment
-  register_special_effect( 1324904, DISABLED_EFFECT );  // Rune of Critical Mass
+  register_special_effect( 1324904, omnium::rune_of_critical_mass );
   reset_version_check();
 }
 
