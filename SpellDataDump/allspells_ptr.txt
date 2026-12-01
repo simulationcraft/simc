@@ -507283,6 +507283,28 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | Target: Targeted Enemy (6)
 Description      : $@spelldesc1285138
 
+Name             : [DNT] Death Prevention Aura (id=1286337) [Hidden] 
+Hotfixed         : Attributes
+Class            : 
+School           : Shadow
+Spell Type       : None
+Duration         : Aura (infinite)
+Attributes       : Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Do Not Log (8), Do Not Sheath (18), No Active Defense (21), Allow Cast While Dead (23), Allow While Mounted (24), Allow While Sitting (27), No Immunities (29), No Aura Cancel (31), No Redirection (35), Allow While Stealthed (37), No Reflection (39), No Threat (42), Aura Unique (43), Allow Dead Target (64), Ignore Line of Sight (66), Allow While Invisible (78), Allow While Not Shapeshifted (caster form) (83), No Initial Threat (86), No School Immunities (90), Not an Action (92), Not a Proc (105), Suppress Caster Procs (112), Suppress Target Procs (113), Always Hit (114), Allow Aura While Dead (116), Casting Cancels Autorepeat (Mainline: Do Not Trigger Target Stand) (118), Ignore Caster & Target Restrictions (124), Allow Client Targeting (133), Allow Cast While Casting (135), No Partial Immunity (139), Ignore Default Arena Restrictions (145), Allow Proc While Sitting (147), Allow Entering Arena (149), Suppress Weapon Procs (151), Allow Actions During Channel (160), Allow While Stunned (163), Not On Player Controlled NPC (168), Allow While Fleeing (177), Allow While Confused (178), AI Doesn't Face Target (179), Allow On Charmed Targets (201), Allow While Riding Vehicle (204), Ignore Phase Shift (205), Allow Equip While Casting (209), Don't Cause Spell Pushback (230), Reflection Only Defends (253), Allow While Charmed (261), Can Attack ImmunePC (287), Allow While Banished Aura State (299), Ignore Default Rated Battleground Restrictions (302), Allow Cast While Channeling (308), Bypass Visibility Check (320), Ignore instance lock and farm limit on teleport (327), Allow While Stunned By Horror Mechanic (342), Prevent Client Cast Cancel (350), Allow While Stunned by Stun Mechanic (378), Don't close loot window (379), Active Passive (393), Ignore Damage Cancels Aura Interrupt (394), Allow during spell override (404), Allow While Feared By Fear Mechanic (417), Allow Aura On Level Scale (444), Unknown (515)
+Effects          :
+#1 (id=1303096)  : Apply Aura (6) | Unknown(394)
+                   Base Value: 0 | Scaled Value: 0 | Misc Value: 2 | Misc Value 2: 1 | Trigger Spell: 1286361 | Target: Self (1)
+Description      : Your tale has not ended.
+
+Name             : [DNT] Death Prevention Aura (id=1286361) [Hidden] 
+Class            : 
+School           : Shadow
+Spell Type       : None
+Triggered By     : [DNT] Death Prevention Aura (1286337)
+Attributes       : Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Do Not Log (8), Do Not Sheath (18), No Active Defense (21), Allow Cast While Dead (23), Allow While Mounted (24), Allow While Sitting (27), No Immunities (29), No Redirection (35), Allow While Stealthed (37), No Reflection (39), No Threat (42), Allow Dead Target (64), Ignore Line of Sight (66), Allow While Invisible (78), Allow While Not Shapeshifted (caster form) (83), No Initial Threat (86), No School Immunities (90), Not an Action (92), Not a Proc (105), Suppress Caster Procs (112), Suppress Target Procs (113), Always Hit (114), Allow Aura While Dead (116), Casting Cancels Autorepeat (Mainline: Do Not Trigger Target Stand) (118), Ignore Caster & Target Restrictions (124), Allow Cast While Casting (135), No Partial Immunity (139), Allow Entering Arena (149), Suppress Weapon Procs (151), Allow While Stunned (163), Not On Player Controlled NPC (168), Allow While Fleeing (177), Allow While Confused (178), AI Doesn't Face Target (179), Allow On Charmed Targets (201), Allow While Riding Vehicle (204), Ignore Phase Shift (205), Don't Cause Spell Pushback (230), Can Attack ImmunePC (287), Allow Cast While Channeling (308), Bypass Visibility Check (320), Prevent Client Cast Cancel (350), Active Passive (393), Allow during spell override (404)
+Effects          :
+#1 (id=1303132)  : Dummy (3)
+                   Base Value: 0 | Scaled Value: 0 | Target: Self (1)
+
 Name             : Scout's Vigil (id=1286400) [Spell Family (9), Hidden] 
 Class            : Hunter
 School           : Nature
