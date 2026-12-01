@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.1.5.70961 Live
+SimulationCraft 1210-01 for World of Warcraft 12.1.7.71138 Live
 Name             : Dual Wield (desc=Passive) (id=674) [Passive] 
 Class            : Frost Death Knight, Warrior, Hunter, Rogue, Monk, Demon Hunter
 School           : Physical
@@ -13151,8 +13151,8 @@ Effects          :
                    Base Value: -32 | Scaled Value: -32 | Misc Value 2: 3448 (Label) | Target: Self (1)
 #11 (id=1315671) : Apply Aura (6) | Modify Percent PVP Multiplier by Label (649): Modify Effect 2 (6)
                    Base Value: -60 | Scaled Value: -60 | Misc Value: 6 | Misc Value 2: 4586 (Label) | Target: Self (1)
-#12 (id=1364784) : Apply Aura (6) | Modify Percent PVP Multiplier by Label (649): Modify Effect 2 (6)
-                   Base Value: -32 | Scaled Value: -32 | Misc Value: 6 | Misc Value 2: 3448 (Label) | Target: Self (1)
+#12 (id=1364784) : Apply Aura (6) | Modify Percent PVP Multiplier by Label (649): Direct Amount (0)
+                   Base Value: -32 | Scaled Value: -32 | Misc Value 2: 3448 (Label) | Target: Self (1)
 Description      : Mistweaver Monk core passive
 
 Name             : Healing Elixir (id=428439) [Spell Family (53)] 
