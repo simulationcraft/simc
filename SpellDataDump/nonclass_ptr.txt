@@ -254982,8 +254982,8 @@ Labels           : 5322
 Attributes       : Allow While Mounted (24), Aura Is Debuff (26), Allow While Sitting (27), No Redirection (35), Allow While Stealthed (37), No Reflection (39), No Aura Icon (60), Ignore Line of Sight (66), Allow While Invisible (78), Not an Action (92), Do Not Display Range (126), Allow Cast While Casting (135), Allow While Stunned (163), Allow While Fleeing (177), Allow While Confused (178), AI Doesn't Face Target (179), Allow While Charmed (261), Allow Cast While Channeling (308), Do Not Display Cast Time (441)
 Effects          :
 #1 (id=1297514)  : School Damage (2): frost
-                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 9.05 | Radius: 0 - 7 yards | Target: at Area (87) -> at Enemy in Area (16)
-Hotfixed         : AP Coefficient (4.65 -> 9.05)
+                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 10 | Radius: 0 - 7 yards | Target: at Area (87) -> at Enemy in Area (16)
+Hotfixed         : AP Coefficient (9.05 -> 10)
 #2 (id=1299498)  : Apply Aura (6) | Stun (12)
                    Base Value: 0 | Scaled Value: 0 | Radius: 0 - 7 yards | Mechanic: Knockback | Target: at Area (87) -> at Enemy in Area (16)
 #3 (id=1299499)  : Interrupt Cast (68)
@@ -265480,8 +265480,8 @@ Duration         : 1 seconds
 Attributes       : Is Ability (4), Do Not Sheath (18), No Active Defense (21), Allow While Sitting (27), Allow While Stealthed (37), No Aura Icon (60), Allow While Invisible (78), Allow While Not Shapeshifted (caster form) (83), Not an Action (92), Do Not Display Range (126), Allow While Stunned (163), Not Available While Charmed (174), Allow While Fleeing (177), Always AOE Line of Sight (186), Allow While Stunned By Horror Mechanic (342), Visible only to caster (conversations only) (343), Allow While Stunned by Stun Mechanic (378), Don't close loot window (379), Show Cooldown As Charge Up (386), Allow during spell override (404), Allow While Feared By Fear Mechanic (417)
 Effects          :
 #1 (id=1349155)  : School Damage (2): nature
-                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 21 | Radius: 0 - 25 yards | Target: at Area (87) -> at Enemy in Area (16)
-Hotfixed         : AP Coefficient (20 -> 21)
+                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 7 | Radius: 0 - 25 yards | Target: at Area (87) -> at Enemy in Area (16)
+Hotfixed         : AP Coefficient (21 -> 7)
 #2 (id=1349156)  : Apply Aura (6) | Stun (12)
                    Base Value: 0 | Scaled Value: 0 | Radius: 0 - 25 yards | Mechanic: Stun | Target: at Area (87) -> at Enemy in Area (16)
 #3 (id=1368426)  : Interrupt Cast (68)
@@ -266329,8 +266329,8 @@ Duration         : 0.75 seconds
 Attributes       : No Aura Icon (60), Do Not Display Range (126), No Cooldown On Tooltip (192), Do Not Display Cast Time (441)
 Effects          :
 #1 (id=1364966)  : School Damage (2): physical
-                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 12 | Target: Targeted Enemy (6)
-Hotfixed         : AP Coefficient (21.870001 -> 12)
+                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 14 | Target: Targeted Enemy (6)
+Hotfixed         : AP Coefficient (12 -> 14)
 #2 (id=1364967)  : Apply Aura (6) | Stun (12)
                    Base Value: 0 | Scaled Value: 0 | Radius: 0 - 3 yards | Mechanic: Knockback | Target: At Enemy (53) -> at Enemy in Area (16)
 #3 (id=1364968)  : Interrupt Cast (68)
@@ -266752,8 +266752,8 @@ Duration         : Aura (infinite)
 Attributes       : Allow While Mounted (24), Allow While Sitting (27), No Redirection (35), Allow While Stealthed (37), No Reflection (39), No Aura Icon (60), Allow While Invisible (78), Not an Action (92), Suppress Caster Procs (112), Do Not Display Range (126), No Cast Log (128), Allow Cast While Casting (135), Allow While Stunned (163), Extra Initial Period (169), Allow While Fleeing (177), Allow While Confused (178), No Cooldown On Tooltip (192), Allow While Charmed (261), Allow Cast While Channeling (308), No Movement Radius Bonus (318), Do Not Display Cast Time (441)
 Effects          :
 #1 (id=1367075)  : Apply Aura (6) | Periodic Damage (3): fire every 0.5 seconds
-                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 8 | Target: Targeted Enemy (6)
-Hotfixed         : AP Coefficient (5 -> 8)
+                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 4 | Target: Targeted Enemy (6)
+Hotfixed         : AP Coefficient (8 -> 4)
 Description      : $@spelldesc1328184
 
 Name             : Perdition (id=1328202) [Hidden] 
@@ -267259,8 +267259,8 @@ Labels           : 5322
 Attributes       : No Redirection (35), No Aura Icon (60), Do Not Reset Combat Timers (81), Do Not Display Range (126), Not On Player Controlled NPC (168), Always AOE Line of Sight (186), No Cooldown On Tooltip (192), Reflection Only Defends (253), Show Cooldown As Charge Up (386), Do Not Display Cast Time (441)
 Effects          :
 #1 (id=1368555)  : School Damage (2): nature
-                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 10 | Radius: 0 - 8 yards | Target: at Area (87) -> at Enemy in Area (16)
-Hotfixed         : AP Coefficient (6 -> 10)
+                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 4 | Radius: 0 - 8 yards | Target: at Area (87) -> at Enemy in Area (16)
+Hotfixed         : AP Coefficient (10 -> 4)
 #2 (id=1368556)  : Apply Aura (6) | Stun (12)
                    Base Value: 0 | Scaled Value: 0 | Radius: 0 - 8 yards | Mechanic: Stun | Target: at Area (87) -> at Enemy in Area (16)
 #3 (id=1368557)  : Interrupt Cast (68)
