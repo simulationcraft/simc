@@ -494,7 +494,7 @@ Duration         : 8 seconds
 Labels           : 16: Class Spells
                  : 19: Warlock Spells
                  : 292
-Affecting Spells : Norgannon's Foresight (236431 effect#1), Ritual of Ruin (364349 effects: #4, #5), Ritual of Ruin (387157 effect#5), Crashing Chaos (387356 effect#1), Destructive Rapidity (1244928 effect#1), Alythess's Ire (1244947 effect#1)
+Affecting Spells : Norgannon's Foresight (236431 effect#1), Ritual of Ruin (364349 effects: #4, #5), Ritual of Ruin (387157 effect#5), Crashing Chaos (387356 effect#1), Destructive Rapidity (1244928 effect#1), Alythess's Ire (1244947 effect#1), Wild Magic: Rain of Fire (1334013 effects: #1, #2)
 Family Flags     : 124
 Attributes       : Not Shapeshifted (16), No Redirection (35), No Reflection (39), No Threat (42), No Aura Icon (60), No Initial Threat (86), Extra Initial Period (169), Spell Haste Affects Periodic (173), No Aura Log (202), Haste Affects Duration (273), Don't close loot window (379), Allow Class Ability Procs (416), Periodic Refresh Extends Duration (436)
 Channel Interrupt: Damage (2), Action (3), Sheathing (10), Interacting (11), Looting (12), Attacking (13), Use Item (14)
@@ -609,7 +609,7 @@ Labels           : 16: Class Spells
                  : 19: Warlock Spells
                  : 292
                  : 7448: Readiness (1328946 effect#1)
-Affecting Spells : Agony (980 effect#3), Backdraft (117828 effects: #1, #2, #4), Affliction Warlock (137043 effects: #1, #2), Demonology Warlock (137044 effects: #1, #2), Destruction Warlock (137046 effects: #1, #2), Corruption (146739 effect#2), Odr, Shawl of the Ymirjar (212173 effect#1), Norgannon's Foresight (236431 effect#1), Soul Fire (281440 effect#1), Reap and Sow (281494 effects: #1, #2), Wakener's Loyalty (281495 effects: #1, #2), Lessons of Space-Time (281496 effects: #1, #2), Relic of Demonic Synergy (337060 effects: #2, #3), Wrath of Consumption (337130 effect#1), Odr, Shawl of the Ymirjar (337164 effect#1), Ruin (387103 effect#1), Warlock Destruction Class Set 4pc (393704 effect#1), Umbrafire Embers (409652 effect#1), Infirmity (409765 effect#1), Flames of Xoroth (429657 effects: #1, #2), Xalan's Ferocity (440044 effects: #1, #2, #4), Wither (445474 effect#3), Summoner's Embrace (453105 effects: #1, #3), Demonic Brutality (453908 effect#1), Devastation (454735 effect#1), Emberstorm (454744 effect#1), Echo of the Azj'Aqir (455674 effect#1), Affliction Warlock (1256906 effects: #1, #2), Demonology Warlock (1256907 effects: #1, #2), Destruction Warlock (1256908 effects: #1, #2), Unstable Affliction (1259790 effect#5), Warlock - Midnight PrePatch - 11.2 Class Set 2pc (1283640 effects: #1, #2), Warlock - Midnight PrePatch - 11.2 Class Set 4pc (1283641 effects: #1, #2), Dark Titan's Mark (1305711 effect#1), Unstable Empowerment (1305774 effects: #1, #2)
+Affecting Spells : Agony (980 effect#3), Backdraft (117828 effects: #1, #2, #4), Affliction Warlock (137043 effects: #1, #2), Demonology Warlock (137044 effects: #1, #2), Destruction Warlock (137046 effects: #1, #2), Corruption (146739 effect#2), Odr, Shawl of the Ymirjar (212173 effect#1), Norgannon's Foresight (236431 effect#1), Soul Fire (281440 effect#1), Reap and Sow (281494 effects: #1, #2), Wakener's Loyalty (281495 effects: #1, #2), Lessons of Space-Time (281496 effects: #1, #2), Relic of Demonic Synergy (337060 effects: #2, #3), Wrath of Consumption (337130 effect#1), Odr, Shawl of the Ymirjar (337164 effect#1), Ruin (387103 effect#1), Warlock Destruction Class Set 4pc (393704 effect#1), Umbrafire Embers (409652 effect#1), Infirmity (409765 effect#1), Flames of Xoroth (429657 effects: #1, #2), Xalan's Ferocity (440044 effects: #1, #2, #4), Wither (445474 effect#3), Summoner's Embrace (453105 effects: #1, #3), Demonic Brutality (453908 effect#1), Devastation (454735 effect#1), Emberstorm (454744 effect#1), Echo of the Azj'Aqir (455674 effect#1), Affliction Warlock (1256906 effects: #1, #2), Demonology Warlock (1256907 effects: #1, #2), Destruction Warlock (1256908 effects: #1, #2), Unstable Affliction (1259790 effect#5), Warlock - Midnight PrePatch - 11.2 Class Set 2pc (1283640 effects: #1, #2), Warlock - Midnight PrePatch - 11.2 Class Set 4pc (1283641 effects: #1, #2), Dark Titan's Mark (1305711 effect#1), Unstable Empowerment (1305774 effects: #1, #2), Warlock Destruction 12.2 Class Set 2pc (1322274 effects: #1, #2), Wild Magic: Soul Fire (1334015 effects: #1, #2, #3, #4)
 Family Flags     : 49, 65
 Attributes       : Not Shapeshifted (16), Discount Power On Miss (59), Aura Points On Client (268), Allow Class Ability Procs (416)
 Effects          :
@@ -833,7 +833,7 @@ GCD              : 1.5 seconds
 Labels           : 16: Class Spells
                  : 19: Warlock Spells
                  : 292
-Affecting Spells : Agony (980 effect#3), Affliction Warlock (137043 effects: #1, #2), Demonology Warlock (137044 effects: #1, #2), Destruction Warlock (137046 effects: #1, #2), Corruption (146739 effect#2), Immolate (157736 effect#2), Flamelicked (185229 effect#1), Odr, Shawl of the Ymirjar (212173 effect#1), Norgannon's Foresight (236431 effect#1), Soul Fire (281440 effect#1), Reap and Sow (281494 effects: #1, #2), Wakener's Loyalty (281495 effects: #1, #2), Lessons of Space-Time (281496 effects: #1, #2), Relic of Demonic Synergy (337060 effects: #2, #3), Wrath of Consumption (337130 effect#1), Odr, Shawl of the Ymirjar (337164 effect#1), Ruin (387103 effect#1), Conflagration of Chaos (387108 effect#1), Crashing Chaos (387356 effect#1), Madness of the Azj'Aqir (387414 effect#1), Warlock Destruction Class Set 4pc (393704 effect#1), Umbrafire Embers (409652 effect#1), Infirmity (409765 effect#1), Demonic Art: Overlord (428524 effect#1), Flames of Xoroth (429657 effects: #1, #2), Demonic Art: Mother of Chaos (432794 effect#1), Demonic Art: Pit Lord (432795 effect#1), Xalan's Cruelty (440040 effects: #1, #3, #4), Xalan's Ferocity (440044 effects: #1, #2, #4), Wither (445474 effects: #2, #3), Summoner's Embrace (453105 effects: #1, #3), Demonic Brutality (453908 effect#1), Devastation (454735 effect#1), Echo of the Azj'Aqir (455674 effect#1), Fiendish Cruelty (1245664 effects: #1, #2), Affliction Warlock (1256906 effects: #1, #2), Demonology Warlock (1256907 effects: #1, #2), Destruction Warlock (1256908 effects: #1, #2), Unstable Affliction (1259790 effect#5), Warlock - Midnight PrePatch - 11.2 Class Set 2pc (1283640 effects: #1, #2), Warlock - Midnight PrePatch - 11.2 Class Set 4pc (1283641 effects: #1, #2), Dark Titan's Mark (1305711 effect#1), Unstable Empowerment (1305774 effects: #1, #2)
+Affecting Spells : Agony (980 effect#3), Affliction Warlock (137043 effects: #1, #2), Demonology Warlock (137044 effects: #1, #2), Destruction Warlock (137046 effects: #1, #2), Corruption (146739 effect#2), Immolate (157736 effect#2), Flamelicked (185229 effect#1), Odr, Shawl of the Ymirjar (212173 effect#1), Norgannon's Foresight (236431 effect#1), Soul Fire (281440 effect#1), Reap and Sow (281494 effects: #1, #2), Wakener's Loyalty (281495 effects: #1, #2), Lessons of Space-Time (281496 effects: #1, #2), Relic of Demonic Synergy (337060 effects: #2, #3), Wrath of Consumption (337130 effect#1), Odr, Shawl of the Ymirjar (337164 effect#1), Ruin (387103 effect#1), Conflagration of Chaos (387108 effect#1), Crashing Chaos (387356 effect#1), Madness of the Azj'Aqir (387414 effect#1), Warlock Destruction Class Set 4pc (393704 effect#1), Umbrafire Embers (409652 effect#1), Infirmity (409765 effect#1), Demonic Art: Overlord (428524 effect#1), Flames of Xoroth (429657 effects: #1, #2), Demonic Art: Mother of Chaos (432794 effect#1), Demonic Art: Pit Lord (432795 effect#1), Xalan's Cruelty (440040 effects: #1, #3, #4), Xalan's Ferocity (440044 effects: #1, #2, #4), Wither (445474 effects: #2, #3), Summoner's Embrace (453105 effects: #1, #3), Demonic Brutality (453908 effect#1), Devastation (454735 effect#1), Echo of the Azj'Aqir (455674 effect#1), Fiendish Cruelty (1245664 effects: #1, #2), Affliction Warlock (1256906 effects: #1, #2), Demonology Warlock (1256907 effects: #1, #2), Destruction Warlock (1256908 effects: #1, #2), Unstable Affliction (1259790 effect#5), Warlock - Midnight PrePatch - 11.2 Class Set 2pc (1283640 effects: #1, #2), Warlock - Midnight PrePatch - 11.2 Class Set 4pc (1283641 effects: #1, #2), Dark Titan's Mark (1305711 effect#1), Unstable Empowerment (1305774 effects: #1, #2), Wild Magic: Shadowburn (1334014 effects: #1, #2, #3, #4)
 Family Flags     : 7, 49, 118
 Attributes       : Not Shapeshifted (16), Aura Points On Client (268), Allow Class Ability Procs (416), Nameplate Personal Buffs/Debuffs (423)
 Effects          :
@@ -1463,7 +1463,7 @@ Range            : 100 yards
 Labels           : 16: Class Spells
                  : 19: Warlock Spells
                  : 292
-Affecting Spells : Agony (980 effect#3), Affliction Warlock (137043 effects: #1, #2), Demonology Warlock (137044 effects: #1, #2), Destruction Warlock (137046 effects: #1, #2), Corruption (146739 effect#2), Flamelicked (185229 effect#1), Norgannon's Foresight (236431 effect#1), Soul Fire (281440 effect#1), Reap and Sow (281494 effects: #1, #2), Wakener's Loyalty (281495 effects: #1, #2), Lessons of Space-Time (281496 effects: #1, #2), Relic of Demonic Synergy (337060 effects: #2, #3), Wrath of Consumption (337130 effect#1), Ruin (387103 effect#1), Warlock Destruction Class Set 4pc (393704 effect#1), Umbrafire Embers (409652 effect#1), Infirmity (409765 effect#1), Flames of Xoroth (429657 effects: #1, #2), Xalan's Ferocity (440044 effects: #1, #2, #4), Wither (445474 effect#3), Summoner's Embrace (453105 effects: #1, #3), Demonic Brutality (453908 effect#1), Devastation (454735 effect#1), Emberstorm (454744 effect#1), Echo of the Azj'Aqir (455674 effect#1), Affliction Warlock (1256906 effects: #1, #2), Demonology Warlock (1256907 effects: #1, #2), Destruction Warlock (1256908 effects: #1, #2), Unstable Affliction (1259790 effect#5), Warlock Destruction 12.0 Class Set 2pc (1264873 effect#1), Through the Felvine (1266799 effect#5), Warlock - Midnight PrePatch - 11.2 Class Set 2pc (1283640 effects: #1, #2), Warlock - Midnight PrePatch - 11.2 Class Set 4pc (1283641 effects: #1, #2), Dark Titan's Mark (1305711 effect#1), Unstable Empowerment (1305774 effects: #1, #2)
+Affecting Spells : Agony (980 effect#3), Affliction Warlock (137043 effects: #1, #2), Demonology Warlock (137044 effects: #1, #2), Destruction Warlock (137046 effects: #1, #2), Corruption (146739 effect#2), Flamelicked (185229 effect#1), Norgannon's Foresight (236431 effect#1), Soul Fire (281440 effect#1), Reap and Sow (281494 effects: #1, #2), Wakener's Loyalty (281495 effects: #1, #2), Lessons of Space-Time (281496 effects: #1, #2), Relic of Demonic Synergy (337060 effects: #2, #3), Wrath of Consumption (337130 effect#1), Ruin (387103 effect#1), Warlock Destruction Class Set 4pc (393704 effect#1), Umbrafire Embers (409652 effect#1), Infirmity (409765 effect#1), Flames of Xoroth (429657 effects: #1, #2), Xalan's Ferocity (440044 effects: #1, #2, #4), Wither (445474 effect#3), Summoner's Embrace (453105 effects: #1, #3), Demonic Brutality (453908 effect#1), Devastation (454735 effect#1), Emberstorm (454744 effect#1), Echo of the Azj'Aqir (455674 effect#1), Affliction Warlock (1256906 effects: #1, #2), Demonology Warlock (1256907 effects: #1, #2), Destruction Warlock (1256908 effects: #1, #2), Unstable Affliction (1259790 effect#5), Warlock Destruction 12.0 Class Set 2pc (1264873 effect#1), Through the Felvine (1266799 effect#5), Warlock - Midnight PrePatch - 11.2 Class Set 2pc (1283640 effects: #1, #2), Warlock - Midnight PrePatch - 11.2 Class Set 4pc (1283641 effects: #1, #2), Dark Titan's Mark (1305711 effect#1), Unstable Empowerment (1305774 effects: #1, #2), Wild Magic: Rain of Fire (1334013 effect#3)
 Family Flags     : 49, 92
 Attributes       : Allow Cast While Dead (23), Allow While Mounted (24), Allow While Sitting (27), No Redirection (35), Allow While Stealthed (37), No Reflection (39), Ignore Line of Sight (66), Allow While Invisible (78), Allow While Not Shapeshifted (caster form) (83), Active Threat (94), Not a Proc (105), Treat As Periodic (121), Do Not Display Range (126), Allow Cast While Casting (135), Not In Spellbook (143), Allow While Stunned (163), Treat as Area Effect (175), Allow While Fleeing (177), Allow While Confused (178), Always AOE Line of Sight (186), Allow While Riding Vehicle (204), Allow While Charmed (261), Allow While Banished Aura State (299), Allow Cast While Channeling (308), Bypass Visibility Check (320), Allow While Stunned By Horror Mechanic (342), Allow While Stunned by Stun Mechanic (378), Don't close loot window (379), Allow Class Ability Procs (416), Allow While Feared By Fear Mechanic (417)
 Effects          :
@@ -3088,7 +3088,7 @@ Velocity         : 20 yards/sec
 Labels           : 16: Class Spells
                  : 19: Warlock Spells
                  : 292
-Affecting Spells : Agony (980 effect#3), Backdraft (117828 effects: #1, #2, #3), Affliction Warlock (137043 effects: #1, #2), Demonology Warlock (137044 effects: #1, #2), Destruction Warlock (137046 effects: #1, #2), Corruption (146739 effect#2), Immolate (157736 effect#2), Flamelicked (185229 effect#1), Odr, Shawl of the Ymirjar (212173 effect#1), Norgannon's Foresight (236431 effect#1), Crashing Chaos (277706 effect#1), Chaotic Inferno (278748 effect#2), Soul Fire (281440 effects: #1, #2), Reap and Sow (281494 effects: #1, #2), Wakener's Loyalty (281495 effects: #1, #2), Lessons of Space-Time (281496 effects: #1, #2), Relic of Demonic Synergy (337060 effects: #2, #3), Wrath of Consumption (337130 effect#1), Odr, Shawl of the Ymirjar (337164 effect#1), Madness of the Azj'Aqir (337170 effects: #1, #2), Ritual of Ruin (364349 effects: #1, #2, #3), Ruin (387103 effect#1), Ritual of Ruin (387157 effects: #2, #3), Crashing Chaos (387356 effect#1), Madness of the Azj'Aqir (387409 effects: #1, #2), Warlock Destruction Class Set 4pc (393704 effect#1), Umbrafire Embers (409652 effect#1), Infirmity (409765 effect#1), Crashing Chaos (417282 effect#1), Demonic Art: Overlord (428524 effects: #1, #2), Flames of Xoroth (429657 effects: #1, #2), Demonic Art: Mother of Chaos (432794 effects: #1, #2), Demonic Art: Pit Lord (432795 effects: #1, #2), Ruination (433885 effect#1), Xalan's Cruelty (440040 effects: #1, #3, #4), Xalan's Ferocity (440044 effects: #1, #2, #4), Wither (445474 effects: #2, #3), Summoner's Embrace (453105 effects: #1, #3), Demonic Brutality (453908 effect#1), Devastation (454735 effect#1), Emberstorm (454744 effect#1), Improved Chaos Bolt (456951 effects: #1, #2), Chaotic Inferno (1244788 effect#1), Affliction Warlock (1256906 effects: #1, #2), Demonology Warlock (1256907 effects: #1, #2), Destruction Warlock (1256908 effects: #1, #2), Unstable Affliction (1259790 effect#5), Warlock Destruction 12.0 Class Set 2pc (1264873 effect#1), Through the Felvine (1266799 effect#4), Warlock - Midnight PrePatch - 11.2 Class Set 2pc (1283640 effects: #1, #2), Warlock - Midnight PrePatch - 11.2 Class Set 4pc (1283641 effects: #1, #2), Dark Titan's Mark (1305711 effect#1), Unstable Empowerment (1305774 effects: #1, #2)
+Affecting Spells : Agony (980 effect#3), Backdraft (117828 effects: #1, #2, #3), Affliction Warlock (137043 effects: #1, #2), Demonology Warlock (137044 effects: #1, #2), Destruction Warlock (137046 effects: #1, #2), Corruption (146739 effect#2), Immolate (157736 effect#2), Flamelicked (185229 effect#1), Odr, Shawl of the Ymirjar (212173 effect#1), Norgannon's Foresight (236431 effect#1), Crashing Chaos (277706 effect#1), Chaotic Inferno (278748 effect#2), Soul Fire (281440 effects: #1, #2), Reap and Sow (281494 effects: #1, #2), Wakener's Loyalty (281495 effects: #1, #2), Lessons of Space-Time (281496 effects: #1, #2), Relic of Demonic Synergy (337060 effects: #2, #3), Wrath of Consumption (337130 effect#1), Odr, Shawl of the Ymirjar (337164 effect#1), Madness of the Azj'Aqir (337170 effects: #1, #2), Ritual of Ruin (364349 effects: #1, #2, #3), Ruin (387103 effect#1), Ritual of Ruin (387157 effects: #2, #3), Crashing Chaos (387356 effect#1), Madness of the Azj'Aqir (387409 effects: #1, #2), Warlock Destruction Class Set 4pc (393704 effect#1), Umbrafire Embers (409652 effect#1), Infirmity (409765 effect#1), Crashing Chaos (417282 effect#1), Demonic Art: Overlord (428524 effects: #1, #2), Flames of Xoroth (429657 effects: #1, #2), Demonic Art: Mother of Chaos (432794 effects: #1, #2), Demonic Art: Pit Lord (432795 effects: #1, #2), Ruination (433885 effect#1), Xalan's Cruelty (440040 effects: #1, #3, #4), Xalan's Ferocity (440044 effects: #1, #2, #4), Wither (445474 effects: #2, #3), Summoner's Embrace (453105 effects: #1, #3), Demonic Brutality (453908 effect#1), Devastation (454735 effect#1), Emberstorm (454744 effect#1), Improved Chaos Bolt (456951 effects: #1, #2), Chaotic Inferno (1244788 effect#1), Affliction Warlock (1256906 effects: #1, #2), Demonology Warlock (1256907 effects: #1, #2), Destruction Warlock (1256908 effects: #1, #2), Unstable Affliction (1259790 effect#5), Warlock Destruction 12.0 Class Set 2pc (1264873 effect#1), Through the Felvine (1266799 effect#4), Warlock - Midnight PrePatch - 11.2 Class Set 2pc (1283640 effects: #1, #2), Warlock - Midnight PrePatch - 11.2 Class Set 4pc (1283641 effects: #1, #2), Dark Titan's Mark (1305711 effect#1), Unstable Empowerment (1305774 effects: #1, #2), Wild Magic: Chaos Bolt (1334009 effects: #1, #2, #3)
 Family Flags     : 45, 49, 118
 Attributes       : Not Shapeshifted (16), Discount Power On Miss (59), Aura Points On Client (268), Allow Class Ability Procs (416)
 Effects          :
@@ -15368,7 +15368,7 @@ Spell Type       : None
 Labels           : 16: Class Spells
                  : 19: Warlock Spells
                  : 292
-Affecting Spells : Norgannon's Foresight (236431 effect#1)
+Affecting Spells : Norgannon's Foresight (236431 effect#1), Warlock Demonology 12.2 Class Set 2pc (1322272 effect#3)
 Family Flags     : 33
 Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
 Effects          :
@@ -15391,7 +15391,7 @@ Labels           : 16: Class Spells
                  : 292
 Stacks           : 1 maximum
 Proc Chance      : 101%
-Affecting Spells : Agony (980 effect#3), Affliction Warlock (137043 effects: #1, #2), Demonology Warlock (137044 effects: #1, #2), Destruction Warlock (137046 effects: #1, #2), Corruption (146739 effect#2), Norgannon's Foresight (236431 effect#1), Soul Fire (281440 effect#1), Reap and Sow (281494 effects: #1, #2), Wakener's Loyalty (281495 effects: #1, #2), Lessons of Space-Time (281496 effects: #1, #2), Relic of Demonic Synergy (337060 effects: #2, #3), Wrath of Consumption (337130 effect#1), Ruin (387103 effect#1), Warlock Destruction Class Set 4pc (393704 effect#1), Infirmity (409765 effect#1), Wither (445474 effect#3), Summoner's Embrace (453105 effects: #1, #3), Demonic Brutality (453908 effect#1), Devastation (454735 effect#1), Affliction Warlock (1256906 effects: #1, #2), Demonology Warlock (1256907 effects: #1, #2), Destruction Warlock (1256908 effects: #1, #2), Unstable Affliction (1259790 effect#5), Warlock - Midnight PrePatch - 11.2 Class Set 2pc (1283640 effects: #1, #2), Warlock - Midnight PrePatch - 11.2 Class Set 4pc (1283641 effects: #1, #2), Dark Titan's Mark (1305711 effect#1), Unstable Empowerment (1305774 effects: #1, #2)
+Affecting Spells : Agony (980 effect#3), Affliction Warlock (137043 effects: #1, #2), Demonology Warlock (137044 effects: #1, #2), Destruction Warlock (137046 effects: #1, #2), Corruption (146739 effect#2), Norgannon's Foresight (236431 effect#1), Soul Fire (281440 effect#1), Reap and Sow (281494 effects: #1, #2), Wakener's Loyalty (281495 effects: #1, #2), Lessons of Space-Time (281496 effects: #1, #2), Relic of Demonic Synergy (337060 effects: #2, #3), Wrath of Consumption (337130 effect#1), Ruin (387103 effect#1), Warlock Destruction Class Set 4pc (393704 effect#1), Infirmity (409765 effect#1), Wither (445474 effect#3), Summoner's Embrace (453105 effects: #1, #3), Demonic Brutality (453908 effect#1), Devastation (454735 effect#1), Affliction Warlock (1256906 effects: #1, #2), Demonology Warlock (1256907 effects: #1, #2), Destruction Warlock (1256908 effects: #1, #2), Unstable Affliction (1259790 effect#5), Warlock - Midnight PrePatch - 11.2 Class Set 2pc (1283640 effects: #1, #2), Warlock - Midnight PrePatch - 11.2 Class Set 4pc (1283641 effects: #1, #2), Dark Titan's Mark (1305711 effect#1), Unstable Empowerment (1305774 effects: #1, #2), Warlock Demonology 12.2 Class Set 2pc (1322272 effect#3)
 Triggered By     : Demonbolt (264178)
 Family Flags     : 33, 49
 Attributes       : Ignore Line of Sight (66), DoT Stacking Rule (103), Do Not Display Range (126), Nameplate Personal Buffs/Debuffs (423), Do Not Display Cast Time (441), Aura Does Not Refresh (489)
@@ -15642,7 +15642,7 @@ Duration         : 8 seconds
 Labels           : 16: Class Spells
                  : 19: Warlock Spells
                  : 292
-Affecting Spells : Norgannon's Foresight (236431 effect#1), Ritual of Ruin (364349 effects: #4, #5), Ritual of Ruin (387157 effect#5), Crashing Chaos (387356 effect#1), Destructive Rapidity (1244928 effect#1), Alythess's Ire (1244947 effect#1)
+Affecting Spells : Norgannon's Foresight (236431 effect#1), Ritual of Ruin (364349 effects: #4, #5), Ritual of Ruin (387157 effect#5), Crashing Chaos (387356 effect#1), Destructive Rapidity (1244928 effect#1), Alythess's Ire (1244947 effect#1), Wild Magic: Rain of Fire (1334013 effects: #1, #2)
 Family Flags     : 124
 Attributes       : Not Shapeshifted (16), No Redirection (35), No Reflection (39), No Threat (42), No Aura Icon (60), No Initial Threat (86), Extra Initial Period (169), Spell Haste Affects Periodic (173), No Aura Log (202), Haste Affects Duration (273), Don't close loot window (379), Allow Class Ability Procs (416), Periodic Refresh Extends Duration (436)
 Channel Interrupt: Damage (2), Action (3), Sheathing (10), Interacting (11), Looting (12), Attacking (13), Use Item (14)
@@ -16712,7 +16712,7 @@ Cooldown         : 60 seconds
 Labels           : 16: Class Spells
                  : 19: Warlock Spells
                  : 292
-                 : 6988: Hedonic Gorging (1311969 effect#3), Hedonic Gorging (1311969 effect#4)
+                 : 6988: Hedonic Gorging (1311969 effect#3), Hedonic Gorging (1311969 effect#4), Warlock Affliction 12.2 Class Set 2pc (1322270 effect#1)
                  : 7448: Readiness (1328946 effect#1)
 Affecting Spells : Norgannon's Foresight (236431 effect#1)
 Family Flags     : 83
@@ -16736,7 +16736,7 @@ Range            : 100 yards
 Labels           : 16: Class Spells
                  : 19: Warlock Spells
                  : 292
-                 : 6542: Mastery: Potent Afflictions (77215 effect#5), Xalan's Cruelty (440040 effect#7), Xalan's Cruelty (440040 effect#8), Xalan's Ferocity (440044 effect#8), Xalan's Ferocity (440044 effect#9), Hedonic Gorging (1311969 effect#5)
+                 : 6542: Mastery: Potent Afflictions (77215 effect#5), Xalan's Cruelty (440040 effect#7), Xalan's Cruelty (440040 effect#8), Xalan's Ferocity (440044 effect#8), Xalan's Ferocity (440044 effect#9), Hedonic Gorging (1311969 effect#5), Warlock Affliction 12.2 Class Set 2pc (1322270 effect#2)
 Affecting Spells : Agony (980 effect#3), Affliction Warlock (137043 effects: #1, #2), Demonology Warlock (137044 effects: #1, #2), Destruction Warlock (137046 effects: #1, #2), Corruption (146739 effect#2), Norgannon's Foresight (236431 effect#1), Soul Fire (281440 effect#1), Reap and Sow (281494 effects: #1, #2), Wakener's Loyalty (281495 effects: #1, #2), Lessons of Space-Time (281496 effects: #1, #2), Relic of Demonic Synergy (337060 effects: #2, #3), Wrath of Consumption (337130 effect#1), Ruin (387103 effect#1), Warlock Destruction Class Set 4pc (393704 effect#1), Infirmity (409765 effect#1), Wither (445474 effect#3), Summoner's Embrace (453105 effects: #1, #3), Demonic Brutality (453908 effect#1), Devastation (454735 effect#1), Affliction Warlock (1256906 effects: #1, #2), Demonology Warlock (1256907 effects: #1, #2), Destruction Warlock (1256908 effects: #1, #2), Unstable Affliction (1259790 effect#5), Warlock - Midnight PrePatch - 11.2 Class Set 2pc (1283640 effects: #1, #2), Warlock - Midnight PrePatch - 11.2 Class Set 4pc (1283641 effects: #1, #2), Dark Titan's Mark (1305711 effect#1), Unstable Empowerment (1305774 effects: #1, #2)
 Triggered By     : Dark Harvest (1257052)
 Family Flags     : 49
@@ -19620,6 +19620,122 @@ Description      : $?a388667[Drain Soul][Shadow Bolt] and Malefic Grasp damage i
 
 Dark Harvest damage increased by $s3% or $s4% if the target is affected by Haunt.
 
+Name             : Warlock Affliction 12.2 Class Set 2pc (id=1322270) [Spell Family (5), Passive, Hidden] 
+Class            : Warlock
+School           : Physical
+Spell Type       : None
+Labels           : 16: Class Spells
+                 : 19: Warlock Spells
+                 : 292
+                 : 7284
+Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
+Effects          :
+#1 (id=1357965)  : Apply Aura (6) | Apply Percent Modifier w/ Label (218): Spell Tick Time (19)
+                   Base Value: -20 | Scaled Value: -20 | PvP Coefficient: 0.5 | Misc Value: 19 | Misc Value 2: 6988 (Label) | Target: Self (1)
+                   Affected Spells (Label): Dark Harvest (1257052)
+#2 (id=1371966)  : Apply Aura (6) | Apply Percent Modifier w/ Label (218): Spell Direct Amount (0)
+                   Base Value: 20 | Scaled Value: 20 | PvP Coefficient: 0.5 | Misc Value 2: 6542 (Label) | Target: Self (1)
+                   Affected Spells (Label): Dark Harvest (1257065), Dark Harvest (1331549)
+#3 (id=1372083)  : Apply Aura (6) | Override Spell Visual (403)
+                   Base Value: 0 | Scaled Value: 0 | Misc Value: 1257065 | Misc Value 2: 1331549 | Target: Self (1)
+#4 (id=1372110)  : Apply Aura (6) | Override Spell Visual (403)
+                   Base Value: 0 | Scaled Value: 0 | Misc Value: 1257052 | Misc Value 2: 1331568 | Target: Self (1)
+Description      : Dark Harvest becomes infused with Void, causing it to deal damage $s1% more frequently and increasing its damage by $s2%.
+
+Name             : Warlock Affliction 12.2 Class Set 4pc (id=1322271) [Spell Family (5), Passive, Hidden] 
+Class            : Warlock
+School           : Physical
+Spell Type       : None
+Labels           : 16: Class Spells
+                 : 19: Warlock Spells
+                 : 292
+                 : 7284
+Proc Chance      : 101%
+Proc Flags       : Cast Successful
+Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
+Effects          :
+#1 (id=1357966)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 50 | Scaled Value: 50 | PvP Coefficient: 0.5 | Target: Self (1)
+#2 (id=1371977)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 10000 | Scaled Value: 10000 | PvP Coefficient: 0.5 | Target: Self (1)
+Description      : Dark Harvest summons your Darkglare at ${100-(-$1331540s1)}% effectiveness for ${$s2/1000}.1 sec.
+
+Name             : Warlock Demonology 12.2 Class Set 2pc (id=1322272) [Spell Family (5), Passive, Hidden] 
+Class            : Warlock
+School           : Physical
+Spell Type       : None
+Labels           : 16: Class Spells
+                 : 19: Warlock Spells
+                 : 292
+                 : 7284
+Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
+Effects          :
+#1 (id=1357967)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 30 | Scaled Value: 30 | PvP Coefficient: 0.5 | Target: Self (1)
+#2 (id=1376209)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 15 | Scaled Value: 15 | PvP Coefficient: 0.5 | Target: Self (1)
+#3 (id=1376211)  : Apply Aura (6) | Add Flat Modifier (107): Spell Max Stacks (37)
+                   Base Value: 30 | Scaled Value: 30 | PvP Coefficient: 0.5 | Misc Value: 37 | Target: Self (1)
+                   Affected Spells: Doom (460551), Doom (460553)
+                   Family Flags: 33
+#4 (id=1376281)  : Apply Aura (6) | Override Spell Visual (403)
+                   Base Value: 0 | Scaled Value: 0 | PvP Coefficient: 0.5 | Misc Value: 460555 | Misc Value 2: 1334433 | Target: Self (1)
+Description      : Doom can now stack. When it detonates, it deals $s1% additional damage to its host and $s2% increased damage to other enemies per stack.
+
+Name             : Warlock Demonology 12.2 Class Set 4pc (id=1322273) [Spell Family (5), Passive, Hidden] 
+Class            : Warlock
+School           : Physical
+Spell Type       : None
+Labels           : 16: Class Spells
+                 : 19: Warlock Spells
+                 : 292
+                 : 7284
+Proc Chance      : 101%
+Proc Flags       : Cast Successful
+Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
+Effects          :
+#1 (id=1357968)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 2 | Scaled Value: 2 | PvP Coefficient: 0.5 | Target: Self (1)
+Description      : Your summon spells that incur a cooldown increase the stack count of Doom by $s1 on all affected enemies.
+
+Name             : Warlock Destruction 12.2 Class Set 2pc (id=1322274) [Spell Family (5), Passive, Hidden] 
+Class            : Warlock
+School           : Physical
+Spell Type       : None
+Labels           : 16: Class Spells
+                 : 19: Warlock Spells
+                 : 292
+                 : 7284
+Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
+Effects          :
+#1 (id=1357969)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
+                   Base Value: 15 | Scaled Value: 15 | PvP Coefficient: 0.5 | Target: Self (1)
+                   Affected Spells: Soul Fire (6353)
+                   Family Flags: 65
+#2 (id=1375375)  : Apply Aura (6) | Add Flat Modifier (107): Spell Cast Time (10)
+                   Base Value: -1000 | Scaled Value: -1000 | PvP Coefficient: 0.5 | Misc Value: 10 | Target: Self (1)
+                   Affected Spells: Soul Fire (6353)
+                   Family Flags: 65
+#3 (id=1375381)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 50 | Scaled Value: 50 | PvP Coefficient: 0.5 | Target: Self (1)
+Description      : Soul Fire damage is increased by $s1%, its cast time is reduced by ${$s2/-1000} sec, and enemies within $1333851a1 yds suffer $s3% of the damage it deals as Shadow.
+
+Name             : Warlock Destruction 12.2 Class Set 4pc (id=1322275) [Spell Family (5), Passive, Hidden] 
+Class            : Warlock
+School           : Physical
+Spell Type       : None
+Labels           : 16: Class Spells
+                 : 19: Warlock Spells
+                 : 292
+                 : 7284
+Proc Chance      : 101%
+Proc Flags       : Cast Successful
+Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
+Effects          :
+#1 (id=1357970)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 2 | Scaled Value: 2 | PvP Coefficient: 0.5 | Target: Self (1)
+Description      : Casting Soul Fire enhances $s1 random spells. Enhanced spells have no cost, no cooldown, $1334009s2% reduced cast time, and deal $1334009s3% increased damage.
+
 Name             : Mystic Vulnerability (id=1329231) [Spell Family (5), Passive, Hidden] 
 Talent Entry     : Affliction [tree=spec, row=9, col=1, max_rank=1, req_points=20]
 Class            : Warlock
@@ -19858,6 +19974,22 @@ Effects          :
                    Base Value: 10 | Scaled Value: 10 | Resource: soul_shard | Target: Self (1)
 Description      : $@spelldesc440055
 
+Name             : Summoning Sickness (id=1331540) [Spell Family (5)] 
+Class            : Warlock
+School           : Physical
+Spell Type       : None
+Duration         : Aura (infinite)
+Labels           : 16: Class Spells
+                 : 19: Warlock Spells
+                 : 292
+Attributes       : No Aura Cancel (31), Not On Player (167)
+Effects          :
+#1 (id=1372072)  : Apply Aura (6) | Modify Damage Done% (79)
+                   Base Value: -50 | Scaled Value: -50 | Misc Value: 0x7f | Target: Self (1)
+                   Affected School(s): All
+Description      : $@spelldesc1322270
+Tooltip          : Damage dealt reduced by $s1%.
+
 Name             : Dark Harvest (id=1331549) [Spell Family (5)] 
 Class            : Warlock
 School           : Shadowflame
@@ -19866,7 +19998,7 @@ Range            : 100 yards
 Labels           : 16: Class Spells
                  : 19: Warlock Spells
                  : 292
-                 : 6542: Mastery: Potent Afflictions (77215 effect#5), Xalan's Cruelty (440040 effect#7), Xalan's Cruelty (440040 effect#8), Xalan's Ferocity (440044 effect#8), Xalan's Ferocity (440044 effect#9), Hedonic Gorging (1311969 effect#5)
+                 : 6542: Mastery: Potent Afflictions (77215 effect#5), Xalan's Cruelty (440040 effect#7), Xalan's Cruelty (440040 effect#8), Xalan's Ferocity (440044 effect#8), Xalan's Ferocity (440044 effect#9), Hedonic Gorging (1311969 effect#5), Warlock Affliction 12.2 Class Set 2pc (1322270 effect#2)
 Affecting Spells : Agony (980 effect#3), Affliction Warlock (137043 effects: #1, #2), Demonology Warlock (137044 effects: #1, #2), Destruction Warlock (137046 effects: #1, #2), Corruption (146739 effect#2), Norgannon's Foresight (236431 effect#1), Soul Fire (281440 effect#1), Reap and Sow (281494 effects: #1, #2), Wakener's Loyalty (281495 effects: #1, #2), Lessons of Space-Time (281496 effects: #1, #2), Relic of Demonic Synergy (337060 effects: #2, #3), Wrath of Consumption (337130 effect#1), Ruin (387103 effect#1), Warlock Destruction Class Set 4pc (393704 effect#1), Infirmity (409765 effect#1), Wither (445474 effect#3), Summoner's Embrace (453105 effects: #1, #3), Demonic Brutality (453908 effect#1), Devastation (454735 effect#1), Affliction Warlock (1256906 effects: #1, #2), Demonology Warlock (1256907 effects: #1, #2), Destruction Warlock (1256908 effects: #1, #2), Unstable Affliction (1259790 effect#5), Warlock - Midnight PrePatch - 11.2 Class Set 2pc (1283640 effects: #1, #2), Warlock - Midnight PrePatch - 11.2 Class Set 4pc (1283641 effects: #1, #2), Dark Titan's Mark (1305711 effect#1), Unstable Empowerment (1305774 effects: #1, #2)
 Family Flags     : 49
 Attributes       : Missile Speed is Delay (in sec) (292), Allow Class Ability Procs (416)
@@ -19874,6 +20006,148 @@ Effects          :
 #1 (id=1372087)  : Health Leech (9)
                    Base Value: 0 | Scaled Value: 0 | Value Multiplier: 0.5 | SP Coefficient: 8.39552 | PvP Coefficient: 0.7 | Radius: 0 - 100 yards | Target: at Self (18) -> at Enemy in Area (16)
 Description      : $@spelldesc1257052
+
+Name             : Void Fire (id=1333851) [Spell Family (5)] 
+Class            : Warlock
+School           : Shadow
+Spell Type       : Magic
+Range            : 50000 yards
+Labels           : 16: Class Spells
+                 : 19: Warlock Spells
+                 : 292
+                 : 7284
+Attributes       : Can't Crit (93)
+Effects          :
+#1 (id=1375403)  : School Damage (2): shadow
+                   Base Value: 0 | Scaled Value: 0 | PvP Coefficient: 0.5 | Radius: 0 - 10 yards | Target: At Enemy (53) -> at Enemy in Area (16)
+Description      : $@spelldesc1322274
+
+Name             : Wild Magic: Chaos Bolt (id=1334009) [Spell Family (5)] 
+Class            : Warlock
+School           : Chaos
+Spell Type       : Magic
+Duration         : 30 seconds
+Labels           : 16: Class Spells
+                 : 19: Warlock Spells
+                 : 292
+                 : 7284
+                 : 7618
+Stacks           : 1 initial, 2 maximum
+Proc Chance      : 101%
+Proc Flags       : Cast Successful
+Aura Interrupt   : Leave World (19), Raid Encounter Start or M+ Start (40)
+Effects          :
+#1 (id=1375594)  : Apply Aura (6) | Add Percent Modifier (108): Spell Resource Cost 1 (14) | Attributes: Suppress Points Stacking (6)
+                   Base Value: -100 | Scaled Value: -100 | Misc Value: 14 | Target: Self (1)
+                   Affected Spells: Chaos Bolt (116858)
+                   Family Flags: 45
+#2 (id=1375598)  : Apply Aura (6) | Add Percent Modifier (108): Spell Cast Time (10) | Attributes: Suppress Points Stacking (6)
+                   Base Value: -100 | Scaled Value: -100 | Misc Value: 10 | Target: Self (1)
+                   Affected Spells: Chaos Bolt (116858)
+                   Family Flags: 45
+#3 (id=1375599)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0) | Attributes: Suppress Points Stacking (6)
+                   Base Value: 10 | Scaled Value: 10 | Target: Self (1)
+                   Affected Spells: Chaos Bolt (116858)
+                   Family Flags: 45
+Description      : $@spelldesc1322274
+Tooltip          : Your next Chaos Bolt has no cost, $s2% reduced cast time, and deals $s3% increased damage.
+
+Name             : Wild Magic: Rain of Fire (id=1334013) [Spell Family (5)] 
+Class            : Warlock
+School           : Chaos
+Spell Type       : Magic
+Duration         : 30 seconds
+Labels           : 16: Class Spells
+                 : 19: Warlock Spells
+                 : 292
+                 : 7284
+                 : 7618
+Stacks           : 2 maximum
+Proc Chance      : 101%
+Aura Interrupt   : Leave World (19), Raid Encounter Start or M+ Start (40)
+Effects          :
+#1 (id=1375602)  : Apply Aura (6) | Add Percent Modifier (108): Spell Resource Cost 1 (14) | Attributes: Suppress Points Stacking (6)
+                   Base Value: -100 | Scaled Value: -100 | Misc Value: 14 | Target: Self (1)
+                   Affected Spells: Rain of Fire (5740), Rain of Fire (1214467)
+                   Family Flags: 124
+#2 (id=1375603)  : Apply Aura (6) | Add Percent Modifier (108): Spell Cast Time (10) | Attributes: Suppress Points Stacking (6)
+                   Base Value: -100 | Scaled Value: -100 | Misc Value: 10 | Target: Self (1)
+                   Affected Spells: Rain of Fire (5740), Rain of Fire (1214467)
+                   Family Flags: 124
+#3 (id=1375604)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0) | Attributes: Suppress Points Stacking (6)
+                   Base Value: 10 | Scaled Value: 10 | Target: Self (1)
+                   Affected Spells: Rain of Fire (42223)
+                   Family Flags: 92
+Description      : $@spelldesc1322274
+Tooltip          : Your next Rain of Fire has no cost, $s2% reduced cast time, and deals $s3% increased damage.
+
+Name             : Wild Magic: Shadowburn (id=1334014) [Spell Family (5)] 
+Class            : Warlock
+School           : Chaos
+Spell Type       : Magic
+Duration         : 30 seconds
+Labels           : 16: Class Spells
+                 : 19: Warlock Spells
+                 : 292
+                 : 7284
+                 : 7618
+Stacks           : 1 initial, 2 maximum
+Proc Chance      : 101%
+Proc Flags       : Cast Successful
+Aura Interrupt   : Leave World (19), Raid Encounter Start or M+ Start (40)
+Effects          :
+#1 (id=1375605)  : Apply Aura (6) | Add Percent Modifier (108): Spell Resource Cost 1 (14) | Attributes: Suppress Points Stacking (6)
+                   Base Value: -100 | Scaled Value: -100 | Misc Value: 14 | Target: Self (1)
+                   Affected Spells: Shadowburn (17877)
+                   Family Flags: 7
+#2 (id=1375606)  : Apply Aura (6) | Add Percent Modifier (108): Spell Cast Time (10) | Attributes: Suppress Points Stacking (6)
+                   Base Value: -100 | Scaled Value: -100 | Misc Value: 10 | Target: Self (1)
+                   Affected Spells: Shadowburn (17877)
+                   Family Flags: 7
+#3 (id=1375607)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0) | Attributes: Suppress Points Stacking (6)
+                   Base Value: 10 | Scaled Value: 10 | Target: Self (1)
+                   Affected Spells: Shadowburn (17877)
+                   Family Flags: 7
+#4 (id=1375608)  : Apply Aura (6) | Ignore Aura State (262) | Attributes: Suppress Points Stacking (6)
+                   Base Value: 0 | Scaled Value: 0 | Target: Self (1)
+                   Affected Spells: Shadowburn (17877)
+                   Family Flags: 7
+Description      : $@spelldesc1322274
+Tooltip          : Your next Shadowburn has no cost, $s2% reduced cast time, and deals $s3% increased damage.
+
+Name             : Wild Magic: Soul Fire (id=1334015) [Spell Family (5)] 
+Class            : Warlock
+School           : Chaos
+Spell Type       : Magic
+Duration         : 30 seconds
+Labels           : 16: Class Spells
+                 : 19: Warlock Spells
+                 : 292
+                 : 7284
+                 : 7618
+Stacks           : 1 initial, 2 maximum
+Proc Chance      : 101%
+Proc Flags       : Cast Successful
+Aura Interrupt   : Leave World (19), Raid Encounter Start or M+ Start (40)
+Effects          :
+#1 (id=1375610)  : Apply Aura (6) | Add Percent Modifier (108): Spell Resource Cost 1 (14) | Attributes: Suppress Points Stacking (6)
+                   Base Value: -100 | Scaled Value: -100 | Misc Value: 14 | Target: Self (1)
+                   Affected Spells: Soul Fire (6353)
+                   Family Flags: 65
+#2 (id=1375611)  : Apply Aura (6) | Add Percent Modifier (108): Spell Cast Time (10) | Attributes: Suppress Points Stacking (6)
+                   Base Value: -100 | Scaled Value: -100 | Misc Value: 10 | Target: Self (1)
+                   Affected Spells: Soul Fire (6353)
+                   Family Flags: 65
+#3 (id=1375612)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0) | Attributes: Suppress Points Stacking (6)
+                   Base Value: 10 | Scaled Value: 10 | Target: Self (1)
+                   Affected Spells: Soul Fire (6353)
+                   Family Flags: 65
+#4 (id=1375613)  : Apply Aura (6) | Ignore Spell Cooldown (383) | Attributes: Suppress Points Stacking (6)
+                   Base Value: 0 | Scaled Value: 0 | Target: Self (1)
+                   Affected Spells: Soul Fire (6353)
+                   Family Flags: 65
+Description      : $@spelldesc1322274
+Tooltip          : Your next Soul Fire has no cost, no cooldown, $s2% reduced cast time, and deals $s3% increased damage.
 
 Name             : Doom (id=1334433) [Spell Family (5)] 
 Class            : Warlock

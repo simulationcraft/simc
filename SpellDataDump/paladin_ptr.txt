@@ -709,7 +709,7 @@ Labels           : 16: Class Spells
 Category Cooldown: 120 seconds
 Proc Chance      : 101%
 Proc Flags       : Yellow Melee, Generic Hostile Spell, Magic Heal, Magic Hostile Spell, Periodic
-Affecting Spells : Sanctified Wrath (53376 effect#1), Retribution Paladin (137027 effects: #27, #28, #29), Righteous Protector (204074 effects: #1, #2), Light's Decree (286231 effect#2), Avenging Wrath (317872 effect#1), Divine Wrath (406872 effect#1), Retribution Paladin (412314 effect#11), Call of the Righteous (1241511 effects: #1, #2), Retribution Paladin (1258011 effect#10), Holy Paladin (1258016 effects: #8, #9, #10), Protection Paladin (1305063 effects: #1, #2, #3)
+Affecting Spells : Sanctified Wrath (53376 effect#1), Retribution Paladin (137027 effects: #27, #28, #29), Righteous Protector (204074 effects: #1, #2), Light's Decree (286231 effect#2), Avenging Wrath (317872 effect#1), Divine Wrath (406872 effect#1), Retribution Paladin (412314 effect#11), Call of the Righteous (1241511 effects: #1, #2), Retribution Paladin (1258011 effect#10), Holy Paladin (1258016 effects: #8, #9, #10), Protection Paladin (1305063 effects: #1, #2, #3), [DNT] Corrupted (Empowered) (1327275 effect#1)
 Family Flags     : 40
 Attributes       : Not Shapeshifted (16), Do Not Sheath (18), No Threat (42), Aura Points On Client (268), Reset cooldown upon ending an encounter (333), Allow Class Ability Procs (416), Nameplate Personal Buffs/Debuffs (423), Do Not Consume Aura Stack On Proc (428), Important Spell (491)
 Aura Interrupt   : Change Specialization (38), Raid Encounter End or M+ Start (41), Change Talent (46), Change Glyph (47)
@@ -780,7 +780,7 @@ Labels           : 16: Class Spells
                  : 292
                  : 881
                  : 4252
-Affecting Spells : Avenging Wrath (31884 effects: #1, #2), Grand Crusader (85416 effect#1), Retribution Paladin (137027 effects: #1, #2), Protection Paladin (137028 effects: #1, #2, #7), Holy Paladin (137029 effects: #4, #5), First Avenger (203776 effect#1), Consecration (204242 effect#3), Ferren Marcus's Strength (207614 effects: #1, #2), Avenging Wrath (231895 effects: #1, #2), Soaring Shield (278951 effect#2), Blessing of Dawn (337747 effects: #1, #2), Soaring Shield (378457 effect#1), Radiant Decree (383469 effect#3), Sentinel (389539 effects: #1, #2), Luminous Force (394550 effect#1), Retribution Paladin (412314 effects: #1, #2), Initial Paladin (417383 effects: #1, #2), Holy Paladin (428076 effects: #4, #5), Avenging Wrath (454351 effects: #1, #2), Avenging Wrath (454373 effects: #1, #2), Rise From Ash (454693 effects: #1, #2), Heightened Wrath (456759 effects: #1, #2), Luck of the Draw! (1218114 effects: #1, #2), Protection Paladin (1256936 effects: #1, #2), Holy Paladin (1258016 effect#1), Light-Blessed Shield (1272298 effect#1), Paladin - Midnight PrePatch - 11.2 Class Set 2pc (1283659 effects: #1, #2), Paladin - Midnight PrePatch - 11.2 Class Set 4pc (1283660 effects: #1, #2)
+Affecting Spells : Avenging Wrath (31884 effects: #1, #2), Grand Crusader (85416 effect#1), Retribution Paladin (137027 effects: #1, #2), Protection Paladin (137028 effects: #1, #2, #7), Holy Paladin (137029 effects: #4, #5), First Avenger (203776 effect#1), Consecration (204242 effect#3), Ferren Marcus's Strength (207614 effects: #1, #2), Avenging Wrath (231895 effects: #1, #2), Soaring Shield (278951 effect#2), Blessing of Dawn (337747 effects: #1, #2), Soaring Shield (378457 effect#1), Radiant Decree (383469 effect#3), Sentinel (389539 effects: #1, #2), Luminous Force (394550 effect#1), Retribution Paladin (412314 effects: #1, #2), Initial Paladin (417383 effects: #1, #2), Holy Paladin (428076 effects: #4, #5), Avenging Wrath (454351 effects: #1, #2), Avenging Wrath (454373 effects: #1, #2), Rise From Ash (454693 effects: #1, #2), Heightened Wrath (456759 effects: #1, #2), Luck of the Draw! (1218114 effects: #1, #2), Protection Paladin (1256936 effects: #1, #2), Holy Paladin (1258016 effect#1), Light-Blessed Shield (1272298 effect#1), Paladin - Midnight PrePatch - 11.2 Class Set 2pc (1283659 effects: #1, #2), Paladin - Midnight PrePatch - 11.2 Class Set 4pc (1283660 effects: #1, #2), Paladin Protection 12.2 Class Set 2pc (1322245 effect#1)
 Family Flags     : 14, 65
 Attributes       : Not Shapeshifted (16), Do Not Sheath (18), Active Threat (94), Bouncy Chain Missiles (146), Treat as Area Effect (175), Always Line of Sight (185), Do Not Chain To Crowd-Controlled Targets (200), Show Mechanic as Combat Text (213), Display Large Aura Icon On Unit Frames (Boss Aura) (286), Enforce Facing on Primary Target Only (351), Allow Class Ability Procs (416), Nameplate Enemy Debuffs (426)
 Effects          :
@@ -3285,11 +3285,11 @@ Effects          :
                    Affected Spells (Category): Judgment (20271), Judgment (275773), Judgment (275779), Judgment (406957), Hammer of Wrath (1241413)
 #7 (id=260918)   : Apply Aura (6) | Hasted Cooldown Duration (416)
                    Base Value: 100 | Scaled Value: 100 | SP Coefficient: 0.25 | Misc Value: 11 | Target: Self (1)
-                   Affected Spells: Denounce (2812), Holy Shock (20473), Holy Shock (25912), Consecration (26573), Avenger's Shield (31935), Crusader Strike (35395), Hammer of the Righteous (53595), Shield of the Righteous (53600), Consecration (81297), Light of Dawn (85222), Crusader Strike (132331), Blade of Justice (184575), Divine Hammer (198034), Consecration (243597), Execution Sentence (343527), Final Reckoning (343721), Focused Enmity (378845), Expurgation (383344), Execution Sentence (387113), Execution Sentence (387200), Consecration (387881), Blade of Justice (404358), Shield of the Righteous (415091), Consecration (419810), Execution Sentence (1234189), Execution Sentence (1260251), Crusader Strike (1279187)
+                   Affected Spells: Denounce (2812), Holy Shock (20473), Holy Shock (25912), Consecration (26573), Avenger's Shield (31935), Crusader Strike (35395), Hammer of the Righteous (53595), Shield of the Righteous (53600), Consecration (81297), Light of Dawn (85222), Crusader Strike (132331), Blade of Justice (184575), Divine Hammer (198034), Consecration (243597), Execution Sentence (343527), Final Reckoning (343721), Focused Enmity (378845), Expurgation (383344), Execution Sentence (387113), Execution Sentence (387200), Consecration (387881), Blade of Justice (404358), Shield of the Righteous (415091), Consecration (419810), Execution Sentence (1234189), Execution Sentence (1260251), Crusader Strike (1279187), Void Orb (1325727)
                    Family Flags: 5, 14, 21, 31, 47, 50, 52, 57, 61, 82, 108, 125, 126
 #8 (id=260919)   : Apply Aura (6) | Hasted Global Cooldown (417)
                    Base Value: 100 | Scaled Value: 100 | SP Coefficient: 0.25 | Misc Value: 11 | Target: Self (1)
-                   Affected Spells: Denounce (2812), Judgment (20271), Hammer of Wrath (24275), Crusader Strike (35395), Divine Storm (53385), Hammer of the Righteous (53595), Shield of the Righteous (53600), Templar's Verdict (85256), Rebuke (96231), Crusader Strike (132331), Blade of Justice (184575), Judgment (197277), Divine Hammer (198034), Judgment (214222), Templar's Verdict (224266), Judgment (275773), Judgment (275779), Final Verdict (336872), Final Verdict (383328), Expurgation (383344), Highlord's Judgment (383921), Boundless Judgment (383970), Judgment (383991), Blade of Justice (404358), Judgment (406957), Crusading Strikes (408385), Shield of the Righteous (415091), Hammer of Wrath (1241413), Crusader Strike (1279187), Hammer of Wrath (1279408), Divine Arbiter (1306923), Corrupted Judgment (1326253), Empyrean Judgment (1327278)
+                   Affected Spells: Denounce (2812), Judgment (20271), Hammer of Wrath (24275), Crusader Strike (35395), Divine Storm (53385), Hammer of the Righteous (53595), Shield of the Righteous (53600), Templar's Verdict (85256), Rebuke (96231), Crusader Strike (132331), Blade of Justice (184575), Judgment (197277), Divine Hammer (198034), Judgment (214222), Templar's Verdict (224266), Judgment (275773), Judgment (275779), Final Verdict (336872), Final Verdict (383328), Expurgation (383344), Highlord's Judgment (383921), Boundless Judgment (383970), Judgment (383991), Blade of Justice (404358), Judgment (406957), Crusading Strikes (408385), Shield of the Righteous (415091), Hammer of Wrath (1241413), Crusader Strike (1279187), Hammer of Wrath (1279408), Divine Arbiter (1306923), Void Orb (1325727), Corrupted Judgment (1326253), Empyrean Judgment (1327278)
                    Family Flags: 23, 39, 47, 49, 50, 52, 54, 57, 61, 63, 77, 80, 84, 88, 108, 126
 #9 (id=726747)   : Apply Aura (6) | Hasted Cooldown Duration (Category) (457)
                    Base Value: 100 | Scaled Value: 100 | Misc Value: 1663 (Category) | Target: Self (1)
@@ -4170,7 +4170,7 @@ Labels           : 16: Class Spells
                  : 26: Paladin Spells
                  : 292
                  : 881
-                 : 2547: Highlord's Wrath (404512 effect#1), Paladin Retribution 10.1 Class Set 4pc (405550 effect#1)
+                 : 2547: Highlord's Wrath (404512 effect#1), Paladin Retribution 10.1 Class Set 4pc (405550 effect#1), Paladin Retribution 12.2 Class Set 2pc (1322247 effect#2)
                  : 2589: Protection Paladin (137028 effect#16)
 Stacks           : 1 initial, 20 maximum
 Proc Chance      : 100%
@@ -4185,7 +4185,7 @@ Effects          :
                    Base Value: 20 | Scaled Value: 20 | Target: Targeted Enemy (6)
                    Affected Spells: Denounce (2812), Divine Storm (53385), Shield of the Righteous (53600), Ancient Fury (86704), Templar's Verdict (224266), Final Verdict (336872), Final Verdict (383328), Radiant Decree (383469), Shield of the Righteous (415091), Hammer of Light (427453), Hammer of Light (429826), Hammer of Light (1235934), Divine Arbiter (1306923)
                    Family Flags: 29, 44, 49, 52, 88, 112
-                   Modified By: Paladin Retribution 10.1 Class Set 4pc (405550 effect#1), Protection Paladin (137028 effect#16)
+                   Modified By: Paladin Retribution 10.1 Class Set 4pc (405550 effect#1), Paladin Retribution 12.2 Class Set 2pc (1322247 effect#2), Protection Paladin (137028 effect#16)
 #2 (id=368486)   : Dummy (3)
                    Base Value: 0 | Scaled Value: 0
 Description      : $@spelldesc20271
@@ -6537,7 +6537,7 @@ Spell Level      : 10
 Cone Angle       : 120 degrees
 GCD              : 1.5 seconds
 Charges          : 1 (30 seconds cooldown)
-Category         : 2285 (Type 0x1)
+Category         : 2285 (Type 0x1): [DNT] Corrupted (Empowered) (1327275 effect#2)
 Labels           : 16: Class Spells
                  : 26: Paladin Spells
                  : 292
@@ -7678,7 +7678,7 @@ Labels           : 16: Class Spells
                  : 292
                  : 834
                  : 976: Covenant Spells
-Affecting Spells : Paladin (137026 effect#8), Divine Purpose (223819 effect#4), Quickened Invocation (379391 effect#1), Divine Purpose (408458 effect#4), Holy Paladin (1258016 effects: #7, #12)
+Affecting Spells : Paladin (137026 effect#8), Divine Purpose (223819 effect#4), Quickened Invocation (379391 effect#1), Divine Purpose (408458 effect#4), Holy Paladin (1258016 effects: #7, #12), [DNT] Corrupted (Empowered) (1327275 effect#1)
 Family Flags     : 92
 Attributes       : Is Ability (4), No Threat (42), Always AOE Line of Sight (186), Not In Spellbook Until Learned (269), Allow Class Ability Procs (416)
 Effects          :
@@ -9325,7 +9325,7 @@ Labels           : 16: Class Spells
                  : 2511: Burning Crusade (403026 effect#1), Truth's Wake (403695 effect#5)
                  : 2564
                  : 7448: Readiness (1328946 effect#1)
-Affecting Spells : Avenging Wrath (31884 effects: #1, #2), Retribution Paladin (137027 effects: #1, #2, #11, #12), Protection Paladin (137028 effects: #1, #2, #7), Holy Paladin (137029 effects: #4, #5), Consecration (204242 effect#3), Avenging Wrath (231895 effects: #1, #2), Mastery: Highlord's Judgment (267316 effects: #1, #2), The Magistrate's Judgment (337682 effect#1), Blessing of Dawn (337747 effects: #1, #2), Radiant Decree (383469 effect#3), Sentinel (389539 effects: #1, #2), Luminous Force (394550 effect#1), Retribution Paladin (412314 effects: #1, #2), Initial Paladin (417383 effects: #1, #2), Holy Paladin (428076 effects: #4, #5), Avenging Wrath (454351 effects: #1, #2), Avenging Wrath (454373 effects: #1, #2), Rise From Ash (454693 effects: #1, #2), Heightened Wrath (456759 effects: #1, #2), Luck of the Draw! (1218114 effects: #1, #2), Protection Paladin (1256936 effects: #1, #2), Retribution Paladin (1258011 effect#4), Holy Paladin (1258016 effect#1), Paladin - Midnight PrePatch - 11.2 Class Set 2pc (1283659 effects: #1, #2), Paladin - Midnight PrePatch - 11.2 Class Set 4pc (1283660 effects: #1, #2)
+Affecting Spells : Avenging Wrath (31884 effects: #1, #2), Retribution Paladin (137027 effects: #1, #2, #11, #12), Protection Paladin (137028 effects: #1, #2, #7), Holy Paladin (137029 effects: #4, #5), Consecration (204242 effect#3), Avenging Wrath (231895 effects: #1, #2), Mastery: Highlord's Judgment (267316 effects: #1, #2), The Magistrate's Judgment (337682 effect#1), Blessing of Dawn (337747 effects: #1, #2), Radiant Decree (383469 effect#3), Sentinel (389539 effects: #1, #2), Luminous Force (394550 effect#1), Retribution Paladin (412314 effects: #1, #2), Initial Paladin (417383 effects: #1, #2), Holy Paladin (428076 effects: #4, #5), Avenging Wrath (454351 effects: #1, #2), Avenging Wrath (454373 effects: #1, #2), Rise From Ash (454693 effects: #1, #2), Heightened Wrath (456759 effects: #1, #2), Luck of the Draw! (1218114 effects: #1, #2), Protection Paladin (1256936 effects: #1, #2), Retribution Paladin (1258011 effect#4), Holy Paladin (1258016 effect#1), Paladin - Midnight PrePatch - 11.2 Class Set 2pc (1283659 effects: #1, #2), Paladin - Midnight PrePatch - 11.2 Class Set 4pc (1283660 effects: #1, #2), [DNT] Corrupted (Empowered) (1327275 effect#1)
 Family Flags     : 27, 31, 65
 Attributes       : Not Shapeshifted (16), No Aura Icon (60), DoT Stacking Rule (103), Can Proc From Procs (122), Aura Expires Offline (130), Do Not Display Duration (170), Taps immediately (215), Aura Points On Client (268), Allow Class Ability Procs (416), Nameplate Personal Buffs/Debuffs (423)
 Aura Interrupt   : Leave World (19), Disconnect (42)
@@ -9361,7 +9361,7 @@ Labels           : 16: Class Spells
                  : 292
                  : 2564
                  : 2578
-Affecting Spells : Avenging Wrath (31884 effects: #1, #2), Retribution Paladin (137027 effects: #1, #2, #11, #12), Protection Paladin (137028 effects: #1, #2, #7), Holy Paladin (137029 effects: #4, #5), Consecration (204242 effect#3), Avenging Wrath (231895 effects: #1, #2), Mastery: Highlord's Judgment (267316 effects: #1, #2), The Magistrate's Judgment (337682 effect#1), Blessing of Dawn (337747 effects: #1, #2), Radiant Decree (383469 effect#3), Sentinel (389539 effects: #1, #2), Luminous Force (394550 effect#1), Retribution Paladin (412314 effects: #1, #2), Initial Paladin (417383 effects: #1, #2), Holy Paladin (428076 effects: #4, #5), Avenging Wrath (454351 effects: #1, #2), Avenging Wrath (454373 effects: #1, #2), Rise From Ash (454693 effects: #1, #2), Heightened Wrath (456759 effects: #1, #2), Luck of the Draw! (1218114 effects: #1, #2), Protection Paladin (1256936 effects: #1, #2), Retribution Paladin (1258011 effect#4), Holy Paladin (1258016 effect#1), Paladin - Midnight PrePatch - 11.2 Class Set 2pc (1283659 effects: #1, #2), Paladin - Midnight PrePatch - 11.2 Class Set 4pc (1283660 effects: #1, #2)
+Affecting Spells : Avenging Wrath (31884 effects: #1, #2), Retribution Paladin (137027 effects: #1, #2, #11, #12), Protection Paladin (137028 effects: #1, #2, #7), Holy Paladin (137029 effects: #4, #5), Consecration (204242 effect#3), Avenging Wrath (231895 effects: #1, #2), Mastery: Highlord's Judgment (267316 effects: #1, #2), The Magistrate's Judgment (337682 effect#1), Blessing of Dawn (337747 effects: #1, #2), Radiant Decree (383469 effect#3), Sentinel (389539 effects: #1, #2), Luminous Force (394550 effect#1), Retribution Paladin (412314 effects: #1, #2), Initial Paladin (417383 effects: #1, #2), Holy Paladin (428076 effects: #4, #5), Avenging Wrath (454351 effects: #1, #2), Avenging Wrath (454373 effects: #1, #2), Rise From Ash (454693 effects: #1, #2), Heightened Wrath (456759 effects: #1, #2), Luck of the Draw! (1218114 effects: #1, #2), Protection Paladin (1256936 effects: #1, #2), Retribution Paladin (1258011 effect#4), Holy Paladin (1258016 effect#1), Paladin - Midnight PrePatch - 11.2 Class Set 2pc (1283659 effects: #1, #2), Paladin - Midnight PrePatch - 11.2 Class Set 4pc (1283660 effects: #1, #2), [DNT] Corrupted (Empowered) (1327275 effect#1)
 Family Flags     : 27, 31, 65
 Attributes       : Not Shapeshifted (16), Aura Points On Client (268), Allow Class Ability Procs (416), Nameplate Personal Buffs/Debuffs (423)
 Effects          :
@@ -10118,7 +10118,7 @@ Labels           : 16: Class Spells
                  : 292
                  : 5350
                  : 7448: Readiness (1328946 effect#1)
-Affecting Spells : Avenging Wrath (31884 effects: #1, #2), Paladin (137026 effect#8), Retribution Paladin (137027 effects: #1, #2, #11, #12), Protection Paladin (137028 effects: #1, #2), Holy Paladin (137029 effects: #1, #2, #4, #5), Beacon of Faith (156910 effect#3), Consecration (204242 effect#3), Divine Purpose (223819 effect#4), Avenging Wrath (231895 effects: #1, #2), Mastery: Highlord's Judgment (267316 effects: #1, #2), Blessing of Dawn (337747 effects: #1, #2), Quickened Invocation (379391 effect#1), Radiant Decree (383469 effect#3), Sentinel (389539 effects: #1, #2), Luminous Force (394550 effect#1), Divine Purpose (408458 effect#4), Retribution Paladin (412314 effects: #1, #2), Initial Paladin (417383 effects: #1, #2, #3, #4), Holy Paladin (428076 effects: #1, #2, #4, #5), Avenging Wrath (454351 effects: #1, #2), Avenging Wrath (454373 effects: #1, #2), Rise From Ash (454693 effects: #1, #2), Heightened Wrath (456759 effects: #1, #2), Luck of the Draw! (1218114 effects: #1, #2), Protection Paladin (1256936 effects: #1, #2, #3, #4), Holy Paladin (1258016 effects: #7, #12), Rising Sunlight (1277651 effects: #1, #3), Paladin - Midnight PrePatch - 11.2 Class Set 2pc (1283659 effects: #1, #2), Paladin - Midnight PrePatch - 11.2 Class Set 4pc (1283660 effects: #1, #2), Paladin - Midnight PrePatch - 11.2 Class Set 2pc - Healing (1283662 effect#1), Paladin - Midnight PrePatch - 11.2 Class Set 4pc - Healing (1283663 effects: #1, #2)
+Affecting Spells : Avenging Wrath (31884 effects: #1, #2), Paladin (137026 effect#8), Retribution Paladin (137027 effects: #1, #2, #11, #12), Protection Paladin (137028 effects: #1, #2), Holy Paladin (137029 effects: #1, #2, #4, #5), Beacon of Faith (156910 effect#3), Consecration (204242 effect#3), Divine Purpose (223819 effect#4), Avenging Wrath (231895 effects: #1, #2), Mastery: Highlord's Judgment (267316 effects: #1, #2), Blessing of Dawn (337747 effects: #1, #2), Quickened Invocation (379391 effect#1), Radiant Decree (383469 effect#3), Sentinel (389539 effects: #1, #2), Luminous Force (394550 effect#1), Divine Purpose (408458 effect#4), Retribution Paladin (412314 effects: #1, #2), Initial Paladin (417383 effects: #1, #2, #3, #4), Holy Paladin (428076 effects: #1, #2, #4, #5), Avenging Wrath (454351 effects: #1, #2), Avenging Wrath (454373 effects: #1, #2), Rise From Ash (454693 effects: #1, #2), Heightened Wrath (456759 effects: #1, #2), Luck of the Draw! (1218114 effects: #1, #2), Protection Paladin (1256936 effects: #1, #2, #3, #4), Holy Paladin (1258016 effects: #7, #12), Rising Sunlight (1277651 effects: #1, #3), Paladin - Midnight PrePatch - 11.2 Class Set 2pc (1283659 effects: #1, #2), Paladin - Midnight PrePatch - 11.2 Class Set 4pc (1283660 effects: #1, #2), Paladin - Midnight PrePatch - 11.2 Class Set 2pc - Healing (1283662 effect#1), Paladin - Midnight PrePatch - 11.2 Class Set 4pc - Healing (1283663 effects: #1, #2), [DNT] Corrupted (Empowered) (1327275 effect#1)
 Triggered By     : Quickened Invocation (379391), Holy Paladin (1258016)
 Family Flags     : 27, 46, 65, 92
 Attributes       : Is Ability (4), No Threat (42), Not a Proc (105), Always AOE Line of Sight (186), Not In Spellbook Until Learned (269), Only Proc From Class Abilities (415), Allow Class Ability Procs (416)
@@ -10387,7 +10387,7 @@ Spell Type       : None
 Labels           : 16: Class Spells
                  : 26: Paladin Spells
                  : 292
-Affecting Spells : Grand Crusader (85416 effect#1), Protection Paladin (137028 effect#7), First Avenger (203776 effect#1), Ferren Marcus's Strength (207614 effects: #1, #2), Soaring Shield (278951 effect#2), Soaring Shield (378457 effect#1), Holy Paladin (1258016 effect#1), Light-Blessed Shield (1272298 effect#1)
+Affecting Spells : Grand Crusader (85416 effect#1), Protection Paladin (137028 effect#7), First Avenger (203776 effect#1), Ferren Marcus's Strength (207614 effects: #1, #2), Soaring Shield (278951 effect#2), Soaring Shield (378457 effect#1), Holy Paladin (1258016 effect#1), Light-Blessed Shield (1272298 effect#1), Paladin Protection 12.2 Class Set 2pc (1322245 effect#1)
 Family Flags     : 14
 Attributes       : Passive (6), Not In Spellbook (143), Do Not Log on Learn (355)
 Effects          :
@@ -11405,7 +11405,7 @@ Range            : 30 yards
 Labels           : 16: Class Spells
                  : 26: Paladin Spells
                  : 292
-Affecting Spells : Paladin (137026 effect#8), Divine Purpose (223819 effect#4), Quickened Invocation (379391 effect#1), Divine Purpose (408458 effect#4), Holy Paladin (1258016 effects: #7, #12)
+Affecting Spells : Paladin (137026 effect#8), Divine Purpose (223819 effect#4), Quickened Invocation (379391 effect#1), Divine Purpose (408458 effect#4), Holy Paladin (1258016 effects: #7, #12), [DNT] Corrupted (Empowered) (1327275 effect#1)
 Triggered By     : Divine Resonance (386730)
 Family Flags     : 92
 Attributes       : Is Ability (4), Allow While Sitting (27), No Threat (42), Allow Cast While Casting (135), Allow Actions During Channel (160), Always AOE Line of Sight (186), Not In Spellbook Until Learned (269), Allow Class Ability Procs (416)
@@ -11462,7 +11462,7 @@ Range            : 150 yards
 Labels           : 16: Class Spells
                  : 26: Paladin Spells
                  : 292
-Affecting Spells : Protection Paladin (137028 effect#7), The Magistrate's Judgment (337682 effect#1), Retribution Paladin (1258011 effect#4), Holy Paladin (1258016 effect#1)
+Affecting Spells : Protection Paladin (137028 effect#7), The Magistrate's Judgment (337682 effect#1), Retribution Paladin (1258011 effect#4), Holy Paladin (1258016 effect#1), [DNT] Corrupted (Empowered) (1327275 effect#1)
 Family Flags     : 31
 Attributes       : Not Shapeshifted (16), Can't Crit (93), Can Proc From Procs (122), Do Not Display Range (126), Not In Spellbook (143), Taps immediately (215), Ignore Caster Damage Modifiers (221), Aura Points On Client (268), Ignore Positive Damage Taken Modifiers (321), Allow Class Ability Procs (416), Nameplate Personal Buffs/Debuffs (423)
 Effects          :
@@ -11520,7 +11520,7 @@ Range            : 100 yards
 Labels           : 16: Class Spells
                  : 26: Paladin Spells
                  : 292
-Affecting Spells : Avenging Wrath (31884 effects: #1, #2), Retribution Paladin (137027 effects: #1, #2), Protection Paladin (137028 effects: #1, #2, #7), Holy Paladin (137029 effects: #4, #5), Consecration (204242 effect#3), Avenging Wrath (231895 effects: #1, #2), The Magistrate's Judgment (337682 effect#1), Blessing of Dawn (337747 effects: #1, #2), Radiant Decree (383469 effect#3), Sentinel (389539 effects: #1, #2), Luminous Force (394550 effect#1), Retribution Paladin (412314 effects: #1, #2), Initial Paladin (417383 effects: #1, #2), Holy Paladin (428076 effects: #4, #5), Avenging Wrath (454351 effects: #1, #2), Avenging Wrath (454373 effects: #1, #2), Rise From Ash (454693 effects: #1, #2), Heightened Wrath (456759 effects: #1, #2), Luck of the Draw! (1218114 effects: #1, #2), Protection Paladin (1256936 effects: #1, #2), Retribution Paladin (1258011 effect#4), Holy Paladin (1258016 effect#1), Paladin - Midnight PrePatch - 11.2 Class Set 2pc (1283659 effects: #1, #2), Paladin - Midnight PrePatch - 11.2 Class Set 4pc (1283660 effects: #1, #2)
+Affecting Spells : Avenging Wrath (31884 effects: #1, #2), Retribution Paladin (137027 effects: #1, #2), Protection Paladin (137028 effects: #1, #2, #7), Holy Paladin (137029 effects: #4, #5), Consecration (204242 effect#3), Avenging Wrath (231895 effects: #1, #2), The Magistrate's Judgment (337682 effect#1), Blessing of Dawn (337747 effects: #1, #2), Radiant Decree (383469 effect#3), Sentinel (389539 effects: #1, #2), Luminous Force (394550 effect#1), Retribution Paladin (412314 effects: #1, #2), Initial Paladin (417383 effects: #1, #2), Holy Paladin (428076 effects: #4, #5), Avenging Wrath (454351 effects: #1, #2), Avenging Wrath (454373 effects: #1, #2), Rise From Ash (454693 effects: #1, #2), Heightened Wrath (456759 effects: #1, #2), Luck of the Draw! (1218114 effects: #1, #2), Protection Paladin (1256936 effects: #1, #2), Retribution Paladin (1258011 effect#4), Holy Paladin (1258016 effect#1), Paladin - Midnight PrePatch - 11.2 Class Set 2pc (1283659 effects: #1, #2), Paladin - Midnight PrePatch - 11.2 Class Set 4pc (1283660 effects: #1, #2), [DNT] Corrupted (Empowered) (1327275 effect#1)
 Family Flags     : 31, 65
 Attributes       : Not Shapeshifted (16), Can't Crit (93), Do Not Display Range (126), Not In Spellbook (143), Aura Points On Client (268), Allow Class Ability Procs (416)
 Effects          :
@@ -11833,7 +11833,7 @@ Range            : 30 yards
 Labels           : 16: Class Spells
                  : 26: Paladin Spells
                  : 292
-Affecting Spells : Paladin (137026 effect#8), Divine Purpose (223819 effect#4), Quickened Invocation (379391 effect#1), Divine Purpose (408458 effect#4), Holy Paladin (1258016 effects: #7, #12)
+Affecting Spells : Paladin (137026 effect#8), Divine Purpose (223819 effect#4), Quickened Invocation (379391 effect#1), Divine Purpose (408458 effect#4), Holy Paladin (1258016 effects: #7, #12), [DNT] Corrupted (Empowered) (1327275 effect#1)
 Triggered By     : Divine Resonance (387895)
 Family Flags     : 92
 Attributes       : Is Ability (4), Allow While Sitting (27), No Threat (42), Always AOE Line of Sight (186), Not In Spellbook Until Learned (269), Allow Class Ability Procs (416)
@@ -15322,11 +15322,11 @@ Effects          :
                    Base Value: 50 | Scaled Value: 50 | Target: Self (1)
 #4 (id=1335332)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
-                   Affected Spells: Demon's Bite (162243), Chaos Nova (179057), Throw Glaive (185123), Fel Rush (192611), Eye Beam (198030), Vengeful Retreat (198813), Chaos Strike (199547), Blade Dance (199552), Metamorphosis (200166), Blade Dance (200685), Annihilation (201428), Demon Blades (203796), Sigil of Flame (204598), Death Sweep (210153), Death Sweep (210155), Fel Devastation (212105), Felblade (213243), Chaos Strike (222031), Annihilation (227518), Essence Break (258860), Trail of Ruin (258883), Immolation Aura (258921), Immolation Aura (258922), Unbound Chaos (275148), Elysian Decree (307046), Sinful Brand (317009), Infernal Armor (320334), The Hunt (323802), Fel Devastation (333110), Throw Glaive (337819), Elysian Decree (339893), Elysian Decree (339894), Glaive Tempest (342857), Chaos Nova (344867), The Hunt (345335), Fel Devastation (346503), The Hunt (370966), The Hunt (370969), Sigil of Spite (389860), Inner Demon (390137), Burning Wound (391191), Blade Dance (391374), Blade Dance (391378), Throw Glaive (393035), Death Sweep (393054), Death Sweep (393055), Fel Devastation (393834), Metamorphosis - Alex S Copy (418583), Immolation Aura (427904), Immolation Aura (427905), Immolation Aura (427906), Immolation Aura (427907), Immolation Aura (427908), Immolation Aura (427910), Immolation Aura (427911), Immolation Aura (427916), Blazing Nova (436899), Blazing Nova (436964), Reaver's Glaive (442294), Warblade's Hunger (442507), Fury of the Aldrachi (444806), Preemptive Strike (444979), Demonsurge (451266), Demonsurge (452416), Burning Blades (453177), Sigil of Doom (462030), Void Nova (1234195), Essence Break (1245759), Catastrophe (1256667), Catastrophe (1256676), Reaver's Glaive (1283344), Eye Beam (1287949)
+                   Affected Spells: Demon's Bite (162243), Chaos Nova (179057), Throw Glaive (185123), Fel Rush (192611), Eye Beam (198030), Vengeful Retreat (198813), Chaos Strike (199547), Blade Dance (199552), Metamorphosis (200166), Blade Dance (200685), Annihilation (201428), Demon Blades (203796), Sigil of Flame (204598), Death Sweep (210153), Death Sweep (210155), Fel Devastation (212105), Felblade (213243), Chaos Strike (222031), Annihilation (227518), Essence Break (258860), Trail of Ruin (258883), Immolation Aura (258921), Immolation Aura (258922), Unbound Chaos (275148), Elysian Decree (307046), Sinful Brand (317009), Infernal Armor (320334), The Hunt (323802), Fel Devastation (333110), Throw Glaive (337819), Elysian Decree (339893), Elysian Decree (339894), Glaive Tempest (342857), Chaos Nova (344867), The Hunt (345335), Fel Devastation (346503), The Hunt (370966), The Hunt (370969), Sigil of Spite (389860), Inner Demon (390137), Burning Wound (391191), Blade Dance (391374), Blade Dance (391378), Throw Glaive (393035), Death Sweep (393054), Death Sweep (393055), Fel Devastation (393834), Metamorphosis - Alex S Copy (418583), Immolation Aura (427904), Immolation Aura (427905), Immolation Aura (427906), Immolation Aura (427907), Immolation Aura (427908), Immolation Aura (427910), Immolation Aura (427911), Immolation Aura (427916), Blazing Nova (436899), Blazing Nova (436964), Reaver's Glaive (442294), Warblade's Hunger (442507), Fury of the Aldrachi (444806), Preemptive Strike (444979), Demonsurge (451266), Demonsurge (452416), Burning Blades (453177), Sigil of Doom (462030), Void Nova (1234195), Essence Break (1245759), Catastrophe (1256667), Catastrophe (1256676), Reaver's Glaive (1283344), Eye Beam (1287949), Void Beam (1334329), Void Strike (1334336)
                    Family Flags: 16
 #5 (id=1335333)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 0 | Scaled Value: 0 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Demon's Bite (162243), Chaos Nova (179057), Throw Glaive (185123), Fel Rush (192611), Eye Beam (198030), Vengeful Retreat (198813), Chaos Strike (199547), Blade Dance (199552), Metamorphosis (200166), Blade Dance (200685), Annihilation (201428), Demon Blades (203796), Sigil of Flame (204598), Death Sweep (210153), Death Sweep (210155), Fel Devastation (212105), Felblade (213243), Chaos Strike (222031), Annihilation (227518), Essence Break (258860), Trail of Ruin (258883), Immolation Aura (258921), Immolation Aura (258922), Unbound Chaos (275148), Elysian Decree (307046), Sinful Brand (317009), Infernal Armor (320334), The Hunt (323802), Fel Devastation (333110), Throw Glaive (337819), Elysian Decree (339893), Elysian Decree (339894), Glaive Tempest (342857), Chaos Nova (344867), The Hunt (345335), Fel Devastation (346503), The Hunt (370966), The Hunt (370969), Sigil of Spite (389860), Inner Demon (390137), Burning Wound (391191), Blade Dance (391374), Blade Dance (391378), Throw Glaive (393035), Death Sweep (393054), Death Sweep (393055), Fel Devastation (393834), Metamorphosis - Alex S Copy (418583), Immolation Aura (427904), Immolation Aura (427905), Immolation Aura (427906), Immolation Aura (427907), Immolation Aura (427908), Immolation Aura (427910), Immolation Aura (427911), Immolation Aura (427916), Blazing Nova (436899), Blazing Nova (436964), Reaver's Glaive (442294), Warblade's Hunger (442507), Fury of the Aldrachi (444806), Preemptive Strike (444979), Demonsurge (451266), Demonsurge (452416), Burning Blades (453177), Sigil of Doom (462030), Void Nova (1234195), Essence Break (1245759), Catastrophe (1256667), Catastrophe (1256676), Reaver's Glaive (1283344), Eye Beam (1287949)
+                   Affected Spells: Demon's Bite (162243), Chaos Nova (179057), Throw Glaive (185123), Fel Rush (192611), Eye Beam (198030), Vengeful Retreat (198813), Chaos Strike (199547), Blade Dance (199552), Metamorphosis (200166), Blade Dance (200685), Annihilation (201428), Demon Blades (203796), Sigil of Flame (204598), Death Sweep (210153), Death Sweep (210155), Fel Devastation (212105), Felblade (213243), Chaos Strike (222031), Annihilation (227518), Essence Break (258860), Trail of Ruin (258883), Immolation Aura (258921), Immolation Aura (258922), Unbound Chaos (275148), Elysian Decree (307046), Sinful Brand (317009), Infernal Armor (320334), The Hunt (323802), Fel Devastation (333110), Throw Glaive (337819), Elysian Decree (339893), Elysian Decree (339894), Glaive Tempest (342857), Chaos Nova (344867), The Hunt (345335), Fel Devastation (346503), The Hunt (370966), The Hunt (370969), Sigil of Spite (389860), Inner Demon (390137), Burning Wound (391191), Blade Dance (391374), Blade Dance (391378), Throw Glaive (393035), Death Sweep (393054), Death Sweep (393055), Fel Devastation (393834), Metamorphosis - Alex S Copy (418583), Immolation Aura (427904), Immolation Aura (427905), Immolation Aura (427906), Immolation Aura (427907), Immolation Aura (427908), Immolation Aura (427910), Immolation Aura (427911), Immolation Aura (427916), Blazing Nova (436899), Blazing Nova (436964), Reaver's Glaive (442294), Warblade's Hunger (442507), Fury of the Aldrachi (444806), Preemptive Strike (444979), Demonsurge (451266), Demonsurge (452416), Burning Blades (453177), Sigil of Doom (462030), Void Nova (1234195), Essence Break (1245759), Catastrophe (1256667), Catastrophe (1256676), Reaver's Glaive (1283344), Eye Beam (1287949), Void Beam (1334329), Void Strike (1334336)
                    Family Flags: 16
 #6 (id=1335334)  : Apply Aura (6) | Modify Leech% (443)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
@@ -17753,7 +17753,7 @@ Labels           : 16: Class Spells
                  : 3793
 Proc Chance      : 101%
 Proc Flags       : Yellow Melee, Generic Hostile Spell, Magic Heal, Magic Hostile Spell, Periodic
-Affecting Spells : Sanctified Wrath (53376 effect#1), Retribution Paladin (137027 effects: #27, #28, #29), Righteous Protector (204074 effects: #1, #2), Light's Decree (286231 effect#2), Avenging Wrath (317872 effect#1), Divine Wrath (406872 effect#1), Retribution Paladin (412314 effect#11), Call of the Righteous (1241511 effects: #1, #2), Retribution Paladin (1258011 effect#10), Holy Paladin (1258016 effects: #8, #9, #10), Protection Paladin (1305063 effects: #1, #2, #3)
+Affecting Spells : Sanctified Wrath (53376 effect#1), Retribution Paladin (137027 effects: #27, #28, #29), Righteous Protector (204074 effects: #1, #2), Light's Decree (286231 effect#2), Avenging Wrath (317872 effect#1), Divine Wrath (406872 effect#1), Retribution Paladin (412314 effect#11), Call of the Righteous (1241511 effects: #1, #2), Retribution Paladin (1258011 effect#10), Holy Paladin (1258016 effects: #8, #9, #10), Protection Paladin (1305063 effects: #1, #2, #3), [DNT] Corrupted (Empowered) (1327275 effect#1)
 Family Flags     : 40
 Attributes       : Not Shapeshifted (16), Do Not Sheath (18), No Threat (42), Aura Points On Client (268), Reset cooldown upon ending an encounter (333), Allow Class Ability Procs (416), Nameplate Personal Buffs/Debuffs (423), Important Spell (491)
 Aura Interrupt   : Change Specialization (38), Raid Encounter End or M+ Start (41), Change Talent (46), Change Glyph (47)
@@ -19485,7 +19485,7 @@ Duration         : 10 seconds
 Labels           : 16: Class Spells
                  : 26: Paladin Spells
                  : 292
-Affecting Spells : Protection Paladin (137028 effect#7), The Magistrate's Judgment (337682 effect#1), Retribution Paladin (1258011 effect#4), Holy Paladin (1258016 effect#1)
+Affecting Spells : Protection Paladin (137028 effect#7), The Magistrate's Judgment (337682 effect#1), Retribution Paladin (1258011 effect#4), Holy Paladin (1258016 effect#1), [DNT] Corrupted (Empowered) (1327275 effect#1)
 Triggered By     : Execution Sentence (343527)
 Family Flags     : 31
 Attributes       : Not Shapeshifted (16), No Aura Icon (60), Ignore Line of Sight (66), Allow While Not Shapeshifted (caster form) (83), No Cast Log (128), Aura Points On Client (268), Allow Class Ability Procs (416), Nameplate Personal Buffs/Debuffs (423)
@@ -20618,11 +20618,11 @@ Attributes       : Is Ability (4), Passive (6), Do Not Display (Spellbook, Aura 
 Effects          :
 #1 (id=1266262)  : Apply Aura (6) | Hasted Cooldown Duration (416)
                    Base Value: 100 | Scaled Value: 100 | SP Coefficient: 0.25 | Misc Value: 11 | Target: Self (1)
-                   Affected Spells: Denounce (2812), Holy Shock (20473), Holy Shock (25912), Consecration (26573), Avenger's Shield (31935), Crusader Strike (35395), Hammer of the Righteous (53595), Shield of the Righteous (53600), Consecration (81297), Light of Dawn (85222), Crusader Strike (132331), Blade of Justice (184575), Divine Hammer (198034), Consecration (243597), Execution Sentence (343527), Final Reckoning (343721), Focused Enmity (378845), Expurgation (383344), Execution Sentence (387113), Execution Sentence (387200), Consecration (387881), Blade of Justice (404358), Shield of the Righteous (415091), Consecration (419810), Execution Sentence (1234189), Execution Sentence (1260251), Crusader Strike (1279187)
+                   Affected Spells: Denounce (2812), Holy Shock (20473), Holy Shock (25912), Consecration (26573), Avenger's Shield (31935), Crusader Strike (35395), Hammer of the Righteous (53595), Shield of the Righteous (53600), Consecration (81297), Light of Dawn (85222), Crusader Strike (132331), Blade of Justice (184575), Divine Hammer (198034), Consecration (243597), Execution Sentence (343527), Final Reckoning (343721), Focused Enmity (378845), Expurgation (383344), Execution Sentence (387113), Execution Sentence (387200), Consecration (387881), Blade of Justice (404358), Shield of the Righteous (415091), Consecration (419810), Execution Sentence (1234189), Execution Sentence (1260251), Crusader Strike (1279187), Void Orb (1325727)
                    Family Flags: 5, 14, 21, 31, 47, 50, 52, 57, 61, 82, 108, 125, 126
 #2 (id=1266273)  : Apply Aura (6) | Hasted Global Cooldown (417)
                    Base Value: 100 | Scaled Value: 100 | SP Coefficient: 0.25 | Misc Value: 11 | Target: Self (1)
-                   Affected Spells: Denounce (2812), Judgment (20271), Hammer of Wrath (24275), Crusader Strike (35395), Divine Storm (53385), Hammer of the Righteous (53595), Shield of the Righteous (53600), Templar's Verdict (85256), Rebuke (96231), Crusader Strike (132331), Blade of Justice (184575), Judgment (197277), Divine Hammer (198034), Judgment (214222), Templar's Verdict (224266), Judgment (275773), Judgment (275779), Final Verdict (336872), Final Verdict (383328), Expurgation (383344), Highlord's Judgment (383921), Boundless Judgment (383970), Judgment (383991), Blade of Justice (404358), Judgment (406957), Crusading Strikes (408385), Shield of the Righteous (415091), Hammer of Wrath (1241413), Crusader Strike (1279187), Hammer of Wrath (1279408), Divine Arbiter (1306923), Corrupted Judgment (1326253), Empyrean Judgment (1327278)
+                   Affected Spells: Denounce (2812), Judgment (20271), Hammer of Wrath (24275), Crusader Strike (35395), Divine Storm (53385), Hammer of the Righteous (53595), Shield of the Righteous (53600), Templar's Verdict (85256), Rebuke (96231), Crusader Strike (132331), Blade of Justice (184575), Judgment (197277), Divine Hammer (198034), Judgment (214222), Templar's Verdict (224266), Judgment (275773), Judgment (275779), Final Verdict (336872), Final Verdict (383328), Expurgation (383344), Highlord's Judgment (383921), Boundless Judgment (383970), Judgment (383991), Blade of Justice (404358), Judgment (406957), Crusading Strikes (408385), Shield of the Righteous (415091), Hammer of Wrath (1241413), Crusader Strike (1279187), Hammer of Wrath (1279408), Divine Arbiter (1306923), Void Orb (1325727), Corrupted Judgment (1326253), Empyrean Judgment (1327278)
                    Family Flags: 23, 39, 47, 49, 50, 52, 54, 57, 61, 63, 77, 80, 84, 88, 108, 125, 126
 #3 (id=1266274)  : Apply Aura (6) | Hasted Cooldown Duration (Category) (457)
                    Base Value: 100 | Scaled Value: 100 | Misc Value: 1663 (Category) | Target: Self (1)
@@ -20723,7 +20723,7 @@ Labels           : 16: Class Spells
                  : 292
 Proc Chance      : 101%
 Proc Flags       : Yellow Melee Taken, White Ranged Taken, Yellow Ranged Taken, Generic Hostile Spell Taken, Magic Hostile Spell Taken, Periodic Taken
-Affecting Spells : Avenging Wrath (31884 effects: #1, #2), Retribution Paladin (137027 effects: #1, #2, #11, #12), Protection Paladin (137028 effects: #1, #2, #7), Holy Paladin (137029 effects: #4, #5), Consecration (204242 effect#3), Avenging Wrath (231895 effects: #1, #2), Mastery: Highlord's Judgment (267316 effects: #1, #2), The Magistrate's Judgment (337682 effect#1), Blessing of Dawn (337747 effects: #1, #2), Radiant Decree (383469 effect#3), Sentinel (389539 effects: #1, #2), Luminous Force (394550 effect#1), Retribution Paladin (412314 effects: #1, #2), Initial Paladin (417383 effects: #1, #2), Holy Paladin (428076 effects: #4, #5), Avenging Wrath (454351 effects: #1, #2), Avenging Wrath (454373 effects: #1, #2), Rise From Ash (454693 effects: #1, #2), Heightened Wrath (456759 effects: #1, #2), Luck of the Draw! (1218114 effects: #1, #2), Protection Paladin (1256936 effects: #1, #2), Retribution Paladin (1258011 effect#4), Holy Paladin (1258016 effect#1), Paladin - Midnight PrePatch - 11.2 Class Set 2pc (1283659 effects: #1, #2), Paladin - Midnight PrePatch - 11.2 Class Set 4pc (1283660 effects: #1, #2)
+Affecting Spells : Avenging Wrath (31884 effects: #1, #2), Retribution Paladin (137027 effects: #1, #2, #11, #12), Protection Paladin (137028 effects: #1, #2, #7), Holy Paladin (137029 effects: #4, #5), Consecration (204242 effect#3), Avenging Wrath (231895 effects: #1, #2), Mastery: Highlord's Judgment (267316 effects: #1, #2), The Magistrate's Judgment (337682 effect#1), Blessing of Dawn (337747 effects: #1, #2), Radiant Decree (383469 effect#3), Sentinel (389539 effects: #1, #2), Luminous Force (394550 effect#1), Retribution Paladin (412314 effects: #1, #2), Initial Paladin (417383 effects: #1, #2), Holy Paladin (428076 effects: #4, #5), Avenging Wrath (454351 effects: #1, #2), Avenging Wrath (454373 effects: #1, #2), Rise From Ash (454693 effects: #1, #2), Heightened Wrath (456759 effects: #1, #2), Luck of the Draw! (1218114 effects: #1, #2), Protection Paladin (1256936 effects: #1, #2), Retribution Paladin (1258011 effect#4), Holy Paladin (1258016 effect#1), Paladin - Midnight PrePatch - 11.2 Class Set 2pc (1283659 effects: #1, #2), Paladin - Midnight PrePatch - 11.2 Class Set 4pc (1283660 effects: #1, #2), [DNT] Corrupted (Empowered) (1327275 effect#1)
 Triggered By     : Execution Sentence (343527)
 Family Flags     : 27, 31, 65
 Attributes       : Not Shapeshifted (16), Can Proc From Procs (122), Always AOE Line of Sight (186), Aura Points On Client (268), Allow Class Ability Procs (416), Nameplate Personal Buffs/Debuffs (423)
@@ -21256,7 +21256,7 @@ Duration         : 20 seconds
 Labels           : 16: Class Spells
                  : 26: Paladin Spells
                  : 292
-                 : 7356
+                 : 7356: Paladin Protection 12.2 Class Set 4pc (1322246 effect#1)
 Stacks           : 5 maximum
 Proc Chance      : 101%
 Attributes       : Allow Class Ability Procs (416)
@@ -21265,6 +21265,8 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 #2 (id=1362526)  : Apply Aura (6) | Apply Percent Modifier w/ Label (218): Spell Direct Amount (0) | Attributes: Suppress Points Stacking (6)
                    Base Value: 0 | Scaled Value: 0 | Misc Value 2: 7355 (Label) | Target: Self (1)
+                   Affected Spells (Label): Void-Infused Echo (1325325), Void-Infused Echo (1325529)
+                   Modified By: Paladin Protection 12.2 Class Set 4pc (1322246 effect#1)
 Description      : Your next Avenger's Shield will leave an echoing bolt of light.
 Tooltip          : Your next Avenger's Shield will leave an echoing bolt of light.
 
@@ -22719,6 +22721,175 @@ Description      : Calls down the Light to heal a friendly target for $s2% of yo
 When cast on yourself, healing is increased by up to $s3% based on your missing health and $s4% of the mana cost is refunded.
 Variables        : $heal=${$378412o1*(1+($378405s1/100))}
 
+Name             : Paladin Holy 12.2 Class Set 2pc (id=1322243) [Spell Family (10), Passive, Hidden] 
+Class            : Paladin
+School           : Physical
+Spell Type       : None
+Labels           : 16: Class Spells
+                 : 26: Paladin Spells
+                 : 292
+                 : 7284
+Proc Chance      : 101%
+Proc Flags       : Magic Heal, Magic Hostile Spell
+Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Can Proc From Procs (122), Allow Entering Arena (149), Disable Aura While Dead (226)
+Effects          :
+#1 (id=1357936)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 25 | Scaled Value: 25 | Target: Self (1)
+Description      : A Void Orb coalesces around you and stores $s1% of your effective Holy Shock damage and healing, releasing its healing at your target when you cast Word of Glory. Overhealing from the Void Orb remains stored.
+
+Name             : Paladin Holy 12.2 Class Set 4pc (id=1322244) [Spell Family (10), Passive, Hidden] 
+Class            : Paladin
+School           : Physical
+Spell Type       : None
+Labels           : 16: Class Spells
+                 : 26: Paladin Spells
+                 : 292
+                 : 7284
+Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
+Effects          :
+#1 (id=1357937)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 2 | Scaled Value: 2 | Target: Self (1)
+#2 (id=1363961)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 100 | Scaled Value: 100 | PvP Coefficient: 0.5 | Target: Self (1)
+Description      : Beacon of Virtue casts $s1 Holy Shocks at $s2% effectiveness onto its primary target.
+
+Name             : Paladin Protection 12.2 Class Set 2pc (id=1322245) [Spell Family (10), Passive, Hidden] 
+Class            : Paladin
+School           : Physical
+Spell Type       : None
+Labels           : 16: Class Spells
+                 : 26: Paladin Spells
+                 : 292
+                 : 7284
+Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
+Effects          :
+#1 (id=1357938)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
+                   Base Value: 10 | Scaled Value: 10 | PvP Coefficient: 0.5 | Target: Self (1)
+                   Affected Spells: Avenger's Shield (31935), Focused Enmity (378845)
+                   Family Flags: 14
+Description      : Avenger's Shield deals $s1% increased damage, and its path is retraced by a missile of pure Void, dealing $1325325s1 Shadow damage to each target struck.
+
+Name             : Paladin Protection 12.2 Class Set 4pc (id=1322246) [Spell Family (10), Passive, Hidden] 
+Class            : Paladin
+School           : Physical
+Spell Type       : None
+Labels           : 16: Class Spells
+                 : 26: Paladin Spells
+                 : 292
+                 : 7284
+Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
+Effects          :
+#1 (id=1357939)  : Apply Aura (6) | Apply Flat Modifier w/ Label (219): Spell Effect 2 (12)
+                   Base Value: 50 | Scaled Value: 50 | Misc Value: 12 | Misc Value 2: 7356 (Label) | Target: Self (1)
+                   Affected Spells (Label): Vanguard (1268810)
+Description      : When you gain Vanguard, the remaining cooldown of Avenger's Shield is reset and your next Void missile deals $s1% increased damage.
+
+Name             : Paladin Retribution 12.2 Class Set 2pc (id=1322247) [Spell Family (10), Passive, Hidden] 
+Class            : Paladin
+School           : Physical
+Spell Type       : None
+Labels           : 16: Class Spells
+                 : 26: Paladin Spells
+                 : 292
+                 : 7284
+Proc Chance      : 101%
+Real PPM         : 4.5 (Haste multiplier)
+Proc Flags       : Yellow Melee, Generic Hostile Spell, Magic Hostile Spell
+Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
+Effects          :
+#1 (id=1357940)  : Apply Aura (6) | Override Action Spell (Misc w/ Base) (332): Corrupted Judgment overrides Judgment
+                   Base Value: 1326253 | Scaled Value: 1326253 | Misc Value: 197277 | Target: Self (1)
+#2 (id=1364076)  : Apply Aura (6) | Apply Percent Modifier w/ Label (218): Spell Effect 1 (3)
+                   Base Value: 10 | Scaled Value: 10 | PvP Coefficient: 0.5 | Misc Value: 3 | Misc Value 2: 2547 (Label) | Target: Self (1)
+                   Affected Spells (Label): Judgment (197277), Corrupted Judgment (1326253), Empyrean Judgment (1327278)
+#3 (id=1365340)  : Apply Aura (6) | Proc Trigger Spell (42): Corrupted
+                   Base Value: 0 | Scaled Value: 0 | Trigger Spell: 1326256 | Target: Self (1)
+Description      : Greater Judgment is $s2% more effective and becomes Corrupted Judgment. Consuming it has a chance to corrupt your soul, granting you $1326256s1% Haste for $1326256d.
+
+Name             : Paladin Retribution 12.2 Class Set 4pc (id=1322248) [Spell Family (10), Passive, Hidden] 
+Class            : Paladin
+School           : Physical
+Spell Type       : None
+Labels           : 16: Class Spells
+                 : 26: Paladin Spells
+                 : 292
+                 : 7284
+Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
+Effects          :
+#1 (id=1357941)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 30000 | Scaled Value: 30000 | Target: Self (1)
+#2 (id=1365626)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 5000 | Scaled Value: 5000 | Target: Self (1)
+Description      : Void corruption grows stronger in the last ${$s2/1000}.1 sec, causing offensive abilities with cooldowns of ${$s1/1000} sec or longer to recharge $1327275s2% faster.
+
+Name             : Void-Infused Echo (id=1325325) [Spell Family (10)] 
+Class            : Paladin
+School           : Shadow
+Spell Type       : Magic
+Range            : 100 yards
+Labels           : 16: Class Spells
+                 : 26: Paladin Spells
+                 : 292
+                 : 7284
+                 : 7355: Vanguard (1268810 effect#2)
+Effects          :
+#1 (id=1362586)  : School Damage (2): shadow
+                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 3 | PvP Coefficient: 0.5 | Target: Targeted Enemy (6)
+Description      : $@spelldesc1322245
+
+Name             : Void-Infused Echo (id=1325529) [Spell Family (10)] 
+Class            : Paladin
+School           : Physical
+Spell Type       : Magic
+Range            : 100 yards
+Duration         : 15 seconds
+Labels           : 16: Class Spells
+                 : 26: Paladin Spells
+                 : 292
+                 : 7284
+                 : 7355: Vanguard (1268810 effect#2)
+Effects          :
+#1 (id=1362910)  : Create Area Trigger (179)
+                   Base Value: 0 | Scaled Value: 0 | PvP Coefficient: 0.5 | Misc Value: 45780 | Target: at Self (18)
+Description      : $@spelldesc1322245
+
+Name             : Void Orb (id=1325582) [Spell Family (10)] 
+Class            : Paladin
+School           : Physical
+Spell Type       : None
+Duration         : 30 seconds
+Labels           : 16: Class Spells
+                 : 26: Paladin Spells
+                 : 292
+                 : 7284
+Proc Chance      : 101%
+Proc Flags       : Magic Heal
+Attributes       : Aura Points On Client (268)
+Effects          :
+#1 (id=1362986)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 0 | Scaled Value: 0 | Target: Self (1)
+#2 (id=1363173)  : Apply Aura (6) | Area Trigger (395)
+                   Base Value: 0 | Scaled Value: 0 | Misc Value: 45797 | Target: Self (1)
+Description      : $@spelldesc1322243
+Tooltip          : $w1 healing stored. Released when Word of Glory is cast.
+
+Name             : Void Orb (id=1325727) [Spell Family (10)] 
+Class            : Paladin
+School           : Shadow
+Spell Type       : None
+Range            : 100 yards
+Labels           : 16: Class Spells
+                 : 26: Paladin Spells
+                 : 292
+                 : 7284
+Affecting Spells : Protection Paladin (137028 effects: #7, #8), Holy Paladin (1258016 effects: #1, #2)
+Family Flags     : 57
+Attributes       : Can't Crit (93), Aura Points On Client (268), Ignore Caster Healing Modifiers (312)
+Effects          :
+#1 (id=1363241)  : Direct Heal (10)
+                   Base Value: 0 | Scaled Value: 0 | Target: Targeted Ally (21)
+Description      : $@spelldesc1322243
+
 Name             : Corrupted Judgment (id=1326253) [Spell Family (10)] 
 Class            : Paladin
 School           : Shadowlight
@@ -22729,7 +22900,7 @@ Labels           : 16: Class Spells
                  : 26: Paladin Spells
                  : 292
                  : 881
-                 : 2547: Highlord's Wrath (404512 effect#1), Paladin Retribution 10.1 Class Set 4pc (405550 effect#1)
+                 : 2547: Highlord's Wrath (404512 effect#1), Paladin Retribution 10.1 Class Set 4pc (405550 effect#1), Paladin Retribution 12.2 Class Set 2pc (1322247 effect#2)
                  : 2589: Protection Paladin (137028 effect#16)
 Stacks           : 1 initial, 20 maximum
 Proc Chance      : 100%
@@ -22743,11 +22914,63 @@ Effects          :
                    Base Value: 30 | Scaled Value: 30 | Target: Targeted Enemy (6)
                    Affected Spells: Denounce (2812), Divine Storm (53385), Shield of the Righteous (53600), Ancient Fury (86704), Templar's Verdict (224266), Final Verdict (336872), Final Verdict (383328), Radiant Decree (383469), Shield of the Righteous (415091), Hammer of Light (427453), Hammer of Light (429826), Hammer of Light (1235934), Divine Arbiter (1306923)
                    Family Flags: 29, 44, 49, 52, 88, 112
-                   Modified By: Paladin Retribution 10.1 Class Set 4pc (405550 effect#1), Protection Paladin (137028 effect#16)
+                   Modified By: Paladin Retribution 10.1 Class Set 4pc (405550 effect#1), Paladin Retribution 12.2 Class Set 2pc (1322247 effect#2), Protection Paladin (137028 effect#16)
 #2 (id=1364058)  : Dummy (3)
                    Base Value: 0 | Scaled Value: 0
 Description      : $@spelldesc20271
 Tooltip          : Taking $w1% increased damage from $@auracaster's next Holy Power ability.
+
+Name             : Corrupted (id=1326256) [Spell Family (10)] 
+Class            : Paladin
+School           : Shadow
+Spell Type       : None
+Duration         : 12 seconds
+Labels           : 16: Class Spells
+                 : 26: Paladin Spells
+                 : 292
+                 : 7284
+Stacks           : 1 maximum
+Proc Chance      : 101%
+Triggered By     : Paladin Retribution 12.2 Class Set 2pc (1322247)
+Attributes       : Aura Points On Client (268), Spellcast Override In Spellbook (310)
+Effects          :
+#1 (id=1364063)  : Apply Aura (6) | Modify All Haste% (193)
+                   Base Value: 10 | Scaled Value: 10 | Target: Self (1)
+#2 (id=1364064)  : Apply Aura (6) | Periodic Dummy (226): every 1 seconds
+                   Base Value: 10000 | Scaled Value: 10000 | Target: Self (1)
+Description      : $@spelldesc1322247
+Tooltip          : Haste increased by $w1%.$?s1322248&$w2>0[
+
+Offensive abilities with cooldowns of ${$1322248s1/1000} sec or longer will recharge $1327275s2% faster in ${$w2/1000} sec.]?s1322248&$w2==0[
+
+Offensive abilities with cooldowns of ${$1322248s1/1000} sec or longer are recharging $1327275s2% faster.][]
+
+Name             : [DNT] Corrupted (Empowered) (id=1327275) [Spell Family (10), Hidden] 
+Class            : Paladin
+School           : Shadow
+Spell Type       : None
+Duration         : 5 seconds
+Labels           : 16: Class Spells
+                 : 26: Paladin Spells
+                 : 292
+                 : 7284
+Stacks           : 1 maximum
+Proc Chance      : 101%
+Attributes       : Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Aura Points On Client (268)
+Effects          :
+#1 (id=1365635)  : Apply Aura (6) | Modify Cooldown Recharge Rate% (286)
+                   Base Value: 200 | Scaled Value: 200 | Target: Self (1)
+                   Affected Spells: Avenging Wrath (31884), Divine Toll (304971), Execution Sentence (343527), Final Reckoning (343721), Divine Toll (375576), Divine Resonance (386731), Execution Sentence (387113), Execution Sentence (387200), Divine Resonance (387896), Avenging Wrath (454351), Execution Sentence (1234189), Execution Sentence (1260251)
+                   Family Flags: 31, 40, 92
+#2 (id=1365636)  : Apply Aura (6) | Modify Charge Cooldown Recharge Rate% (Category) (148)
+                   Base Value: 200 | Scaled Value: 200 | Misc Value: 2285 (Category) | Target: Self (1)
+                   Affected Spells (Category): Wake of Ashes (255937)
+Description      : $@spelldesc1322247
+Tooltip          : Haste increased by $w1%.$?s1322248&$w4>0[
+
+Offensive abilities with cooldowns of ${$1322248s1/1000} sec or longer will recharge $s2% faster in ${$w4/1000} sec.]?s1322248&$w4==0[
+
+Offensive abilities with cooldowns of ${$1322248s1/1000} sec or longer are recharging $s2% faster.][]
 
 Name             : Empyrean Judgment (id=1327278) [Spell Family (10)] 
 Class            : Paladin
@@ -22759,7 +22982,7 @@ Labels           : 16: Class Spells
                  : 26: Paladin Spells
                  : 292
                  : 881
-                 : 2547: Highlord's Wrath (404512 effect#1), Paladin Retribution 10.1 Class Set 4pc (405550 effect#1)
+                 : 2547: Highlord's Wrath (404512 effect#1), Paladin Retribution 10.1 Class Set 4pc (405550 effect#1), Paladin Retribution 12.2 Class Set 2pc (1322247 effect#2)
                  : 2589: Protection Paladin (137028 effect#16)
 Stacks           : 1 initial, 20 maximum
 Proc Chance      : 100%
@@ -22771,4 +22994,11 @@ Aura Interrupt   : Leave World (19), Enter World (22)
 Effects          :
 #1 (id=1365642)  : Apply Aura (6) | Modify Damage Taken% from Caster's Spells (271) | Attributes: Suppress Points Stacking (6)
                    Base Value: 30 | Scaled Value: 30 | Target: Targeted Enemy (6)
-                   Affected Spells: Denounce (2812), Divine Storm (53385), Shield of the Righteous (5360
+                   Affected Spells: Denounce (2812), Divine Storm (53385), Shield of the Righteous (53600), Ancient Fury (86704), Templar's Verdict (224266), Final Verdict (336872), Final Verdict (383328), Radiant Decree (383469), Shield of the Righteous (415091), Hammer of Light (427453), Hammer of Light (429826), Hammer of Light (1235934), Divine Arbiter (1306923)
+                   Family Flags: 29, 44, 49, 52, 88, 112
+                   Modified By: Paladin Retribution 10.1 Class Set 4pc (405550 effect#1), Paladin Retribution 12.2 Class Set 2pc (1322247 effect#2), Protection Paladin (137028 effect#16)
+#2 (id=1365643)  : Dummy (3)
+                   Base Value: 0 | Scaled Value: 0
+Description      : $@spelldesc20271
+Tooltip          : Taking $w1% increased damage from $@auracaster's next Holy Power ability.
+

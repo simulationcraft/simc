@@ -548,7 +548,7 @@ Cooldown         : 6 seconds
 Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
-Affecting Spells : Recklessness (1719 effect#7), Sudden Death (52437 effects: #1, #2, #3, #6), Warrior (137047 effects: #1, #2), Protection Warrior (137048 effect#11), Arms Warrior (137049 effect#13), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Improved Execute (316402 effects: #1, #2, #3), Improved Execute (316405 effect#1), Sharpened Blades (383341 effects: #1, #2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Improved Execute (397708 effect#1), Practiced Strikes (429647 effect#7), Slayer's Malice (444779 effects: #1, #2), Arms Warrior (1256919 effect#4), Fury Warrior (1257520 effect#5), Executioner's Wrath (1265570 effect#1), Devastating Focus (1277983 effect#1)
+Affecting Spells : Recklessness (1719 effect#7), Sudden Death (52437 effects: #1, #2, #3, #6), Warrior (137047 effects: #1, #2), Protection Warrior (137048 effect#11), Arms Warrior (137049 effect#13), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Improved Execute (316402 effects: #1, #2, #3), Improved Execute (316405 effect#1), Sharpened Blades (383341 effects: #1, #2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Improved Execute (397708 effect#1), Practiced Strikes (429647 effect#7), Slayer's Malice (444779 effects: #1, #2), Arms Warrior (1256919 effect#4), Fury Warrior (1257520 effect#5), Executioner's Wrath (1265570 effect#1), Devastating Focus (1277983 effect#1), Warrior Protection 12.2 Class Set 2pc (1322280 effect#1)
 Triggered By     : Sudden Death (280776)
 Family Flags     : 8, 18, 29, 59, 78
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Discount Power On Miss (59), Chain From Caster (76), Requires Main-Hand Weapon (106), Combat Feedback When Usable (137), Spellcast Override In Spellbook (310), Enforce Facing on Primary Target Only (351), Allow Class Ability Procs (416), Prevent Jumping During Precast (448)
@@ -1093,7 +1093,7 @@ Labels           : 16: Class Spells
                  : 292
 Internal Cooldown: 3 seconds
 Proc Chance      : 100%
-Real PPM         : 1.7 (Haste multiplier, /w Warrior Fury Set 4pc (id=393709): 4.25, /w  (id=1322281): 3.4, /w  (id=1325957): 3.57)
+Real PPM         : 1.7 (Haste multiplier, /w Warrior Fury Set 4pc (id=393709): 4.25, /w Warrior Protection 12.2 Class Set 4pc (id=1322281): 3.4, /w  (id=1325957): 3.57)
 Proc Flags       : Yellow Melee
 Attributes       : Is Ability (4), Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Can Proc From Procs (122), Not In Spellbook (143), Do Not Log on Learn (355), Allow Class Ability Procs (416), Nameplate Personal Buffs/Debuffs (423)
 Effects          :
@@ -2651,7 +2651,7 @@ Cooldown         : 6 seconds
 Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
-Affecting Spells : Recklessness (1719 effect#7), Sudden Death (52437 effects: #1, #2, #3, #6), Warrior (137047 effects: #1, #2), Protection Warrior (137048 effect#11), Arms Warrior (137049 effect#13), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Improved Execute (316402 effects: #1, #2, #3), Improved Execute (316405 effect#1), Sharpened Blades (383341 effects: #1, #2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Improved Execute (397708 effect#1), Practiced Strikes (429647 effect#7), Slayer's Malice (444779 effects: #1, #2), Arms Warrior (1256919 effect#4), Fury Warrior (1257520 effect#5), Executioner's Wrath (1265570 effect#1), Devastating Focus (1277983 effect#1)
+Affecting Spells : Recklessness (1719 effect#7), Sudden Death (52437 effects: #1, #2, #3, #6), Warrior (137047 effects: #1, #2), Protection Warrior (137048 effect#11), Arms Warrior (137049 effect#13), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Improved Execute (316402 effects: #1, #2, #3), Improved Execute (316405 effect#1), Sharpened Blades (383341 effects: #1, #2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Improved Execute (397708 effect#1), Practiced Strikes (429647 effect#7), Slayer's Malice (444779 effects: #1, #2), Arms Warrior (1256919 effect#4), Fury Warrior (1257520 effect#5), Executioner's Wrath (1265570 effect#1), Devastating Focus (1277983 effect#1), Warrior Protection 12.2 Class Set 2pc (1322280 effect#1)
 Triggered By     : Sudden Death (52437)
 Family Flags     : 8, 18, 29, 59, 78
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Discount Power On Miss (59), Requires Main-Hand Weapon (106), Combat Feedback When Usable (137), Allow Class Ability Procs (416), Prevent Jumping During Precast (448)
@@ -2676,7 +2676,7 @@ Requires weapon  : One-handed Axe, Two-handed Axe, One-handed Mace, Two-handed M
 Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
-Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effect#4), Sudden Death (52437 effects: #1, #2, #3, #6), Mastery: Unshackled Fury (76856 effects: #1, #2), Whirlwind (85739 effect#1), Avatar (107574 effects: #1, #4), Protection Warrior (137048 effects: #1, #2, #11), Arms Warrior (137049 effects: #1, #2, #13), Fury Warrior (137050 effects: #1, #2), Colossus Smash (208086 effect#1), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Sharpened Blades (383341 effects: #1, #2), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Warrior Fury Set 2pc (393708 effect#1), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Thorim's Might (436152 effect#2), Slayer's Malice (444779 effects: #1, #2), Executioner (445584 effects: #1, #2, #3), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Luck of the Draw! (1218163 effects: #1, #4), Arms Warrior (1256919 effects: #1, #2, #4), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2, #5), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Devastating Focus (1277983 effect#1), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2)
+Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effect#4), Sudden Death (52437 effects: #1, #2, #3, #6), Mastery: Unshackled Fury (76856 effects: #1, #2), Whirlwind (85739 effect#1), Avatar (107574 effects: #1, #4), Protection Warrior (137048 effects: #1, #2, #11), Arms Warrior (137049 effects: #1, #2, #13), Fury Warrior (137050 effects: #1, #2), Colossus Smash (208086 effect#1), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Sharpened Blades (383341 effects: #1, #2), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Warrior Fury Set 2pc (393708 effect#1), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Thorim's Might (436152 effect#2), Slayer's Malice (444779 effects: #1, #2), Executioner (445584 effects: #1, #2, #3), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Luck of the Draw! (1218163 effects: #1, #4), Arms Warrior (1256919 effects: #1, #2, #4), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2, #5), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Devastating Focus (1277983 effect#1), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2), Warrior Protection 12.2 Class Set 2pc (1322280 effect#1)
 Triggered By     : Execute (5308), Execute (280735)
 Family Flags     : 9, 29, 115
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Discount Power On Miss (59), Chain From Caster (76), Always Hit (114), Requires Off-Hand Weapon (120), Combat Feedback When Usable (137), Enforce Facing on Primary Target Only (351), Allow Class Ability Procs (416)
@@ -5124,7 +5124,7 @@ Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
                  : 5818: Protection Warrior (137048 effect#8), Protection Warrior (137048 effect#9)
-Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effect#4), Sudden Death (52437 effects: #1, #2, #3, #6), Mastery: Unshackled Fury (76856 effects: #1, #2), Whirlwind (85739 effect#1), Avatar (107574 effects: #1, #4), Protection Warrior (137048 effects: #1, #2, #11), Arms Warrior (137049 effects: #1, #2, #13), Fury Warrior (137050 effects: #1, #2), Colossus Smash (208086 effect#1), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sweeping Strikes (260708 effect#1), Sudden Death (280776 effect#1), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Sharpened Blades (383341 effects: #1, #2), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Warrior Fury Set 2pc (393708 effect#1), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Thorim's Might (436152 effect#2), Colossal Might (440989 effects: #3, #4), Slayer's Malice (444779 effects: #1, #2), Executioner (445584 effects: #1, #2, #3), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Luck of the Draw! (1218163 effects: #1, #4), Heavy Handed (1235088 effect#1), Arms Warrior (1256919 effects: #1, #2, #4), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2, #5), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Devastating Focus (1277983 effect#1), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2), Warrior Arms 12.1 Class Set 2pc (1296643 effect#1)
+Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effect#4), Sudden Death (52437 effects: #1, #2, #3, #6), Mastery: Unshackled Fury (76856 effects: #1, #2), Whirlwind (85739 effect#1), Avatar (107574 effects: #1, #4), Protection Warrior (137048 effects: #1, #2, #11), Arms Warrior (137049 effects: #1, #2, #13), Fury Warrior (137050 effects: #1, #2), Colossus Smash (208086 effect#1), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sweeping Strikes (260708 effect#1), Sudden Death (280776 effect#1), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Sharpened Blades (383341 effects: #1, #2), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Warrior Fury Set 2pc (393708 effect#1), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Thorim's Might (436152 effect#2), Colossal Might (440989 effects: #3, #4), Slayer's Malice (444779 effects: #1, #2), Executioner (445584 effects: #1, #2, #3), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Luck of the Draw! (1218163 effects: #1, #4), Heavy Handed (1235088 effect#1), Arms Warrior (1256919 effects: #1, #2, #4), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2, #5), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Devastating Focus (1277983 effect#1), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2), Warrior Arms 12.1 Class Set 2pc (1296643 effect#1), Warrior Protection 12.2 Class Set 2pc (1322280 effect#1)
 Triggered By     : Execute (163201), Execute (281000)
 Family Flags     : 9, 29, 52, 116
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Chain From Caster (76), Active Threat (94), Not a Proc (105), Requires Main-Hand Weapon (106), No Cast Log (128), No Attack Miss (249), Enforce Facing on Primary Target Only (351), Allow Class Ability Procs (416)
@@ -5947,7 +5947,7 @@ Labels           : 16: Class Spells
                  : 292
 Internal Cooldown: 3 seconds
 Proc Chance      : 100%
-Real PPM         : 1.7 (Haste multiplier, /w Warrior Fury Set 4pc (id=393709): 4.25, /w  (id=1322281): 3.4, /w  (id=1325957): 3.57)
+Real PPM         : 1.7 (Haste multiplier, /w Warrior Fury Set 4pc (id=393709): 4.25, /w Warrior Protection 12.2 Class Set 4pc (id=1322281): 3.4, /w  (id=1325957): 3.57)
 Proc Flags       : Yellow Melee
 Attributes       : Is Ability (4), Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Can Proc From Procs (122), Not In Spellbook (143), Do Not Log on Learn (355), Allow Class Ability Procs (416), Nameplate Personal Buffs/Debuffs (423)
 Effects          :
@@ -5968,7 +5968,7 @@ Cooldown         : 4.5 seconds
 Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
-Affecting Spells : Recklessness (1719 effect#7), Sudden Death (52437 effects: #1, #2, #3, #6), Warrior (137047 effects: #1, #2), Protection Warrior (137048 effect#11), Arms Warrior (137049 effect#13), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Improved Execute (316402 effects: #1, #2, #3), Improved Execute (316405 effect#1), Sharpened Blades (383341 effects: #1, #2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Improved Execute (397708 effect#1), Practiced Strikes (429647 effect#7), Slayer's Malice (444779 effects: #1, #2), Arms Warrior (1256919 effect#4), Fury Warrior (1257520 effect#5), Executioner's Wrath (1265570 effect#1), Devastating Focus (1277983 effect#1)
+Affecting Spells : Recklessness (1719 effect#7), Sudden Death (52437 effects: #1, #2, #3, #6), Warrior (137047 effects: #1, #2), Protection Warrior (137048 effect#11), Arms Warrior (137049 effect#13), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Improved Execute (316402 effects: #1, #2, #3), Improved Execute (316405 effect#1), Sharpened Blades (383341 effects: #1, #2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Improved Execute (397708 effect#1), Practiced Strikes (429647 effect#7), Slayer's Malice (444779 effects: #1, #2), Arms Warrior (1256919 effect#4), Fury Warrior (1257520 effect#5), Executioner's Wrath (1265570 effect#1), Devastating Focus (1277983 effect#1), Warrior Protection 12.2 Class Set 2pc (1322280 effect#1)
 Triggered By     : Sudden Death (280776)
 Family Flags     : 8, 18, 29, 59, 82
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Discount Power On Miss (59), Chain From Caster (76), Requires Main-Hand Weapon (106), Combat Feedback When Usable (137), Spellcast Override In Spellbook (310), Enforce Facing on Primary Target Only (351), Allow Class Ability Procs (416), Prevent Jumping During Precast (448)
@@ -6049,7 +6049,7 @@ Requires weapon  : One-handed Axe, Two-handed Axe, One-handed Mace, Two-handed M
 Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
-Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effect#4), Sudden Death (52437 effects: #1, #2, #3, #6), Mastery: Unshackled Fury (76856 effects: #1, #2), Whirlwind (85739 effect#1), Avatar (107574 effects: #1, #4), Warrior (137047 effect#2), Protection Warrior (137048 effects: #1, #2, #11), Arms Warrior (137049 effects: #1, #2, #13), Fury Warrior (137050 effects: #1, #2), Colossus Smash (208086 effect#1), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Sharpened Blades (383341 effects: #1, #2), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Warrior Fury Set 2pc (393708 effect#1), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Thorim's Might (436152 effect#2), Colossal Might (440989 effects: #3, #4), Slayer's Malice (444779 effects: #1, #2), Executioner (445584 effects: #1, #2, #3), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Luck of the Draw! (1218163 effects: #1, #4), Heavy Handed (1235088 effect#1), Arms Warrior (1256919 effects: #1, #2, #4), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2, #5), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Devastating Focus (1277983 effect#1), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2), Warrior Arms 12.1 Class Set 2pc (1296643 effect#1)
+Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effect#4), Sudden Death (52437 effects: #1, #2, #3, #6), Mastery: Unshackled Fury (76856 effects: #1, #2), Whirlwind (85739 effect#1), Avatar (107574 effects: #1, #4), Warrior (137047 effect#2), Protection Warrior (137048 effects: #1, #2, #11), Arms Warrior (137049 effects: #1, #2, #13), Fury Warrior (137050 effects: #1, #2), Colossus Smash (208086 effect#1), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Sharpened Blades (383341 effects: #1, #2), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Warrior Fury Set 2pc (393708 effect#1), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Thorim's Might (436152 effect#2), Colossal Might (440989 effects: #3, #4), Slayer's Malice (444779 effects: #1, #2), Executioner (445584 effects: #1, #2, #3), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Luck of the Draw! (1218163 effects: #1, #4), Heavy Handed (1235088 effect#1), Arms Warrior (1256919 effects: #1, #2, #4), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2, #5), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Devastating Focus (1277983 effect#1), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2), Warrior Arms 12.1 Class Set 2pc (1296643 effect#1), Warrior Protection 12.2 Class Set 2pc (1322280 effect#1)
 Triggered By     : Execute (5308), Execute (280735)
 Family Flags     : 8, 9, 29, 116
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Chain From Caster (76), Active Threat (94), Not a Proc (105), Requires Main-Hand Weapon (106), No Cast Log (128), No Attack Miss (249), Enforce Facing on Primary Target Only (351), Allow Class Ability Procs (416)
@@ -6072,7 +6072,7 @@ Cooldown         : 6 seconds
 Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
-Affecting Spells : Recklessness (1719 effect#7), Sudden Death (52437 effects: #1, #2, #3, #6), Warrior (137047 effects: #1, #2), Protection Warrior (137048 effect#11), Arms Warrior (137049 effect#13), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Improved Execute (316402 effects: #1, #2, #3), Improved Execute (316405 effect#1), Sharpened Blades (383341 effects: #1, #2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Improved Execute (397708 effect#1), Practiced Strikes (429647 effect#7), Slayer's Malice (444779 effects: #1, #2), Arms Warrior (1256919 effect#4), Fury Warrior (1257520 effect#5), Executioner's Wrath (1265570 effect#1), Devastating Focus (1277983 effect#1)
+Affecting Spells : Recklessness (1719 effect#7), Sudden Death (52437 effects: #1, #2, #3, #6), Warrior (137047 effects: #1, #2), Protection Warrior (137048 effect#11), Arms Warrior (137049 effect#13), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Improved Execute (316402 effects: #1, #2, #3), Improved Execute (316405 effect#1), Sharpened Blades (383341 effects: #1, #2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Improved Execute (397708 effect#1), Practiced Strikes (429647 effect#7), Slayer's Malice (444779 effects: #1, #2), Arms Warrior (1256919 effect#4), Fury Warrior (1257520 effect#5), Executioner's Wrath (1265570 effect#1), Devastating Focus (1277983 effect#1), Warrior Protection 12.2 Class Set 2pc (1322280 effect#1)
 Triggered By     : Sudden Death (52437)
 Family Flags     : 8, 18, 29, 59, 82
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Discount Power On Miss (59), Requires Main-Hand Weapon (106), Combat Feedback When Usable (137), Allow Class Ability Procs (416), Prevent Jumping During Precast (448)
@@ -6721,7 +6721,7 @@ Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
                  : 976: Covenant Spells
-Affecting Spells : Recklessness (1719 effect#7), Sudden Death (52437 effects: #1, #2, #3, #6), Warrior (137047 effects: #1, #2), Protection Warrior (137048 effect#11), Arms Warrior (137049 effect#13), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Improved Execute (316402 effects: #1, #2, #3), Improved Execute (316405 effect#1), Sharpened Blades (383341 effects: #1, #2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Improved Execute (397708 effect#1), Practiced Strikes (429647 effect#7), Slayer's Malice (444779 effects: #1, #2), Arms Warrior (1256919 effect#4), Fury Warrior (1257520 effect#5), Executioner's Wrath (1265570 effect#1), Devastating Focus (1277983 effect#1)
+Affecting Spells : Recklessness (1719 effect#7), Sudden Death (52437 effects: #1, #2, #3, #6), Warrior (137047 effects: #1, #2), Protection Warrior (137048 effect#11), Arms Warrior (137049 effect#13), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Improved Execute (316402 effects: #1, #2, #3), Improved Execute (316405 effect#1), Sharpened Blades (383341 effects: #1, #2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Improved Execute (397708 effect#1), Practiced Strikes (429647 effect#7), Slayer's Malice (444779 effects: #1, #2), Arms Warrior (1256919 effect#4), Fury Warrior (1257520 effect#5), Executioner's Wrath (1265570 effect#1), Devastating Focus (1277983 effect#1), Warrior Protection 12.2 Class Set 2pc (1322280 effect#1)
 Family Flags     : 8, 18, 29, 56, 59
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Discount Power On Miss (59), Requires Main-Hand Weapon (106), Combat Feedback When Usable (137), Not In Spellbook Until Learned (269), Spellcast Override In Spellbook (310), Allow Class Ability Procs (416)
 Effects          :
@@ -6748,7 +6748,7 @@ Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
                  : 1282
-Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effect#4), Sudden Death (52437 effects: #1, #2, #3, #6), Mastery: Unshackled Fury (76856 effects: #1, #2), Whirlwind (85739 effect#1), Avatar (107574 effects: #1, #4), Protection Warrior (137048 effects: #1, #2, #11), Arms Warrior (137049 effects: #1, #2, #13), Fury Warrior (137050 effects: #1, #2), Colossus Smash (208086 effect#1), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sweeping Strikes (260708 effect#1), Sudden Death (280776 effect#1), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Sharpened Blades (383341 effects: #1, #2), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Warrior Fury Set 2pc (393708 effect#1), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Thorim's Might (436152 effect#2), Colossal Might (440989 effects: #3, #4), Slayer's Malice (444779 effects: #1, #2), Executioner (445584 effects: #1, #2, #3), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Luck of the Draw! (1218163 effects: #1, #4), Heavy Handed (1235088 effect#1), Arms Warrior (1256919 effects: #1, #2, #4), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2, #5), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Devastating Focus (1277983 effect#1), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2), Warrior Arms 12.1 Class Set 2pc (1296643 effect#1)
+Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effect#4), Sudden Death (52437 effects: #1, #2, #3, #6), Mastery: Unshackled Fury (76856 effects: #1, #2), Whirlwind (85739 effect#1), Avatar (107574 effects: #1, #4), Protection Warrior (137048 effects: #1, #2, #11), Arms Warrior (137049 effects: #1, #2, #13), Fury Warrior (137050 effects: #1, #2), Colossus Smash (208086 effect#1), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sweeping Strikes (260708 effect#1), Sudden Death (280776 effect#1), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Sharpened Blades (383341 effects: #1, #2), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Warrior Fury Set 2pc (393708 effect#1), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Thorim's Might (436152 effect#2), Colossal Might (440989 effects: #3, #4), Slayer's Malice (444779 effects: #1, #2), Executioner (445584 effects: #1, #2, #3), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Luck of the Draw! (1218163 effects: #1, #4), Heavy Handed (1235088 effect#1), Arms Warrior (1256919 effects: #1, #2, #4), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2, #5), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Devastating Focus (1277983 effect#1), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2), Warrior Arms 12.1 Class Set 2pc (1296643 effect#1), Warrior Protection 12.2 Class Set 2pc (1322280 effect#1)
 Triggered By     : Condemn (317349), Condemn (330334)
 Family Flags     : 9, 29, 52, 116
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Chain From Caster (76), Active Threat (94), Not a Proc (105), Requires Main-Hand Weapon (106), No Cast Log (128), No Attack Miss (249), Not In Spellbook Until Learned (269), Enforce Facing on Primary Target Only (351), Allow Class Ability Procs (416)
@@ -6771,7 +6771,7 @@ Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
                  : 976: Covenant Spells
-Affecting Spells : Recklessness (1719 effect#7), Sudden Death (52437 effects: #1, #2, #3, #6), Warrior (137047 effects: #1, #2), Protection Warrior (137048 effect#11), Arms Warrior (137049 effect#13), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Improved Execute (316402 effects: #1, #2, #3), Improved Execute (316405 effect#1), Sharpened Blades (383341 effects: #1, #2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Improved Execute (397708 effect#1), Practiced Strikes (429647 effect#7), Slayer's Malice (444779 effects: #1, #2), Arms Warrior (1256919 effect#4), Fury Warrior (1257520 effect#5), Executioner's Wrath (1265570 effect#1), Devastating Focus (1277983 effect#1)
+Affecting Spells : Recklessness (1719 effect#7), Sudden Death (52437 effects: #1, #2, #3, #6), Warrior (137047 effects: #1, #2), Protection Warrior (137048 effect#11), Arms Warrior (137049 effect#13), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Improved Execute (316402 effects: #1, #2, #3), Improved Execute (316405 effect#1), Sharpened Blades (383341 effects: #1, #2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Improved Execute (397708 effect#1), Practiced Strikes (429647 effect#7), Slayer's Malice (444779 effects: #1, #2), Arms Warrior (1256919 effect#4), Fury Warrior (1257520 effect#5), Executioner's Wrath (1265570 effect#1), Devastating Focus (1277983 effect#1), Warrior Protection 12.2 Class Set 2pc (1322280 effect#1)
 Family Flags     : 8, 18, 29, 56, 59
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Discount Power On Miss (59), Chain From Caster (76), Requires Main-Hand Weapon (106), Combat Feedback When Usable (137), Not In Spellbook Until Learned (269), Spellcast Override In Spellbook (310), Enforce Facing on Primary Target Only (351), Allow Class Ability Procs (416)
 Effects          :
@@ -6800,7 +6800,7 @@ Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
                  : 1282
-Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effect#4), Sudden Death (52437 effects: #1, #2, #3, #6), Mastery: Unshackled Fury (76856 effects: #1, #2), Whirlwind (85739 effect#1), Avatar (107574 effects: #1, #4), Warrior (137047 effect#2), Protection Warrior (137048 effects: #1, #2, #11), Arms Warrior (137049 effects: #1, #2, #13), Fury Warrior (137050 effects: #1, #2), Colossus Smash (208086 effect#1), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Sharpened Blades (383341 effects: #1, #2), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Warrior Fury Set 2pc (393708 effect#1), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Thorim's Might (436152 effect#2), Colossal Might (440989 effects: #3, #4), Slayer's Malice (444779 effects: #1, #2), Executioner (445584 effects: #1, #2, #3), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Luck of the Draw! (1218163 effects: #1, #4), Heavy Handed (1235088 effect#1), Arms Warrior (1256919 effects: #1, #2, #4), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2, #5), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Devastating Focus (1277983 effect#1), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2), Warrior Arms 12.1 Class Set 2pc (1296643 effect#1)
+Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effect#4), Sudden Death (52437 effects: #1, #2, #3, #6), Mastery: Unshackled Fury (76856 effects: #1, #2), Whirlwind (85739 effect#1), Avatar (107574 effects: #1, #4), Warrior (137047 effect#2), Protection Warrior (137048 effects: #1, #2, #11), Arms Warrior (137049 effects: #1, #2, #13), Fury Warrior (137050 effects: #1, #2), Colossus Smash (208086 effect#1), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Sharpened Blades (383341 effects: #1, #2), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Warrior Fury Set 2pc (393708 effect#1), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Thorim's Might (436152 effect#2), Colossal Might (440989 effects: #3, #4), Slayer's Malice (444779 effects: #1, #2), Executioner (445584 effects: #1, #2, #3), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Luck of the Draw! (1218163 effects: #1, #4), Heavy Handed (1235088 effect#1), Arms Warrior (1256919 effects: #1, #2, #4), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2, #5), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Devastating Focus (1277983 effect#1), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2), Warrior Arms 12.1 Class Set 2pc (1296643 effect#1), Warrior Protection 12.2 Class Set 2pc (1322280 effect#1)
 Triggered By     : Condemn (317485), Condemn (330325)
 Family Flags     : 8, 9, 29, 116
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Chain From Caster (76), Active Threat (94), Not a Proc (105), Requires Main-Hand Weapon (106), No Cast Log (128), No Attack Miss (249), Not In Spellbook Until Learned (269), Enforce Facing on Primary Target Only (351), Allow Class Ability Procs (416)
@@ -6819,7 +6819,7 @@ Requires weapon  : One-handed Axe, Two-handed Axe, One-handed Mace, Two-handed M
 Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
-Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effect#4), Sudden Death (52437 effects: #1, #2, #3, #6), Mastery: Unshackled Fury (76856 effects: #1, #2), Whirlwind (85739 effect#1), Avatar (107574 effects: #1, #4), Protection Warrior (137048 effects: #1, #2, #11), Arms Warrior (137049 effects: #1, #2, #13), Fury Warrior (137050 effects: #1, #2), Colossus Smash (208086 effect#1), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Sharpened Blades (383341 effects: #1, #2), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Warrior Fury Set 2pc (393708 effect#1), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Thorim's Might (436152 effect#2), Slayer's Malice (444779 effects: #1, #2), Executioner (445584 effects: #1, #2, #3), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Luck of the Draw! (1218163 effects: #1, #4), Arms Warrior (1256919 effects: #1, #2, #4), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2, #5), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Devastating Focus (1277983 effect#1), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2)
+Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effect#4), Sudden Death (52437 effects: #1, #2, #3, #6), Mastery: Unshackled Fury (76856 effects: #1, #2), Whirlwind (85739 effect#1), Avatar (107574 effects: #1, #4), Protection Warrior (137048 effects: #1, #2, #11), Arms Warrior (137049 effects: #1, #2, #13), Fury Warrior (137050 effects: #1, #2), Colossus Smash (208086 effect#1), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Sharpened Blades (383341 effects: #1, #2), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Warrior Fury Set 2pc (393708 effect#1), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Thorim's Might (436152 effect#2), Slayer's Malice (444779 effects: #1, #2), Executioner (445584 effects: #1, #2, #3), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Luck of the Draw! (1218163 effects: #1, #4), Arms Warrior (1256919 effects: #1, #2, #4), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2, #5), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Devastating Focus (1277983 effect#1), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2), Warrior Protection 12.2 Class Set 2pc (1322280 effect#1)
 Triggered By     : Condemn (317485), Condemn (330325)
 Family Flags     : 9, 29, 115
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Discount Power On Miss (59), Chain From Caster (76), Always Hit (114), Requires Off-Hand Weapon (120), Combat Feedback When Usable (137), Not In Spellbook Until Learned (269), Enforce Facing on Primary Target Only (351), Allow Class Ability Procs (416)
@@ -7132,7 +7132,7 @@ Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
                  : 976: Covenant Spells
-Affecting Spells : Recklessness (1719 effect#7), Sudden Death (52437 effects: #1, #2, #3, #6), Warrior (137047 effects: #1, #2), Protection Warrior (137048 effect#11), Arms Warrior (137049 effect#13), Precise Strikes (209493 effects: #1, #2), Bladestorm (222634 effect#3), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Improved Execute (316402 effects: #1, #2, #3), Improved Execute (316405 effect#1), Sharpened Blades (383341 effects: #1, #2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Improved Execute (397708 effect#1), Practiced Strikes (429647 effect#7), Slayer's Malice (444779 effects: #1, #2), Arms Warrior (1256919 effect#4), Fury Warrior (1257520 effect#5), Executioner's Wrath (1265570 effect#1), Devastating Focus (1277983 effect#1)
+Affecting Spells : Recklessness (1719 effect#7), Sudden Death (52437 effects: #1, #2, #3, #6), Warrior (137047 effects: #1, #2), Protection Warrior (137048 effect#11), Arms Warrior (137049 effect#13), Precise Strikes (209493 effects: #1, #2), Bladestorm (222634 effect#3), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Improved Execute (316402 effects: #1, #2, #3), Improved Execute (316405 effect#1), Sharpened Blades (383341 effects: #1, #2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Improved Execute (397708 effect#1), Practiced Strikes (429647 effect#7), Slayer's Malice (444779 effects: #1, #2), Arms Warrior (1256919 effect#4), Fury Warrior (1257520 effect#5), Executioner's Wrath (1265570 effect#1), Devastating Focus (1277983 effect#1), Warrior Protection 12.2 Class Set 2pc (1322280 effect#1)
 Family Flags     : 8, 18, 29, 56, 59, 84
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Discount Power On Miss (59), Chain From Caster (76), Requires Main-Hand Weapon (106), Combat Feedback When Usable (137), Not In Spellbook Until Learned (269), Spellcast Override In Spellbook (310), Enforce Facing on Primary Target Only (351), Allow Class Ability Procs (416)
 Effects          :
@@ -7165,7 +7165,7 @@ Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
                  : 976: Covenant Spells
-Affecting Spells : Recklessness (1719 effect#7), Sudden Death (52437 effects: #1, #2, #3, #6), Warrior (137047 effects: #1, #2), Protection Warrior (137048 effect#11), Arms Warrior (137049 effect#13), Precise Strikes (209493 effects: #1, #2), Bladestorm (222634 effect#3), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Improved Execute (316402 effects: #1, #2, #3), Improved Execute (316405 effect#1), Sharpened Blades (383341 effects: #1, #2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Improved Execute (397708 effect#1), Practiced Strikes (429647 effect#7), Slayer's Malice (444779 effects: #1, #2), Arms Warrior (1256919 effect#4), Fury Warrior (1257520 effect#5), Executioner's Wrath (1265570 effect#1), Devastating Focus (1277983 effect#1)
+Affecting Spells : Recklessness (1719 effect#7), Sudden Death (52437 effects: #1, #2, #3, #6), Warrior (137047 effects: #1, #2), Protection Warrior (137048 effect#11), Arms Warrior (137049 effect#13), Precise Strikes (209493 effects: #1, #2), Bladestorm (222634 effect#3), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Improved Execute (316402 effects: #1, #2, #3), Improved Execute (316405 effect#1), Sharpened Blades (383341 effects: #1, #2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Improved Execute (397708 effect#1), Practiced Strikes (429647 effect#7), Slayer's Malice (444779 effects: #1, #2), Arms Warrior (1256919 effect#4), Fury Warrior (1257520 effect#5), Executioner's Wrath (1265570 effect#1), Devastating Focus (1277983 effect#1), Warrior Protection 12.2 Class Set 2pc (1322280 effect#1)
 Family Flags     : 8, 18, 29, 56, 59, 84
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Discount Power On Miss (59), Requires Main-Hand Weapon (106), Combat Feedback When Usable (137), Not In Spellbook Until Learned (269), Spellcast Override In Spellbook (310), Allow Class Ability Procs (416)
 Effects          :
@@ -14001,7 +14001,7 @@ Requires weapon  : One-handed Axe, Two-handed Axe, One-handed Mace, Two-handed M
 Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
-Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effect#4), Sudden Death (52437 effects: #1, #2, #3, #6), Mastery: Unshackled Fury (76856 effects: #1, #2), Whirlwind (85739 effect#1), Avatar (107574 effects: #1, #4), Protection Warrior (137048 effects: #1, #2, #11), Arms Warrior (137049 effects: #1, #2, #13), Fury Warrior (137050 effects: #1, #2), Colossus Smash (208086 effect#1), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sweeping Strikes (260708 effect#1), Sudden Death (280776 effect#1), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Sharpened Blades (383341 effects: #1, #2), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Warrior Fury Set 2pc (393708 effect#1), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Thorim's Might (436152 effect#2), Colossal Might (440989 effects: #3, #4), Slayer's Malice (444779 effects: #1, #2), Executioner (445584 effects: #1, #2, #3), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Luck of the Draw! (1218163 effects: #1, #4), Heavy Handed (1235088 effect#1), Arms Warrior (1256919 effects: #1, #2, #4), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2, #5), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Devastating Focus (1277983 effect#1), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2), Warrior Arms 12.1 Class Set 2pc (1296643 effect#1)
+Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effect#4), Sudden Death (52437 effects: #1, #2, #3, #6), Mastery: Unshackled Fury (76856 effects: #1, #2), Whirlwind (85739 effect#1), Avatar (107574 effects: #1, #4), Protection Warrior (137048 effects: #1, #2, #11), Arms Warrior (137049 effects: #1, #2, #13), Fury Warrior (137050 effects: #1, #2), Colossus Smash (208086 effect#1), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sweeping Strikes (260708 effect#1), Sudden Death (280776 effect#1), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Sharpened Blades (383341 effects: #1, #2), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Warrior Fury Set 2pc (393708 effect#1), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Thorim's Might (436152 effect#2), Colossal Might (440989 effects: #3, #4), Slayer's Malice (444779 effects: #1, #2), Executioner (445584 effects: #1, #2, #3), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Luck of the Draw! (1218163 effects: #1, #4), Heavy Handed (1235088 effect#1), Arms Warrior (1256919 effects: #1, #2, #4), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2, #5), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Devastating Focus (1277983 effect#1), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2), Warrior Arms 12.1 Class Set 2pc (1296643 effect#1), Warrior Protection 12.2 Class Set 2pc (1322280 effect#1)
 Family Flags     : 9, 29, 52, 116
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Chain From Caster (76), Active Threat (94), Not a Proc (105), Requires Main-Hand Weapon (106), No Cast Log (128), No Attack Miss (249), Enforce Facing on Primary Target Only (351), Allow Class Ability Procs (416)
 Effects          :
@@ -14020,7 +14020,7 @@ Requires weapon  : One-handed Axe, Two-handed Axe, One-handed Mace, Two-handed M
 Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
-Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effect#4), Sudden Death (52437 effects: #1, #2, #3, #6), Mastery: Unshackled Fury (76856 effects: #1, #2), Whirlwind (85739 effect#1), Avatar (107574 effects: #1, #4), Warrior (137047 effect#2), Protection Warrior (137048 effects: #1, #2, #11), Arms Warrior (137049 effects: #1, #2, #13), Fury Warrior (137050 effects: #1, #2), Colossus Smash (208086 effect#1), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Sharpened Blades (383341 effects: #1, #2), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Warrior Fury Set 2pc (393708 effect#1), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Thorim's Might (436152 effect#2), Colossal Might (440989 effects: #3, #4), Slayer's Malice (444779 effects: #1, #2), Executioner (445584 effects: #1, #2, #3), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Luck of the Draw! (1218163 effects: #1, #4), Heavy Handed (1235088 effect#1), Arms Warrior (1256919 effects: #1, #2, #4), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2, #5), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Devastating Focus (1277983 effect#1), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2), Warrior Arms 12.1 Class Set 2pc (1296643 effect#1)
+Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effect#4), Sudden Death (52437 effects: #1, #2, #3, #6), Mastery: Unshackled Fury (76856 effects: #1, #2), Whirlwind (85739 effect#1), Avatar (107574 effects: #1, #4), Warrior (137047 effect#2), Protection Warrior (137048 effects: #1, #2, #11), Arms Warrior (137049 effects: #1, #2, #13), Fury Warrior (137050 effects: #1, #2), Colossus Smash (208086 effect#1), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Sharpened Blades (383341 effects: #1, #2), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Warrior Fury Set 2pc (393708 effect#1), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Thorim's Might (436152 effect#2), Colossal Might (440989 effects: #3, #4), Slayer's Malice (444779 effects: #1, #2), Executioner (445584 effects: #1, #2, #3), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Luck of the Draw! (1218163 effects: #1, #4), Heavy Handed (1235088 effect#1), Arms Warrior (1256919 effects: #1, #2, #4), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2, #5), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Devastating Focus (1277983 effect#1), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2), Warrior Arms 12.1 Class Set 2pc (1296643 effect#1), Warrior Protection 12.2 Class Set 2pc (1322280 effect#1)
 Family Flags     : 8, 9, 29, 116
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Chain From Caster (76), Active Threat (94), Not a Proc (105), Requires Main-Hand Weapon (106), No Cast Log (128), No Attack Miss (249), Enforce Facing on Primary Target Only (351), Allow Class Ability Procs (416)
 Effects          :
@@ -14039,7 +14039,7 @@ Requires weapon  : One-handed Axe, Two-handed Axe, One-handed Mace, Two-handed M
 Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
-Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effect#4), Sudden Death (52437 effects: #1, #2, #3, #6), Mastery: Unshackled Fury (76856 effects: #1, #2), Whirlwind (85739 effect#1), Avatar (107574 effects: #1, #4), Protection Warrior (137048 effects: #1, #2, #11), Arms Warrior (137049 effects: #1, #2, #13), Fury Warrior (137050 effects: #1, #2), Colossus Smash (208086 effect#1), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Sharpened Blades (383341 effects: #1, #2), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Warrior Fury Set 2pc (393708 effect#1), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Thorim's Might (436152 effect#2), Slayer's Malice (444779 effects: #1, #2), Executioner (445584 effects: #1, #2, #3), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Luck of the Draw! (1218163 effects: #1, #4), Arms Warrior (1256919 effects: #1, #2, #4), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2, #5), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Devastating Focus (1277983 effect#1), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2)
+Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effect#4), Sudden Death (52437 effects: #1, #2, #3, #6), Mastery: Unshackled Fury (76856 effects: #1, #2), Whirlwind (85739 effect#1), Avatar (107574 effects: #1, #4), Protection Warrior (137048 effects: #1, #2, #11), Arms Warrior (137049 effects: #1, #2, #13), Fury Warrior (137050 effects: #1, #2), Colossus Smash (208086 effect#1), Precise Strikes (209493 effects: #1, #2), Stone Heart (225947 effects: #1, #2), Precise Strikes (248195 effect#1), Sudden Death (280776 effect#1), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Sharpened Blades (383341 effects: #1, #2), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Critical Thinking (389306 effect#1), Cruel Strikes (392777 effect#2), Warrior Fury Set 2pc (393708 effect#1), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Thorim's Might (436152 effect#2), Slayer's Malice (444779 effects: #1, #2), Executioner (445584 effects: #1, #2, #3), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Luck of the Draw! (1218163 effects: #1, #4), Arms Warrior (1256919 effects: #1, #2, #4), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2, #5), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Devastating Focus (1277983 effect#1), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2), Warrior Protection 12.2 Class Set 2pc (1322280 effect#1)
 Family Flags     : 9, 29, 115
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Discount Power On Miss (59), Chain From Caster (76), Always Hit (114), Requires Off-Hand Weapon (120), Combat Feedback When Usable (137), Enforce Facing on Primary Target Only (351), Allow Class Ability Procs (416)
 Effects          :
@@ -16899,4 +16899,220 @@ Effects          :
 #1 (id=1357144)  : Apply Aura (6) | Dummy (4)
                    Base Value: 100 | Scaled Value: 100 | Target: Self (1)
 Description      : Damage from Execute generates $s1% additional Ignore Pain from Brutal Vitality.
+
+Name             : Warrior Arms 12.2 Class Set 2pc (id=1322276) [Spell Family (4), Passive, Hidden] 
+Class            : Warrior
+School           : Physical
+Spell Type       : None
+Labels           : 16: Class Spells
+                 : 25: Warrior Spells
+                 : 292
+                 : 7284
+Proc Chance      : 101%
+Proc Flags       : Yellow Melee
+Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
+Effects          :
+#1 (id=1357971)  : Apply Aura (6) | Proc Trigger Spell (42)
+                   Base Value: 0 | Scaled Value: 0 | PvP Coefficient: 0.5 | Target: Self (1)
+Description      : Colossus Smash causes your weapon to become infused with Void for $1325659d, causing your attacks to burn your targets with Void for $1325676o1 damage over $1325676d, stacking up to $1325676u times.
+
+When Void Burns expire, they detonate dealing $1325806s1 damage per stack to enemies within $1325806A1 yds of the burning target. Deals reduced damage beyond $1325806s2 targets.
+
+Name             : Warrior Arms 12.2 Class Set 4pc (id=1322277) [Spell Family (4), Passive, Hidden] 
+Class            : Warrior
+School           : Physical
+Spell Type       : None
+Labels           : 16: Class Spells
+                 : 25: Warrior Spells
+                 : 292
+                 : 7284
+Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
+Effects          :
+#1 (id=1357972)  : Apply Aura (6) | Apply Flat Modifier w/ Label (219): Spell Max Stacks (37)
+                   Base Value: 2 | Scaled Value: 2 | Misc Value: 37 | Misc Value 2: 7383 (Label) | Target: Self (1)
+                   Affected Spells (Label): Void Burn (1325676)
+#2 (id=1363449)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 30 | Scaled Value: 30 | Target: Self (1)
+Description      : Void Burns can stack an additional $s1 times and critical strikes on burning targets cause a detonation at $s2% of normal damage.
+
+Name             : Warrior Fury 12.2 Class Set 2pc (id=1322278) [Spell Family (4), Passive, Hidden] 
+Class            : Warrior
+School           : Physical
+Spell Type       : None
+Labels           : 16: Class Spells
+                 : 25: Warrior Spells
+                 : 292
+                 : 7284
+Proc Chance      : 101%
+Proc Flags       : Yellow Melee
+Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
+Effects          :
+#1 (id=1357973)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 30 | Scaled Value: 30 | PvP Coefficient: 0.5 | Target: Self (1)
+Description      : Rampage has a $s1% chance to unleash a Void Blast, dealing $1325345s1 Void damage to your primary target or $1325375s1 damage to all enemies in front of you if Improved Whirlwind is active. Damage reduced beyond $1325375s2 targets.
+
+Name             : Warrior Fury 12.2 Class Set 4pc (id=1322279) [Spell Family (4), Passive, Hidden] 
+Class            : Warrior
+School           : Physical
+Spell Type       : None
+Labels           : 16: Class Spells
+                 : 25: Warrior Spells
+                 : 292
+                 : 7284
+Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
+Effects          :
+#1 (id=1357974)  : Apply Aura (6) | Apply Percent Modifier w/ Label (218): Spell Direct Amount (0)
+                   Base Value: 25 | Scaled Value: 25 | PvP Coefficient: 0.5 | Misc Value 2: 7359 (Label) | Target: Self (1)
+                   Affected Spells (Label): Void Blast (1325345), Void Blast (1325375)
+#2 (id=1362579)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 2000 | Scaled Value: 2000
+Description      : During Recklessness Rampage will always trigger a Void Blast and those Void Blasts reduce Recklessness' cooldown by ${$s2/1000}.1 sec.
+Void Blast damage increased by $s1%
+
+Name             : Warrior Protection 12.2 Class Set 2pc (id=1322280) [Spell Family (4), Passive, Hidden] 
+Class            : Warrior
+School           : Physical
+Spell Type       : None
+Labels           : 16: Class Spells
+                 : 25: Warrior Spells
+                 : 292
+                 : 7284
+Internal Cooldown: 0.5 seconds
+Proc Chance      : 101%
+Proc Flags       : Yellow Melee
+Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
+Effects          :
+#1 (id=1357975)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
+                   Base Value: 10 | Scaled Value: 10 | PvP Coefficient: 0.5 | Target: Self (1)
+                   Affected Spells: Execute (5308), Execute (163201), Execute Off-Hand (163558), Execute (260798), Execute (280735), Execute (280849), Execute (281000), Condemn (317349), Condemn (317483), Condemn (317485), Condemn (317488), Condemn Off-Hand (317489), Condemn (330325), Condemn (330334), Arms Execute FX Test (463815), Fury Execute FX Test (463816), Fury Execute Off-Hand FX Test (463817)
+                   Family Flags: 29
+#2 (id=1360547)  : Apply Aura (6) | Proc Trigger Spell (42)
+                   Base Value: 0 | Scaled Value: 0 | PvP Coefficient: 0.5 | Target: Self (1)
+Description      : Execute deals $s1% additional damage and Execute triggers a Void Eruption beneath your primary target, dealing $1323883s1 damage to it and $1323883s2 damage to all enemies within $1323883a2 yds of it. Deals reduced damage beyond $1323883s3 targets.
+
+Name             : Warrior Protection 12.2 Class Set 4pc (id=1322281) [Spell Family (4), Passive, Hidden] 
+Class            : Warrior
+School           : Physical
+Spell Type       : None
+Labels           : 16: Class Spells
+                 : 25: Warrior Spells
+                 : 292
+                 : 7284
+Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
+Effects          :
+#1 (id=1357976)  : Apply Aura (6) | Apply Percent Modifier w/ Label (218): Spell Direct Amount (0)
+                   Base Value: 100 | Scaled Value: 100 | PvP Coefficient: 0.5 | Misc Value 2: 7324 (Label) | Target: Self (1)
+                   Affected Spells (Label): Void Eruption (1323883)
+Description      : Sudden Death's chance to trigger is significantly increased and damage dealt by Void Eruptions is increased by $s1%.
+
+Name             : Void Eruption (id=1323883) [Spell Family (4)] 
+Class            : Warrior
+School           : Shadow
+Spell Type       : Magic
+Range            : 5 yards
+Labels           : 16: Class Spells
+                 : 25: Warrior Spells
+                 : 292
+                 : 7284
+                 : 7324: Warrior Protection 12.2 Class Set 4pc (1322281 effect#1)
+Effects          :
+#1 (id=1360536)  : School Damage (2): shadow
+                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | AP Coefficient: 8 | PvP Coefficient: 0.5 | Target: Targeted Enemy (6)
+#2 (id=1360537)  : School Damage (2): shadow
+                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | AP Coefficient: 4 | PvP Coefficient: 0.5 | Radius: 0 - 10 yards | Target: At Enemy (53) -> at Enemy in Area (16)
+#3 (id=1360539)  : Dummy (3)
+                   Base Value: 5 | Scaled Value: 5
+Description      : $@spelldesc1322280
+
+Name             : Void Blast (id=1325345) [Spell Family (4)] 
+Class            : Warrior
+School           : Shadow
+Spell Type       : Magic
+Range            : 5 yards
+Labels           : 16: Class Spells
+                 : 25: Warrior Spells
+                 : 292
+                 : 7284
+                 : 7359: Warrior Fury 12.2 Class Set 4pc (1322279 effect#1)
+Effects          :
+#1 (id=1362613)  : School Damage (2): shadow
+                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | AP Coefficient: 7.5 | PvP Coefficient: 0.5 | Target: Targeted Enemy (6)
+Description      : $@spelldesc1322278
+
+Name             : Void Blast (id=1325375) [Spell Family (4)] 
+Class            : Warrior
+School           : Shadow
+Spell Type       : Magic
+Range            : 5 yards
+Cone Angle       : 90 degrees
+Labels           : 16: Class Spells
+                 : 25: Warrior Spells
+                 : 292
+                 : 7284
+                 : 7359: Warrior Fury 12.2 Class Set 4pc (1322279 effect#1)
+Effects          :
+#1 (id=1362662)  : School Damage (2): shadow
+                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | AP Coefficient: 3 | PvP Coefficient: 0.5 | Radius: 8 yards | Target: Enemies in Cone to Targeted Enemy (104)
+#2 (id=1362684)  : Dummy (3)
+                   Base Value: 5 | Scaled Value: 5 | Target: Self (1)
+Description      : $@spelldesc1322278
+
+Name             : Void Infusion (id=1325659) [Spell Family (4)] 
+Class            : Warrior
+School           : Physical
+Spell Type       : None
+Duration         : 10 seconds
+Labels           : 16: Class Spells
+                 : 25: Warrior Spells
+                 : 292
+                 : 7284
+Internal Cooldown: 0.5 seconds
+Proc Chance      : 101%
+Proc Flags       : Yellow Melee
+Attributes       : Proc cooldown on a per target basis (330)
+Effects          :
+#1 (id=1363133)  : Apply Aura (6) | Proc Trigger Spell (42)
+                   Base Value: 0 | Scaled Value: 0 | PvP Coefficient: 0.5 | Target: Self (1)
+Description      : $@spelldesc1322276
+Tooltip          : Your attacks cause targets to burn with infused Void energy.
+
+Name             : Void Burn (id=1325676) [Spell Family (4)] 
+Class            : Warrior
+School           : Shadow
+Spell Type       : Magic
+Range            : 25 yards
+Duration         : 6 seconds
+Labels           : 16: Class Spells
+                 : 25: Warrior Spells
+                 : 292
+                 : 7284
+                 : 7383: Warrior Arms 12.2 Class Set 4pc (1322277 effect#1)
+Stacks           : 3 maximum
+Proc Chance      : 101%
+Proc Flags       : Yellow Melee Taken
+Attributes       : DoT Stacking Rule (103), Aura Points On Client (268), Do Not Consume Aura Stack On Proc (428), Periodic Refresh Extends Duration (436)
+Effects          :
+#1 (id=1363153)  : Apply Aura (6) | Periodic Damage (3): shadow every 1 seconds
+                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | AP Coefficient: 1.16 | PvP Coefficient: 0.5 | Target: Targeted Enemy (6)
+Description      : $@spelldesc1322276
+Tooltip          : Burning for $w1 Void damage every $t1 sec.
+
+Name             : Void Detonation (id=1325806) [Spell Family (4)] 
+Class            : Warrior
+School           : Shadow
+Spell Type       : Magic
+Range            : 25 yards
+Labels           : 16: Class Spells
+                 : 25: Warrior Spells
+                 : 292
+                 : 7284
+Stacks           : 5 maximum
+Proc Chance      : 101%
+Attributes       : Always AOE Line of Sight (186)
+Effects          :
+#1 (id=1363375)  : School Damage (2): shadow
+                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | AP Coefficient: 2.8 | PvP Coefficient: 0.5 | Radius: 0 - 8 yards | Target: At Enemy (53) -> at Enemy in Area (16)
+#2 (id=1363383)  : Dummy (3)
+                   Base Value: 5 | Scaled Value: 5 | Target: Self (1)
+Description      : $@spelldesc1322276
 

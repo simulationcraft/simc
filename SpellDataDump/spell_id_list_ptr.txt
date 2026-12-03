@@ -1779,18 +1779,18 @@ Death Knight
 1300369  Relentless Rider's Strength
 1310372  Blood Debt
 1310571  Bloody Demise
-1322186 *Death Knight Blood 12.2 Class Set 2pc
-1322187 *Death Knight Blood 12.2 Class Set 4pc
+1322186  Death Knight Blood 12.2 Class Set 2pc
+1322187  Death Knight Blood 12.2 Class Set 4pc
 1322188  Death Knight Frost 12.2 Class Set 2pc
-1322190 *Death Knight Frost 12.2 Class Set 4pc
-1322191 *Death Knight Unholy 12.2 Class Set 2pc
-1322192 *Death Knight Unholy 12.2 Class Set 4pc
+1322190  Death Knight Frost 12.2 Class Set 4pc
+1322191  Death Knight Unholy 12.2 Class Set 2pc
+1322192  Death Knight Unholy 12.2 Class Set 4pc
 1325671 *Howling Blast
 1325735 *Killing Machine
 1325736 *Killing Machine
-1326339 *Soul Reaper
-1326609 *Void Erosion
-1326796 *Void Expulsion
+1326339  Soul Reaper
+1326609  Void Erosion
+1326796  Void Expulsion
 
 Demon Hunter
 1490     Chaos Brand
@@ -3274,21 +3274,21 @@ Demon Hunter
 1297433  Soulburst
 1319061  Collapsing Star
 1319066  Collapsing Star
-1322194 *Demon Hunter Devourer 12.2 Class Set 2pc
-1322200 *Demon Hunter Devourer 12.2 Class Set 4pc
-1322202 *Demon Hunter Havoc 12.2 Class Set 2pc
-1322205 *Demon Hunter Havoc 12.2 Class Set 4pc
-1322206 *Demon Hunter Vengeance 12.2 Class Set 2pc
-1322207 *Demon Hunter Vengeance 12.2 Class Set 4pc
-1333085 *Void Beam
-1334011 *Void Explosion
-1334151 *Void Immolation
-1334154 *Void Immolation
-1334158 *Void Immolation
-1334252 *Star Remnant
-1334276 *Star Remnant
-1334329 *Void Beam
-1334336 *Void Strike
+1322194  Demon Hunter Devourer 12.2 Class Set 2pc
+1322200  Demon Hunter Devourer 12.2 Class Set 4pc
+1322202  Demon Hunter Havoc 12.2 Class Set 2pc
+1322205  Demon Hunter Havoc 12.2 Class Set 4pc
+1322206  Demon Hunter Vengeance 12.2 Class Set 2pc
+1322207  Demon Hunter Vengeance 12.2 Class Set 4pc
+1333085  Void Beam
+1334011  Void Explosion
+1334151  Void Immolation
+1334154  Void Immolation
+1334158  Void Immolation
+1334252  Star Remnant
+1334276  Star Remnant
+1334329  Void Beam
+1334336  Void Strike
 
 Druid
 99       Incapacitating Roar
@@ -5472,27 +5472,27 @@ Druid
 1322030  Emerald Overflow
 1322112  Potent Enchantments
 1322158  Dream Spark
-1322208 *Druid Balance 12.2 Class Set 2pc
-1322209 *Druid Balance 12.2 Class Set 4pc
-1322210 *Druid Feral 12.2 Class Set 2pc
-1322211 *Druid Feral 12.2 Class Set 4pc
-1322212 *Druid Guardian 12.2 Class Set 2pc
-1322213 *Druid Guardian 12.2 Class Set 4pc
-1322214 *Druid Restoration 12.2 Class Set 2pc
-1322215 *Druid Restoration 12.2 Class Set 4pc
-1324581 *Dark Shard
-1324583 *Dark Shard
-1325795 *Voidfire
-1325798 *Voidfire
-1326000 *Voidfire
-1326639 *Void Slash
-1326642 *Void Slash
-1326745 *Void Orb
-1326753 *Void Orb
-1326790 *Void Slash
-1326793 *Void Orb
-1326978 *Void-Shrouded Claws
-1327029 *Void-Shrouded Claws
+1322208  Druid Balance 12.2 Class Set 2pc
+1322209  Druid Balance 12.2 Class Set 4pc
+1322210  Druid Feral 12.2 Class Set 2pc
+1322211  Druid Feral 12.2 Class Set 4pc
+1322212  Druid Guardian 12.2 Class Set 2pc
+1322213  Druid Guardian 12.2 Class Set 4pc
+1322214  Druid Restoration 12.2 Class Set 2pc
+1322215  Druid Restoration 12.2 Class Set 4pc
+1324581  Dark Shard
+1324583  Dark Shard
+1325795  Voidfire
+1325798  Voidfire
+1326000  Voidfire
+1326639  Void Slash
+1326642  Void Slash
+1326745  Void Orb
+1326753  Void Orb
+1326790  Void Slash
+1326793  Void Orb
+1326978  Void-Shrouded Claws
+1327029  Void-Shrouded Claws
 1328934  Wild Slash
 
 Evoker
@@ -6357,26 +6357,26 @@ Evoker
 1296641  Evoker Preservation 12.1 Class Set 2pc
 1296642  Evoker Preservation 12.1 Class Set 4pc
 1297728  Magnified Fate
-1322020 *Void Infusion
-1322216 *Evoker Augmentation 12.2 Class Set 2pc
-1322217 *Evoker Augmentation 12.2 Class Set 4pc
-1322219 *Evoker Devastation 12.2 Class Set 2pc
-1322220 *Evoker Devastation 12.2 Class Set 4pc
-1322221 *Evoker Preservation 12.2 Class Set 2pc
-1322222 *Evoker Preservation 12.2 Class Set 4pc
+1322020  Void Infusion
+1322216  Evoker Augmentation 12.2 Class Set 2pc
+1322217  Evoker Augmentation 12.2 Class Set 4pc
+1322219  Evoker Devastation 12.2 Class Set 2pc
+1322220  Evoker Devastation 12.2 Class Set 4pc
+1322221  Evoker Preservation 12.2 Class Set 2pc
+1322222  Evoker Preservation 12.2 Class Set 4pc
 1322325 *Living Flame
 1322326  Living Flame
-1323038 *Void Infusion
-1323039 *Void Infusion
-1323043 *Void-Infused Living Flame
-1323064 *Void-Infused Living Flame
-1323183 *Void Infusion
+1323038  Void Infusion
+1323039  Void Infusion
+1323043  Void-Infused Living Flame
+1323064  Void-Infused Living Flame
+1323183  Void Infusion
 1323874  Living Flame
-1323911 *Void Infusion
+1323911  Void Infusion
 1324591  Living Flame
 1325232 *Void Simulacrum
 1325382 *Verdant Embrace
-1325670 *Void Infusion
+1325670  Void Infusion
 1326182 *Winged Guardian
 1326257 *Winged Guardian
 
@@ -8953,22 +8953,22 @@ Hunter
 1319011  Blood Fletching
 1319015  Blood Fletching
 1319016  Blood Fletching
-1322223 *Hunter Beast Mastery 12.2 Class Set 2pc
-1322225 *Hunter Beast Mastery 12.2 Class Set 4pc
-1322226 *Hunter Marksmanship 12.2 Class Set 2pc
-1322227 *Hunter Marksmanship 12.2 Class Set 4pc
-1322228 *Hunter Survival 12.2 Class Set 2pc
-1322229 *Hunter Survival 12.2 Class Set 4pc
-1326250 *Shadow Hunter
-1326251 *Void Shot
-1326577 *Void Claws
-1326578 *Void Nova
-1327047 *Twilight Nova
-1327054 *Twilight Rot
+1322223  Hunter Beast Mastery 12.2 Class Set 2pc
+1322225  Hunter Beast Mastery 12.2 Class Set 4pc
+1322226  Hunter Marksmanship 12.2 Class Set 2pc
+1322227  Hunter Marksmanship 12.2 Class Set 4pc
+1322228  Hunter Survival 12.2 Class Set 2pc
+1322229  Hunter Survival 12.2 Class Set 4pc
+1326250  Shadow Hunter
+1326251  Void Shot
+1326577  Void Claws
+1326578  Void Nova
+1327047  Twilight Nova
+1327054  Twilight Rot
 1327223 *Void Claws
-1327270 *Shadow Hunter
+1327270  Shadow Hunter
 1328528 *[DNT]
-1328961 *Void Shot
+1328961  Void Shot
 
 Mage
 66       Invisibility
@@ -11325,16 +11325,16 @@ Mage
 1309787  Refraction
 1309793  Amplified Refraction
 1310248  Rapid Refreezing
-1322230 *Mage Arcane 12.2 Class Set 2pc
-1322231 *Mage Arcane 12.2 Class Set 4pc
-1322233 *Mage Fire 12.2 Class Set 2pc
-1322234 *Mage Fire 12.2 Class Set 4pc
-1322235 *Mage Frost 12.2 Class Set 2pc
-1322236 *Mage Frost 12.2 Class Set 4pc
+1322230  Mage Arcane 12.2 Class Set 2pc
+1322231  Mage Arcane 12.2 Class Set 4pc
+1322233  Mage Fire 12.2 Class Set 2pc
+1322234  Mage Fire 12.2 Class Set 4pc
+1322235  Mage Frost 12.2 Class Set 2pc
+1322236  Mage Frost 12.2 Class Set 4pc
 1322837 *Void Focus
 1329439 *Void Corrosion
 1329454 *Void Corrosion
-1329980 *Void Bolt
+1329980  Void Bolt
 1329983  Comet
 1329984  Comet
 1331029 *Mirror Image
@@ -13219,18 +13219,18 @@ Monk
 1301619  Fiery Shrapnel
 1321701  Purified Spirit
 1322170  Ward of the Black Ox
-1322237 *Monk Brewmaster 12.2 Class Set 2pc
-1322238 *Monk Brewmaster 12.2 Class Set 4pc
-1322239 *Monk Mistweaver 12.2 Class Set 2pc
-1322240 *Monk Mistweaver 12.2 Class Set 4pc
-1322241 *Monk Windwalker 12.2 Class Set 2pc
-1322242 *Monk Windwalker 12.2 Class Set 4pc
+1322237  Monk Brewmaster 12.2 Class Set 2pc
+1322238  Monk Brewmaster 12.2 Class Set 4pc
+1322239  Monk Mistweaver 12.2 Class Set 2pc
+1322240  Monk Mistweaver 12.2 Class Set 4pc
+1322241  Monk Windwalker 12.2 Class Set 2pc
+1322242  Monk Windwalker 12.2 Class Set 4pc
 1322450  Heart of the Jade Serpent
-1323850 *Void Brand
-1323890 *Void Explosion
-1323908 *Void Detonation
-1325195 *Void Cocoon
-1325225 *Void Shatter
+1323850  Void Brand
+1323890  Void Explosion
+1323908  Void Detonation
+1325195  Void Cocoon
+1325225  Void Shatter
 
 Paladin
 465      Devotion Aura
@@ -15442,19 +15442,19 @@ Paladin
 1316624 *Avenging Wrath
 1319100 *Avenging Wrath
 1321331  Word of Glory
-1322243 *Paladin Holy 12.2 Class Set 2pc
-1322244 *Paladin Holy 12.2 Class Set 4pc
-1322245 *Paladin Protection 12.2 Class Set 2pc
-1322246 *Paladin Protection 12.2 Class Set 4pc
-1322247 *Paladin Retribution 12.2 Class Set 2pc
-1322248 *Paladin Retribution 12.2 Class Set 4pc
-1325325 *Void-Infused Echo
-1325529 *Void-Infused Echo
-1325582 *Void Orb
-1325727 *Void Orb
+1322243  Paladin Holy 12.2 Class Set 2pc
+1322244  Paladin Holy 12.2 Class Set 4pc
+1322245  Paladin Protection 12.2 Class Set 2pc
+1322246  Paladin Protection 12.2 Class Set 4pc
+1322247  Paladin Retribution 12.2 Class Set 2pc
+1322248  Paladin Retribution 12.2 Class Set 4pc
+1325325  Void-Infused Echo
+1325529  Void-Infused Echo
+1325582  Void Orb
+1325727  Void Orb
 1326253  Corrupted Judgment
-1326256 *Corrupted
-1327275 *[DNT] Corrupted (Empowered)
+1326256  Corrupted
+1327275  [DNT] Corrupted (Empowered)
 1327278  Empyrean Judgment
 1328057 *Sunblessed War Raptor
 
@@ -17441,22 +17441,22 @@ Priest
 1304485  Ancient Madness
 1306118  Renewed Vigor
 1307795  Dark Transference
-1322249 *Priest Discipline 12.2 Class Set 2pc
-1322250 *Priest Discipline 12.2 Class Set 4pc
-1322251 *Priest Holy 12.2 Class Set 2pc
-1322252 *Priest Holy 12.2 Class Set 4pc
-1322253 *Priest Shadow 12.2 Class Set 2pc
-1322254 *Priest Shadow 12.2 Class Set 4pc
+1322249  Priest Discipline 12.2 Class Set 2pc
+1322250  Priest Discipline 12.2 Class Set 4pc
+1322251  Priest Holy 12.2 Class Set 2pc
+1322252  Priest Holy 12.2 Class Set 4pc
+1322253  Priest Shadow 12.2 Class Set 2pc
+1322254  Priest Shadow 12.2 Class Set 4pc
 1322819  Halo
 1324064  Consistent Form
 1324102  Swarm of Tentacles
 1327376 *Flash of Light
 1327391 *Flash of Light
-1329141 *Void Tear
+1329141  Void Tear
 1329143 *Illuminate
 1329147 *Illuminate
 1329245 *Mass Dispel
-1331622 *Discordant Note
+1331622  Discordant Note
 
 Rogue
 53       Backstab
@@ -19094,21 +19094,21 @@ Rogue
 1305994  Secret Technique
 1309274  Goremaw's Bite
 1309309  Goremaw's Bite
-1322257 *Rogue Assassination 12.2 Class Set 2pc
-1322258 *Rogue Assassination 12.2 Class Set 4pc
-1322259 *Rogue Outlaw 12.2 Class Set 2pc
-1322260 *Rogue Outlaw 12.2 Class Set 4pc
-1322261 *Rogue Subtlety 12.2 Class Set 2pc
-1322262 *Rogue Subtlety 12.2 Class Set 4pc
+1322257  Rogue Assassination 12.2 Class Set 2pc
+1322258  Rogue Assassination 12.2 Class Set 4pc
+1322259  Rogue Outlaw 12.2 Class Set 2pc
+1322260  Rogue Outlaw 12.2 Class Set 4pc
+1322261  Rogue Subtlety 12.2 Class Set 2pc
+1322262  Rogue Subtlety 12.2 Class Set 4pc
 1323570  Better Lucky Than Good
-1325371 *Void Wave
-1325376 *Void Wave
+1325371  Void Wave
+1325376  Void Wave
 1325390 *Rogue Assassination 12.2 Class Set 4pc
-1325651 *Void Bullet
-1325677 *Void Bullet
-1325737 *Void Infusion
+1325651  Void Bullet
+1325677  Void Bullet
+1325737  Void Infusion
 1330308 *[DNT] tilu ItemSet Player Condition Spell TEST
-1330620 *Unveiled Secret
+1330620  Unveiled Secret
 1331026  Secret Technique
 1331027  Secret Technique
 1331043  Secret Technique
@@ -21132,30 +21132,30 @@ Shaman
 1300642  Condensation
 1307888  Healing Rain
 1312843  Swelling Tides
-1322263 *Shaman Elemental 12.2 Class Set 2pc
-1322264 *Shaman Elemental 12.2 Class Set 4pc
-1322265 *Shaman Enhancement 12.2 Class Set 2pc
-1322267 *Shaman Enhancement 12.2 Class Set 4pc
-1322268 *Shaman Restoration 12.2 Class Set 2pc
-1322269 *Shaman Restoration 12.2 Class Set 4pc
+1322263  Shaman Elemental 12.2 Class Set 2pc
+1322264  Shaman Elemental 12.2 Class Set 4pc
+1322265  Shaman Enhancement 12.2 Class Set 2pc
+1322267  Shaman Enhancement 12.2 Class Set 4pc
+1322268  Shaman Restoration 12.2 Class Set 2pc
+1322269  Shaman Restoration 12.2 Class Set 4pc
 1324680  Arc Discharge
-1325152 *Shadow Conduit Totem
-1325154 *Shadow Conduit Totem
-1325170 *Shadow Conduit Totem
-1325173 *Shadow Conduit Totem
-1325196 *Shadow Conduit
-1325199 *Shadow Conduit
-1325211 *Shadow Conduit Totem
-1325214 *Shadow Conduit Totem
+1325152  Shadow Conduit Totem
+1325154  Shadow Conduit Totem
+1325170  Shadow Conduit Totem
+1325173  Shadow Conduit Totem
+1325196  Shadow Conduit
+1325199  Shadow Conduit
+1325211  Shadow Conduit Totem
+1325214  Shadow Conduit Totem
 1325576  Shadowflame Weapon
 1325580  Shadowflame Weapon
 1325586  Shadowflame Weapon
 1325588  Shadowflame Attack
-1325655 *Void Flames
-1325669 *Elemental Infusion
+1325655  Void Flames
+1325669  Elemental Infusion
 1326728 *Void Surge
-1326752 *Void Meteor
-1326788 *Elemental Void
+1326752  Void Meteor
+1326788  Elemental Void
 1327806 *Shadow Conduit
 1328080 *Shadow Conduit
 
@@ -23149,12 +23149,12 @@ Warlock
 1311913  Shadowburn
 1311969  Hedonic Gorging
 1312998  Impetuous Wrath
-1322270 *Warlock Affliction 12.2 Class Set 2pc
-1322271 *Warlock Affliction 12.2 Class Set 4pc
-1322272 *Warlock Demonology 12.2 Class Set 2pc
-1322273 *Warlock Demonology 12.2 Class Set 4pc
-1322274 *Warlock Destruction 12.2 Class Set 2pc
-1322275 *Warlock Destruction 12.2 Class Set 4pc
+1322270  Warlock Affliction 12.2 Class Set 2pc
+1322271  Warlock Affliction 12.2 Class Set 4pc
+1322272  Warlock Demonology 12.2 Class Set 2pc
+1322273  Warlock Demonology 12.2 Class Set 4pc
+1322274  Warlock Destruction 12.2 Class Set 2pc
+1322275  Warlock Destruction 12.2 Class Set 4pc
 1329231  Mystic Vulnerability
 1329235  Shared Suffering
 1329237  Soul Mastery
@@ -23166,14 +23166,14 @@ Warlock
 1331087  Soul Mastery
 1331294  Compounding Horror
 1331302  Seeds of Their Demise
-1331540 *Summoning Sickness
+1331540  Summoning Sickness
 1331549  Dark Harvest
 1331568 *Dark Harvest
-1333851 *Void Fire
-1334009 *Wild Magic: Chaos Bolt
-1334013 *Wild Magic: Rain of Fire
-1334014 *Wild Magic: Shadowburn
-1334015 *Wild Magic: Soul Fire
+1333851  Void Fire
+1334009  Wild Magic: Chaos Bolt
+1334013  Wild Magic: Rain of Fire
+1334014  Wild Magic: Shadowburn
+1334015  Wild Magic: Soul Fire
 1334433  Doom
 
 Warrior
@@ -25038,15 +25038,15 @@ Warrior
 1300681  Vengeful Shield
 1300690  Bloody Rebuke
 1321714  Executioner's Vigor
-1322276 *Warrior Arms 12.2 Class Set 2pc
-1322277 *Warrior Arms 12.2 Class Set 4pc
-1322278 *Warrior Fury 12.2 Class Set 2pc
-1322279 *Warrior Fury 12.2 Class Set 4pc
-1322280 *Warrior Protection 12.2 Class Set 2pc
-1322281 *Warrior Protection 12.2 Class Set 4pc
-1323883 *Void Eruption
-1325345 *Void Blast
-1325375 *Void Blast
-1325659 *Void Infusion
-1325676 *Void Burn
-1325806 *Void Detonation
+1322276  Warrior Arms 12.2 Class Set 2pc
+1322277  Warrior Arms 12.2 Class Set 4pc
+1322278  Warrior Fury 12.2 Class Set 2pc
+1322279  Warrior Fury 12.2 Class Set 4pc
+1322280  Warrior Protection 12.2 Class Set 2pc
+1322281  Warrior Protection 12.2 Class Set 4pc
+1323883  Void Eruption
+1325345  Void Blast
+1325375  Void Blast
+1325659  Void Infusion
+1325676  Void Burn
+1325806  Void Detonation

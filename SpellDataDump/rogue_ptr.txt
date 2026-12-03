@@ -521,7 +521,7 @@ Labels           : 16: Class Spells
                  : 20: Rogue Spells
                  : 292
                  : 4054
-Affecting Spells : Adrenaline Rush (13750 effects: #3, #4), Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2), Assassination Rogue (137037 effects: #1, #2), Eviscerating Blade (184917 effect#2), Shadow Dance (185313 effects: #5, #9), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Deeper Stratagem (193531 effects: #1, #4), Symbols of Death (212283 effect#4), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Tight Spender (381621 effect#1), Summarily Dispatched (381990 effects: #2, #3), Secret Stratagem (394320 effects: #1, #4), Devious Stratagem (394321 effects: #1, #4), Brutal Opportunist (394888 effect#1), Fazed (441224 effects: #1, #5), Flawless Form (441326 effects: #1, #2), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Sanguine Stratagem (457512 effects: #1, #4), Winning Streak! (1217078 effect#1), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Crescendo of Violence (1259499 effects: #1, #2), Cold Blood (1264297 effect#1), Deep Cuts (1267216 effects: #1, #2), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2), Rogue Outlaw 12.1 Class Set 2pc (1296588 effect#1), Fang Strike (1301405 effects: #1, #2, #3)
+Affecting Spells : Adrenaline Rush (13750 effects: #3, #4), Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2), Assassination Rogue (137037 effects: #1, #2), Eviscerating Blade (184917 effect#2), Shadow Dance (185313 effects: #5, #9), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Deeper Stratagem (193531 effects: #1, #4), Symbols of Death (212283 effect#4), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Tight Spender (381621 effect#1), Summarily Dispatched (381990 effects: #2, #3), Secret Stratagem (394320 effects: #1, #4), Devious Stratagem (394321 effects: #1, #4), Brutal Opportunist (394888 effect#1), Fazed (441224 effects: #1, #5), Flawless Form (441326 effects: #1, #2), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Sanguine Stratagem (457512 effects: #1, #4), Winning Streak! (1217078 effect#1), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Crescendo of Violence (1259499 effects: #1, #2), Cold Blood (1264297 effect#1), Deep Cuts (1267216 effects: #1, #2), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2), Rogue Outlaw 12.1 Class Set 2pc (1296588 effect#1), Fang Strike (1301405 effects: #1, #2, #3), Void Infusion (1325737 effect#1)
 Family Flags     : 54, 112
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Discount Power On Miss (59), Not a Proc (105), Requires Main-Hand Weapon (106), No Helpful Threat (131), Allow Class Ability Procs (416)
 Effects          :
@@ -807,7 +807,7 @@ Labels           : 16: Class Spells
                  : 20: Rogue Spells
                  : 292
                  : 7448: Readiness (1328946 effect#1)
-Affecting Spells : Adrenaline Rush (13750 effect#3), Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Shadow Blades (121471 effect#3), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2), Assassination Rogue (137037 effects: #1, #2), Shadow Dance (185313 effects: #5, #9), Broadside (193356 effects: #3, #4), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Symbols of Death (227151 effect#1), Toxic Blade (245389 effect#1), Between the Eyes (315341 effects: #2, #3), Shiv (319504 effect#1), Tiny Toxic Blade (340078 effects: #1, #2), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Deadly Precision (381542 effect#1), Heavy Hitter (381885 effects: #1, #2), Lethality (382238 effect#2), Danse Macabre (393969 effects: #1, #2), The Rotten (394203 effects: #3, #4), Perforated Veins (394254 effect#1), Arterial Precision (400783 effects: #2, #3), Perforated Veins (426602 effect#1), Fazed (441224 effects: #1, #4), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Toxic Stiletto (1267182 effects: #1, #3), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2)
+Affecting Spells : Adrenaline Rush (13750 effect#3), Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Shadow Blades (121471 effect#3), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2), Assassination Rogue (137037 effects: #1, #2), Shadow Dance (185313 effects: #5, #9), Broadside (193356 effects: #3, #4), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Symbols of Death (227151 effect#1), Toxic Blade (245389 effect#1), Between the Eyes (315341 effects: #2, #3), Shiv (319504 effect#1), Tiny Toxic Blade (340078 effects: #1, #2), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Deadly Precision (381542 effect#1), Heavy Hitter (381885 effects: #1, #2), Lethality (382238 effect#2), Danse Macabre (393969 effects: #1, #2), The Rotten (394203 effects: #3, #4), Perforated Veins (394254 effect#1), Arterial Precision (400783 effects: #2, #3), Perforated Veins (426602 effect#1), Fazed (441224 effects: #1, #4), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Toxic Stiletto (1267182 effects: #1, #3), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2), Rogue Assassination 12.2 Class Set 2pc (1322257 effect#1), Void Infusion (1325737 effect#1)
 Family Flags     : 29, 54
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Discount Power On Miss (59), Chain From Caster (76), Requires Off-Hand Weapon (120), Do Not Chain To Crowd-Controlled Targets (200), No Attack Parry (248), Enforce Facing on Primary Target Only (351), Allow Class Ability Procs (416), Chain by Most Hit (440)
 Effects          :
@@ -873,7 +873,7 @@ Labels           : 16: Class Spells
                  : 20: Rogue Spells
                  : 292
 Stance Mask      : 0x20000000
-Affecting Spells : Garrote (703 effect#4), Adrenaline Rush (13750 effects: #3, #4), Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Blindside (121153 effects: #1, #2), Shadow Blades (121471 effect#2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2, #10), Assassination Rogue (137037 effects: #1, #2, #8), Shadow Dance (185313 effects: #5, #9), Shadow Dance (185422 effect#5), Broadside (193356 effects: #2, #4), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Sepsis (347037 effect#1), Deathly Shadows (350964 effects: #1, #2), Deadly Precision (381542 effect#1), Improved Ambush (381620 effect#1), Vicious Venoms (381634 effect#2), Audacity (381845 effect#2), Heavy Hitter (381885 effects: #1, #2), Lethality (382238 effect#2), Hidden Opportunity (383281 effect#2), Audacity (386270 effect#1), Vicious Follow-Up (394879 effect#1), Fazed (441224 effects: #1, #4), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Double Trouble (1214934 effects: #2, #3), Triple Threat (1214935 effects: #2, #3), Jackpot (1214937 effects: #2, #3), Unshakeable Drive (1248775 effect#1), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Flickering Steel (1259492 effect#1), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2)
+Affecting Spells : Garrote (703 effect#4), Adrenaline Rush (13750 effects: #3, #4), Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Blindside (121153 effects: #1, #2), Shadow Blades (121471 effect#2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2, #10), Assassination Rogue (137037 effects: #1, #2, #8), Shadow Dance (185313 effects: #5, #9), Shadow Dance (185422 effect#5), Broadside (193356 effects: #2, #4), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Sepsis (347037 effect#1), Deathly Shadows (350964 effects: #1, #2), Deadly Precision (381542 effect#1), Improved Ambush (381620 effect#1), Vicious Venoms (381634 effect#2), Audacity (381845 effect#2), Heavy Hitter (381885 effects: #1, #2), Lethality (382238 effect#2), Hidden Opportunity (383281 effect#2), Audacity (386270 effect#1), Vicious Follow-Up (394879 effect#1), Fazed (441224 effects: #1, #4), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Double Trouble (1214934 effects: #2, #3), Triple Threat (1214935 effects: #2, #3), Jackpot (1214937 effects: #2, #3), Unshakeable Drive (1248775 effect#1), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Flickering Steel (1259492 effect#1), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2), Void Infusion (1325737 effect#1)
 Family Flags     : 9, 54
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), No Active Defense (21), Allow While Stealthed (37), Initiates Combat (Enables Auto-Attack) (41), Require All Targets (58), Discount Power On Miss (59), Initiate Combat Post-Cast (Enables Auto-Attack) (84), Requires Main-Hand Weapon (106), Allow Class Ability Procs (416)
 Effects          :
@@ -1176,6 +1176,7 @@ Range            : 100 yards
 Labels           : 16: Class Spells
                  : 20: Rogue Spells
                  : 292
+Affecting Spells : Void Infusion (1325737 effect#1)
 Family Flags     : 93
 Attributes       : Is Ability (4), Do Not Sheath (18), No Active Defense (21), Do Not Report Spell Failure (71), No Initial Threat (86), Can't Crit (93), Not a Proc (105), Do Not Display Range (126), Ignore Damage Taken Modifiers (136), Treat as Area Effect (175), Always AOE Line of Sight (186), Ignore Caster Damage Modifiers (221), No Attack Miss (249), Not In Spellbook Until Learned (269), Ignore PvP Power (365), Allow Class Ability Procs (416)
 Effects          :
@@ -2009,7 +2010,7 @@ Labels           : 16: Class Spells
                  : 20: Rogue Spells
                  : 292
                  : 1387: Avoid CC Targets
-Affecting Spells : Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Mastery: Main Gauche (76806 effect#2), Shadow Focus (112942 effects: #1, #2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2), Assassination Rogue (137037 effects: #1, #2), Shadow Dance (185313 effects: #5, #9), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Fazed (441224 effect#1), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2)
+Affecting Spells : Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Mastery: Main Gauche (76806 effect#2), Shadow Focus (112942 effects: #1, #2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2), Assassination Rogue (137037 effects: #1, #2), Shadow Dance (185313 effects: #5, #9), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Fazed (441224 effect#1), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2), Void Infusion (1325737 effect#1)
 Family Flags     : 54, 65
 Attributes       : Is Ability (4), Do Not Sheath (18), Active Threat (94), No Durability Loss (101), Not a Proc (105), Do Not Display Range (126), Not In Spellbook (143), Allow Class Ability Procs (416)
 Effects          :
@@ -3097,7 +3098,7 @@ Effects          :
                    Base Value: 80 | Scaled Value: 80 | Value Multiplier: 1 | Target: Self (1)
 #3 (id=1204654)  : Apply Aura (6) | Cast while Moving (Whitelist) (330)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
-                   Affected Spells: Aimed Shot (19434)
+                   Affected Spells: Aimed Shot (19434), Void Shot (1326251), Void Shot (1328961)
                    Family Flags: 17
 #4 (id=1212211)  : Apply Aura (6) | Periodic Dummy (226): every 1 seconds
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
@@ -3196,7 +3197,7 @@ Requires weapon  : One-handed Axe, One-handed Mace, One-handed Sword, Fist Weapo
 Labels           : 16: Class Spells
                  : 20: Rogue Spells
                  : 292
-Affecting Spells : Adrenaline Rush (13750 effects: #3, #4), Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Shadow Blades (121471 effect#2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2), Assassination Rogue (137037 effects: #1, #2), Shadow Dance (185313 effects: #5, #9), Broadside (193356 effects: #2, #4), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Snake Eyes (275863 effect#1), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Deadly Precision (381542 effect#1), Heavy Hitter (381885 effects: #1, #2), Lethality (382238 effect#2), Audacity (386270 effect#2), Vicious Follow-Up (394879 effect#1), Fazed (441224 effects: #1, #4), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Double Trouble (1214934 effects: #2, #3), Triple Threat (1214935 effects: #2, #3), Jackpot (1214937 effects: #2, #3), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Flickering Steel (1259492 effect#1), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2)
+Affecting Spells : Adrenaline Rush (13750 effects: #3, #4), Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Shadow Blades (121471 effect#2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2), Assassination Rogue (137037 effects: #1, #2), Shadow Dance (185313 effects: #5, #9), Broadside (193356 effects: #2, #4), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Snake Eyes (275863 effect#1), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Deadly Precision (381542 effect#1), Heavy Hitter (381885 effects: #1, #2), Lethality (382238 effect#2), Audacity (386270 effect#2), Vicious Follow-Up (394879 effect#1), Fazed (441224 effects: #1, #4), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Double Trouble (1214934 effects: #2, #3), Triple Threat (1214935 effects: #2, #3), Jackpot (1214937 effects: #2, #3), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Flickering Steel (1259492 effect#1), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2), Void Infusion (1325737 effect#1)
 Family Flags     : 54, 98
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), No Aura Cancel (31), Initiates Combat (Enables Auto-Attack) (41), Require All Targets (58), Discount Power On Miss (59), Not a Proc (105), Requires Main-Hand Weapon (106), No Caster Aura Icon (187), No Aura Log (202), Not In Spellbook Until Learned (269), Allow Class Ability Procs (416), Prevent Jumping During Precast (448)
 Effects          :
@@ -3776,7 +3777,7 @@ Requires weapon  : One-handed Axe, Two-handed Axe, One-handed Mace, Two-handed M
 Labels           : 16: Class Spells
                  : 20: Rogue Spells
                  : 292
-Affecting Spells : Adrenaline Rush (13750 effects: #3, #4), Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Shadow Blades (121471 effect#2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2), Assassination Rogue (137037 effects: #1, #2), Shadow Dance (185313 effects: #5, #9), Broadside (193356 effects: #2, #4), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Snake Eyes (275863 effect#1), Keep Your Wits About You (288979 effect#2), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Deadly Precision (381542 effect#1), Heavy Hitter (381885 effects: #1, #2), Lethality (382238 effect#2), Audacity (386270 effect#2), Vicious Follow-Up (394879 effect#1), Fazed (441224 effects: #1, #4), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Double Trouble (1214934 effects: #2, #3), Triple Threat (1214935 effects: #2, #3), Jackpot (1214937 effects: #2, #3), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Flickering Steel (1259492 effect#1), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2)
+Affecting Spells : Adrenaline Rush (13750 effects: #3, #4), Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Shadow Blades (121471 effect#2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2), Assassination Rogue (137037 effects: #1, #2), Shadow Dance (185313 effects: #5, #9), Broadside (193356 effects: #2, #4), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Snake Eyes (275863 effect#1), Keep Your Wits About You (288979 effect#2), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Deadly Precision (381542 effect#1), Heavy Hitter (381885 effects: #1, #2), Lethality (382238 effect#2), Audacity (386270 effect#2), Vicious Follow-Up (394879 effect#1), Fazed (441224 effects: #1, #4), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Double Trouble (1214934 effects: #2, #3), Triple Threat (1214935 effects: #2, #3), Jackpot (1214937 effects: #2, #3), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Flickering Steel (1259492 effect#1), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2), Void Infusion (1325737 effect#1)
 Family Flags     : 23, 54, 98
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), No Aura Cancel (31), Initiates Combat (Enables Auto-Attack) (41), Require All Targets (58), Discount Power On Miss (59), Not a Proc (105), Requires Main-Hand Weapon (106), Do Not Display Range (126), No Caster Aura Icon (187), No Aura Log (202), Allow Class Ability Procs (416)
 Effects          :
@@ -4663,7 +4664,7 @@ Cooldown         : 25 seconds
 Labels           : 16: Class Spells
                  : 20: Rogue Spells
                  : 292
-Affecting Spells : Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Mastery: Potent Assassin (76803 effects: #1, #2), Shadow Focus (112942 effects: #1, #2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2), Assassination Rogue (137037 effects: #1, #2), Shadow Dance (185313 effects: #5, #9), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Toxic Blade (245389 effect#1), Between the Eyes (315341 effects: #2, #3), Shiv (319504 effect#1), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Deadly Precision (381542 effect#1), Natureblight (426568 effects: #2, #3), Fazed (441224 effect#1), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2)
+Affecting Spells : Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Mastery: Potent Assassin (76803 effects: #1, #2), Shadow Focus (112942 effects: #1, #2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2), Assassination Rogue (137037 effects: #1, #2), Shadow Dance (185313 effects: #5, #9), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Toxic Blade (245389 effect#1), Between the Eyes (315341 effects: #2, #3), Shiv (319504 effect#1), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Deadly Precision (381542 effect#1), Natureblight (426568 effects: #2, #3), Fazed (441224 effect#1), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2), Void Infusion (1325737 effect#1)
 Family Flags     : 36, 54
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Require All Targets (58), Discount Power On Miss (59), Initiate Combat Post-Cast (Enables Auto-Attack) (84), Requires Main-Hand Weapon (106), Allow Class Ability Procs (416)
 Effects          :
@@ -5127,7 +5128,7 @@ Labels           : 16: Class Spells
                  : 20: Rogue Spells
                  : 292
                  : 7448: Readiness (1328946 effect#1)
-Affecting Spells : Adrenaline Rush (13750 effect#3), Deadly Pursuit (1259614 effect#1), Rogue Outlaw 12.0 Class Set 2pc (1264858 effect#1), Rogue Outlaw 12.0 Class Set 4pc (1264859 effect#1)
+Affecting Spells : Adrenaline Rush (13750 effect#3), Deadly Pursuit (1259614 effect#1), Rogue Outlaw 12.0 Class Set 2pc (1264858 effect#1), Rogue Outlaw 12.0 Class Set 4pc (1264859 effect#1), Void Infusion (1325737 effect#1)
 Family Flags     : 13
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), No Immunities (29), Initiates Combat (Enables Auto-Attack) (41), Requires Main-Hand Weapon (106), Always Line of Sight (185), Taps immediately (215), Attack on Charge to Unit (242), Allow Class Ability Procs (416)
 Effects          :
@@ -5148,7 +5149,7 @@ Requires weapon  : One-handed Axe, One-handed Mace, One-handed Sword, Fist Weapo
 Labels           : 16: Class Spells
                  : 20: Rogue Spells
                  : 292
-Affecting Spells : Adrenaline Rush (13750 effect#3), Deadly Pursuit (1259614 effect#1), Rogue Outlaw 12.0 Class Set 2pc (1264858 effect#1), Rogue Outlaw 12.0 Class Set 4pc (1264859 effect#1)
+Affecting Spells : Adrenaline Rush (13750 effect#3), Deadly Pursuit (1259614 effect#1), Rogue Outlaw 12.0 Class Set 2pc (1264858 effect#1), Rogue Outlaw 12.0 Class Set 4pc (1264859 effect#1), Void Infusion (1325737 effect#1)
 Family Flags     : 13
 Attributes       : Is Ability (4), Do Not Sheath (18), No Immunities (29), Initiates Combat (Enables Auto-Attack) (41), Always Line of Sight (185), Taps immediately (215), Attack on Charge to Unit (242), Allow Class Ability Procs (416)
 Effects          :
@@ -5166,7 +5167,7 @@ Labels           : 16: Class Spells
                  : 20: Rogue Spells
                  : 292
                  : 6008: Rogue Outlaw 12.0 Class Set 2pc (1264858 effect#2)
-Affecting Spells : Adrenaline Rush (13750 effect#3), Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2), Assassination Rogue (137037 effects: #1, #2), Shadow Dance (185313 effects: #5, #9), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Fazed (441224 effect#1), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Deadly Pursuit (1259614 effect#1), Rogue Outlaw 12.0 Class Set 2pc (1264858 effect#1), Rogue Outlaw 12.0 Class Set 4pc (1264859 effect#1), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2)
+Affecting Spells : Adrenaline Rush (13750 effect#3), Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2), Assassination Rogue (137037 effects: #1, #2), Shadow Dance (185313 effects: #5, #9), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Fazed (441224 effect#1), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Deadly Pursuit (1259614 effect#1), Rogue Outlaw 12.0 Class Set 2pc (1264858 effect#1), Rogue Outlaw 12.0 Class Set 4pc (1264859 effect#1), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2), Void Infusion (1325737 effect#1)
 Family Flags     : 13, 54
 Attributes       : Is Ability (4), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Not a Proc (105), Requires Main-Hand Weapon (106), Always Line of Sight (185), Allow Class Ability Procs (416)
 Effects          :
@@ -5188,7 +5189,7 @@ Requires weapon  : One-handed Axe, One-handed Mace, One-handed Sword, Fist Weapo
 Labels           : 16: Class Spells
                  : 20: Rogue Spells
                  : 292
-Affecting Spells : Adrenaline Rush (13750 effect#3), Deadly Pursuit (1259614 effect#1), Rogue Outlaw 12.0 Class Set 2pc (1264858 effect#1), Rogue Outlaw 12.0 Class Set 4pc (1264859 effect#1)
+Affecting Spells : Adrenaline Rush (13750 effect#3), Deadly Pursuit (1259614 effect#1), Rogue Outlaw 12.0 Class Set 2pc (1264858 effect#1), Rogue Outlaw 12.0 Class Set 4pc (1264859 effect#1), Void Infusion (1325737 effect#1)
 Family Flags     : 13
 Attributes       : Is Ability (4), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Requires Main-Hand Weapon (106), Always Line of Sight (185), Allow Class Ability Procs (416)
 Effects          :
@@ -5658,7 +5659,7 @@ Range            : 5 yards
 GCD              : 1 seconds
 Requires weapon  : Dagger
 Charges          : 1 (25 seconds cooldown)
-Category         : 2461 (Type 0x1): Subtlety Rogue (137035 effect#10), Disorienting Strikes (441274 effect#3)
+Category         : 2461 (Type 0x1): Subtlety Rogue (137035 effect#10), Disorienting Strikes (441274 effect#3), Unveiled Secret (1330620 effect#2), Unveiled Secret (1330620 effect#3)
 Category Flags   : Reset Charges on Encounter End (4), Reset Coooldown on Encounter End (5)
 Labels           : 16: Class Spells
                  : 20: Rogue Spells
@@ -6729,7 +6730,7 @@ Labels           : 16: Class Spells
                  : 20: Rogue Spells
                  : 292
                  : 2941: Adrenaline Rush (13750 effect#5), Deft Maneuvers (381878 effect#1), Flawless Form (441326 effect#3)
-Affecting Spells : Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2), Assassination Rogue (137037 effects: #1, #2), Shadow Dance (185313 effects: #5, #9), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Fazed (441224 effect#1), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2)
+Affecting Spells : Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2), Assassination Rogue (137037 effects: #1, #2), Shadow Dance (185313 effects: #5, #9), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Fazed (441224 effect#1), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2), Void Infusion (1325737 effect#1)
 Family Flags     : 54, 93
 Attributes       : Is Ability (4), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Not a Proc (105), Requires Main-Hand Weapon (106), Do Not Display Range (126), Not In Spellbook (143), Always Line of Sight (185), Allow Class Ability Procs (416)
 Effects          :
@@ -7445,7 +7446,7 @@ Requires weapon  : One-handed Axe, Two-handed Axe, One-handed Mace, Two-handed M
 Labels           : 16: Class Spells
                  : 20: Rogue Spells
                  : 292
-Affecting Spells : Adrenaline Rush (13750 effects: #3, #4), Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Shadow Blades (121471 effect#2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2), Assassination Rogue (137037 effects: #1, #2), Shadow Dance (185313 effects: #5, #9), Broadside (193356 effects: #2, #4), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Snake Eyes (275863 effect#1), Keep Your Wits About You (288979 effect#2), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Deadly Precision (381542 effect#1), Heavy Hitter (381885 effects: #1, #2), Lethality (382238 effect#2), Audacity (386270 effect#2), Vicious Follow-Up (394879 effect#1), Fazed (441224 effects: #1, #4), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Double Trouble (1214934 effects: #2, #3), Triple Threat (1214935 effects: #2, #3), Jackpot (1214937 effects: #2, #3), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Flickering Steel (1259492 effect#1), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2)
+Affecting Spells : Adrenaline Rush (13750 effects: #3, #4), Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Shadow Blades (121471 effect#2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2), Assassination Rogue (137037 effects: #1, #2), Shadow Dance (185313 effects: #5, #9), Broadside (193356 effects: #2, #4), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Snake Eyes (275863 effect#1), Keep Your Wits About You (288979 effect#2), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Deadly Precision (381542 effect#1), Heavy Hitter (381885 effects: #1, #2), Lethality (382238 effect#2), Audacity (386270 effect#2), Vicious Follow-Up (394879 effect#1), Fazed (441224 effects: #1, #4), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Double Trouble (1214934 effects: #2, #3), Triple Threat (1214935 effects: #2, #3), Jackpot (1214937 effects: #2, #3), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Flickering Steel (1259492 effect#1), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2), Void Infusion (1325737 effect#1)
 Family Flags     : 23, 54, 98
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), No Aura Cancel (31), Initiates Combat (Enables Auto-Attack) (41), Require All Targets (58), Discount Power On Miss (59), Not a Proc (105), Requires Main-Hand Weapon (106), Do Not Display Range (126), No Caster Aura Icon (187), No Aura Log (202), Allow Class Ability Procs (416)
 Effects          :
@@ -9804,7 +9805,7 @@ Requires weapon  : One-handed Axe, Two-handed Axe, One-handed Mace, Two-handed M
 Labels           : 16: Class Spells
                  : 20: Rogue Spells
                  : 292
-Affecting Spells : Garrote (703 effect#4), Adrenaline Rush (13750 effects: #3, #4), Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Blindside (121153 effects: #1, #2), Shadow Blades (121471 effect#2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2, #10), Assassination Rogue (137037 effects: #1, #2, #8), Shadow Dance (185313 effects: #5, #9), Shadow Dance (185422 effect#5), Broadside (193356 effects: #2, #4), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Sepsis (347037 effect#1), Deathly Shadows (350964 effects: #1, #2), Deadly Precision (381542 effect#1), Improved Ambush (381620 effect#1), Vicious Venoms (381634 effect#2), Audacity (381845 effect#2), Heavy Hitter (381885 effects: #1, #2), Lethality (382238 effect#2), Hidden Opportunity (383281 effect#2), Audacity (386270 effect#1), Vicious Follow-Up (394879 effect#1), Fazed (441224 effects: #1, #4), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Double Trouble (1214934 effects: #2, #3), Triple Threat (1214935 effects: #2, #3), Jackpot (1214937 effects: #2, #3), Unshakeable Drive (1248775 effect#1), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Flickering Steel (1259492 effect#1), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2)
+Affecting Spells : Garrote (703 effect#4), Adrenaline Rush (13750 effects: #3, #4), Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Blindside (121153 effects: #1, #2), Shadow Blades (121471 effect#2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2, #10), Assassination Rogue (137037 effects: #1, #2, #8), Shadow Dance (185313 effects: #5, #9), Shadow Dance (185422 effect#5), Broadside (193356 effects: #2, #4), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Sepsis (347037 effect#1), Deathly Shadows (350964 effects: #1, #2), Deadly Precision (381542 effect#1), Improved Ambush (381620 effect#1), Vicious Venoms (381634 effect#2), Audacity (381845 effect#2), Heavy Hitter (381885 effects: #1, #2), Lethality (382238 effect#2), Hidden Opportunity (383281 effect#2), Audacity (386270 effect#1), Vicious Follow-Up (394879 effect#1), Fazed (441224 effects: #1, #4), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Double Trouble (1214934 effects: #2, #3), Triple Threat (1214935 effects: #2, #3), Jackpot (1214937 effects: #2, #3), Unshakeable Drive (1248775 effect#1), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Flickering Steel (1259492 effect#1), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2), Void Infusion (1325737 effect#1)
 Family Flags     : 9, 54
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), No Aura Cancel (31), Initiates Combat (Enables Auto-Attack) (41), Require All Targets (58), Discount Power On Miss (59), Not a Proc (105), Requires Main-Hand Weapon (106), Do Not Display Range (126), No Caster Aura Icon (187), No Aura Log (202), Allow Class Ability Procs (416)
 Effects          :
@@ -12016,7 +12017,7 @@ Labels           : 16: Class Spells
                  : 292
                  : 2941: Adrenaline Rush (13750 effect#5), Deft Maneuvers (381878 effect#1), Flawless Form (441326 effect#3)
                  : 3052: Broadside (193356 effect#6), Broadside (193356 effect#7), Deadly Precision (381542 effect#2), Heavy Hitter (381885 effect#3), Heavy Hitter (381885 effect#4), Lethality (382238 effect#3)
-Affecting Spells : Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2), Assassination Rogue (137037 effects: #1, #2), Shadow Dance (185313 effects: #5, #9), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Fazed (441224 effect#1), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2)
+Affecting Spells : Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2), Assassination Rogue (137037 effects: #1, #2), Shadow Dance (185313 effects: #5, #9), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Fazed (441224 effect#1), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2), Void Infusion (1325737 effect#1)
 Family Flags     : 54, 93
 Attributes       : Is Ability (4), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Not a Proc (105), Requires Main-Hand Weapon (106), Do Not Display Range (126), Not In Spellbook (143), Always Line of Sight (185), Allow Class Ability Procs (416)
 Effects          :
@@ -12037,7 +12038,7 @@ Labels           : 16: Class Spells
                  : 20: Rogue Spells
                  : 292
 Stance Mask      : 0x20000000
-Affecting Spells : Garrote (703 effect#4), Adrenaline Rush (13750 effects: #3, #4), Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Blindside (121153 effects: #1, #2), Shadow Blades (121471 effect#2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2, #10), Assassination Rogue (137037 effects: #1, #2, #8), Shadow Dance (185313 effects: #5, #9), Shadow Dance (185422 effect#5), Broadside (193356 effects: #2, #4), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Sepsis (347037 effect#1), Deathly Shadows (350964 effects: #1, #2), Deadly Precision (381542 effect#1), Improved Ambush (381620 effect#1), Vicious Venoms (381634 effect#2), Audacity (381845 effect#2), Heavy Hitter (381885 effects: #1, #2), Lethality (382238 effect#2), Hidden Opportunity (383281 effect#2), Audacity (386270 effect#1), Vicious Follow-Up (394879 effect#1), Fazed (441224 effects: #1, #4), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Double Trouble (1214934 effects: #2, #3), Triple Threat (1214935 effects: #2, #3), Jackpot (1214937 effects: #2, #3), Unshakeable Drive (1248775 effect#1), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Flickering Steel (1259492 effect#1), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2)
+Affecting Spells : Garrote (703 effect#4), Adrenaline Rush (13750 effects: #3, #4), Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Blindside (121153 effects: #1, #2), Shadow Blades (121471 effect#2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2, #10), Assassination Rogue (137037 effects: #1, #2, #8), Shadow Dance (185313 effects: #5, #9), Shadow Dance (185422 effect#5), Broadside (193356 effects: #2, #4), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Sepsis (347037 effect#1), Deathly Shadows (350964 effects: #1, #2), Deadly Precision (381542 effect#1), Improved Ambush (381620 effect#1), Vicious Venoms (381634 effect#2), Audacity (381845 effect#2), Heavy Hitter (381885 effects: #1, #2), Lethality (382238 effect#2), Hidden Opportunity (383281 effect#2), Audacity (386270 effect#1), Vicious Follow-Up (394879 effect#1), Fazed (441224 effects: #1, #4), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Double Trouble (1214934 effects: #2, #3), Triple Threat (1214935 effects: #2, #3), Jackpot (1214937 effects: #2, #3), Unshakeable Drive (1248775 effect#1), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Flickering Steel (1259492 effect#1), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2), Void Infusion (1325737 effect#1)
 Family Flags     : 9, 54
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), No Active Defense (21), Initiates Combat (Enables Auto-Attack) (41), Require All Targets (58), Discount Power On Miss (59), Initiate Combat Post-Cast (Enables Auto-Attack) (84), Requires Main-Hand Weapon (106), Allow Class Ability Procs (416)
 Effects          :
@@ -12079,7 +12080,7 @@ Range            : 100 yards
 Labels           : 16: Class Spells
                  : 20: Rogue Spells
                  : 292
-Affecting Spells : Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Subtlety Rogue (137035 effects: #1, #2, #15), Outlaw Rogue (137036 effects: #1, #2, #8), Assassination Rogue (137037 effects: #1, #2), Shadow Dance (185313 effects: #5, #9), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Fazed (441224 effect#1), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2, #4), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2)
+Affecting Spells : Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Subtlety Rogue (137035 effects: #1, #2, #15), Outlaw Rogue (137036 effects: #1, #2, #8), Assassination Rogue (137037 effects: #1, #2), Shadow Dance (185313 effects: #5, #9), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Fazed (441224 effect#1), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2, #4), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2), Void Infusion (1325737 effect#1)
 Family Flags     : 54, 125
 Attributes       : Is Ability (4), Do Not Sheath (18), Active Threat (94), No Durability Loss (101), Not a Proc (105), Do Not Display Range (126), Not In Spellbook (143), Do Not Chain To Crowd-Controlled Targets (200), Allow Class Ability Procs (416)
 Effects          :
@@ -12509,7 +12510,7 @@ Requires weapon  : One-handed Axe, One-handed Mace, One-handed Sword, Fist Weapo
 Labels           : 16: Class Spells
                  : 20: Rogue Spells
                  : 292
-Affecting Spells : Adrenaline Rush (13750 effects: #3, #4), Rogue Tier 6 Trinket (40460 effect#1), Mastery: Executioner (76808 effects: #1, #2), Shadow Blades (121471 effect#5), Eviscerating Blade (184917 effect#2), Shadow Dance (185313 effect#2), Adrenaline Rush (186286 effect#3), Deeper Stratagem (193531 effects: #1, #4), Finality: Eviscerate (197496 effect#1), Symbols of Death (212283 effects: #1, #2), Eviscerate (245691 effect#1), Night's Vengeance (273424 effect#1), Finality: Eviscerate (340600 effect#1), Tight Spender (381621 effect#1), Summarily Dispatched (381990 effects: #2, #3), Finality (382525 effect#1), Finality: Eviscerate (385949 effect#1), Danse Macabre (393969 effects: #1, #2), Secret Stratagem (394320 effects: #1, #4), Devious Stratagem (394321 effects: #1, #4), Brutal Opportunist (394888 effect#1), Masterful Finish (395003 effects: #1, #3), Symbolic Victory (409987 effect#1), Fazed (441224 effect#5), Flawless Form (441326 effects: #1, #2), Bolstering Shadows (455577 effects: #1, #2), Symbolic Victory (457167 effect#2), Sanguine Stratagem (457512 effects: #1, #4), Winning Streak! (1217078 effect#1), Winning Streak! (1218143 effect#1), Crescendo of Violence (1259499 effects: #1, #2), Cold Blood (1264297 effect#1), Find Weakness (1264521 effect#2), Deep Cuts (1267216 effects: #1, #2), Rogue Outlaw 12.1 Class Set 2pc (1296588 effect#1), Fang Strike (1301405 effects: #1, #2, #3)
+Affecting Spells : Adrenaline Rush (13750 effects: #3, #4), Rogue Tier 6 Trinket (40460 effect#1), Mastery: Executioner (76808 effects: #1, #2), Shadow Blades (121471 effect#5), Eviscerating Blade (184917 effect#2), Shadow Dance (185313 effect#2), Adrenaline Rush (186286 effect#3), Deeper Stratagem (193531 effects: #1, #4), Finality: Eviscerate (197496 effect#1), Symbols of Death (212283 effects: #1, #2), Eviscerate (245691 effect#1), Night's Vengeance (273424 effect#1), Finality: Eviscerate (340600 effect#1), Tight Spender (381621 effect#1), Summarily Dispatched (381990 effects: #2, #3), Finality (382525 effect#1), Finality: Eviscerate (385949 effect#1), Danse Macabre (393969 effects: #1, #2), Secret Stratagem (394320 effects: #1, #4), Devious Stratagem (394321 effects: #1, #4), Brutal Opportunist (394888 effect#1), Masterful Finish (395003 effects: #1, #3), Symbolic Victory (409987 effect#1), Fazed (441224 effect#5), Flawless Form (441326 effects: #1, #2), Bolstering Shadows (455577 effects: #1, #2), Symbolic Victory (457167 effect#2), Sanguine Stratagem (457512 effects: #1, #4), Winning Streak! (1217078 effect#1), Winning Streak! (1218143 effect#1), Crescendo of Violence (1259499 effects: #1, #2), Cold Blood (1264297 effect#1), Find Weakness (1264521 effect#2), Deep Cuts (1267216 effects: #1, #2), Rogue Outlaw 12.1 Class Set 2pc (1296588 effect#1), Fang Strike (1301405 effects: #1, #2, #3), Void Infusion (1325737 effect#1)
 Family Flags     : 17, 112
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), No Aura Cancel (31), Initiates Combat (Enables Auto-Attack) (41), Requires Main-Hand Weapon (106), No Helpful Threat (131), No Jump Pathing (208), No Attack Parry (248), Aura Points On Client (268), JumpCharge - no facing control (311), Charge/JumpCharge - Use Absolute Speed (329), Enforce Facing on Primary Target Only (351), Do Not Log on Learn (355), Allow Class Ability Procs (416)
 Effects          :
@@ -12603,7 +12604,7 @@ Range            : 20 yards
 Labels           : 16: Class Spells
                  : 20: Rogue Spells
                  : 292
-Affecting Spells : Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2, #8), Assassination Rogue (137037 effects: #1, #2, #9), Shadow Dance (185313 effects: #5, #9), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Caustic Spatter (421976 effect#3), Fazed (441224 effect#1), Hand of Fate (452536 effect#5), Fatebound Coin (Tails) (452917 effect#1), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Lingering Darkness (457273 effects: #1, #3), Vile Tincture (458475 effects: #1, #2), Lucky Coin (1248971 effect#3), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2, #4), Implacable (1265386 effects: #2, #3), Whirl of Blades (1275176 effects: #1, #2), Ravenholdt Mint (1276809 effect#2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2)
+Affecting Spells : Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2, #8), Assassination Rogue (137037 effects: #1, #2, #9), Shadow Dance (185313 effects: #5, #9), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Caustic Spatter (421976 effect#3), Fazed (441224 effect#1), Hand of Fate (452536 effect#5), Fatebound Coin (Tails) (452917 effect#1), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Lingering Darkness (457273 effects: #1, #3), Vile Tincture (458475 effects: #1, #2), Lucky Coin (1248971 effect#3), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2, #4), Implacable (1265386 effects: #2, #3), Whirl of Blades (1275176 effects: #1, #2), Ravenholdt Mint (1276809 effect#2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2), Void Infusion (1325737 effect#1)
 Family Flags     : 25, 54
 Attributes       : Is Ability (4), Not an Action (92), Active Threat (94), Can Proc From Procs (122), Allow Cast While Casting (135), Always Line of Sight (185), Allow Cast While Channeling (308), Allow Class Ability Procs (416)
 Effects          :
@@ -13983,7 +13984,7 @@ Requires weapon  : One-handed Axe, One-handed Mace, One-handed Sword, Fist Weapo
 Labels           : 16: Class Spells
                  : 20: Rogue Spells
                  : 292
-Affecting Spells : Adrenaline Rush (13750 effects: #3, #4), Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2), Assassination Rogue (137037 effects: #1, #2), Eviscerating Blade (184917 effect#2), Shadow Dance (185313 effects: #5, #9), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Deeper Stratagem (193531 effects: #1, #4), Symbols of Death (212283 effect#4), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Tight Spender (381621 effect#1), Summarily Dispatched (381990 effects: #2, #3), Secret Stratagem (394320 effects: #1, #4), Devious Stratagem (394321 effects: #1, #4), Brutal Opportunist (394888 effect#1), Fazed (441224 effects: #1, #5), Flawless Form (441326 effects: #1, #2), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Sanguine Stratagem (457512 effects: #1, #4), Winning Streak! (1217078 effect#1), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Crescendo of Violence (1259499 effects: #1, #2), Cold Blood (1264297 effect#1), Deep Cuts (1267216 effects: #1, #2), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2), Rogue Outlaw 12.1 Class Set 2pc (1296588 effect#1), Fang Strike (1301405 effects: #1, #2, #3)
+Affecting Spells : Adrenaline Rush (13750 effects: #3, #4), Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2), Assassination Rogue (137037 effects: #1, #2), Eviscerating Blade (184917 effect#2), Shadow Dance (185313 effects: #5, #9), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Deeper Stratagem (193531 effects: #1, #4), Symbols of Death (212283 effect#4), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Tight Spender (381621 effect#1), Summarily Dispatched (381990 effects: #2, #3), Secret Stratagem (394320 effects: #1, #4), Devious Stratagem (394321 effects: #1, #4), Brutal Opportunist (394888 effect#1), Fazed (441224 effects: #1, #5), Flawless Form (441326 effects: #1, #2), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Sanguine Stratagem (457512 effects: #1, #4), Winning Streak! (1217078 effect#1), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Crescendo of Violence (1259499 effects: #1, #2), Cold Blood (1264297 effect#1), Deep Cuts (1267216 effects: #1, #2), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2), Rogue Outlaw 12.1 Class Set 2pc (1296588 effect#1), Fang Strike (1301405 effects: #1, #2, #3), Void Infusion (1325737 effect#1)
 Family Flags     : 54, 112
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Discount Power On Miss (59), Not a Proc (105), Requires Main-Hand Weapon (106), No Helpful Threat (131), Allow Class Ability Procs (416)
 Effects          :
@@ -14002,7 +14003,7 @@ Requires weapon  : One-handed Axe, One-handed Mace, One-handed Sword, Fist Weapo
 Labels           : 16: Class Spells
                  : 20: Rogue Spells
                  : 292
-Affecting Spells : Adrenaline Rush (13750 effects: #3, #4), Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2), Assassination Rogue (137037 effects: #1, #2), Eviscerating Blade (184917 effect#2), Shadow Dance (185313 effects: #5, #9), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Deeper Stratagem (193531 effects: #1, #4), Symbols of Death (212283 effect#4), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Tight Spender (381621 effect#1), Summarily Dispatched (381990 effects: #2, #3), Secret Stratagem (394320 effects: #1, #4), Devious Stratagem (394321 effects: #1, #4), Brutal Opportunist (394888 effect#1), Fazed (441224 effects: #1, #5), Flawless Form (441326 effects: #1, #2), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Sanguine Stratagem (457512 effects: #1, #4), Winning Streak! (1217078 effect#1), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Crescendo of Violence (1259499 effects: #1, #2), Cold Blood (1264297 effect#1), Deep Cuts (1267216 effects: #1, #2), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2), Rogue Outlaw 12.1 Class Set 2pc (1296588 effect#1), Fang Strike (1301405 effects: #1, #2, #3)
+Affecting Spells : Adrenaline Rush (13750 effects: #3, #4), Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2), Assassination Rogue (137037 effects: #1, #2), Eviscerating Blade (184917 effect#2), Shadow Dance (185313 effects: #5, #9), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Deeper Stratagem (193531 effects: #1, #4), Symbols of Death (212283 effect#4), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Tight Spender (381621 effect#1), Summarily Dispatched (381990 effects: #2, #3), Secret Stratagem (394320 effects: #1, #4), Devious Stratagem (394321 effects: #1, #4), Brutal Opportunist (394888 effect#1), Fazed (441224 effects: #1, #5), Flawless Form (441326 effects: #1, #2), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Sanguine Stratagem (457512 effects: #1, #4), Winning Streak! (1217078 effect#1), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Crescendo of Violence (1259499 effects: #1, #2), Cold Blood (1264297 effect#1), Deep Cuts (1267216 effects: #1, #2), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2), Rogue Outlaw 12.1 Class Set 2pc (1296588 effect#1), Fang Strike (1301405 effects: #1, #2, #3), Void Infusion (1325737 effect#1)
 Family Flags     : 54, 112
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Discount Power On Miss (59), Not a Proc (105), Requires Main-Hand Weapon (106), No Helpful Threat (131), Allow Class Ability Procs (416)
 Effects          :
@@ -14021,7 +14022,7 @@ Requires weapon  : One-handed Axe, One-handed Mace, One-handed Sword, Fist Weapo
 Labels           : 16: Class Spells
                  : 20: Rogue Spells
                  : 292
-Affecting Spells : Adrenaline Rush (13750 effects: #3, #4), Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2), Assassination Rogue (137037 effects: #1, #2), Eviscerating Blade (184917 effect#2), Shadow Dance (185313 effects: #5, #9), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Deeper Stratagem (193531 effects: #1, #4), Symbols of Death (212283 effect#4), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Tight Spender (381621 effect#1), Summarily Dispatched (381990 effects: #2, #3), Secret Stratagem (394320 effects: #1, #4), Devious Stratagem (394321 effects: #1, #4), Brutal Opportunist (394888 effect#1), Fazed (441224 effects: #1, #5), Flawless Form (441326 effects: #1, #2), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Sanguine Stratagem (457512 effects: #1, #4), Winning Streak! (1217078 effect#1), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Crescendo of Violence (1259499 effects: #1, #2), Cold Blood (1264297 effect#1), Deep Cuts (1267216 effects: #1, #2), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2), Rogue Outlaw 12.1 Class Set 2pc (1296588 effect#1), Fang Strike (1301405 effects: #1, #2, #3)
+Affecting Spells : Adrenaline Rush (13750 effects: #3, #4), Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2), Assassination Rogue (137037 effects: #1, #2), Eviscerating Blade (184917 effect#2), Shadow Dance (185313 effects: #5, #9), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Deeper Stratagem (193531 effects: #1, #4), Symbols of Death (212283 effect#4), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Tight Spender (381621 effect#1), Summarily Dispatched (381990 effects: #2, #3), Secret Stratagem (394320 effects: #1, #4), Devious Stratagem (394321 effects: #1, #4), Brutal Opportunist (394888 effect#1), Fazed (441224 effects: #1, #5), Flawless Form (441326 effects: #1, #2), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Sanguine Stratagem (457512 effects: #1, #4), Winning Streak! (1217078 effect#1), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Crescendo of Violence (1259499 effects: #1, #2), Cold Blood (1264297 effect#1), Deep Cuts (1267216 effects: #1, #2), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2), Rogue Outlaw 12.1 Class Set 2pc (1296588 effect#1), Fang Strike (1301405 effects: #1, #2, #3), Void Infusion (1325737 effect#1)
 Family Flags     : 54, 112
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Discount Power On Miss (59), Not a Proc (105), Requires Main-Hand Weapon (106), No Helpful Threat (131), Allow Class Ability Procs (416)
 Effects          :
@@ -16471,7 +16472,7 @@ Range            : 8 yards
 Labels           : 16: Class Spells
                  : 20: Rogue Spells
                  : 292
-                 : 5861: Gravedigger (1265862 effect#2)
+                 : 5861: Gravedigger (1265862 effect#2), Void Infusion (1325737 effect#2)
 Affecting Spells : Master of Subtlety (31665 effects: #1, #2), Envenom (32645 effects: #8, #9), Shadow Focus (112942 effects: #1, #2), Subtlety Rogue (137035 effects: #1, #2), Outlaw Rogue (137036 effects: #1, #2), Assassination Rogue (137037 effects: #1, #2), Shadow Dance (185313 effects: #5, #9), Ruthless Precision (193357 effect#1), Grand Melee (193358 effects: #1, #3), Symbols of Death (212283 effect#4), Between the Eyes (315341 effects: #2, #3), Master Assassin's Mark (340094 effect#1), Deathly Shadows (341202 effects: #1, #2), Deathly Shadows (350964 effects: #1, #2), Fazed (441224 effect#1), Fatebound Coin (Heads) (452923 effects: #1, #2), Fatebound Coin (Heads) (456479 effects: #1, #2), Finish the Job (1249810 effects: #1, #2), Subtlety Rogue (1256946 effects: #1, #2), Outlaw Rogue (1256947 effects: #1, #2), Assassination Rogue (1256950 effects: #1, #2), Whirl of Blades (1275176 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 2pc (1283637 effects: #1, #2), Rogue - Midnight PrePatch - 11.2 Class Set 4pc (1283639 effects: #1, #2)
 Family Flags     : 54
 Attributes       : Is Ability (4), Do Not Sheath (18), Ignore Line of Sight (66), Include In Advanced Combat Log (72), Not a Proc (105), Allow Cast While Casting (135), Always AOE Line of Sight (186), Allow Cast While Channeling (308), No Movement Radius Bonus (318), Allow Class Ability Procs (416)
@@ -17838,6 +17839,106 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 (delta=0.05) | Radius: 0 - 40 yards | Target: Source (22) -> Enemy in Area (15)
 Description      : $@spelldesc426591
 
+Name             : Rogue Assassination 12.2 Class Set 2pc (id=1322257) [Spell Family (8), Passive, Hidden] 
+Class            : Rogue
+School           : Physical
+Spell Type       : None
+Labels           : 16: Class Spells
+                 : 20: Rogue Spells
+                 : 292
+                 : 7284
+Proc Chance      : 101%
+Proc Flags       : Yellow Melee
+Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Can Proc From Procs (122), Allow Entering Arena (149), Disable Aura While Dead (226)
+Effects          :
+#1 (id=1357951)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
+                   Base Value: 2000 | Scaled Value: 2000 | PvP Coefficient: 0.5 | Target: Self (1)
+                   Affected Spells: Shiv (5938)
+                   Family Flags: 29
+#2 (id=1362663)  : Apply Aura (6) | Proc Trigger Spell (42): Void Wave
+                   Base Value: 0 | Scaled Value: 0 | PvP Coefficient: 0.5 | Trigger Spell: 1325371 | Target: Self (1)
+Description      : Shiv damage increased by $s1% and it unleashes a Void Wave that strikes enemies in a cone in front of you for $1325371s1 Shadow damage, damage reduced beyond $1325371s2 targets, and generates $1325376s1 combo point per critical strike.
+
+Name             : Rogue Assassination 12.2 Class Set 4pc (id=1322258) [Spell Family (8), Passive, Hidden] 
+Class            : Rogue
+School           : Physical
+Spell Type       : None
+Labels           : 16: Class Spells
+                 : 20: Rogue Spells
+                 : 292
+                 : 7284
+Internal Cooldown: 0.1 seconds
+Proc Chance      : 100%
+Proc Flags       : Yellow Melee
+Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
+Effects          :
+#1 (id=1357952)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 6 | Scaled Value: 6 | PvP Coefficient: 0.5 | Target: Self (1)
+#2 (id=1365472)  : Apply Aura (6) | Apply Flat Modifier w/ Label (219): Spell Critical Chance (7)
+                   Base Value: 5 | Scaled Value: 5 | PvP Coefficient: 0.5 | Misc Value: 7 | Misc Value 2: 7358 (Label)
+                   Affected Spells (Label): Void Wave (1325371)
+Description      : Envenom has a $s1% chance per combo point spent to reset Shiv's cooldown. Void Wave critical strike chance increased by $s2%.
+
+Name             : Rogue Outlaw 12.2 Class Set 2pc (id=1322259) [Spell Family (8), Passive, Hidden] 
+Class            : Rogue
+School           : Physical
+Spell Type       : None
+Labels           : 16: Class Spells
+                 : 20: Rogue Spells
+                 : 292
+                 : 7284
+Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
+Effects          :
+#1 (id=1357953)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 0 | Scaled Value: 0 | PvP Coefficient: 0.5 | Target: Self (1)
+Description      : Pistol Shot with Opportunity fires an additional Void Bullet that generates $1325677s1 combo point, deals $1325651s1 Shadow damage, and jumps to up to ${$1325651x1-1} additional targets.
+
+Name             : Rogue Outlaw 12.2 Class Set 4pc (id=1322260) [Spell Family (8), Passive, Hidden] 
+Class            : Rogue
+School           : Physical
+Spell Type       : None
+Labels           : 16: Class Spells
+                 : 20: Rogue Spells
+                 : 292
+                 : 7284
+Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
+Effects          :
+#1 (id=1357954)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 25 | Scaled Value: 25 | PvP Coefficient: 0.5 | Target: Self (1)
+Description      : Each Void Bullet fired increases your melee weapon attack damage by $1325737s1% for $1325737d. This effect can overlap. You have a $s1% chance to fire two Void Bullets instead of one.
+
+Name             : Rogue Subtlety 12.2 Class Set 2pc (id=1322261) [Spell Family (8), Passive, Hidden] 
+Class            : Rogue
+School           : Physical
+Spell Type       : None
+Labels           : 16: Class Spells
+                 : 20: Rogue Spells
+                 : 292
+                 : 7284
+Proc Chance      : 101%
+Proc Flags       : Yellow Melee
+Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Suppress Caster Procs (112), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
+Effects          :
+#1 (id=1357955)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 100 | Scaled Value: 100 | Target: Self (1)
+#2 (id=1370819)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 30 | Scaled Value: 30 | PvP Coefficient: 0.6 | Target: Self (1)
+Description      : Secret Technique casts have a $s1% chance to cause your next cast of Secret Technique to ignore its cooldown and deal $s2% of normal damage.
+
+Name             : Rogue Subtlety 12.2 Class Set 4pc (id=1322262) [Spell Family (8), Passive, Hidden] 
+Class            : Rogue
+School           : Physical
+Spell Type       : None
+Labels           : 16: Class Spells
+                 : 20: Rogue Spells
+                 : 292
+                 : 7284
+Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
+Effects          :
+#1 (id=1357956)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 70 | Scaled Value: 70 | PvP Coefficient: 0.5 | Target: Self (1)
+Description      : Secret Technique creates a void clone of yourself that deals $s1% of normal damage.
+
 Name             : Better Lucky Than Good (id=1323570) [Spell Family (8), Passive] 
 Talent Entry     : Outlaw [tree=spec, row=10, col=5, max_rank=1, req_points=20]
 Class            : Rogue
@@ -17851,6 +17952,122 @@ Effects          :
 #1 (id=1360092)  : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 Description      : If a Roll the Bones result would have been One of a Kind, you roll Double Trouble instead.
+
+Name             : Void Wave (id=1325371) [Spell Family (8)] 
+Class            : Rogue
+School           : Shadow
+Spell Type       : Magic
+Range            : 20 yards
+Cone Angle       : 65 degrees
+Labels           : 16: Class Spells
+                 : 20: Rogue Spells
+                 : 292
+                 : 7284
+                 : 7358: Rogue Assassination 12.2 Class Set 4pc (1322258 effect#2)
+Triggered By     : Rogue Assassination 12.2 Class Set 2pc (1322257)
+Attributes       : Do Not Sheath (18)
+Effects          :
+#1 (id=1362657)  : School Damage (2): shadow | Attributes: Add Target (Dest) Combat Reach to AOE (11), Area Effects Use Target Radius (17)
+                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | AP Coefficient: 5 | PvP Coefficient: 0.5 | Radius: 8 yards | Target: Enemies in Cone to Targeted Enemy (104)
+#2 (id=1365449)  : Dummy (3)
+                   Base Value: 5 | Scaled Value: 5
+Description      : $@spelldesc1322257
+
+Name             : Void Wave (id=1325376) [Spell Family (8)] 
+Class            : Rogue
+School           : Physical
+Spell Type       : None
+Labels           : 16: Class Spells
+                 : 20: Rogue Spells
+                 : 292
+                 : 7284
+Family Flags     : 87
+Attributes       : Is Ability (4), No Threat (42), Ignore Line of Sight (66), Do Not Display Range (126)
+Effects          :
+#1 (id=1362664)  : Energize Power (30)
+                   Base Value: 1 | Scaled Value: 1 | Resource: combo_points | Target: Self (1)
+Description      : $@spelldesc1322257
+
+Name             : Void Bullet (id=1325651) [Spell Family (8)] 
+Class            : Rogue
+School           : Shadow
+Spell Type       : Magic
+Range            : 20 yards
+Velocity         : 60 yards/sec
+Labels           : 16: Class Spells
+                 : 20: Rogue Spells
+                 : 292
+                 : 7284
+Attributes       : Do Not Sheath (18), Bouncy Chain Missiles (146), Do Not Chain To Crowd-Controlled Targets (200), No Attack Parry (248), No Attack Block (256), Enforce Facing on Primary Target Only (351), Chain by Most Hit (440)
+Effects          :
+#1 (id=1363120)  : School Damage (2): shadow
+                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | AP Coefficient: 3.25 | PvP Coefficient: 0.5 | Chain Multiplier: 1 | Chain Targets: 5 | Target: Targeted Enemy (6)
+#2 (id=1363170)  : Trigger Missiles (32): Void Bullet
+                   Base Value: 0 | Scaled Value: 0 | Trigger Spell: 1325677
+Description      : $@spelldesc1322259
+
+Name             : Void Bullet (id=1325677) [Spell Family (8)] 
+Class            : Rogue
+School           : Physical
+Spell Type       : None
+Labels           : 16: Class Spells
+                 : 20: Rogue Spells
+                 : 292
+                 : 7284
+Triggered By     : Void Bullet (1325651)
+Attributes       : Do Not Display Range (126), Floating Combat Text On Cast (198), Aura Points On Client (268)
+Effects          :
+#1 (id=1363154)  : Energize Power (30)
+                   Base Value: 1 | Scaled Value: 1 | Resource: combo_points | Target: Self (1)
+Description      : $@spelldesc1322259
+
+Name             : Void Infusion (id=1325737) [Spell Family (8)] 
+Class            : Rogue
+School           : Physical
+Spell Type       : None
+Duration         : 6 seconds
+Labels           : 16: Class Spells
+                 : 20: Rogue Spells
+                 : 292
+Stacks           : 20 maximum
+Proc Chance      : 101%
+Attributes       : No Threat (42), Aura Points On Client (268), Allow Class Ability Procs (416), Asynchronous Aura (490)
+Effects          :
+#1 (id=1363256)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
+                   Base Value: 8 | Scaled Value: 8 | PvP Coefficient: 0.5 | Target: Self (1)
+                   Affected Spells: Dispatch (2098), Shiv (5938), Ambush (8676), Blade Flurry (22482), Main Gauche (86392), Sinister Strike (193315), Sinister Strike (197834), Toxic Blade (245388), Blade Rush (271877), Blade Rush (271878), Blade Rush (271881), Blade Rush (271896), Blade Flurry (331850), Sinister Strike (341541), Ambush (385897), Blade Flurry (429951), Ambush (430023), Unseen Blade (441144), Coup de Grace (441776), Fatebound Coin (Tails) (452538), Dispatch (Coup de Grace) (462140), Dispatch (Coup de Grace) (462239), Dispatch (Coup de Grace) (462240)
+                   Family Flags: 9, 13, 25, 29, 36, 65, 92, 93, 98, 112, 125
+#2 (id=1363257)  : Apply Aura (6) | Apply Percent Modifier w/ Label (218): Spell Direct Amount (0)
+                   Base Value: 8 | Scaled Value: 8 | PvP Coefficient: 0.5 | Misc Value 2: 5861 (Label) | Target: Self (1)
+                   Affected Spells (Label): Scoundrel Strike (1265918)
+#3 (id=1363258)  : Apply Aura (6) | Modify Auto Attack Damage Done% (344)
+                   Base Value: 8 | Scaled Value: 8 | PvP Coefficient: 0.5 | Target: Self (1)
+Description      : $@spelldesc1322260
+Tooltip          : Melee wepaon attack damage dealt increased by $w1%.
+
+Name             : Unveiled Secret (id=1330620) [Spell Family (8)] 
+Class            : Rogue
+School           : Shadow
+Spell Type       : None
+Duration         : 15 seconds
+Labels           : 16: Class Spells
+                 : 20: Rogue Spells
+                 : 292
+                 : 7284
+Proc Chance      : 101%
+Proc Flags       : Yellow Melee
+Attributes       : Is Ability (4), No Immunities (29), No Threat (42), Suppress Caster Procs (112), Floating Combat Text On Cast (198), Aura Points On Client (268), Nameplate Personal Buffs/Debuffs (423)
+Effects          :
+#1 (id=1370834)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 50 | Scaled Value: 50 | Target: Self (1)
+#2 (id=1370835)  : Apply Aura (6) | Modify Cooldown Charge (Category) (411)
+                   Base Value: 1 | Scaled Value: 1 | Misc Value: 2461 (Category) | Target: Self (1)
+                   Affected Spells (Category): Secret Technique (280719)
+#3 (id=1370836)  : Apply Aura (6) | Ignore Spell Charge Cooldown (Category) (500)
+                   Base Value: 0 | Scaled Value: 0 | Misc Value: 2461 (Category) | Target: Self (1)
+                   Affected Spells (Category): Secret Technique (280719)
+Description      : $@spelldesc1322261
+Tooltip          : Your next Secret Technique ignores its cooldown and deals $w1% of normal damage.
 
 Name             : Secret Technique (id=1331026) [Spell Family (8), Hidden] 
 Class            : Rogue
