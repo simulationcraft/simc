@@ -12753,7 +12753,11 @@ struct soul_reaper_t final : public death_knight_spell_t
   void impact( action_state_t* s ) override
   {
     death_knight_spell_t::impact( s );
-    get_td( s->target )->debuff.soul_reaper->trigger();
+
+    auto td = get_td( s->target );
+
+    td->debuff.soul_reaper->trigger();
+    td->counter.sr_extended = 0;
   }
 
   bool target_ready( player_t* tar ) override
