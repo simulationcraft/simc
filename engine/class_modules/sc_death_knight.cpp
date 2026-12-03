@@ -7839,7 +7839,7 @@ struct death_knight_disease_t : public death_knight_spell_t
     if ( p->talent.sanlayn.inevitable.ok() )
     {
       inevitable_idx    = p->specialization() == DEATH_KNIGHT_BLOOD ? 2 : 1;
-      inevitable_mult = p->talent.sanlayn.inevitable->effectN( inevitable_idx ).percent() / 90.0;
+      inevitable_mult = p->talent.sanlayn.inevitable->effectN( inevitable_idx ).percent() / 65.0;
     }
   }
 
