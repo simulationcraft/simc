@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.1.7.71138 PTR
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71269 PTR
 Name             : Vanguard (id=71) [Spell Family (4), Passive] 
 Class            : Protection Warrior
 School           : Physical
@@ -16,7 +16,7 @@ Effects          :
 #1 (id=43)       : Apply Aura (6) | Modify Armor by Primary Stat% (268)
                    Base Value: 70 | Scaled Value: 70 | Target: Self (1)
 #2 (id=217521)   : Apply Aura (6) | Modify Total Stat% (137)
-                   Base Value: 40 | Scaled Value: 40 | Misc Value: 2 | Stat: Sta | Target: Self (1)
+                   Base Value: 45 | Scaled Value: 45 | Misc Value: 2 | Stat: Sta | Target: Self (1)
 #3 (id=884933)   : Apply Aura (6) | Modify Damage Taken% (87)
                    Base Value: 0 | Scaled Value: 0 | Misc Value: 0x7f | Target: Self (1)
                    Affected School(s): All
@@ -159,7 +159,7 @@ Spell Type       : Melee
 Duration         : 8 seconds
 Cooldown         : 8 seconds
 Charges          : 1 (180 seconds cooldown)
-Category         : 1929 (Type 0x1): Unbreakable Will (335629 effect#2), Honed Reflexes (391271 effect#4), Defender's Aegis (397103 effect#1), Defender's Aegis (397103 effect#2)
+Category         : 1929 (Type 0x1): Unbreakable Will (335629 effect#2), Honed Reflexes (391271 effect#4), Defender's Aegis (397103 effect#1), Defender's Aegis (397103 effect#2), Vigilance (1328930 effect#9)
 Category Flags   : Reset Charges on Encounter End (4)
 Labels           : 16: Class Spells
                  : 25: Warrior Spells
@@ -167,6 +167,7 @@ Labels           : 16: Class Spells
                  : 930
                  : 952
                  : 1284
+                 : 7447
 Affecting Spells : Neltharion's Fury (203524 effect#4), Bladestorm (222634 effect#3), Bladestorm (227847 effect#3), Honed Reflexes (391271 effect#1), Demolish (436358 effect#3), Bladestorm (446035 effect#3)
 Family Flags     : 11, 13
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), No Threat (42), No AutoCast (AI) (49), Aura Points On Client (268), Allow Class Ability Procs (416), Important Spell (491), Big Defensive (512)
@@ -331,6 +332,7 @@ Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
                  : 690: Major Cooldowns
+                 : 7448: Readiness (1328946 effect#1)
 Affecting Spells : Warrior (137047 effect#2), Reckless Abandon (396749 effect#1), Rampaging Berserker (1269310 effect#1)
 Family Flags     : 4, 8
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), No Threat (42), Aura Points On Client (268), Allow Class Ability Procs (416), Nameplate Personal Buffs/Debuffs (423), Do Not Enforce Shapeshift Requirements (434)
@@ -579,7 +581,7 @@ Labels           : 16: Class Spells
                  : 881
                  : 5818: Protection Warrior (137048 effect#8), Protection Warrior (137048 effect#9)
 Category Cooldown: 6 seconds
-Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effects: #4, #8), Mastery: Unshackled Fury (76856 effects: #1, #2), Avatar (107574 effects: #1, #4, #9, #10), Warrior (137047 effects: #1, #2), Protection Warrior (137048 effects: #1, #2), Arms Warrior (137049 effects: #1, #2, #14), Fury Warrior (137050 effects: #1, #2, #10), Crackling Thunder (203201 effect#1), Kakushan's Stormscale Gauntlets (207844 effects: #1, #2), Colossus Smash (208086 effect#1), Deafening Crash (272824 effect#2), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), Outburst (364010 effects: #1, #2, #4), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Barbaric Training (383082 effects: #3, #4), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Practiced Strikes (429647 effect#4), Thunder Blast (435615 effect#1), Crashing Thunder (436707 effects: #4, #5, #6), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Brutal Follow-Up (455501 effect#1), Luck of the Draw! (1218163 effects: #1, #4), Best Served Cold (1234772 effect#1), Arms Warrior (1256919 effects: #1, #2), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2), Protection Warrior (1258163 effect#13), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Warrior Protection 12.0 Class Set 4pc (1264880 effect#1), Phalanx (1269312 effect#1), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2)
+Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effects: #4, #8), Mastery: Unshackled Fury (76856 effects: #1, #2), Avatar (107574 effects: #1, #4, #9, #10), Warrior (137047 effects: #1, #2), Protection Warrior (137048 effects: #1, #2), Arms Warrior (137049 effects: #1, #2, #14), Fury Warrior (137050 effects: #1, #2, #10), Crackling Thunder (203201 effect#1), Kakushan's Stormscale Gauntlets (207844 effects: #1, #2), Colossus Smash (208086 effect#1), Deafening Crash (272824 effect#2), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), Outburst (364010 effects: #1, #2, #4), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Barbaric Training (383082 effects: #3, #4), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Practiced Strikes (429647 effect#4), Thunder Blast (435615 effect#1), Crashing Thunder (436707 effects: #4, #5, #6), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Brutal Follow-Up (455501 effect#1), Luck of the Draw! (1218163 effects: #1, #4), Best Served Cold (1234772 effect#1), Arms Warrior (1256919 effects: #1, #2), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2), Protection Warrior (1258163 effect#13), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Warrior Protection 12.0 Class Set 4pc (1264880 effect#1), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2)
 Family Flags     : 7, 8, 9, 18
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), No Active Defense (21), No Redirection (35), No Reflection (39), Initiates Combat (Enables Auto-Attack) (41), No Caster Aura Icon (187), Allow Class Ability Procs (416)
 Effects          :
@@ -663,7 +665,7 @@ Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
                  : 881
-Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effect#4), Revenge! (5302 effects: #1, #2), Mastery: Unshackled Fury (76856 effects: #1, #2), Avatar (107574 effects: #1, #4), Warrior (137047 effects: #1, #2), Protection Warrior (137048 effects: #1, #2), Arms Warrior (137049 effects: #1, #2), Fury Warrior (137050 effects: #1, #2), Colossus Smash (208086 effect#1), Callous Reprisal (278760 effect#2), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), Seismic Reverberation (335759 effect#1), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Barbaric Training (383082 effects: #7, #8), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Practiced Strikes (429647 effects: #4, #6), Thorim's Might (436152 effect#2), Colossal Might (440989 effect#4), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Brutal Follow-Up (455501 effect#1), Luck of the Draw! (1218163 effects: #1, #4), Arms Warrior (1256919 effects: #1, #2), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Warrior Protection 12.0 Class Set 4pc (1264880 effect#1), Devastating Focus (1277983 effect#1), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2)
+Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effect#4), Revenge! (5302 effects: #1, #2), Mastery: Unshackled Fury (76856 effects: #1, #2), Avatar (107574 effects: #1, #4), Warrior (137047 effects: #1, #2), Protection Warrior (137048 effects: #1, #2), Arms Warrior (137049 effects: #1, #2), Fury Warrior (137050 effects: #1, #2), Colossus Smash (208086 effect#1), Callous Reprisal (278760 effect#2), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), Seismic Reverberation (335759 effect#1), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Barbaric Training (383082 effects: #7, #8), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Practiced Strikes (429647 effects: #4, #6), Thorim's Might (436152 effect#2), Colossal Might (440989 effect#4), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Brutal Follow-Up (455501 effect#1), Luck of the Draw! (1218163 effects: #1, #4), Arms Warrior (1256919 effects: #1, #2), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Warrior Protection 12.0 Class Set 4pc (1264880 effect#1), Phalanx (1269312 effect#1), Devastating Focus (1277983 effect#1), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2)
 Family Flags     : 8, 9, 10, 18
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Requires Main-Hand Weapon (106), Allow Class Ability Procs (416)
 Effects          :
@@ -1080,9 +1082,9 @@ Effects          :
 Description      : Reduces the cost of your Hamstring ability by $/10;s1 rage points.
 
 Name             : Sudden Death (id=29725) [Spell Family (4), Passive, Hidden] 
-Talent Entry     : Protection [tree=spec, row=6, col=7, max_rank=1, req_points=8, select_idx=300]
-                 : Arms [tree=spec, row=2, col=5, max_rank=1, req_points=0]
+Talent Entry     : Arms [tree=spec, row=2, col=5, max_rank=1, req_points=0]
                  : Fury [tree=spec, row=3, col=2, max_rank=1, req_points=0]
+                 : Protection [tree=spec, row=7, col=2, max_rank=1, req_points=8]
 Class            : Warrior
 School           : Physical
 Spell Type       : None
@@ -1091,13 +1093,13 @@ Labels           : 16: Class Spells
                  : 292
 Internal Cooldown: 3 seconds
 Proc Chance      : 100%
-Real PPM         : 1.7 (Haste multiplier, /w Warrior Fury Set 4pc (id=393709): 4.25)
+Real PPM         : 1.7 (Haste multiplier, /w Warrior Fury Set 4pc (id=393709): 4.25, /w  (id=1322281): 3.4, /w  (id=1325957): 3.57)
 Proc Flags       : Yellow Melee
 Attributes       : Is Ability (4), Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Can Proc From Procs (122), Not In Spellbook (143), Do Not Log on Learn (355), Allow Class Ability Procs (416), Nameplate Personal Buffs/Debuffs (423)
 Effects          :
 #1 (id=19302)    : Apply Aura (6) | Dummy (4)
                    Base Value: 40 | Scaled Value: 40 | Target: Self (1)
-Description      : Your attacks have a chance to make your next $?a317320[Condemn][Execute] $?c1[cost no Rage, ][]be usable on any target regardless of their health$?c1[, and deal damage as if you spent $s1 Rage][].
+Description      : Your attacks have a chance to make your next $?a317320[Condemn][Execute] $?c1[cost no Rage, ][]be usable on any target regardless of their health, and deal damage as if you spent maximum Rage.
 
 Name             : Second Wind (id=29838) [Spell Family (4), Passive] 
 Talent Entry     : Generic [tree=class, row=4, col=2, max_rank=1, req_points=0]
@@ -1478,6 +1480,7 @@ Cooldown         : 180 seconds
 Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
+                 : 7448: Readiness (1328946 effect#1)
 Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effect#4), Mastery: Unshackled Fury (76856 effects: #1, #2), Avatar (107574 effects: #1, #4), Warrior (137047 effect#2), Protection Warrior (137048 effects: #1, #2), Arms Warrior (137049 effects: #1, #2), Fury Warrior (137050 effects: #1, #2), Colossus Smash (208086 effect#1), Bladestorm (222634 effect#3), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Luck of the Draw! (1218163 effects: #1, #4), Arms Warrior (1256919 effects: #1, #2), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Javelineer (1271948 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2)
 Family Flags     : 8, 9, 73
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Can't Crit (93), Requires Main-Hand Weapon (106), No Attack Dodge (247), No Attack Parry (248), No Attack Block (256), Reset cooldown upon ending an encounter (333), Allow Class Ability Procs (416)
@@ -1886,7 +1889,7 @@ Description      : Hurls your weapon at an enemy, causing $s1 Physical damage an
 
 Name             : Avatar (id=107574) [Spell Family (4)] 
 Talent Entry     : Fury [tree=spec, row=10, col=6, max_rank=1, req_points=20, select_idx=100]
-                 : Protection [tree=spec, row=8, col=8, max_rank=1, req_points=20]
+                 : Protection [tree=spec, row=10, col=8, max_rank=1, req_points=20]
                  : Arms [tree=spec, row=10, col=6, max_rank=1, req_points=20]
 Class            : Warrior
 School           : Physical
@@ -1898,6 +1901,7 @@ Labels           : 16: Class Spells
                  : 292
                  : 690: Major Cooldowns
                  : 771: Strive for Perfection (296320 effect#9)
+                 : 7448: Readiness (1328946 effect#1)
 Affecting Spells : Recklessness (1719 effect#6), Warrior (137047 effect#2), Outburst (364639 effects: #1, #2)
 Family Flags     : 8, 32
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Allow While Sitting (27), No Threat (42), Immunity Purges Effect (47), Immunity to Hostile & Friendly Effects (48), Aura Points On Client (268), Allow Class Ability Procs (416), Nameplate Personal Buffs/Debuffs (423), Unknown (465), Important Spell (491)
@@ -2108,6 +2112,7 @@ Labels           : 16: Class Spells
                  : 930
                  : 952
                  : 1284
+                 : 7447
 Affecting Spells : Bladestorm (227847 effect#3), Honed Reflexes (391271 effect#1), Demolish (436358 effect#3), Bladestorm (446035 effect#3)
 Family Flags     : 11, 97
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), No Skill Increase (36), No Threat (42), Aura Points On Client (268), Reset cooldown upon ending an encounter (333), Allow Class Ability Procs (416), Important Spell (491), Big Defensive (512)
@@ -2361,19 +2366,19 @@ Labels           : 16: Class Spells
 Attributes       : Is Ability (4), Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Do Not Log (8), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=179732)   : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
-                   Base Value: 23 | Scaled Value: 23 | Target: Self (1)
+                   Base Value: 29 | Scaled Value: 29 | Target: Self (1)
                    Affected Spells: Rend (772), Cleave (845), Slam (1464), Hamstring (1715), Thunder Clap (6343), Revenge (6572), Overpower (7384), Mortal Strike (12294), Devastate (20243), Bloodthirst (23881), Shield Slam (23922), Victory Rush (34428), Whirlwind Off-Hand (44949), Shockwave (46968), Bladestorm (50622), Heroic Leap (52174), Heroic Throw (57755), Shattering Throw (64382), Raging Blow (85384), Bladestorm Off-Hand (95738), Raging Blow (96103), Storm Bolt (107570), Bloodbath (113344), Charge (126664), Ravager (156287), Execute Off-Hand (163558), Colossus Smash (167105), Rampage (184707), Rampage (184709), Whirlwind (199658), Whirlwind (199667), Whirlwind (199850), Whirlwind Off-Hand (199851), Whirlwind (199852), Rampage (201363), Rampage (201364), Impending Victory (202168), Rampage (218617), Devastator (236282), Execute (260798), Deep Wounds (262115), Warbreaker (262161), Seismic Wave (278497), Iron Fortress (279142), Execute (280849), Reckless Flurry (283810), Gushing Wound (288091), Spear of Bastion (307871), Dreadnaught (315961), Condemn (317483), Condemn (317488), Condemn Off-Hand (317489), Ancient Aftershock (325886), Ancient Aftershock (326062), Repulsive Pennant (333860), Bloodbath (335096), Crushing Blow (335098), Crushing Blow (335100), Mortal Strike (339385), Whirlwind (347360), Whirlwind Off-Hand (347362), Whirlwind (347363), Nature's Fury (354163), Champion's Spear (376080), Fatal Mark (383706), Annihilator (383915), Wrecking Throw (384110), Gushing Wound (385042), Odyn's Fury (385059), Odyn's Fury (385060), Odyn's Fury Off-Hand (385061), Odyn's Fury (385062), Whirlwind (385228), Whirlwind (385233), Whirlwind Off-Hand (385234), Tough as Nails (385890), Shield Charge (385954), Rend (388539), Shattering Throw (394352), Wrecking Throw (394354), Earthen Smash (410219), Whirlwind (411547), Crushing Advance (411703), Thunder Blast (435222), Lightning Strike (435791), Demolish (440884), Demolish (440886), Demolish (440888), Slayer's Strike (445579), Reap the Storm (446005), Cleave (458459), Lightning Strike Ground Current (460670), Arms Execute FX Test (463815), Fury Execute FX Test (463816), Fury Execute Off-Hand FX Test (463817), Revenge (1215174), Heroic Strike (1269383), Phalanx (1270116), Champion's Leap (1271985), Rampaging Ruin (1299944), Concussive Slam (1300660), Bloody Rebuke (1300690)
                    Family Flags: 9
 #2 (id=186944)   : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
-                   Base Value: 23 | Scaled Value: 23 | Misc Value: 22 | Target: Self (1)
+                   Base Value: 29 | Scaled Value: 29 | Misc Value: 22 | Target: Self (1)
                    Affected Spells: Rend (772), Cleave (845), Slam (1464), Hamstring (1715), Thunder Clap (6343), Revenge (6572), Overpower (7384), Mortal Strike (12294), Devastate (20243), Bloodthirst (23881), Shield Slam (23922), Victory Rush (34428), Whirlwind Off-Hand (44949), Shockwave (46968), Bladestorm (50622), Heroic Leap (52174), Heroic Throw (57755), Shattering Throw (64382), Raging Blow (85384), Bladestorm Off-Hand (95738), Raging Blow (96103), Storm Bolt (107570), Bloodbath (113344), Charge (126664), Ravager (156287), Execute Off-Hand (163558), Colossus Smash (167105), Rampage (184707), Rampage (184709), Whirlwind (199658), Whirlwind (199667), Whirlwind (199850), Whirlwind Off-Hand (199851), Whirlwind (199852), Rampage (201363), Rampage (201364), Impending Victory (202168), Rampage (218617), Devastator (236282), Execute (260798), Deep Wounds (262115), Warbreaker (262161), Seismic Wave (278497), Iron Fortress (279142), Execute (280849), Reckless Flurry (283810), Gushing Wound (288091), Spear of Bastion (307871), Dreadnaught (315961), Condemn (317483), Condemn (317488), Condemn Off-Hand (317489), Ancient Aftershock (325886), Ancient Aftershock (326062), Repulsive Pennant (333860), Bloodbath (335096), Crushing Blow (335098), Crushing Blow (335100), Mortal Strike (339385), Whirlwind (347360), Whirlwind Off-Hand (347362), Whirlwind (347363), Nature's Fury (354163), Champion's Spear (376080), Fatal Mark (383706), Annihilator (383915), Wrecking Throw (384110), Gushing Wound (385042), Odyn's Fury (385059), Odyn's Fury (385060), Odyn's Fury Off-Hand (385061), Odyn's Fury (385062), Whirlwind (385228), Whirlwind (385233), Whirlwind Off-Hand (385234), Tough as Nails (385890), Shield Charge (385954), Rend (388539), Shattering Throw (394352), Wrecking Throw (394354), Earthen Smash (410219), Whirlwind (411547), Crushing Advance (411703), Thunder Blast (435222), Lightning Strike (435791), Demolish (440884), Demolish (440886), Demolish (440888), Slayer's Strike (445579), Reap the Storm (446005), Cleave (458459), Lightning Strike Ground Current (460670), Arms Execute FX Test (463815), Fury Execute FX Test (463816), Fury Execute Off-Hand FX Test (463817), Revenge (1215174), Heroic Strike (1269383), Phalanx (1270116), Champion's Leap (1271985), Rampaging Ruin (1299944), Concussive Slam (1300660), Bloody Rebuke (1300690)
                    Family Flags: 9
 #3 (id=191017)   : Apply Aura (6) | Modify Pet Damage Done% (429)
-                   Base Value: 23 | Scaled Value: 23 | Target: Self (1)
+                   Base Value: 29 | Scaled Value: 29 | Target: Self (1)
 #4 (id=191018)   : Apply Aura (6) | Modify Guardian Damage Done% (531)
-                   Base Value: 23 | Scaled Value: 23 | Target: Self (1)
+                   Base Value: 29 | Scaled Value: 29 | Target: Self (1)
 #5 (id=191019)   : Apply Aura (6) | Modify Auto Attack Damage Done% (344)
-                   Base Value: 133 | Scaled Value: 133 | Target: Self (1)
+                   Base Value: 145 | Scaled Value: 145 | Target: Self (1)
 #6 (id=261027)   : Apply Aura (6) | Apply Flat Modifier w/ Label (219): Spell Effect 1 (3)
                    Base Value: 40 | Scaled Value: 40 | Misc Value: 3 | Misc Value 2: 2670 (Label) | Target: Self (1)
                    Affected Spells (Label): Fueled by Violence (383103)
@@ -2637,9 +2642,7 @@ Name             : Execute (id=163201) [Spell Family (4)]
 Class            : Warrior
 School           : Physical
 Spell Type       : Melee
-Resource         : 20 - 40 Rage (1) (id=9491) w/ Arms Warrior (id=137049)
-Resource         : 20 - 40 Rage (1) (id=314870) w/ Protection Warrior (id=137048)
-Resource         : 20 - 40 Rage (1) (id=314872) w/ Initial Warrior (id=325446)
+Resource         : 20 - 40 Rage (1) (id=9491)
 Spell Level      : 10
 Range            : 5 yards
 GCD              : 1.5 seconds
@@ -2693,6 +2696,7 @@ Cooldown         : 45 seconds
 Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
+                 : 7448: Readiness (1328946 effect#1)
 Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effect#4), Mastery: Unshackled Fury (76856 effects: #1, #2), Avatar (107574 effects: #1, #4), Warrior (137047 effect#2), Protection Warrior (137048 effects: #1, #2), Arms Warrior (137049 effects: #1, #2), Fury Warrior (137050 effects: #1, #2), Colossus Smash (208086 effect#1), Lord of War (278752 effect#2), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), Pile On (364553 effect#1), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Luck of the Draw! (1218163 effects: #1, #4), Strom'kar's Might (1223131 effect#2), Arms Warrior (1256919 effects: #1, #2), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2)
 Family Flags     : 8, 9, 62
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Do Not Display Range (126), Always AOE Line of Sight (186), No Attack Parry (248), Aura Points On Client (268), Allow Class Ability Procs (416)
@@ -2777,6 +2781,7 @@ Labels           : 16: Class Spells
                  : 930
                  : 952
                  : 1284
+                 : 7447
 Affecting Spells : Bladestorm (227847 effect#3), Invigorating Fury (383468 effect#1), Honed Reflexes (391271 effect#1), Bladestorm (446035 effect#3)
 Family Flags     : 11, 64
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Immunity Purges Effect (47), Immunity to Hostile & Friendly Effects (48), Can't Crit (93), Suppress Caster Procs (112), Allow While Stunned (163), Ignore Healing Modifiers (219), Aura Points On Client (268), Not In Spellbook Until Learned (269), Reset cooldown upon ending an encounter (333), Allow Class Ability Procs (416), Nameplate Personal Buffs/Debuffs (423), Periodic Refresh Extends Duration (436), Always Allow Negative Healing Percent Modifiers (442), Important Spell (491), Big Defensive (512)
@@ -2971,7 +2976,7 @@ Class            : Warrior
 School           : Physical
 Spell Type       : None
 Resource         : 35 Rage (1) (id=10534)
-Duration         : 12 seconds
+Duration         : 15 seconds
 Cooldown         : 1 seconds
 Labels           : 16: Class Spells
                  : 25: Warrior Spells
@@ -3359,7 +3364,7 @@ Effects          :
 Description      : $@spelldesc184367
 
 Name             : Indomitable (id=202095) [Spell Family (4), Passive] 
-Talent Entry     : Protection [tree=spec, row=9, col=5, max_rank=1, req_points=20]
+Talent Entry     : Protection [tree=spec, row=8, col=5, max_rank=1, req_points=20]
 Class            : Warrior
 School           : Physical
 Spell Type       : None
@@ -3493,7 +3498,7 @@ Effects          :
 Description      : If Cleave or Whirlwind hits $s1 or more targets you also Slam your primary target. This Slam deals $s2% additional damage.
 
 Name             : Best Served Cold (id=202560) [Spell Family (4), Passive, Hidden] 
-Talent Entry     : Protection [tree=spec, row=5, col=8, max_rank=1, req_points=8]
+Talent Entry     : Protection [tree=spec, row=6, col=9, max_rank=1, req_points=8]
 Class            : Warrior
 School           : Physical
 Spell Type       : None
@@ -3508,45 +3513,9 @@ Effects          :
 #1 (id=298626)   : Apply Aura (6) | Apply Flat Modifier w/ Label (219): Spell Effect 2 (12)
                    Base Value: 15 | Scaled Value: 15 | Misc Value: 12 | Misc Value 2: 4989 (Label) | Target: Self (1)
                    Affected Spells (Label): Revenge! (5302)
-#2 (id=1229277)  : Apply Aura (6) | Proc Trigger Spell (42): Best Served Cold
-                   Base Value: 0 | Scaled Value: 0 | Trigger Spell: 1234772 | Target: Self (1)
-#3 (id=1275695)  : Apply Aura (6) | Dummy (4)
+#2 (id=1229277)  : Apply Aura (6) | Dummy (4)
                    Base Value: 20 | Scaled Value: 20 | Target: Self (1)
-Description      : Your dodges, parries, and auto-attacks make your Revenge cost no Rage $s3% more frequently and increase the damage your free Revenges deal by $s1%. 
-
-Revenge increases the damage of your next Thunder Clap by $1234772s1%.
-
-Name             : Into the Fray (id=202602) 
-Class            : Warrior
-School           : Physical
-Spell Type       : None
-Duration         : Aura (infinite)
-Labels           : 16: Class Spells
-                 : 25: Warrior Spells
-                 : 292
-                 : 2734
-Stacks           : 4 maximum
-Proc Chance      : 101%
-Attributes       : Do Not Sheath (18), Include In Advanced Combat Log (72), Not an Action (92), Allow Cast While Casting (135), Not an Attack (194), Allow Cast While Channeling (308), Allow Class Ability Procs (416)
-Effects          :
-#1 (id=298696)   : Apply Aura (6) | Modify All Haste% (193)
-                   Base Value: 2 | Scaled Value: 2 | Target: Self (1)
-Description      : $@spelldesc202603
-Tooltip          : Haste increased by $s1%.
-
-Name             : Into the Fray (id=202603) [Spell Family (4), Passive, Hidden] 
-Talent Entry     : Protection [tree=spec, row=8, col=2, max_rank=1, req_points=20, select_idx=200]
-Class            : Warrior
-School           : Physical
-Spell Type       : None
-Labels           : 16: Class Spells
-                 : 25: Warrior Spells
-                 : 292
-Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Not In Spellbook (143), Do Not Log on Learn (355), Allow Class Ability Procs (416)
-Effects          :
-#1 (id=298697)   : Apply Aura (6) | Periodic Dummy (226): every 1 seconds
-                   Base Value: 10 | Scaled Value: 10 | Target: Self (1)
-Description      : You gain $202602s1% Haste for each enemy or ally within $s1 yards, up to ${$202602s1*$202602u}% Haste.
+Description      : Your dodges, parries, and auto-attacks make your Revenge cost no Rage $s2% more frequently and increase the damage your free Revenges deal by $s1%.
 
 Name             : Booming Voice (id=202743) [Spell Family (4), Passive, Hidden] 
 Talent Entry     : Protection [tree=spec, row=9, col=3, max_rank=1, req_points=20]
@@ -3574,7 +3543,7 @@ Effects          :
 Description      : Demoralizing Shout also generates ${$m1/10} Rage and increases damage you deal to affected targets by $s2%.
 
 Name             : Heavy Repercussions (id=203177) [Spell Family (4), Passive, Hidden] 
-Talent Entry     : Protection [tree=spec, row=8, col=2, max_rank=1, req_points=20, select_idx=100]
+Talent Entry     : Protection [tree=spec, row=5, col=8, max_rank=1, req_points=8]
 Class            : Warrior
 School           : Physical
 Spell Type       : None
@@ -4546,11 +4515,12 @@ Duration         : 6 seconds
 Requires weapon  : One-handed Axe, Two-handed Axe, One-handed Mace, Two-handed Mace, Polearm, One-handed Sword, Two-handed Sword, Staff, Fist Weapon, Dagger, Spear
 Cooldown         : 90 seconds
 Charges          : 1 (90 seconds cooldown)
-Category         : 2270 (Type 0x1)
+Category         : 2270 (Type 0x1): Readiness (1328946 effect#11)
 Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
                  : 690: Major Cooldowns
+                 : 7448: Readiness (1328946 effect#1)
 Affecting Spells : Recklessness (1719 effects: #7, #8), Warrior (137047 effect#2), Fury Warrior (137050 effect#8), Unrelenting Onslaught (444780 effect#4), Arms Warrior (1256919 effect#3), Fury Warrior (1257520 effect#3)
 Family Flags     : 8, 46
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), No Immunities (29), No Skill Increase (36), Initiates Combat (Enables Auto-Attack) (41), No Threat (42), Immunity Purges Effect (47), Requires Main-Hand Weapon (106), Extra Initial Period (169), Spell Haste Affects Periodic (173), Not In Spellbook Until Learned (269), Haste Affects Duration (273), Allow Defense While Channeling (338), Allow Class Ability Procs (416), Important Spell (491)
@@ -4574,7 +4544,7 @@ Immune to crowd control.
 Variables        : $dmg=$?c2[${(1+($d/$t))*($50622sw1+($95738sw1/2))}][${(1+($d/$t))*$50622sw1}]
 
 Name             : Ravager (id=228920) [Spell Family (4)] 
-Talent Entry     : Protection [tree=spec, row=10, col=8, max_rank=1, req_points=20, select_idx=300]
+Talent Entry     : Protection [tree=spec, row=8, col=7, max_rank=1, req_points=20, select_idx=200]
                  : Arms [tree=spec, row=8, col=4, max_rank=1, req_points=20, select_idx=200]
 Class            : Warrior
 School           : Physical
@@ -4586,13 +4556,14 @@ Duration         : 12 seconds
 Requires weapon  : One-handed Axe, Two-handed Axe, One-handed Mace, Two-handed Mace, Polearm, One-handed Sword, Two-handed Sword, Staff, Fist Weapon, Dagger, Spear
 Cooldown         : 8 seconds
 Charges          : 1 (90 seconds cooldown)
-Category         : 2073 (Type 0x1): Warrior Protection 12.1 Class Set 4pc (1296648 effect#1)
+Category         : 2073 (Type 0x1): Warrior Protection 12.1 Class Set 4pc (1296648 effect#1), Readiness (1328946 effect#12)
 Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 52
                  : 292
                  : 690: Major Cooldowns
                  : 881
+                 : 7448: Readiness (1328946 effect#1)
 Affecting Spells : Warrior (137047 effect#2)
 Family Flags     : 8, 107
 Attributes       : Is Ability (4), No Aura Cancel (31), No Aura Icon (60), No Aura Log (202), Aura Points On Client (268), Allow Class Ability Procs (416)
@@ -5116,6 +5087,7 @@ Cooldown         : 30 seconds
 Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
+                 : 7448: Readiness (1328946 effect#1)
 Stacks           : 18 maximum
 Proc Chance      : 101%
 Proc Flags       : Yellow Melee, Generic Hostile Spell
@@ -5335,7 +5307,7 @@ Description      : $@spelldesc273409
 Tooltip          : Strength increased by $w1. Movement speed increased by $w2%.
 
 Name             : Punish (id=275334) [Spell Family (4), Passive, Hidden] 
-Talent Entry     : Protection [tree=spec, row=6, col=8, max_rank=1, req_points=8]
+Talent Entry     : Protection [tree=spec, row=6, col=2, max_rank=1, req_points=8]
 Class            : Warrior
 School           : Physical
 Spell Type       : None
@@ -5975,7 +5947,7 @@ Labels           : 16: Class Spells
                  : 292
 Internal Cooldown: 3 seconds
 Proc Chance      : 100%
-Real PPM         : 1.7 (Haste multiplier, /w Warrior Fury Set 4pc (id=393709): 4.25)
+Real PPM         : 1.7 (Haste multiplier, /w Warrior Fury Set 4pc (id=393709): 4.25, /w  (id=1322281): 3.4, /w  (id=1325957): 3.57)
 Proc Flags       : Yellow Melee
 Attributes       : Is Ability (4), Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Can Proc From Procs (122), Not In Spellbook (143), Do Not Log on Learn (355), Allow Class Ability Procs (416), Nameplate Personal Buffs/Debuffs (423)
 Effects          :
@@ -6119,7 +6091,6 @@ Variables        : $damage=${2.0*$260798s1}
 
 Name             : Massacre (id=281001) [Spell Family (4), Passive, Hidden] 
 Talent Entry     : Arms [tree=spec, row=7, col=5, max_rank=1, req_points=8]
-                 : Protection [tree=spec, row=9, col=1, max_rank=1, req_points=20]
 Class            : Warrior
 School           : Physical
 Spell Type       : None
@@ -6958,18 +6929,6 @@ $?$w8!=0[
 Strength increased by $w8%.][]$?$w9!=0[
 Critical strike chance increased by $w9%.][]
 Variables        : $rage=$?c1[${4}]?c2[${6}][${4}]
-
-Name             : Initial Warrior (id=325446) [Spell Family (4), Passive, Hidden] 
-Class            : Unknown Warrior (1446)
-School           : Physical
-Spell Type       : None
-Labels           : 16: Class Spells
-                 : 25: Warrior Spells
-                 : 292
-Attributes       : Is Ability (4), Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Do Not Log (8), Allow Class Ability Procs (416)
-Effects          :
-#1 (id=815734)   : Apply Aura (6) | Modify Rage Generated From Auto Attacks (213)
-                   Base Value: 250 | Scaled Value: 250 | Target: Self (1)
 
 Name             : Glory (desc=Necrolord) (id=325787) [Spell Family (4)] 
 Class            : Warrior
@@ -8694,6 +8653,7 @@ Cooldown         : 90 seconds
 Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
+                 : 7448: Readiness (1328946 effect#1)
 Affecting Spells : Warrior (137047 effect#2), Javelineer (1271948 effect#1)
 Family Flags     : 8, 85
 Attributes       : Is Ability (4), Not Shapeshifted (16), Not In Spellbook Until Learned (269), Missile Speed is Delay (in sec) (292), Lock Caster Movement and Facing While Casting (352), Allow Class Ability Procs (416)
@@ -9124,7 +9084,7 @@ Description      : $?c1[Slam, Whirlwind, and Cleave deal $s1% more damage and $s
 
 Name             : Fueled by Violence (id=383103) [Spell Family (4), Passive, Hidden] 
 Talent Entry     : Arms [tree=spec, row=3, col=3, max_rank=1, req_points=0, select_idx=100]
-                 : Protection [tree=spec, row=7, col=2, max_rank=1, req_points=8]
+                 : Protection [tree=spec, row=7, col=8, max_rank=1, req_points=8]
 Class            : Warrior
 School           : Physical
 Spell Type       : None
@@ -9620,7 +9580,7 @@ Proc Flags       : White Melee, Yellow Melee, White Ranged, Yellow Ranged, Gener
 Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Can Proc From Procs (122), Not In Spellbook Until Learned (269), Do Not Log on Learn (355), Only Proc From Class Abilities (415)
 Effects          :
 #1 (id=1016319)  : Apply Aura (6) | Periodic Dummy (226): every 1 seconds
-                   Base Value: 10 | Scaled Value: 10 | Target: Self (1)
+                   Base Value: 12 | Scaled Value: 12 | Target: Self (1)
 #2 (id=1236983)  : Apply Aura (6) | Dummy (4)
                    Base Value: 50 | Scaled Value: 50 | Target: Self (1)
 Description      : $s1% of damage you deal adds to your active Ignore Pain or the next Ignore Pain you activate.
@@ -9640,43 +9600,6 @@ Effects          :
 #1 (id=1016328)  : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 Description      : Devastate, Thunder Clap, Revenge, and Execute have a $236279s2% chance to reset the remaining cooldown on Shield Slam.
-
-Name             : Enduring Alacrity (id=384063) [Spell Family (4), Passive, Hidden] 
-Talent Entry     : Protection [tree=spec, row=8, col=7, max_rank=1, req_points=20]
-Class            : Warrior
-School           : Physical
-Spell Type       : None
-Labels           : 16: Class Spells
-                 : 25: Warrior Spells
-                 : 292
-Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Update Passives on Apply/Remove (344), Do Not Log on Learn (355)
-Effects          :
-#1 (id=1016376)  : Apply Aura (6) | Modify Total Stat% (137)
-                   Base Value: 5 | Scaled Value: 5 | Stat: Sta | Target: Self (1)
-#2 (id=1016377)  : Apply Aura (6) | Modify All Haste% (193)
-                   Base Value: 2 | Scaled Value: 2 | Target: Self (1)
-#3 (id=1022037)  : Apply Aura (6) | Modify Armor% (101)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 1 | Target: Self (1)
-Description      : Increases Stamina by $s1% and your Haste by $s2%.
-
-Name             : Focused Vigor (id=384067) [Spell Family (4), Passive, Hidden] 
-Talent Entry     : Protection [tree=spec, row=8, col=3, max_rank=1, req_points=20]
-Class            : Warrior
-School           : Physical
-Spell Type       : None
-Labels           : 16: Class Spells
-                 : 25: Warrior Spells
-                 : 292
-Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Update Passives on Apply/Remove (344), Do Not Log on Learn (355)
-Effects          :
-#1 (id=1016383)  : Apply Aura (6) | Modify Total Stat% (137)
-                   Base Value: 3 | Scaled Value: 3 | Stat: Str | Target: Self (1)
-#2 (id=1016384)  : Apply Aura (6) | Modify Critical Strike% (290)
-                   Base Value: 1 | Scaled Value: 1 | Target: Self (1)
-#3 (id=1022025)  : Apply Aura (6) | Modify Armor% (101)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 1 | Target: Self (1)
-Description      : Increases Strength by $s1% and your critical strike chance by $s2%.
-
 
 Name             : Impenetrable Wall (id=384072) [Spell Family (4), Passive] 
 Talent Entry     : Protection [tree=spec, row=6, col=3, max_rank=1, req_points=8, select_idx=200]
@@ -9753,6 +9676,7 @@ Cooldown         : 45 seconds
 Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
+                 : 7448: Readiness (1328946 effect#1)
 Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effect#4), Mastery: Unshackled Fury (76856 effects: #1, #2), Avatar (107574 effects: #1, #4), Warrior (137047 effect#2), Protection Warrior (137048 effects: #1, #2), Arms Warrior (137049 effects: #1, #2), Fury Warrior (137050 effects: #1, #2), Colossus Smash (208086 effect#1), Bladestorm (222634 effect#3), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Luck of the Draw! (1218163 effects: #1, #4), Arms Warrior (1256919 effects: #1, #2), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Javelineer (1271948 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2)
 Family Flags     : 8, 9, 73
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Can't Crit (93), Requires Main-Hand Weapon (106), No Attack Dodge (247), No Attack Parry (248), No Attack Block (256), Allow Class Ability Procs (416)
@@ -9861,6 +9785,7 @@ Cooldown         : 45 seconds
 Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
+                 : 7448: Readiness (1328946 effect#1)
 Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effects: #4, #9), Mastery: Unshackled Fury (76856 effects: #1, #2), Avatar (107574 effects: #1, #4), Warrior (137047 effect#2), Protection Warrior (137048 effects: #1, #2), Arms Warrior (137049 effects: #1, #2), Fury Warrior (137050 effects: #1, #2), Shield Mastery (184927 effect#3), Colossus Smash (208086 effect#1), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Luck of the Draw! (1218163 effects: #1, #4), Arms Warrior (1256919 effects: #1, #2), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2)
 Family Flags     : 8, 9, 103
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Requires Main-Hand Weapon (106), Can Proc From Procs (122), Treat as Area Effect (175), Aura Points On Client (268), Allow Class Ability Procs (416)
@@ -10056,7 +9981,7 @@ Effects          :
 Description      : Bloodthirst causes your Bleeds to deal $1265406s1% additional damage for $1265406d.
 
 Name             : Bloodborne (id=385704) [Spell Family (4), Passive] 
-Talent Entry     : Protection [tree=spec, row=6, col=7, max_rank=1, req_points=8, select_idx=200]
+Talent Entry     : Protection [tree=spec, row=8, col=9, max_rank=1, req_points=20]
 Class            : Warrior
 School           : Physical
 Spell Type       : None
@@ -10073,7 +9998,7 @@ Description      : Your Bleed effects deal $s1% increased damage.
 
 
 Name             : Thunderlord (id=385840) [Spell Family (4), Passive] 
-Talent Entry     : Protection [tree=spec, row=6, col=2, max_rank=1, req_points=8]
+Talent Entry     : Protection [tree=spec, row=6, col=1, max_rank=1, req_points=8]
 Class            : Warrior
 School           : Physical
 Spell Type       : None
@@ -10095,7 +10020,7 @@ Description      : Increases the radius of Demoralizing Shout by $s3 yards.
 Each enemy hit by Thunder Clap reduces the remaining cooldown on Demoralizing Shout by ${$s1/1000}.1 sec, up to ${$s1*$s2/1000}.1 sec.
 
 Name             : Tough as Nails (id=385888) [Passive] 
-Talent Entry     : Protection [tree=spec, row=7, col=1, max_rank=1, req_points=8]
+Talent Entry     : Protection [tree=spec, row=6, col=8, max_rank=1, req_points=8]
 Class            : Warrior
 School           : Physical
 Spell Type       : None
@@ -10141,6 +10066,7 @@ Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 219
                  : 292
+                 : 7448: Readiness (1328946 effect#1)
 Affecting Spells : Warrior (137047 effect#2), Demolish (436358 effect#3)
 Family Flags     : 8, 93
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), No Immunities (29), Initiates Combat (Enables Auto-Attack) (41), No Threat (42), Always Hit (114), Taps immediately (215), Attack on Charge to Unit (242), Aura Points On Client (268), Allow Class Ability Procs (416), Always Require PvP Target Match (430)
@@ -10197,7 +10123,7 @@ Description      : $@spelldesc385952
 Tooltip          : Stunned.
 
 Name             : Shield Specialization (id=386011) [Passive] 
-Talent Entry     : Protection [tree=spec, row=8, col=5, max_rank=1, req_points=20]
+Talent Entry     : Protection [tree=spec, row=9, col=5, max_rank=1, req_points=20]
 Class            : Warrior
 School           : Physical
 Spell Type       : None
@@ -10420,7 +10346,8 @@ Description      : A defensive combat state that reduces all damage you take by 
 When an attack deals $s5% or more of your maximum health in damage, that damage is reduced by $s6%.][]
 
 Lasts until canceled.
-Tooltip          : Damage taken reduced by $s1%.$?a452494[Magic damage taken reduced by an additional $s3%.][]
+Tooltip          : Damage taken reduced by $s1%.$?a452494[
+Magic damage taken reduced by an additional $s3%.][]
 $?a137048[][Damage done reduced by $s2%.]$?e3[
 Attacks dealing more than $s5% or more of your maximum health in damage will be reduced by $s6%.][]
 
@@ -10468,7 +10395,8 @@ Talent Entry     : Protection [tree=spec, row=9, col=7, max_rank=1, req_points=2
 Class            : Warrior
 School           : Physical
 Spell Type       : None
-Labels           : 25: Warrior Spells
+Labels           : 16: Class Spells
+                 : 25: Warrior Spells
                  : 117
                  : 292
                  : 2727
@@ -10485,7 +10413,8 @@ Class            : Warrior
 School           : Physical
 Spell Type       : None
 Duration         : 30 seconds
-Labels           : 25: Warrior Spells
+Labels           : 16: Class Spells
+                 : 25: Warrior Spells
                  : 117
                  : 292
 Stacks           : 1 maximum
@@ -10510,7 +10439,8 @@ Class            : Warrior
 School           : Physical
 Spell Type       : None
 Duration         : 30 seconds
-Labels           : 25: Warrior Spells
+Labels           : 16: Class Spells
+                 : 25: Warrior Spells
                  : 117
                  : 292
 Stacks           : 99 maximum
@@ -11197,7 +11127,7 @@ Description      : $@spelldesc396749
 Tooltip          : Your next Raging Blow is greatly empowered.
 
 Name             : Defender's Aegis (id=397103) [Spell Family (4), Passive] 
-Talent Entry     : Protection [tree=spec, row=6, col=3, max_rank=1, req_points=8, select_idx=100]
+Talent Entry     : Protection [tree=spec, row=6, col=5, max_rank=1, req_points=8]
 Class            : Warrior
 School           : Physical
 Spell Type       : None
@@ -11316,7 +11246,7 @@ Labels           : 16: Class Spells
                  : 3460
 Proc Chance      : 101%
 Proc Flags       : Periodic Taken
-Affecting Spells : Avenging Wrath (31884 effects: #1, #2), Retribution Paladin (137027 effects: #1, #2, #11, #12), Protection Paladin (137028 effects: #1, #2), Holy Paladin (137029 effects: #3, #4), Consecration (204242 effect#3), Avenging Wrath (231895 effects: #1, #2), Ashes to Dust (236106 effect#1), Mastery: Highlord's Judgment (267316 effects: #1, #2), Blessing of Dawn (337747 effects: #1, #2), Radiant Decree (383469 effect#3), Radiant Decree (384052 effect#1), Sentinel (389539 effects: #1, #2), Paladin Retribution Class Set 2pc (393675 effects: #1, #2), Luminous Force (394550 effect#1), Retribution Paladin (412314 effects: #1, #2), Initial Paladin (417383 effects: #1, #2), Hammer of Light (427441 effect#1), Holy Paladin (428076 effects: #3, #4), Paladin Retribution 11.0 Class Set 2pc (453655 effects: #2, #3), Avenging Wrath (454351 effects: #1, #2), Avenging Wrath (454373 effects: #1, #2), Rise From Ash (454693 effects: #1, #2), Heightened Wrath (456759 effects: #1, #2), Luck of the Draw! (1218114 effects: #1, #2), Protection Paladin (1256936 effects: #1, #2), Paladin - Midnight PrePatch - 11.2 Class Set 2pc (1283659 effects: #1, #2), Paladin - Midnight PrePatch - 11.2 Class Set 4pc (1283660 effects: #1, #2)
+Affecting Spells : Avenging Wrath (31884 effects: #1, #2), Retribution Paladin (137027 effects: #1, #2, #11, #12), Protection Paladin (137028 effects: #1, #2), Holy Paladin (137029 effects: #4, #5), Consecration (204242 effect#3), Avenging Wrath (231895 effects: #1, #2), Ashes to Dust (236106 effect#1), Mastery: Highlord's Judgment (267316 effects: #1, #2), Blessing of Dawn (337747 effects: #1, #2), Radiant Decree (383469 effect#3), Radiant Decree (384052 effect#1), Sentinel (389539 effects: #1, #2), Paladin Retribution Class Set 2pc (393675 effects: #1, #2), Luminous Force (394550 effect#1), Retribution Paladin (412314 effects: #1, #2), Initial Paladin (417383 effects: #1, #2), Hammer of Light (427441 effect#1), Holy Paladin (428076 effects: #4, #5), Paladin Retribution 11.0 Class Set 2pc (453655 effects: #2, #3), Avenging Wrath (454351 effects: #1, #2), Avenging Wrath (454373 effects: #1, #2), Rise From Ash (454693 effects: #1, #2), Heightened Wrath (456759 effects: #1, #2), Luck of the Draw! (1218114 effects: #1, #2), Protection Paladin (1256936 effects: #1, #2), Paladin - Midnight PrePatch - 11.2 Class Set 2pc (1283659 effects: #1, #2), Paladin - Midnight PrePatch - 11.2 Class Set 4pc (1283660 effects: #1, #2)
 Triggered By     : Wake of Ashes (255937)
 Family Flags     : 27, 65, 68
 Attributes       : Is Ability (4), Do Not Sheath (18), No Active Defense (21), Ignore Line of Sight (66), Do Not Report Spell Failure (71), Requires Main-Hand Weapon (106), Always Hit (114), Can Proc From Procs (122), Do Not Display Range (126), Not In Spellbook (143), Aura Never Bounces (148), Spell Haste Affects Periodic (173), Always AOE Line of Sight (186), Periodic Can Crit (265), Aura Points On Client (268), Area Effects Use Target Radius (328), Allow Class Ability Procs (416), Nameplate Personal Buffs/Debuffs (423), Periodic Refresh Extends Duration (436), Unknown (465)
@@ -12111,8 +12041,8 @@ Effects          :
                    Base Value: -100 | Scaled Value: -100 | Misc Value: 14 | Target: Self (1)
                    Affected Spells: Revenge (6572), Revenge (1215174)
                    Family Flags: 10
-#7 (id=1352771)  : Apply Aura (6) | Add Flat Modifier (107): Spell Resource Cost 2 (34)
-                   Base Value: -100 | Scaled Value: -100 | Misc Value: 34 | Target: Self (1)
+#7 (id=1352771)  : Apply Aura (6) | Add Flat Modifier (107): Spell Resource Cost 1 (14)
+                   Base Value: -100 | Scaled Value: -100 | Misc Value: 14 | Target: Self (1)
                    Affected Spells: Execute (5308), Execute (163201), Execute (280735), Execute (281000), Condemn (317349), Condemn (317485), Condemn (330325), Condemn (330334)
                    Family Flags: 59
 Description      : $?c1[Mortal Strike and Slam damage increased by $s1%.
@@ -12209,7 +12139,7 @@ Labels           : 16: Class Spells
                  : 3159: Protection Warrior (137048 effect#12), Fury Warrior (137050 effect#13), Thunder Blast (435607 effect#2), Thunder Blast (435607 effect#3), Crashing Thunder (436707 effect#2)
                  : 5818: Protection Warrior (137048 effect#8), Protection Warrior (137048 effect#9)
 Category Cooldown: 6 seconds
-Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effects: #4, #8), Mastery: Unshackled Fury (76856 effects: #1, #2), Avatar (107574 effects: #1, #4, #9, #10), Warrior (137047 effects: #1, #2), Protection Warrior (137048 effects: #1, #2), Arms Warrior (137049 effects: #1, #2, #14), Fury Warrior (137050 effects: #1, #2, #10), Crackling Thunder (203201 effect#1), Kakushan's Stormscale Gauntlets (207844 effects: #1, #2), Colossus Smash (208086 effect#1), Deafening Crash (272824 effect#2), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), Outburst (364010 effects: #1, #2, #4), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Barbaric Training (383082 effects: #3, #4), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Practiced Strikes (429647 effect#4), Thunder Blast (435615 effect#1), Crashing Thunder (436707 effects: #4, #5, #6), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Brutal Follow-Up (455501 effect#1), Luck of the Draw! (1218163 effects: #1, #4), Best Served Cold (1234772 effect#1), Arms Warrior (1256919 effects: #1, #2), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2), Protection Warrior (1258163 effect#13), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Warrior Protection 12.0 Class Set 4pc (1264880 effect#1), Phalanx (1269312 effect#1), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2)
+Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effects: #4, #8), Mastery: Unshackled Fury (76856 effects: #1, #2), Avatar (107574 effects: #1, #4, #9, #10), Warrior (137047 effects: #1, #2), Protection Warrior (137048 effects: #1, #2), Arms Warrior (137049 effects: #1, #2, #14), Fury Warrior (137050 effects: #1, #2, #10), Crackling Thunder (203201 effect#1), Kakushan's Stormscale Gauntlets (207844 effects: #1, #2), Colossus Smash (208086 effect#1), Deafening Crash (272824 effect#2), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), Outburst (364010 effects: #1, #2, #4), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Barbaric Training (383082 effects: #3, #4), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Practiced Strikes (429647 effect#4), Thunder Blast (435615 effect#1), Crashing Thunder (436707 effects: #4, #5, #6), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Brutal Follow-Up (455501 effect#1), Luck of the Draw! (1218163 effects: #1, #4), Best Served Cold (1234772 effect#1), Arms Warrior (1256919 effects: #1, #2), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2), Protection Warrior (1258163 effect#13), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Warrior Protection 12.0 Class Set 4pc (1264880 effect#1), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2)
 Triggered By     : Thunder Blast (435615)
 Family Flags     : 7, 8, 9, 18
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), No Active Defense (21), No Redirection (35), No Reflection (39), Initiates Combat (Enables Auto-Attack) (41), No Caster Aura Icon (187), Always Show Ground Texture (190), Allow Class Ability Procs (416)
@@ -13284,7 +13214,7 @@ Duration         : 6 seconds
 Requires weapon  : One-handed Axe, Two-handed Axe, One-handed Mace, Two-handed Mace, Polearm, One-handed Sword, Two-handed Sword, Staff, Fist Weapon, Dagger, Spear
 Cooldown         : 90 seconds
 Charges          : 1 (90 seconds cooldown)
-Category         : 2270 (Type 0x1)
+Category         : 2270 (Type 0x1): Readiness (1328946 effect#11)
 Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
@@ -14160,7 +14090,7 @@ Labels           : 16: Class Spells
                  : 25: Warrior Spells
                  : 292
                  : 1778
-Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effect#4), Revenge! (5302 effects: #1, #2), Mastery: Unshackled Fury (76856 effects: #1, #2), Avatar (107574 effects: #1, #4), Protection Warrior (137048 effects: #1, #2), Arms Warrior (137049 effects: #1, #2), Fury Warrior (137050 effects: #1, #2), Colossus Smash (208086 effect#1), Callous Reprisal (278760 effect#2), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), Seismic Reverberation (335759 effect#1), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Barbaric Training (383082 effects: #7, #8), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Practiced Strikes (429647 effects: #4, #6), Thorim's Might (436152 effect#2), Colossal Might (440989 effect#4), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Brutal Follow-Up (455501 effect#1), Luck of the Draw! (1218163 effects: #1, #4), Arms Warrior (1256919 effects: #1, #2), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Warrior Protection 12.0 Class Set 4pc (1264880 effect#1), Devastating Focus (1277983 effect#1), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2)
+Affecting Spells : Demoralizing Shout (1160 effect#3), Recklessness (1719 effect#4), Revenge! (5302 effects: #1, #2), Mastery: Unshackled Fury (76856 effects: #1, #2), Avatar (107574 effects: #1, #4), Protection Warrior (137048 effects: #1, #2), Arms Warrior (137049 effects: #1, #2), Fury Warrior (137050 effects: #1, #2), Colossus Smash (208086 effect#1), Callous Reprisal (278760 effect#2), Glory (325787 effect#1), Will of the Berserker (335597 effect#1), Seismic Reverberation (335759 effect#1), One-Handed Weapon Specialization (382895 effects: #1, #2), Two-Handed Weapon Specialization (382896 effects: #1, #2), Dual Wield Specialization (382900 effects: #1, #2), Barbaric Training (383082 effects: #7, #8), Impale (383430 effect#1), Battle Stance (386164 effect#4), Rend (388539 effect#2), Vanguard's Determination (394056 effects: #1, #3), Strike Vulnerabilities (394173 effects: #1, #2), Martial Expert (429638 effect#1), Mountain of Muscle and Scars (429642 effects: #1, #2), Practiced Strikes (429647 effects: #4, #6), Thorim's Might (436152 effect#2), Colossal Might (440989 effect#4), Overwhelmed (445836 effect#1), Wrecked (447513 effects: #2, #3), Brutal Follow-Up (455501 effect#1), Luck of the Draw! (1218163 effects: #1, #4), Arms Warrior (1256919 effects: #1, #2), Protection Warrior (1256935 effects: #1, #2), Fury Warrior (1257520 effects: #1, #2), Mastery: Master of Arms (1258398 effects: #1, #2), Master Tactician (1261216 effects: #1, #2), Warrior Protection 12.0 Class Set 4pc (1264880 effect#1), Phalanx (1269312 effect#1), Devastating Focus (1277983 effect#1), Warrior - Midnight PrePatch - 11.2 Class Set 2pc (1283642 effects: #1, #2), Warrior - Midnight PrePatch - 11.2 Class Set 4pc (1283643 effects: #1, #2)
 Family Flags     : 9, 10
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Requires Main-Hand Weapon (106), Allow Class Ability Procs (416)
 Effects          :
@@ -14660,7 +14590,6 @@ Labels           : 16: Class Spells
 Stacks           : 1 initial, 1 maximum
 Proc Chance      : 100%
 Proc Flags       : Yellow Melee
-Triggered By     : Best Served Cold (202560)
 Attributes       : Do Not Display Range (126), Aura Points On Client (268), Not In Spellbook Until Learned (269), Allow Class Ability Procs (416)
 Aura Interrupt   : Change Specialization (38)
 Effects          :
@@ -14672,7 +14601,7 @@ Description      : $@spelldesc202560
 Tooltip          : Your next Thunder Clap deals $w1% increased damage.
 
 Name             : Hunker Down (id=1235022) [Spell Family (4), Passive, Hidden] 
-Talent Entry     : Protection [tree=spec, row=6, col=1, max_rank=1, req_points=8, select_idx=100]
+Talent Entry     : Protection [tree=spec, row=6, col=7, max_rank=1, req_points=8, select_idx=100]
 Class            : Warrior
 School           : Physical
 Spell Type       : None
@@ -14689,7 +14618,7 @@ Effects          :
 Description      : Damage you take from area of effect attacks is reduced by $s1%. Spell Reflection reduces magic damage taken by an additional $s2%.
 
 Name             : Spellbreaker (id=1235023) [Spell Family (4), Passive, Hidden] 
-Talent Entry     : Protection [tree=spec, row=6, col=1, max_rank=1, req_points=8, select_idx=0]
+Talent Entry     : Protection [tree=spec, row=6, col=7, max_rank=1, req_points=8, select_idx=0]
 Class            : Warrior
 School           : Physical
 Spell Type       : None
@@ -14708,7 +14637,7 @@ Effects          :
 Description      : You have a $s2% chance to disrupt magic damage dealt to you, reducing the damage it deals by $s3%.
 
 Name             : Unyielding Stance (id=1235047) [Spell Family (4), Passive, Hidden] 
-Talent Entry     : Protection [tree=spec, row=7, col=8, max_rank=1, req_points=8]
+Talent Entry     : Protection [tree=spec, row=8, col=8, max_rank=1, req_points=20]
 Class            : Warrior
 School           : Physical
 Spell Type       : None
@@ -14723,7 +14652,7 @@ Effects          :
 Description      : Defensive Stance reduces damage taken by an additional $s1%.
 
 Name             : Heavy Handed (id=1235088) [Spell Family (4), Passive, Hidden] 
-Talent Entry     : Protection [tree=spec, row=9, col=9, max_rank=1, req_points=20]
+Talent Entry     : Protection [tree=spec, row=8, col=1, max_rank=1, req_points=20]
 Class            : Warrior
 School           : Physical
 Spell Type       : None
@@ -14743,7 +14672,7 @@ Effects          :
 Description      : Execute hits up to $s1 additional $Ltarget:targets; for $s2% damage.
 
 Name             : Whirling Blade (id=1235113) [Spell Family (4), Passive, Hidden] 
-Talent Entry     : Protection [tree=spec, row=10, col=8, max_rank=1, req_points=20, select_idx=200]
+Talent Entry     : Protection [tree=spec, row=8, col=7, max_rank=1, req_points=20, select_idx=300]
 Class            : Warrior
 School           : Physical
 Spell Type       : None
@@ -14781,7 +14710,7 @@ Description      : $@spelldesc199045
 Tooltip          : Your next Thunder Clap roots all targets it damages for $199042d.
 
 Name             : Last Stand (id=1243659) [Spell Family (4), Passive] 
-Talent Entry     : Protection [tree=spec, row=6, col=5, max_rank=1, req_points=8]
+Talent Entry     : Protection [tree=spec, row=6, col=3, max_rank=1, req_points=8, select_idx=100]
 Class            : Warrior
 School           : Physical
 Spell Type       : None
@@ -15179,7 +15108,7 @@ Effects          :
 Description      : Tactician has a $s1% increased chance to trigger.
 
 Name             : Deep Wounds (id=1261060) [Spell Family (4), Passive] 
-Talent Entry     : Protection [tree=spec, row=7, col=9, max_rank=1, req_points=8]
+Talent Entry     : Protection [tree=spec, row=8, col=2, max_rank=1, req_points=20]
                  : Arms [tree=spec, row=7, col=3, max_rank=1, req_points=8]
                  : Fury [tree=spec, row=6, col=1, max_rank=1, req_points=8]
 Class            : Warrior
@@ -15867,12 +15796,12 @@ Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log
 Effects          :
 #1 (id=1281058)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 10 | Scaled Value: 10 | Target: Self (1)
-                   Affected Spells: Thunder Clap (6343), Thunder Blast (435222)
-                   Family Flags: 7
+                   Affected Spells: Revenge (6572), Revenge (1215174)
+                   Family Flags: 10
 #2 (id=1282007)  : Apply Aura (6) | Apply Percent Modifier w/ Label (218): Spell Direct Amount (0)
                    Base Value: 10 | Scaled Value: 10 | Misc Value 2: 5918 (Label) | Target: Self (1)
                    Affected Spells (Label): Phalanx (1270116)
-Description      : Damage dealt by Thunder Clap and Phalanx's wave of force is increased by $s1%.
+Description      : Damage dealt by Revenge and Phalanx's wave of force is increased by $s1%.
 
 Name             : Phalanx (id=1269313) [Spell Family (4), Passive, Hidden] 
 Talent Entry     : Protection [tree=spec, row=11, col=5, max_rank=1, req_points=20, select_idx=300]
@@ -16446,8 +16375,7 @@ Talent Entry     : Arms [tree=spec, row=3, col=3, max_rank=1, req_points=0, sele
 Class            : Warrior
 School           : Physical
 Spell Type       : None
-GCD              : 1.5 seconds
-Duration         : 12 seconds
+Duration         : 5 seconds
 Cooldown         : 20 seconds
 Labels           : 16: Class Spells
                  : 25: Warrior Spells
@@ -16957,4 +16885,18 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | AP Coefficient: 0.761862 | Mechanic: Bleed | Target: Targeted Enemy (6)
 Description      : $@spelldesc1296648
 Tooltip          : Bleeding for $w1 damage every $t1 sec.
+
+Name             : Executioner's Vigor (id=1321714) [Spell Family (4), Passive] 
+Talent Entry     : Protection [tree=spec, row=8, col=3, max_rank=1, req_points=20]
+Class            : Warrior
+School           : Physical
+Spell Type       : None
+Labels           : 16: Class Spells
+                 : 25: Warrior Spells
+                 : 292
+Attributes       : Passive (6), Not In Spellbook (143), Do Not Log on Learn (355), Only Proc From Class Abilities (415)
+Effects          :
+#1 (id=1357144)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 100 | Scaled Value: 100 | Target: Self (1)
+Description      : Damage from Execute generates $s1% additional Ignore Pain from Brutal Vitality.
 

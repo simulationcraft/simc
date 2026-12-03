@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.1.7.71138 PTR
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71269 PTR
 bonus_id={ 1 }, desc={ Heroic }, stats={ 100% Sta [1.5789] }
 bonus_id={ 2 }, desc={ Crafting Material }, quality={ epic }
 bonus_id={ 3 }, base_ilevel={ 30 }, req_ilevel={ 25 }, ilevel_adjust={ 20 }, crafting_quality={ 11 }
@@ -480,8 +480,8 @@ bonus_id={ 572 }, socket={ 1 }
 bonus_id={ 575 }, quality={ epic }, ilevel_adjust={ 4 }
 bonus_id={ 576 }, quality={ epic }, ilevel_adjust={ 6 }
 bonus_id={ 577 }, quality={ rare }, ilevel_adjust={ 2 }
-bonus_id={ 582 }, ilevel={ 1 @plvl 1 - 80 @plvl 80 }
-bonus_id={ 583 }, ilevel={ 1 @plvl 1 - 80 @plvl 80 }
+bonus_id={ 582 }, ilevel={ 1 @plvl 1 - 1 @plvl 90 }
+bonus_id={ 583 }, ilevel={ 1 @plvl 1 - 1 @plvl 90 }
 bonus_id={ 591 }, ilevel_adjust={ 4 }
 bonus_id={ 592 }, ilevel_adjust={ 5 }
 bonus_id={ 593 }, desc={ Stage 4 of 6 }, ilevel_adjust={ 3 }
@@ -1771,7 +1771,7 @@ bonus_id={ 3588 }, ilevel_adjust={ 9 }
 bonus_id={ 3589 }, desc={ Timewarped }, ilevel={ 5 @plvl 1 - 50 @plvl 45 }
 bonus_id={ 3590 }, desc={ Warforged }, ilevel={ 5 @plvl 1 - 50 @plvl 45 }
 bonus_id={ 3591 }, ilevel={ 5 @plvl 1 - 50 @plvl 45 }
-bonus_id={ 3592 }, ilevel={ 1 @plvl 1 - 80 @plvl 80 }
+bonus_id={ 3592 }, ilevel={ 1 @plvl 1 - 1 @plvl 90 }
 bonus_id={ 3593 }, ilevel_adjust={ 1 }
 bonus_id={ 3594 }, ilevel_adjust={ 2 }
 bonus_id={ 3595 }, ilevel_adjust={ 3 }
@@ -3119,7 +3119,7 @@ bonus_id={ 5780 }, quality={ epic }, ilevel={ 17 @plvl 1 - 190 @plvl 70 }
 bonus_id={ 5781 }, quality={ rare }, ilevel={ 7 @plvl 1 - 180 @plvl 70 }
 bonus_id={ 5782 }, quality={ epic }, ilevel={ 17 @plvl 1 - 190 @plvl 70 }
 bonus_id={ 5803 }, stats={ 100% unknown [0.3000] }
-bonus_id={ 5805 }, ilevel={ 1 @plvl 1 - 80 @plvl 80 }
+bonus_id={ 5805 }, ilevel={ 1 @plvl 1 - 1 @plvl 90 }
 bonus_id={ 5806 }, ilevel={ 1 @plvl 1 - 80 @plvl 80 }
 bonus_id={ 5807 }, ilevel={ 1 @plvl 1 - 80 @plvl 80 }
 bonus_id={ 5808 }, ilevel={ 1 @plvl 1 - 80 @plvl 80 }
@@ -4360,7 +4360,7 @@ bonus_id={ 7914 }, effects={ Devourer Essence Stone (id=360980, index=0, type=eq
 bonus_id={ 7915 }, desc={ Timewarped }, quality={ rare }, ilevel={ 3 @plvl 1 - 210 @plvl 60 }
 bonus_id={ 7916 }, desc={ Timewarped }, ilevel={ 5 @plvl 1 - 190 @plvl 60 }
 bonus_id={ 7917 }, effects={ Sustaining Armor Polish (id=361118, index=0, type=equip) }
-bonus_id={ 7920 }, ilevel={ 1 @plvl 1 - 80 @plvl 80 }
+bonus_id={ 7920 }, ilevel={ 1 @plvl 1 - 1 @plvl 90 }
 bonus_id={ 7921 }, ilevel={ 1 @plvl 1 - 80 @plvl 80 }
 bonus_id={ 7922 }, ilevel={ 1 @plvl 1 - 80 @plvl 80 }
 bonus_id={ 7923 }, ilevel={ 1 @plvl 1 - 80 @plvl 80 }
@@ -5103,7 +5103,7 @@ bonus_id={ 9337 }, recursive_bonus_ids={ 13478 }
 bonus_id={ 9351 }, base_ilevel={ 408 }
 bonus_id={ 9352 }, quality={ common }, effects={ Fisticuffs (id=394019, index=0, type=equip) }
 bonus_id={ 9353 }, quality={ common }, effects={ Guard (id=385212, index=0, type=equip) }
-bonus_id={ 9354 }, ilevel={ 1 @plvl 1 - 80 @plvl 80 }
+bonus_id={ 9354 }, ilevel={ 1 @plvl 1 - 1 @plvl 90 }
 bonus_id={ 9355 }, base_ilevel={ 49 }, req_ilevel={ 35 }, quality={ epic }
 bonus_id={ 9356 }, base_ilevel={ 44 }, req_ilevel={ 30 }, quality={ epic }
 bonus_id={ 9357 }, base_ilevel={ 44 }, req_ilevel={ 30 }, quality={ epic }
@@ -7835,46 +7835,46 @@ bonus_id={ 12861 }, quality={ uncommon }
 bonus_id={ 12862 }, quality={ uncommon }
 bonus_id={ 12863 }, quality={ uncommon }
 bonus_id={ 12864 }, quality={ uncommon }
-bonus_id={ 12865 }, quality={ rare }
-bonus_id={ 12866 }, quality={ rare }
-bonus_id={ 12867 }, quality={ rare }
-bonus_id={ 12868 }, quality={ rare }
-bonus_id={ 12869 }, quality={ rare }
-bonus_id={ 12870 }, quality={ rare }
-bonus_id={ 12871 }, quality={ rare }
-bonus_id={ 12872 }, quality={ rare }
-bonus_id={ 12873 }, quality={ epic }
-bonus_id={ 12874 }, quality={ epic }
-bonus_id={ 12875 }, quality={ epic }
-bonus_id={ 12876 }, quality={ epic }
-bonus_id={ 12877 }, quality={ epic }
-bonus_id={ 12878 }, quality={ epic }
-bonus_id={ 12879 }, quality={ epic }
-bonus_id={ 12880 }, quality={ epic }
-bonus_id={ 12881 }, quality={ epic }
-bonus_id={ 12882 }, quality={ epic }
-bonus_id={ 12883 }, quality={ epic }
-bonus_id={ 12884 }, quality={ epic }
-bonus_id={ 12885 }, quality={ epic }
-bonus_id={ 12886 }, quality={ epic }
-bonus_id={ 12887 }, quality={ epic }
-bonus_id={ 12888 }, quality={ epic }
-bonus_id={ 12889 }, quality={ epic }
-bonus_id={ 12890 }, quality={ epic }
-bonus_id={ 12891 }, quality={ epic }
-bonus_id={ 12892 }, quality={ epic }
-bonus_id={ 12893 }, quality={ epic }
-bonus_id={ 12894 }, quality={ epic }
-bonus_id={ 12895 }, quality={ epic }
-bonus_id={ 12896 }, quality={ epic }
-bonus_id={ 12897 }, quality={ epic }
-bonus_id={ 12898 }, quality={ epic }
-bonus_id={ 12899 }, quality={ epic }
-bonus_id={ 12900 }, quality={ epic }
-bonus_id={ 12901 }, quality={ epic }
-bonus_id={ 12902 }, quality={ epic }
-bonus_id={ 12903 }, quality={ epic }
-bonus_id={ 12904 }, quality={ epic }
+bonus_id={ 12865 }, base_ilevel={ 311 }, req_ilevel={ 90 }, quality={ rare }
+bonus_id={ 12866 }, base_ilevel={ 315 }, req_ilevel={ 90 }, quality={ rare }
+bonus_id={ 12867 }, base_ilevel={ 318 }, req_ilevel={ 90 }, quality={ rare }
+bonus_id={ 12868 }, base_ilevel={ 321 }, req_ilevel={ 90 }, quality={ rare }
+bonus_id={ 12869 }, base_ilevel={ 324 }, req_ilevel={ 90 }, quality={ rare }
+bonus_id={ 12870 }, base_ilevel={ 328 }, req_ilevel={ 90 }, quality={ rare }
+bonus_id={ 12871 }, base_ilevel={ 331 }, req_ilevel={ 90 }, quality={ rare }
+bonus_id={ 12872 }, base_ilevel={ 334 }, req_ilevel={ 90 }, quality={ rare }
+bonus_id={ 12873 }, base_ilevel={ 324 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12874 }, base_ilevel={ 328 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12875 }, base_ilevel={ 331 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12876 }, base_ilevel={ 334 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12877 }, base_ilevel={ 337 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12878 }, base_ilevel={ 341 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12879 }, base_ilevel={ 344 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12880 }, base_ilevel={ 347 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12881 }, base_ilevel={ 337 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12882 }, base_ilevel={ 341 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12883 }, base_ilevel={ 344 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12884 }, base_ilevel={ 347 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12885 }, base_ilevel={ 350 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12886 }, base_ilevel={ 354 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12887 }, base_ilevel={ 357 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12888 }, base_ilevel={ 360 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12889 }, base_ilevel={ 350 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12890 }, base_ilevel={ 354 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12891 }, base_ilevel={ 357 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12892 }, base_ilevel={ 360 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12893 }, base_ilevel={ 363 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12894 }, base_ilevel={ 367 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12895 }, base_ilevel={ 370 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12896 }, base_ilevel={ 373 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12897 }, base_ilevel={ 363 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12898 }, base_ilevel={ 367 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12899 }, base_ilevel={ 370 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12900 }, base_ilevel={ 373 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12901 }, base_ilevel={ 376 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12902 }, base_ilevel={ 380 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12903 }, base_ilevel={ 383 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 12904 }, base_ilevel={ 386 }, req_ilevel={ 90 }, quality={ epic }
 bonus_id={ 12922 }, socket={ 1 }
 bonus_id={ 12990 }, effects={ B1P, Scorcher of Souls (id=1246309, index=0, type=use) }
 bonus_id={ 12991 }, effects={ M3ddy, Pocket-Sized (id=1246312, index=0, type=equip) }
@@ -8299,9 +8299,20 @@ bonus_id={ 13853 }, base_ilevel={ 217 }, req_ilevel={ 90 }
 bonus_id={ 13854 }, base_ilevel={ 263 }, req_ilevel={ 90 }
 bonus_id={ 13855 }, base_ilevel={ 201 }, req_ilevel={ 90 }
 bonus_id={ 13856 }, base_ilevel={ 240 }, req_ilevel={ 90 }
+bonus_id={ 13897 }, socket={ 1 }
 bonus_id={ 13900 }, base_ilevel={ 133 }, quality={ uncommon }
 bonus_id={ 13901 }, base_ilevel={ 140 }, quality={ rare }
 bonus_id={ 13902 }, base_ilevel={ 126 }, quality={ rare }
+bonus_id={ 13913 }, effects={ Visored Helm of Decimation (id=1312102, index=0, type=equip) }
+bonus_id={ 13921 }, base_ilevel={ 324 }, req_ilevel={ 90 }
+bonus_id={ 13922 }, base_ilevel={ 328 }, req_ilevel={ 90 }
+bonus_id={ 13923 }, base_ilevel={ 331 }, req_ilevel={ 90 }
+bonus_id={ 13924 }, base_ilevel={ 341 }, req_ilevel={ 90 }
+bonus_id={ 13925 }, base_ilevel={ 344 }, req_ilevel={ 90 }
+bonus_id={ 13926 }, base_ilevel={ 354 }, req_ilevel={ 90 }
+bonus_id={ 13927 }, base_ilevel={ 357 }, req_ilevel={ 90 }
+bonus_id={ 13928 }, base_ilevel={ 367 }, req_ilevel={ 90 }
+bonus_id={ 13929 }, base_ilevel={ 370 }, req_ilevel={ 90 }
 bonus_id={ 13935 }, base_ilevel={ 120 }, quality={ uncommon }
 bonus_id={ 13936 }, base_ilevel={ 126 }, quality={ rare }
 bonus_id={ 13946 }, desc={ Rank 5/5 }, quality={ epic }, effects={ Adding (id=1314982, index=0, type=use) }
@@ -8312,10 +8323,76 @@ bonus_id={ 13950 }, desc={ Rank 5/5 }, quality={ epic }, effects={ Adding (id=13
 bonus_id={ 13951 }, desc={ Rank 5/5 }, quality={ epic }, effects={ Adding (id=1315163, index=0, type=use) }
 bonus_id={ 13952 }, desc={ Rank 5/5 }, quality={ epic }, effects={ Adding (id=1315173, index=0, type=use) }
 bonus_id={ 13953 }, desc={ Rank 5/5 }, quality={ epic }, effects={ Adding (id=1314571, index=0, type=use) }
+bonus_id={ 13954 }, effects={ Readiness (id=1328946, index=0, type=equip) }
+bonus_id={ 13955 }, base_ilevel={ 389 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 13956 }, effects={ Reaping (id=1328804, index=0, type=equip) }
+bonus_id={ 13958 }, effects={ Chronosurge (id=1328806, index=0, type=equip) }
+bonus_id={ 13959 }, effects={ Spirit (id=1329564, index=0, type=equip) }
+bonus_id={ 13960 }, effects={ Vigilance (id=1328930, index=0, type=equip) }
+bonus_id={ 13961 }, effects={ Grit (id=1329560, index=0, type=equip) }
+bonus_id={ 13962 }, effects={ Warding (id=1329506, index=0, type=equip) }
+bonus_id={ 13964 }, effects={ Critical Overpower (id=1328805, index=0, type=equip) }
 bonus_id={ 13967 }, desc={ Rank 2/4 }, quality={ uncommon }
 bonus_id={ 13968 }, desc={ Rank 3/4 }, quality={ rare }
 bonus_id={ 13969 }, desc={ Rank 4/4 }, quality={ epic }
+bonus_id={ 13970 }, base_ilevel={ 308 }, req_ilevel={ 90 }
+bonus_id={ 13976 }, base_ilevel={ 305 }, req_ilevel={ 90 }, quality={ rare }
+bonus_id={ 13977 }, base_ilevel={ 126 }
 bonus_id={ 13987 }, desc={ Venomcursed }, effects={ Venomcursed Ascendance (id=1317582, index=0, type=equip) }
+bonus_id={ 13988 }, base_ilevel={ 298 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 13989 }, base_ilevel={ 344 }, req_ilevel={ 90 }, quality={ epic }
 bonus_id={ 14047 }, base_ilevel={ 133 }
 bonus_id={ 14048 }, base_ilevel={ 133 }
 bonus_id={ 14049 }, effects={ Void Eruption (id=1310208, index=0, type=equip) }
+bonus_id={ 14053 }, base_ilevel={ 120 }, quality={ uncommon }
+bonus_id={ 14054 }, base_ilevel={ 126 }, quality={ rare }
+bonus_id={ 14055 }, desc={ Rank 4/4 }, quality={ epic }, effects={ Adding (id=1322386, index=0, type=use) }
+bonus_id={ 14056 }, desc={ Rank 3/4 }, quality={ rare }, effects={ Adding (id=1322385, index=0, type=use) }
+bonus_id={ 14057 }, desc={ Rank 2/4 }, quality={ uncommon }, effects={ Adding (id=1322384, index=0, type=use) }
+bonus_id={ 14058 }, desc={ Rank 1/4 }, effects={ Adding (id=1322383, index=0, type=use) }
+bonus_id={ 14059 }, desc={ Rank 4/4 }, quality={ epic }, effects={ Adding (id=1322401, index=0, type=use) }
+bonus_id={ 14060 }, desc={ Rank 3/4 }, quality={ rare }, effects={ Adding (id=1322402, index=0, type=use) }
+bonus_id={ 14061 }, desc={ Rank 2/4 }, quality={ uncommon }, effects={ Adding (id=1322403, index=0, type=use) }
+bonus_id={ 14062 }, desc={ Rank 1/4 }, effects={ Adding (id=1322404, index=0, type=use) }
+bonus_id={ 14063 }, desc={ Rank 4/4 }, quality={ epic }, effects={ Adding (id=1322410, index=0, type=use) }
+bonus_id={ 14064 }, desc={ Rank 3/4 }, quality={ rare }, effects={ Adding (id=1322411, index=0, type=use) }
+bonus_id={ 14065 }, desc={ Rank 2/4 }, quality={ uncommon }, effects={ Adding (id=1322412, index=0, type=use) }
+bonus_id={ 14066 }, desc={ Rank 1/4 }, effects={ Adding (id=1322413, index=0, type=use) }
+bonus_id={ 14067 }, desc={ Rank 4/4 }, quality={ epic }, effects={ Adding (id=1322421, index=0, type=use) }
+bonus_id={ 14068 }, desc={ Rank 3/4 }, quality={ rare }, effects={ Adding (id=1322422, index=0, type=use) }
+bonus_id={ 14069 }, desc={ Rank 2/4 }, quality={ uncommon }, effects={ Adding (id=1322423, index=0, type=use) }
+bonus_id={ 14070 }, desc={ Rank 1/4 }, effects={ Adding (id=1322424, index=0, type=use) }
+bonus_id={ 14071 }, desc={ Rank 4/4 }, quality={ epic }, effects={ Adding (id=1322434, index=0, type=use) }
+bonus_id={ 14072 }, desc={ Rank 3/4 }, quality={ rare }, effects={ Adding (id=1322435, index=0, type=use) }
+bonus_id={ 14073 }, desc={ Rank 2/4 }, quality={ uncommon }, effects={ Adding (id=1322436, index=0, type=use) }
+bonus_id={ 14074 }, desc={ Rank 1/4 }, effects={ Adding (id=1322437, index=0, type=use) }
+bonus_id={ 14075 }, desc={ Rank 1/4 }, effects={ Adding (id=1322445, index=0, type=use) }
+bonus_id={ 14076 }, desc={ Rank 2/4 }, quality={ uncommon }, effects={ Adding (id=1322444, index=0, type=use) }
+bonus_id={ 14077 }, desc={ Rank 3/4 }, quality={ rare }, effects={ Adding (id=1322443, index=0, type=use) }
+bonus_id={ 14078 }, desc={ Rank 4/4 }, quality={ epic }, effects={ Adding (id=1322442, index=0, type=use) }
+bonus_id={ 14079 }, desc={ Rank 4/4 }, quality={ epic }, effects={ Adding (id=1322462, index=0, type=use) }
+bonus_id={ 14080 }, desc={ Rank 3/4 }, quality={ rare }, effects={ Adding (id=1322463, index=0, type=use) }
+bonus_id={ 14081 }, desc={ Rank 2/4 }, quality={ uncommon }, effects={ Adding (id=1322464, index=0, type=use) }
+bonus_id={ 14082 }, desc={ Rank 1/4 }, effects={ Adding (id=1322465, index=0, type=use) }
+bonus_id={ 14083 }, desc={ Rank 4/4 }, quality={ epic }, effects={ Adding (id=1322474, index=0, type=use) }
+bonus_id={ 14084 }, desc={ Rank 3/4 }, quality={ rare }, effects={ Adding (id=1322475, index=0, type=use) }
+bonus_id={ 14085 }, desc={ Rank 2/4 }, quality={ uncommon }, effects={ Adding (id=1322476, index=0, type=use) }
+bonus_id={ 14086 }, desc={ Rank 1/4 }, effects={ Adding (id=1322478, index=0, type=use) }
+bonus_id={ 14087 }, base_ilevel={ 337 }, req_ilevel={ 90 }, desc={ Shadow Crafted }
+bonus_id={ 14088 }, base_ilevel={ 324 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 14089 }, base_ilevel={ 363 }, req_ilevel={ 90 }
+bonus_id={ 14090 }, base_ilevel={ 350 }, req_ilevel={ 90 }
+bonus_id={ 14091 }, base_ilevel={ 311 }, req_ilevel={ 90 }
+bonus_id={ 14092 }, base_ilevel={ 302 }, req_ilevel={ 90 }
+bonus_id={ 14093 }, base_ilevel={ 308 }, quality={ rare }
+bonus_id={ 14095 }, socket={ 1 }
+bonus_id={ 14098 }, ilevel={ 1 @plvl 1 - 1 @plvl 90 }
+bonus_id={ 14099 }, ilevel={ 1 @plvl 1 - 1 @plvl 90 }
+bonus_id={ 14101 }, base_ilevel={ 276 }, req_ilevel={ 90 }, quality={ uncommon }
+bonus_id={ 14102 }, base_ilevel={ 295 }, req_ilevel={ 90 }, quality={ rare }
+bonus_id={ 14103 }, base_ilevel={ 324 }, req_ilevel={ 90 }, quality={ epic }
+bonus_id={ 14105 }, base_ilevel={ 4 }, desc={ Timewarped }
+bonus_id={ 14106 }, base_ilevel={ 7 }
+bonus_id={ 14107 }, base_ilevel={ 4 }, quality={ rare }
+bonus_id={ 14108 }, base_ilevel={ 4 }, quality={ rare }
+bonus_id={ 14109 }, base_ilevel={ 389 }, req_ilevel={ 90 }, quality={ legendary }

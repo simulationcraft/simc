@@ -1,5 +1,5 @@
-// Item enchantment data, wow build 12.1.7.71138
-static constexpr std::array<item_enchantment_data_t, 5346> __ptr_spell_item_ench_data { {
+// Item enchantment data, wow build 12.2.0.71269
+static constexpr std::array<item_enchantment_data_t, 5352> __ptr_spell_item_ench_data { {
   {   13,      0, -1,   0,   1, 10, 120,   0,   0, {   2,   0,   0 }, {    1,    0,    0 }, {      0,      0,      0 }, {  1.0000f,  0.0000f,  0.0000f },       0, "Sharpened II"                      },
   {   14,      0, -1,   0,   7, 10, 120,   0,   0, {   2,   0,   0 }, {    2,    0,    0 }, {      0,      0,      0 }, {  0.3637f,  0.0000f,  0.0000f },       0, "Sharpened III"                     },
   {   15,      0, -1,   0,  25, 10, 120,   0,   0, {   4,   0,   0 }, {    8,    0,    0 }, {      0,      0,      0 }, {  0.0720f,  0.0000f,  0.0000f },    2831, "Reinforced (+$k1 Armor)"           },
@@ -5346,5 +5346,11 @@ static constexpr std::array<item_enchantment_data_t, 5346> __ptr_spell_item_ench
   { 8728,      0,  0,  90,  90, 266, 344,   0,   0, {   3,   0,   0 }, {    0,    0,    0 }, { 1315094,      0,      0 }, {  0.0000f,  0.0000f,  0.0000f }, 1315082, "|cnIQ4:Ancient Hash'ey Battle Art: Ursine's Ironhide|r" },
   { 8729,      0,  0,  90,  90, 266, 344,   0,   0, {   3,   0,   0 }, {    0,    0,    0 }, { 1315101,      0,      0 }, {  0.0000f,  0.0000f,  0.0000f }, 1315083, "|cnIQ4:Ancient Hash'ey Battle Art: Heat Wave|r" },
   { 8730,      0,  0,  90,  90, 266, 344,   0,   0, {   3,   0,   0 }, {    0,    0,    0 }, { 1315099,      0,      0 }, {  0.0000f,  0.0000f,  0.0000f }, 1315084, "|cnIQ4:Ancient Hash'ey Battle Art: Eye of the Lynx|r" },
+  { 8731,      0,  0,   0,   0, 0, 0,   0,   0, {   0,   0,   0 }, {    0,    0,    0 }, {      0,      0,      0 }, {  0.0000f,  0.0000f,  0.0000f },       0, "[DNT] Luke Test Enchant - Red"     },
+  { 8732,      0,  0,   0,   0, 0, 0,   0,   0, {   0,   0,   0 }, {    0,    0,    0 }, {      0,      0,      0 }, {  0.0000f,  0.0000f,  0.0000f },       0, "[DNT] Luke Test Enchant - Green"   },
+  { 8733,      0,  0,   0,   0, 0, 0,   0,   0, {   0,   0,   0 }, {    0,    0,    0 }, {      0,      0,      0 }, {  0.0000f,  0.0000f,  0.0000f },       0, "Internal Test Spell - FX Enchants" },
+  { 8735,      0,  0,   0,   0, 0, 0,   0,   0, {   3,   0,   0 }, {  100,    0,    0 }, { 1325580,      0,      0 }, {  0.0000f,  0.0000f,  0.0000f },       0, "Shadowflame"                       },
+  { 8740,      0,  0,   0,   0, 0, 0,   0,   0, {   0,   0,   0 }, {    0,    0,    0 }, {      0,      0,      0 }, {  0.0000f,  0.0000f,  0.0000f },       0, "Twilight"                          },
+  { 8771,      0,  0,  90,  90, 266, 389,   0,   0, {   3,   0,   0 }, {    0,    0,    0 }, { 1330350,      0,      0 }, {  0.0000f,  0.0000f,  0.0000f }, 1330352, "|cnIQ4:World Boon of Radiance|r"   },
 } };
 

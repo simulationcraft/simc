@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.1.7.71138 PTR
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71269 PTR
 Name             : Dual Wield (desc=Passive) (id=674) [Passive] 
 Class            : Frost Death Knight, Warrior, Hunter, Rogue, Monk, Demon Hunter
 School           : Physical
@@ -431,7 +431,7 @@ Spell Level      : 20
 Duration         : 15 seconds
 Cooldown         : 1 seconds
 Charges          : 1 (120 seconds cooldown)
-Category         : 2469 (Type 0x1): Untethered Rage (1270476 effect#1), Untethered Rage (1270476 effect#2)
+Category         : 2469 (Type 0x1): Untethered Rage (1270476 effect#1), Untethered Rage (1270476 effect#2), Vigilance (1328930 effect#3)
 Category Flags   : Reset Coooldown on Encounter End (5)
 Labels           : 16: Class Spells
                  : 66: Demon Hunter Spells
@@ -440,6 +440,7 @@ Labels           : 16: Class Spells
                  : 1220
                  : 2309: First of the Illidari (235893 effect#2)
                  : 3595
+                 : 7447
 Affecting Spells : Soul Rending (204909 effect#2), First of the Illidari (235893 effect#1), Metamorphosis (321068 effect#1), Vengeful Beast (1265818 effect#1)
 Family Flags     : 28
 Attributes       : Is Ability (4), Do Not Sheath (18), No Aura Cancel (31), No AutoCast (AI) (49), Can't Crit (93), Ignore Healing Modifiers (219), Aura Points On Client (268), Reset cooldown upon ending an encounter (333), Allow Class Ability Procs (416), Nameplate Personal Buffs/Debuffs (423), Always Allow Negative Healing Percent Modifiers (442), Prevent Jumping During Precast (448), Important Spell (491)
@@ -628,6 +629,7 @@ Labels           : 16: Class Spells
                  : 292
                  : 690: Major Cooldowns
                  : 3595
+                 : 7448: Readiness (1328946 effect#1)
 Category Cooldown: 120 seconds
 Affecting Spells : Soul Rending (204909 effect#2), Havoc Demon Hunter (212612 effect#6), Vengeance Demon Hunter (212613 effect#6), First of the Illidari (235893 effect#1), Deadly Dance (363736 effect#3), Devourer Demon Hunter (1213636 effect#5), Demon Hunter Havoc 12.0 Class Set 4pc (1264807 effect#1)
 Family Flags     : 15, 32
@@ -851,6 +853,7 @@ Labels           : 16: Class Spells
                  : 66: Demon Hunter Spells
                  : 186
                  : 292
+                 : 7448: Readiness (1328946 effect#1)
 Category Cooldown: 30 seconds
 Affecting Spells : Blind Fury (203550 effect#1), Soul Flame of Insight (226334 effect#2)
 Family Flags     : 10
@@ -898,12 +901,13 @@ Spell Type       : None
 Spell Level      : 18
 Cooldown         : 0.5 seconds
 Charges          : 1 (60 seconds cooldown)
-Category         : 1621 (Type 0x1): Demonic Resilience (1266307 effect#1)
+Category         : 1621 (Type 0x1): Demonic Resilience (1266307 effect#1), Vigilance (1328930 effect#2)
 Labels           : 16: Class Spells
                  : 66: Demon Hunter Spells
                  : 292
                  : 930
                  : 1284
+                 : 7447
 Affecting Spells : Desperate Instincts (205411 effect#3), Havoc Demon Hunter (1256955 effect#6), Devourer Demon Hunter (1256964 effect#5)
 Family Flags     : 26
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), No Threat (42), Aura Points On Client (268), Not In Spellbook Until Learned (269), Allow Class Ability Procs (416), Important Spell (491)
@@ -1736,6 +1740,7 @@ Labels           : 16: Class Spells
                  : 292
                  : 930
                  : 1284
+                 : 7447
 Affecting Spells : Demon Soul (163073 effects: #1, #2), Fiery Brand (207744 effect#2), Fiery Brand (207771 effect#2), Havoc Demon Hunter (212612 effect#6), Vengeance Demon Hunter (212613 effects: #1, #2, #6), Fiery Demise (212818 effect#1), Spirit of the Darkness Flame (235543 effect#1), Frailty (247456 effect#4), Revel in Pain (272985 effect#2), Spirit of the Darkness Flame (337542 effect#1), Demon Soul (347765 effects: #1, #2), Any Means Necessary (388114 effect#1), Burning Blood (390213 effects: #1, #2), Fires of Fel (409645 effect#1), Fiery Resolve (425653 effects: #1, #2), Demon Hide (428241 effects: #1, #3), Reaver's Mark (442624 effect#1), Void Metamorphosis (471306 effect#3), Devourer Demon Hunter (1213636 effect#5), Luck of the Draw! (1219012 effects: #1, #2), Vengeance Demon Hunter (1256959 effects: #1, #2), Blind Focus (1272364 effects: #1, #2), Demon Hunter- Midnight PrePatch - 11.2 Class Set 2pc (1283625 effects: #1, #2), Demon Hunter- Midnight PrePatch - 11.2 Class Set 4pc (1283628 effects: #1, #2)
 Family Flags     : 32, 36, 70, 72
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Always Hit (114), Allow Class Ability Procs (416), Important Spell (491)
@@ -1918,6 +1923,7 @@ Category         : 1605 (Type 0x1): Quickened Sigils (209281 effect#3), Cycle of
 Labels           : 16: Class Spells
                  : 66: Demon Hunter Spells
                  : 292
+                 : 7448: Readiness (1328946 effect#1)
 Affecting Spells : Quickened Sigils (209281 effect#1), Havoc Demon Hunter (212612 effect#6), Vengeance Demon Hunter (212613 effect#6), Any Means Necessary (388114 effect#1), Chains of Anger (389715 effect#1), Devourer Demon Hunter (1213636 effect#5)
 Family Flags     : 24, 32
 Attributes       : Is Ability (4), Not Shapeshifted (16), Always Show Ground Texture (190), Allow Class Ability Procs (416)
@@ -2168,6 +2174,7 @@ Cooldown         : 60 seconds
 Labels           : 16: Class Spells
                  : 66: Demon Hunter Spells
                  : 292
+                 : 7448: Readiness (1328946 effect#1)
 Affecting Spells : Demon Soul (163073 effects: #1, #2), Fiery Brand (207744 effect#2), Fiery Brand (207771 effect#2), Havoc Demon Hunter (212612 effect#6), Vengeance Demon Hunter (212613 effects: #1, #2, #6), Fiery Demise (212818 effect#1), Frailty (247456 effect#4), Demon Soul (347765 effects: #1, #2), Any Means Necessary (388114 effect#1), Burning Blood (390213 effects: #1, #2), Fires of Fel (409645 effect#1), Fiery Resolve (425653 effects: #1, #2), Demon Hide (428241 effects: #1, #3), Reaver's Mark (442624 effect#1), Void Metamorphosis (471306 effect#3), Devourer Demon Hunter (1213636 effect#5), Luck of the Draw! (1219012 effects: #1, #2), Vengeance Demon Hunter (1256959 effects: #1, #2), Blind Focus (1272364 effects: #1, #2), Demon Hunter- Midnight PrePatch - 11.2 Class Set 2pc (1283625 effects: #1, #2), Demon Hunter- Midnight PrePatch - 11.2 Class Set 4pc (1283628 effects: #1, #2)
 Family Flags     : 32, 46, 70, 72
 Attributes       : Do Not Sheath (18), No Aura Cancel (31), Initiates Combat (Enables Auto-Attack) (41), Periodic Can Crit (265), Allow Class Ability Procs (416)
@@ -2939,6 +2946,7 @@ Category         : 2387 (Type 0x0)
 Labels           : 16: Class Spells
                  : 66: Demon Hunter Spells
                  : 292
+                 : 7448: Readiness (1328946 effect#1)
 Category Cooldown: 40 seconds
 Affecting Spells : Demonsurge (452489 effect#1)
 Triggered By     : Soulfuse (454774)
@@ -3140,7 +3148,7 @@ School           : Physical
 Spell Type       : None
 Duration         : 10 seconds
 Cooldown         : 60 seconds
-Category         : 1621 (Type 0x0): Demonic Resilience (1266307 effect#1)
+Category         : 1621 (Type 0x0): Demonic Resilience (1266307 effect#1), Vigilance (1328930 effect#2)
 Labels           : 16: Class Spells
                  : 66: Demon Hunter Spells
                  : 292
@@ -4475,6 +4483,7 @@ Labels           : 16: Class Spells
                  : 66: Demon Hunter Spells
                  : 292
                  : 6669: Demon Hunter Havoc 12.1 Class Set 4pc (1296612 effect#1)
+                 : 7448: Readiness (1328946 effect#1)
 Affecting Spells : Demon Soul (163073 effects: #1, #2), Mastery: Demonic Presence (185164 effects: #1, #2), Fiery Brand (207744 effect#2), Fiery Brand (207771 effect#2), Exergy (208628 effects: #1, #2), Havoc Demon Hunter (212612 effects: #1, #2, #6), Vengeance Demon Hunter (212613 effect#6), Chaos Blades (247938 effects: #2, #3), Demon Soul (347765 effects: #1, #2), Burning Blood (390213 effects: #1, #2), Seething Chaos (394934 effects: #1, #2), Inertia (427641 effects: #1, #2), Never Say Die (427794 effects: #4, #5), Demon Hide (428241 effects: #1, #3), Reaver's Mark (442624 effect#1), Void Metamorphosis (471306 effect#3), Devourer Demon Hunter (1213636 effect#5), Havoc Demon Hunter (1256955 effects: #1, #2), Blind Focus (1272364 effects: #1, #2), Demon Hunter- Midnight PrePatch - 11.2 Class Set 2pc (1283625 effects: #1, #2), Demon Hunter- Midnight PrePatch - 11.2 Class Set 4pc (1283628 effects: #1, #2), Demon Hunter Havoc 12.1 Class Set 2pc (1296611 effect#1)
 Family Flags     : 16, 32, 43, 71
 Attributes       : Is Ability (4), Not Shapeshifted (16), Initiates Combat (Enables Auto-Attack) (41), Requires Main-Hand Weapon (106), Do Not Display Range (126), Allow Class Ability Procs (416), Nameplate Personal Buffs/Debuffs (423)
@@ -4569,6 +4578,7 @@ Labels           : 16: Class Spells
                  : 66: Demon Hunter Spells
                  : 292
                  : 3038
+                 : 7448: Readiness (1328946 effect#1)
 Category Cooldown: 1.5 seconds
 Internal Cooldown: 0.5 seconds
 Proc Chance      : 100%
@@ -5279,7 +5289,7 @@ Range            : 30 yards
 GCD              : 1.5 seconds
 Duration         : 2 seconds
 Cooldown         : 60 seconds
-Category         : 1887 (Type 0x0): Cycle of Binding (389718 effect#5)
+Category         : 1887 (Type 0x0): Cycle of Binding (389718 effect#5), Readiness (1328946 effect#2)
 Labels           : 16: Class Spells
                  : 66: Demon Hunter Spells
                  : 292
@@ -6055,7 +6065,7 @@ Spell Level      : 48
 GCD              : 1.5 seconds
 Duration         : 2 seconds
 Charges          : 1 (60 seconds cooldown)
-Category         : 1887 (Type 0x1): Cycle of Binding (389718 effect#5)
+Category         : 1887 (Type 0x1): Cycle of Binding (389718 effect#5), Readiness (1328946 effect#2)
 Labels           : 16: Class Spells
                  : 66: Demon Hunter Spells
                  : 292
@@ -7748,6 +7758,7 @@ Category         : 2427 (Type 0x0): Eternal Hunt (1270900 effect#2)
 Labels           : 16: Class Spells
                  : 66: Demon Hunter Spells
                  : 292
+                 : 7448: Readiness (1328946 effect#1)
 Category Cooldown: 90 seconds
 Affecting Spells : Havoc Demon Hunter (212612 effect#6), Vengeance Demon Hunter (212613 effect#6), Any Means Necessary (388114 effects: #1, #3, #4), Violent Transformation (452409 effect#2), Devourer Demon Hunter (1213636 effect#5), Demonsurge (1245496 effects: #3, #6), Eternal Hunt (1270900 effect#1)
 Triggered By     : The Hunt (370966)
@@ -8766,11 +8777,12 @@ Range            : 30 yards
 GCD              : 1.5 seconds
 Duration         : 2 seconds
 Charges          : 1 (60 seconds cooldown)
-Category         : 1887 (Type 0x1): Cycle of Binding (389718 effect#5)
+Category         : 1887 (Type 0x1): Cycle of Binding (389718 effect#5), Readiness (1328946 effect#2)
 Labels           : 16: Class Spells
                  : 66: Demon Hunter Spells
                  : 292
                  : 6099: Broken Spirit (1272143 effect#1)
+                 : 7448: Readiness (1328946 effect#1)
 Affecting Spells : Quickened Sigils (209281 effect#1), Havoc Demon Hunter (212612 effect#6), Vengeance Demon Hunter (212613 effect#6), Any Means Necessary (388114 effect#1), Chains of Anger (389715 effect#1), Devourer Demon Hunter (1213636 effect#5)
 Family Flags     : 24, 32
 Attributes       : Is Ability (4), Not Shapeshifted (16), Always Show Ground Texture (190), Not In Spellbook Until Learned (269), Allow Class Ability Procs (416)
@@ -14511,6 +14523,7 @@ Category         : 2450 (Type 0x1): Tempered Soul (1246555 effect#1), Tempered S
 Labels           : 16: Class Spells
                  : 66: Demon Hunter Spells
                  : 292
+                 : 7448: Readiness (1328946 effect#1)
 Internal Cooldown: 0.5 seconds
 Proc Chance      : 100%
 Proc Flags       : White Melee Taken, Yellow Melee Taken
@@ -14617,6 +14630,23 @@ Effects          :
 #1 (id=1242044)  : Apply Aura (6) | Modify All Haste% (193)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 Tooltip          : Haste increased by ${$w1}.2%.
+
+Name             : Chaos Brand (id=1242669) [Spell Family (107)] 
+Class            : Demon Hunter
+School           : Chromastrike
+Spell Type       : Magic
+Range            : 100 yards
+Duration         : Aura (infinite)
+Labels           : 16: Class Spells
+                 : 66: Demon Hunter Spells
+                 : 292
+Attributes       : Aura Is Debuff (26), No Reflection (39), Aura Unique (43), Ignore Line of Sight (66), Do Not Display Range (126), No Cast Log (128), Aura Points On Client (268), Do Not Log Aura Refresh (291), Aura Always Shown (438)
+Effects          :
+#1 (id=1242322)  : Apply Aura (6) | Modify Damage Taken% (87)
+                   Base Value: 3 | Scaled Value: 3 | Misc Value: 0x7e | Target: Self (1)
+                   Affected School(s): Arcane, Fire, Frost, Holy, Nature, Shadow
+Description      : $@spelldesc255260
+Tooltip          : Magic damage taken increased by $s1%.
 
 Name             : Sweet Release (id=1242768) [Spell Family (107), Passive, Hidden] 
 Talent Entry     : Devourer [tree=spec, row=6, col=6, max_rank=2, req_points=8]
@@ -14790,6 +14820,7 @@ Category         : 2426 (Type 0x1)
 Labels           : 16: Class Spells
                  : 66: Demon Hunter Spells
                  : 292
+                 : 7448: Readiness (1328946 effect#1)
 Affecting Spells : Vengeance Demon Hunter (212613 effect#14), Any Means Necessary (388114 effects: #3, #4), Demonsurge (452435 effect#2), Guile (1223171 effect#1), Demonsurge (1245496 effect#5), Reaper's Toll (1245523 effect#2), Duty Eternal (1246562 effects: #1, #2), Furious (1266326 effects: #1, #2), Soulforged Blades (1272432 effect#1), Singular Strikes (1272770 effect#1)
 Family Flags     : 30
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), No Immunities (29), Initiates Combat (Enables Auto-Attack) (41), Not an Action (92), Always Line of Sight (185), Taps immediately (215), Attack on Charge to Unit (242), Allow Class Ability Procs (416)
@@ -15148,6 +15179,7 @@ Category         : 2427 (Type 0x0): Eternal Hunt (1270900 effect#2)
 Labels           : 16: Class Spells
                  : 66: Demon Hunter Spells
                  : 292
+                 : 7448: Readiness (1328946 effect#1)
 Category Cooldown: 90 seconds
 Affecting Spells : Havoc Demon Hunter (212612 effect#6), Vengeance Demon Hunter (212613 effect#6), Any Means Necessary (388114 effects: #1, #3, #4), Violent Transformation (452409 effect#2), Devourer Demon Hunter (1213636 effect#5), Demonsurge (1245496 effects: #3, #6), Eternal Hunt (1270900 effect#1)
 Triggered By     : The Hunt (370966), The Hunt (1246169)
@@ -15996,7 +16028,7 @@ Effects          :
 #1 (id=1264192)  : Dummy (3)
                    Base Value: 0 | Scaled Value: 0 (delta=0.05) | Radius: 0 - 10 yards | Target: At Enemy (53) -> at Enemy in Area (16)
 #2 (id=1264193)  : Trigger Missiles (32): World Killer
-                   Base Value: 0 | Scaled Value: 0 | Trigger Spell: 1256619 | Radius: 0 - 12 yards | Target: At Enemy (53) -> at Enemy in Area (16)
+                   Base Value: 0 | Scaled Value: 0 | Trigger Spell: 1256619 | Radius: 0 - 10 yards | Target: At Enemy (53) -> at Enemy in Area (16)
 Description      : $@spelldesc153561
 
 Name             : World Killer (id=1256619) [Spell Family (107)] 

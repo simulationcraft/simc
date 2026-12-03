@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.1.7.71138 PTR
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71269 PTR
 Name             : Chi Torpedo (id=115008) [Spell Family (53)] 
 Talent Entry     : Generic [tree=class, row=5, col=6, max_rank=1, req_points=8, select_idx=200, replace="Roll" (id=109132)]
 Class            : Monk, Evoker
@@ -186,7 +186,7 @@ Labels           : 16: Class Spells
                  : 1381: Blessing of the Bronze (381746 effect#1), Blessing of the Bronze (381749 effect#1), Blessing of the Bronze (381754 effect#1), Blessing of the Bronze (381756 effect#1), Blessing of the Bronze (381757 effect#1)
                  : 4638
 Category Cooldown: 45 seconds
-Affecting Spells : Cat Form (768 effect#5), Starfall (191034 effect#2), Time Spiral (375230 effects: #1, #2)
+Affecting Spells : Cat Form (768 effect#5), Time Spiral (375230 effects: #1, #2)
 Family Flags     : 67
 Attributes       : Is Ability (4), Do Not Sheath (18), Allow While Stealthed (37), No Threat (42), Allow Class Ability Procs (416)
 Effects          :
@@ -292,6 +292,7 @@ Labels           : 16: Class Spells
                  : 292
                  : 1216: Evoker Spells
                  : 1466: Green Evoker Spells
+                 : 7448: Readiness (1328946 effect#1)
 Affecting Spells : Preservation Evoker (356810 effect#10), Emerald Blossom (365261 effect#1), Improved Emerald Blossom (365262 effect#1), Essence Burst (369299 effects: #1, #2), Dream Catalyst (371258 effect#1), Essence Burst (392268 effects: #1, #4), Nourishing Sands (406043 effect#2), Dream of Spring (414969 effects: #1, #3, #5), Arcane Reach (454983 effect#1)
 Triggered By     : Nourishing Sands (406043)
 Family Flags     : 3, 10
@@ -340,6 +341,7 @@ Labels           : 16: Class Spells
                  : 292
                  : 1216: Evoker Spells
                  : 1466: Green Evoker Spells
+                 : 7448: Readiness (1328946 effect#1)
 Affecting Spells : Temporal Compression (362877 effect#1), Tip the Scales (370553 effects: #1, #2), Font of Magic (375783 effect#4), Flow State (390148 effect#14), Burning Adrenaline (444020 effect#1)
 Family Flags     : 25
 Attributes       : Not Shapeshifted (16), Is Self Channelled (38), No Aura Icon (60), Name in Channel Bar (61), Force Display Castbar (155), Haste Affects Duration (273), Allow Class Ability Procs (416), Do Not Allow "Disable Movement Interrupt" (443)
@@ -415,11 +417,11 @@ Attributes       : Is Ability (4), Passive (6), Do Not Display (Spellbook, Aura 
 Effects          :
 #1 (id=890885)   : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: -1 | Scaled Value: -1 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #2 (id=910332)   : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: -1 | Scaled Value: -1 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #3 (id=910333)   : Apply Aura (6) | Modify Pet Damage Done% (429)
                    Base Value: -1 | Scaled Value: -1 | Target: Self (1)
@@ -427,19 +429,19 @@ Effects          :
                    Base Value: -1 | Scaled Value: -1 | Target: Self (1)
 #5 (id=1031848)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 15 | Scaled Value: 15 | Target: Self (1)
-                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991)
+                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991), Living Flame (1323874)
                    Family Flags: 1
 #6 (id=1031849)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 15 | Scaled Value: 15 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991)
+                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991), Living Flame (1323874)
                    Family Flags: 1
 #7 (id=1032442)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 70 | Scaled Value: 70 | Target: Self (1)
-                   Affected Spells: Living Flame (361509)
+                   Affected Spells: Living Flame (361509), Living Flame (1323874)
                    Family Flags: 22
 #8 (id=1032443)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 56 | Scaled Value: 56 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Living Flame (361509)
+                   Affected Spells: Living Flame (361509), Living Flame (1323874)
                    Family Flags: 22
 #9 (id=1034033)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 135 | Scaled Value: 135 | Target: Self (1)
@@ -462,11 +464,11 @@ Effects          :
                    Family Flags: 35
 #14 (id=1050506) : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 100 | Scaled Value: 100 | Target: Self (1)
-                   Affected Spells: Living Flame (361500)
+                   Affected Spells: Living Flame (361500), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 50
 #15 (id=1080987) : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 100 | Scaled Value: 100 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Living Flame (361500)
+                   Affected Spells: Living Flame (361500), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 50
 #16 (id=1080988) : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 33 | Scaled Value: 33 | Target: Self (1)
@@ -502,20 +504,20 @@ Labels           : 16: Class Spells
 Attributes       : Is Ability (4), Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Do Not Log (8), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=890886)   : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
-                   Base Value: -20 | Scaled Value: -20 | Target: Self (1)
-                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991)
+                   Base Value: -32 | Scaled Value: -32 | Target: Self (1)
+                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991), Living Flame (1323874)
                    Family Flags: 1
 #2 (id=896453)   : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
-                   Base Value: -20 | Scaled Value: -20 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991)
+                   Base Value: -32 | Scaled Value: -32 | Misc Value: 22 | Target: Self (1)
+                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991), Living Flame (1323874)
                    Family Flags: 1
 #3 (id=900193)   : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 0 | Scaled Value: 90 | Points Per Level: 1 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #4 (id=900194)   : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 0 | Scaled Value: 90 | Points Per Level: 1 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #5 (id=903547)   : Apply Aura (6) | Modify Pet Damage Done% (429)
                    Base Value: 0 | Scaled Value: 90 | Points Per Level: 1 | Target: Self (1)
@@ -560,7 +562,7 @@ Effects          :
                    Family Flags: 36
 #19 (id=1091002) : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 56 | Scaled Value: 56 | Target: Self (1)
-                   Affected Spells: Living Flame (361500)
+                   Affected Spells: Living Flame (361500), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 50
 #20 (id=1093837) : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 56 | Scaled Value: 56 | Misc Value: 22 | Target: Self (1)
@@ -571,7 +573,7 @@ Effects          :
                    Affected Spells (Category): Verdant Embrace (360995)
 #22 (id=1298037) : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 50 | Scaled Value: 50 | Target: Self (1)
-                   Affected Spells: Living Flame (361509)
+                   Affected Spells: Living Flame (361509), Living Flame (1323874)
                    Family Flags: 22
 #23 (id=1298038) : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 25 | Scaled Value: 25 | Target: Self (1)
@@ -597,19 +599,19 @@ Effects          :
                    Base Value: 2 | Scaled Value: 2 | Target: Self (1)
 #3 (id=1016985)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 5 | Scaled Value: 5 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #4 (id=1041655)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 5 | Scaled Value: 5 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #5 (id=1041656)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 15 | Scaled Value: 15 | Target: Self (1)
-                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991)
+                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991), Living Flame (1323874)
                    Family Flags: 1
 #6 (id=1041657)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 15 | Scaled Value: 15 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991)
+                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991), Living Flame (1323874)
                    Family Flags: 1
 #7 (id=1041658)  : Apply Aura (6) | Modify Pet Damage Done% (429)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
@@ -619,7 +621,7 @@ Effects          :
                    Base Value: -15 | Scaled Value: -15 | Target: Self (1)
 #10 (id=1041661) : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 30 | Scaled Value: 30 | Target: Self (1)
-                   Affected Spells: Living Flame (361509)
+                   Affected Spells: Living Flame (361509), Living Flame (1323874)
                    Family Flags: 22
 #11 (id=1089036) : Apply Aura (6) | Apply Flat Modifier w/ Label (219): Spell Effect 1 (3)
                    Base Value: 35 | Scaled Value: 35 | Misc Value: 3 | Misc Value 2: 2444 (Label) | Target: Self (1)
@@ -692,6 +694,7 @@ Labels           : 16: Class Spells
                  : 292
                  : 1216: Evoker Spells
                  : 1464: Red Evoker Spells
+                 : 7448: Readiness (1328946 effect#1)
 Affecting Spells : Temporal Compression (362877 effect#1), Tip the Scales (370553 effects: #1, #2), Font of Magic (375783 effect#4), Flow State (390148 effect#14), Ebon Might (395296 effect#4), Font of Magic (408083 effect#3), Font of Magic (411212 effect#3), Burning Adrenaline (444020 effect#1)
 Family Flags     : 15
 Attributes       : Not Shapeshifted (16), Is Self Channelled (38), No Aura Icon (60), Name in Channel Bar (61), Force Display Castbar (155), Not In Spellbook Until Learned (269), Haste Affects Duration (273), Allow Class Ability Procs (416), Do Not Allow "Disable Movement Interrupt" (443)
@@ -783,6 +786,7 @@ Labels           : 16: Class Spells
                  : 1216: Evoker Spells
                  : 1468: Black Evoker Spells
                  : 2695: Spatial Paradox (406732 effect#8), Spatial Paradox (406789 effect#8)
+                 : 7448: Readiness (1328946 effect#1)
 Affecting Spells : Recall (371807 effect#2), Recall (403760 effect#2), Recall (455962 effect#1)
 Triggered By     : Deep Breath (362019)
 Family Flags     : 9
@@ -1000,7 +1004,7 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | Misc Value: 1013 | Target: Self (1)
 #5 (id=893450)   : Apply Aura (6) | Cast while Moving (Whitelist) (330)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
-                   Affected Spells: Disintegrate (356995), Sleep Walk (360806), Blistering Scales (360827), Living Flame (361469), Echo (364343), Firestorm (368847), Temporal Anomaly (373861), Ebon Might (395152), Eruption (395160), Time Skip (404977), Bestow Weyrnstone (408233), Ebon Might (426404), Chrono Flames (431443), Disintegrate (1236949), Eruption (1259172), Temporal Barrier (1291636)
+                   Affected Spells: Disintegrate (356995), Sleep Walk (360806), Blistering Scales (360827), Living Flame (361469), Echo (364343), Firestorm (368847), Temporal Anomaly (373861), Nullifying Shroud (378464), Ebon Might (395152), Eruption (395160), Time Skip (404977), Bestow Weyrnstone (408233), Ebon Might (426404), Chrono Flames (431443), Disintegrate (1236949), Eruption (1259172), Temporal Barrier (1291636)
                    Family Flags: 2
 #6 (id=893451)   : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
@@ -1076,6 +1080,7 @@ Labels           : 16: Class Spells
                  : 292
                  : 1216: Evoker Spells
                  : 1465: Blue Evoker Spells
+                 : 7448: Readiness (1328946 effect#1)
 Affecting Spells : Tip the Scales (370553 effects: #1, #2), Event Horizon (411164 effect#1), Font of Magic (411212 effect#3), Evoker Devastation 11.0 Class Set 4pc (453675 effect#1)
 Family Flags     : 16
 Attributes       : Not Shapeshifted (16), No Immunities (29), Is Channelled (34), No Threat (42), Aura Stays After Combat (57), No Aura Icon (60), Name in Channel Bar (61), Include In Advanced Combat Log (72), Always Hit (114), Force Display Castbar (155), No Aura Log (202), Haste Affects Duration (273), Allow Class Ability Procs (416), Do Not Allow "Disable Movement Interrupt" (443)
@@ -1208,6 +1213,7 @@ Labels           : 16: Class Spells
                  : 1216: Evoker Spells
                  : 1466: Green Evoker Spells
                  : 2695: Spatial Paradox (406732 effect#8), Spatial Paradox (406789 effect#8)
+                 : 7448: Readiness (1328946 effect#1)
 Affecting Spells : Recall (387642 effect#2)
 Triggered By     : Dream Flight (362362)
 Family Flags     : 37
@@ -1309,6 +1315,7 @@ Labels           : 16: Class Spells
                  : 930
                  : 1216: Evoker Spells
                  : 1468: Black Evoker Spells
+                 : 7448: Readiness (1328946 effect#1)
 Category Cooldown: 30 seconds
 Stacks           : 15 initial, 15 maximum
 Proc Chance      : 100%
@@ -1863,13 +1870,14 @@ Range            : 40 yards
 GCD              : 1.5 seconds
 Duration         : 4 seconds
 Charges          : 1 (240 seconds cooldown)
-Category         : 2035 (Type 0x1): Temporal Artificer (381922 effect#1), Flow State (390148 effect#7), Temporal Burst (431698 effect#7), Temporal Cycle (1237269 effect#7)
+Category         : 2035 (Type 0x1): Temporal Artificer (381922 effect#1), Flow State (390148 effect#7), Temporal Burst (431698 effect#7), Temporal Cycle (1237269 effect#7), Readiness (1328946 effect#4)
 Category Flags   : Reset Charges on Encounter End (4), Reset Coooldown on Encounter End (5)
 Labels           : 16: Class Spells
                  : 292
                  : 1216: Evoker Spells
                  : 1467: Bronze Evoker Spells
                  : 2706: Spatial Paradox (406732 effect#11), Spatial Paradox (406789 effect#10)
+                 : 7448: Readiness (1328946 effect#1)
 Affecting Spells : Tempo Charged (1237978 effect#2)
 Family Flags     : 29
 Attributes       : Not Shapeshifted (16), Ignore Line of Sight (66), Can't Crit (93), Extra Initial Period (169), Spell Haste Affects Periodic (173), Ignore Healing Modifiers (219), Aura Points On Client (268), Haste Affects Duration (273), Reset cooldown upon ending an encounter (333), Do Not Log on Learn (355), Allow Class Ability Procs (416)
@@ -1914,7 +1922,7 @@ Range            : 300 yards
 Duration         : 12 seconds
 Cooldown         : 1 seconds
 Charges          : 1 (90 seconds cooldown)
-Category         : 2100 (Type 0x1): Obsidian Bulwark (375406 effect#1), Flow State (390148 effect#4), Time Skip (404977 effect#3), Interwoven Threads (412713 effect#3), Temporal Burst (431698 effect#5), Temporal Cycle (1237269 effect#5)
+Category         : 2100 (Type 0x1): Obsidian Bulwark (375406 effect#1), Flow State (390148 effect#4), Time Skip (404977 effect#3), Interwoven Threads (412713 effect#3), Temporal Burst (431698 effect#5), Temporal Cycle (1237269 effect#5), Vigilance (1328930 effect#5)
 Labels           : 16: Class Spells
                  : 292
                  : 930
@@ -1922,6 +1930,7 @@ Labels           : 16: Class Spells
                  : 1284
                  : 1468: Black Evoker Spells
                  : 1522
+                 : 7447
 Proc Chance      : 101%
 Proc Flags       : White Melee Taken, Yellow Melee Taken, White Ranged Taken, Yellow Ranged Taken, Generic Hostile Spell Taken, Magic Hostile Spell Taken, Periodic Taken
 Affecting Spells : Mastery: Timewalker (406380 effect#2), Hardened Scales (441180 effect#1)
@@ -1933,12 +1942,12 @@ Effects          :
                    Base Value: -30 | Scaled Value: -30 | Misc Value: 0x7f | Target: Self (1)
                    Affected School(s): All
                    Modified By: Hardened Scales (441180 effect#1)
-#2 (id=903601)   : Apply Aura (6) | Mechanic Immunity (77)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 26 | Target: Self (1)
+#2 (id=903601)   : Apply Aura (6) | Modify Mechanic Duration% (Stacking) (232)
+                   Base Value: -75 | Scaled Value: -75 | Misc Value: 26 | Target: Self (1)
 #3 (id=1015125)  : Apply Aura (6) | Modify Casting Pushback (149)
                    Base Value: 100 | Scaled Value: 100 | Misc Value: 3 | Misc Value 2: 15 | Target: Self (1)
-#4 (id=1015126)  : Apply Aura (6) | Mechanic Immunity (77)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 9 | Target: Self (1)
+#4 (id=1015126)  : Apply Aura (6) | Modify Mechanic Duration% (Stacking) (232)
+                   Base Value: -75 | Scaled Value: -75 | Misc Value: 9 | Target: Self (1)
 #5 (id=1306575)  : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 #6 (id=1313362)  : Dummy (3) | Attributes: Don't Fail Spell On Targeting Failure (20)
@@ -2150,9 +2159,6 @@ Effects          :
 #2 (id=1003140)  : Apply Aura (6) | Modify Healing Taken% from Caster (504)
                    Base Value: 0 | Scaled Value: 0 | Target: Targeted Ally (21)
                    Modified By: Grace Period (376239 effect#1)
-#3 (id=1264301)  : Apply Aura (6) | Absorb Damage (69)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 0x7f | Target: Targeted Ally (21)
-                   Affected School(s): All
 Description      : Reverse an ally's injuries, $?s378196[instantly healing them for $378196s1% of damage taken in the last $378196s2 sec and an additional][healing them for] $o1 over $d.
 
 When Reversion critically heals, its duration is extended by 2 sec, up to a maximum of ${2*$<cap>} sec.
@@ -2334,9 +2340,6 @@ Effects          :
 #2 (id=1003141)  : Apply Aura (6) | Modify Healing Taken% from Caster (504)
                    Base Value: 0 | Scaled Value: 0 | Target: Targeted Ally (21)
                    Modified By: Grace Period (376239 effect#1)
-#3 (id=1264321)  : Apply Aura (6) | Absorb Damage (69)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 0x7f | Target: Targeted Ally (21)
-                   Affected School(s): All
 Description      : $@spelldesc366155
 Tooltip          : Healing for $w1 every $t1 sec.
 
@@ -2861,6 +2864,7 @@ Labels           : 16: Class Spells
                  : 292
                  : 1216: Evoker Spells
                  : 1467: Bronze Evoker Spells
+                 : 7448: Readiness (1328946 effect#1)
 Stacks           : 3 maximum
 Proc Chance      : 100%
 Proc Flags       : Generic Helpful, Magic Heal, Helpful Periodic
@@ -2886,6 +2890,7 @@ Labels           : 16: Class Spells
                  : 292
                  : 1216: Evoker Spells
                  : 1467: Bronze Evoker Spells
+                 : 7448: Readiness (1328946 effect#1)
 Stacks           : 1 initial, 1 maximum
 Proc Chance      : 100%
 Proc Flags       : Magic Heal, Magic Hostile Spell
@@ -3013,7 +3018,7 @@ Effects          :
                    Family Flags: 52
 #2 (id=982389)   : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 10 | Scaled Value: 10 | Target: Self (1)
-                   Affected Spells: Living Flame (361469), Living Flame (361500), Living Flame (361509), Chrono Flames (431443)
+                   Affected Spells: Living Flame (361469), Living Flame (361500), Living Flame (361509), Chrono Flames (431443), Living Flame (1322326), Living Flame (1323874), Living Flame (1324591)
                    Family Flags: 7
 Description      : Living Flame deals $s2% increased damage and healing and its cast time is reduced by ${$s1/-1000}.1 sec.
 
@@ -3059,7 +3064,7 @@ Attributes       : Passive (6), Allow Class Ability Procs (416), Unknown (450)
 Effects          :
 #1 (id=982398)   : Apply Aura (6) | Add Percent Modifier (108): Spell Critical Bonus Multiplier (15)
                    Base Value: 30 | Scaled Value: 30 | PvP Coefficient: 0.667 | Misc Value: 15 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 Description      : Your damaging critical strikes deal ${$s1+200}% damage instead of the usual 200%.
 
@@ -3228,7 +3233,7 @@ Attributes       : Passive (6), Not In Spellbook (143), Do Not Log on Learn (355
 Effects          :
 #1 (id=982697)   : Apply Aura (6) | Add Flat Modifier (107): Spell Critical Chance (7)
                    Base Value: 2 | Scaled Value: 2 | Misc Value: 7 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Emerald Blossom (355916), Dream Breath (355941), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361500), Living Flame (361509), Azure Strike (362969), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Firestorm (369374), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Eruption (395160), Upheaval (396288), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Insurance! (1215550), Insurance! (1215553), Disintegrate (1236949), Pyre (1236970), Merithra's Blessing (1256581), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Twin Flame (1265991), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Emerald Blossom (355916), Dream Breath (355941), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361500), Living Flame (361509), Azure Strike (362969), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Firestorm (369374), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Eruption (395160), Upheaval (396288), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Insurance! (1215550), Insurance! (1215553), Disintegrate (1236949), Pyre (1236970), Merithra's Blessing (1256581), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Twin Flame (1265991), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1323874), Living Flame (1324591)
                    Family Flags: 0, 1
 #2 (id=1300036)  : Apply Aura (6) | Apply Flat Modifier w/ Label (219): Spell Critical Chance (7)
                    Base Value: 2 | Scaled Value: 2 | Misc Value: 7 | Misc Value 2: 6314 (Label) | Target: Self (1)
@@ -3288,7 +3293,7 @@ Labels           : 16: Class Spells
 Attributes       : Passive (6), Not In Spellbook (143), Do Not Log on Learn (355), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=983265)   : Apply Aura (6) | Dummy (4)
-                   Base Value: 80 | Scaled Value: 80 | Target: Self (1)
+                   Base Value: 70 | Scaled Value: 70 | PvP Coefficient: 1.143 | Target: Self (1)
 #2 (id=1030563)  : Dummy (3)
                    Base Value: 5 | Scaled Value: 5
 #3 (id=1084490)  : Dummy (3)
@@ -3502,7 +3507,7 @@ Description      : $@spelldesc371032
 Tooltip          : Stunned.
 
 Name             : Scarlet Adaptation (id=372469) [Spell Family (224), Passive] 
-Talent Entry     : Generic [tree=class, row=3, col=7, max_rank=1, req_points=0]
+Talent Entry     : Generic [tree=class, row=3, col=6, max_rank=1, req_points=0]
 Class            : Evoker
 School           : Physical
 Spell Type       : None
@@ -3734,7 +3739,7 @@ Effects          :
                    Family Flags: 21
 #2 (id=999320)   : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 30 | Scaled Value: 30 | Target: Self (1)
-                   Affected Spells: Living Flame (361509)
+                   Affected Spells: Living Flame (361509), Living Flame (1323874)
                    Family Flags: 22
 #3 (id=1280297)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 20 | Scaled Value: 20 | Target: Self (1)
@@ -3773,7 +3778,8 @@ Effects          :
 Description      : Send forward a vortex of temporal energy, absorbing $<shield> damage on you and any allies in its path. Absorption is reduced beyond $s2 targets.
 
 Applies Echo at $s4% effectiveness on the first $s2 allies it passes through.
-Variables        : $shield=${$SP*6*(1+$@versadmg)}
+Variables        : $pvp=$?a134735[${1.176}][${1}]
+$shield=${$SP*5.1*(1+$@versadmg)*$<pvp>}
 
 Name             : Temporal Anomaly (desc=Bronze) (id=373862) [Spell Family (224)] 
 Class            : Evoker
@@ -3790,7 +3796,7 @@ Family Flags     : 1, 45
 Attributes       : Fail on all targets immune (85), Do Not Display Range (126), Aura Points On Client (268), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=999378)   : Apply Aura (6) | Absorb Damage (69) | Attributes: Aura Points Stack (9)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 0x7f | Target: Targeted Ally (21)
+                   Base Value: 0 | Scaled Value: 0 | PvP Coefficient: 1.176 | Misc Value: 0x7f | Target: Targeted Ally (21)
                    Affected School(s): All
 Description      : $@spelldesc373861
 Tooltip          : Absorbing $w1 damage.
@@ -3943,6 +3949,7 @@ Labels           : 16: Class Spells
                  : 690: Major Cooldowns
                  : 1216: Evoker Spells
                  : 1464: Red Evoker Spells
+                 : 7448: Readiness (1328946 effect#1)
 Triggered By     : Unbound Flame (1292323)
 Family Flags     : 44
 Attributes       : Not Shapeshifted (16), Aura Points On Client (268), Reset cooldown upon ending an encounter (333), Allow Class Ability Procs (416), Nameplate Personal Buffs/Debuffs (423), Important Spell (491)
@@ -4439,11 +4446,11 @@ Attributes       : Passive (6), Not In Spellbook (143), Do Not Log on Learn (355
 Effects          :
 #1 (id=1002073)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 3 | Scaled Value: 3 | Target: Self (1)
-                   Affected Spells: Living Flame (361469), Living Flame (361500), Living Flame (361509), Chrono Flames (431443)
+                   Affected Spells: Living Flame (361469), Living Flame (361500), Living Flame (361509), Chrono Flames (431443), Living Flame (1322326), Living Flame (1323874), Living Flame (1324591)
                    Family Flags: 7
 #2 (id=1002074)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 3 | Scaled Value: 3 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Living Flame (361469), Living Flame (361500), Living Flame (361509), Chrono Flames (431443)
+                   Affected Spells: Living Flame (361469), Living Flame (361500), Living Flame (361509), Chrono Flames (431443), Living Flame (1322326), Living Flame (1323874), Living Flame (1324591)
                    Family Flags: 7
 Description      : Living Flame deals $s1% more damage and healing.
 
@@ -4515,11 +4522,11 @@ Aura Interrupt   : Leave World (19), Change Specialization (38), Raid Encounter 
 Effects          :
 #1 (id=1002118)  : Apply Aura (6) | Add Percent Modifier (108): Spell Cast Time (10)
                    Base Value: -40 | Scaled Value: -40 | Misc Value: 10 | Target: Self (1)
-                   Affected Spells: Living Flame (361469), Living Flame (361500), Living Flame (361509), Chrono Flames (431443)
+                   Affected Spells: Living Flame (361469), Living Flame (361500), Living Flame (361509), Chrono Flames (431443), Living Flame (1322326), Living Flame (1323874), Living Flame (1324591)
                    Family Flags: 7
 #2 (id=1045273)  : Apply Aura (6) | Add Percent Modifier (108): Spell Global Cooldown (21)
                    Base Value: -40 | Scaled Value: -40 | Misc Value: 21 | Target: Self (1)
-                   Affected Spells: Living Flame (361469), Living Flame (361500), Living Flame (361509), Chrono Flames (431443)
+                   Affected Spells: Living Flame (361469), Living Flame (361500), Living Flame (361509), Chrono Flames (431443), Living Flame (1322326), Living Flame (1323874), Living Flame (1324591)
                    Family Flags: 7
                    Modified By: Burnout (375802 effect#2), Lifespark (394552 effect#3), Lifespark (443176 effect#3)
 Description      : $@spelldesc369990
@@ -4995,12 +5002,12 @@ Attributes       : Passive (6), Not In Spellbook (143), Do Not Log on Learn (355
 Effects          :
 #1 (id=1004428)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 2 | Scaled Value: 2 | Target: Self (1)
-                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991)
+                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991), Living Flame (1323874)
                    Family Flags: 1
                    Modified By: Preservation Evoker (356810 effect#14), Devastation Evoker (1286123 effect#8)
 #2 (id=1004429)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 2 | Scaled Value: 2 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991)
+                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991), Living Flame (1323874)
                    Family Flags: 1
                    Modified By: Preservation Evoker (356810 effect#15), Devastation Evoker (1286123 effect#9)
 #3 (id=1004430)  : Apply Aura (6) | Modify Healing Received% (118)
@@ -5132,6 +5139,57 @@ Effects          :
 #1 (id=1006531)  : Direct Heal (10)
                    Base Value: 0 | Scaled Value: 0 | Target: Targeted Ally (21)
 Description      : $@spelldesc378196
+
+Name             : Nullifying Shroud (desc=PvP Talent) (id=378464) [Spell Family (224)] 
+Class            : Evoker
+School           : Arcane
+Spell Type       : Magic
+Resource         : 0.9% Base Mana (0) (id=265476)
+Cast Time        : 1.5 seconds
+GCD              : 1.5 seconds
+Duration         : 3 seconds
+Cooldown         : 90 seconds
+Labels           : 16: Class Spells
+                 : 118
+                 : 292
+                 : 1216: Evoker Spells
+                 : 1465: Blue Evoker Spells
+Stacks           : 3 maximum
+Proc Chance      : 100%
+Proc Flags       : Yellow Melee Taken, White Ranged Taken, Yellow Ranged Taken, Generic Hostile Spell Taken, Magic Hostile Spell Taken
+Affecting Spells : Hover (358267 effect#5), Hover (393271 effect#1), Spatial Paradox (406732 effect#3), Spatial Paradox (406789 effect#3)
+Family Flags     : 2
+Attributes       : Include In Advanced Combat Log (72), Can Proc From Procs (122), Allow Proc While Sitting (147), Vehicle Immunity Category (218), Can Proc From Suppressed Target Procs (254), Aura Points On Client (268), Do Not Log on Learn (355), Can Proc from Suppressed Caster Procs (385), Allow Class Ability Procs (416), Important Spell (491)
+Aura Interrupt   : Login (29)
+Effects          :
+#1 (id=1006877)  : Apply Aura (6) | Mechanic Immunity (77)
+                   Base Value: 3 | Scaled Value: 3 | Misc Value: 18 | Target: Self (1)
+#2 (id=1015450)  : Apply Aura (6) | Mechanic Immunity (77)
+                   Base Value: 0 | Scaled Value: 0 | Misc Value: 1 | Target: Self (1)
+#3 (id=1015451)  : Apply Aura (6) | Mechanic Immunity (77)
+                   Base Value: 0 | Scaled Value: 0 | Misc Value: 2 | Target: Self (1)
+#4 (id=1015452)  : Apply Aura (6) | Mechanic Immunity (77)
+                   Base Value: 0 | Scaled Value: 0 | Misc Value: 5 | Target: Self (1)
+#5 (id=1015453)  : Apply Aura (6) | Mechanic Immunity (77)
+                   Base Value: 0 | Scaled Value: 0 | Misc Value: 13 | Target: Self (1)
+#6 (id=1015454)  : Apply Aura (6) | Mechanic Immunity (77)
+                   Base Value: 0 | Scaled Value: 0 | Misc Value: 24 | Target: Self (1)
+#7 (id=1015455)  : Apply Aura (6) | Mechanic Immunity (77)
+                   Base Value: 0 | Scaled Value: 0 | Misc Value: 14 | Target: Self (1)
+#8 (id=1015456)  : Apply Aura (6) | Mechanic Immunity (77)
+                   Base Value: 0 | Scaled Value: 0 | Misc Value: 17 | Target: Self (1)
+#9 (id=1015457)  : Apply Aura (6) | Mechanic Immunity (77)
+                   Base Value: 0 | Scaled Value: 0 | Misc Value: 30 | Target: Self (1)
+#10 (id=1015458) : Apply Aura (6) | Mechanic Immunity (77)
+                   Base Value: 0 | Scaled Value: 0 | Misc Value: 10 | Target: Self (1)
+#11 (id=1015459) : Apply Aura (6) | Mechanic Immunity (77)
+                   Base Value: 0 | Scaled Value: 0 | Misc Value: 12 | Target: Self (1)
+#12 (id=1015646) : Apply Aura (6) | Cast Linked Spell w/ Value (285): Nullifying Shroud
+                   Base Value: 0 | Scaled Value: 0 | Trigger Spell: 383610 | Target: Self (1)
+#13 (id=1015666) : Apply Aura (6) | Cast Linked Spell w/ Value (285): Nullifying Shroud
+                   Base Value: 0 | Scaled Value: 0 | Trigger Spell: 383618 | Target: Self (1)
+Description      : Verdant Embrace wreathes you in arcane energy, preventing the next full loss of control effect against you. Lasts $d.
+Tooltip          : Warded against full loss of control effects.
 
 Name             : Blessing of the Bronze (desc=Bronze) (id=381732) [Spell Family (224)] 
 Class            : Evoker
@@ -5419,7 +5477,7 @@ Effects          :
 Description      : Your damaging Blue spells reduce the target's movement speed by $370898s1% for $370898d.
 
 Name             : Ouroboros (id=381921) [Spell Family (224), Passive] 
-Talent Entry     : Preservation [tree=spec, row=8, col=2, max_rank=1, req_points=20]
+Talent Entry     : Preservation [tree=spec, row=10, col=5, max_rank=1, req_points=20]
 Class            : Evoker
 School           : Physical
 Spell Type       : None
@@ -5652,6 +5710,34 @@ Description      : Divert spiritual energy, healing an ally for $367230s1. Jumps
 |cFFFFFFFFIV:|r Heals a fourth ally.
 Variables        : $range=${30}
 
+Name             : Nullifying Shroud (id=383610) [Spell Family (224), Hidden] 
+Class            : Evoker
+School           : Physical
+Spell Type       : None
+Duration         : Aura (infinite)
+Labels           : 16: Class Spells
+                 : 292
+                 : 1216: Evoker Spells
+Triggered By     : Nullifying Shroud (378464)
+Attributes       : Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Aura Points On Client (268), Allow Class Ability Procs (416)
+Effects          :
+#1 (id=1015645)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 0 | Scaled Value: 0 | Target: Self (1)
+
+Name             : Nullifying Shroud (id=383618) [Spell Family (224), Hidden] 
+Class            : Evoker
+School           : Physical
+Spell Type       : None
+Duration         : Aura (infinite)
+Labels           : 16: Class Spells
+                 : 292
+                 : 1216: Evoker Spells
+Triggered By     : Nullifying Shroud (378464), Nullifying Shroud (1241352)
+Attributes       : Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Aura Points On Client (268), Allow Class Ability Procs (416)
+Effects          :
+#1 (id=1015665)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 0 | Scaled Value: 0 | Target: Self (1)
+
 Name             : Living Flame (id=383880) 
 Class            : Evoker
 School           : Fire
@@ -5808,7 +5894,7 @@ Attributes       : Passive (6), Not In Spellbook (143), Do Not Log on Learn (355
 Effects          :
 #1 (id=1020439)  : Apply Aura (6) | Modify Healing Taken% from Caster's Spells (283)
                    Base Value: 30 | Scaled Value: 30 | Target: Self (1)
-                   Affected Spells: Emerald Blossom (355916), Fluttering Seedlings (361361), Living Flame (361469), Living Flame (361500), Living Flame (361509), Chrono Flames (431443)
+                   Affected Spells: Emerald Blossom (355916), Fluttering Seedlings (361361), Living Flame (361469), Living Flame (361500), Living Flame (361509), Chrono Flames (431443), Living Flame (1322326), Living Flame (1323874), Living Flame (1324591)
                    Family Flags: 7, 49
 Description      : Your Living Flame and Emerald Blossom are $s1% more effective on yourself.
 
@@ -5852,12 +5938,12 @@ Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log
 Effects          :
 #1 (id=1021786)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 4 | Scaled Value: 4 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Emerald Blossom (355916), Dream Breath (355941), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361500), Living Flame (361509), Azure Strike (362969), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Firestorm (369374), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Eruption (395160), Upheaval (396288), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Insurance! (1215550), Insurance! (1215553), Disintegrate (1236949), Pyre (1236970), Merithra's Blessing (1256581), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Twin Flame (1265991), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Emerald Blossom (355916), Dream Breath (355941), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361500), Living Flame (361509), Azure Strike (362969), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Firestorm (369374), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Eruption (395160), Upheaval (396288), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Insurance! (1215550), Insurance! (1215553), Disintegrate (1236949), Pyre (1236970), Merithra's Blessing (1256581), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Twin Flame (1265991), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1323874), Living Flame (1324591)
                    Family Flags: 0, 1
                    Modified By: Unity (387431 effect#1)
 #2 (id=1021787)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 4 | Scaled Value: 4 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Emerald Blossom (355916), Dream Breath (355941), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361500), Living Flame (361509), Azure Strike (362969), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Firestorm (369374), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Eruption (395160), Upheaval (396288), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Insurance! (1215550), Insurance! (1215553), Disintegrate (1236949), Pyre (1236970), Merithra's Blessing (1256581), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Twin Flame (1265991), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Emerald Blossom (355916), Dream Breath (355941), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361500), Living Flame (361509), Azure Strike (362969), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Firestorm (369374), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Eruption (395160), Upheaval (396288), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Insurance! (1215550), Insurance! (1215553), Disintegrate (1236949), Pyre (1236970), Merithra's Blessing (1256581), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Twin Flame (1265991), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1323874), Living Flame (1324591)
                    Family Flags: 0, 1
                    Modified By: Unity (387431 effect#2)
 Description      : $@spelldesc387168
@@ -5911,7 +5997,7 @@ Attributes       : Allow Class Ability Procs (416), Nameplate Personal Buffs/Deb
 Aura Interrupt   : Change Specialization (38), Raid Encounter Start or M+ Start (40), Change Talent (46)
 Effects          :
 #1 (id=1022092)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
-                   Base Value: 30 | Scaled Value: 30 | Target: Self (1)
+                   Base Value: 40 | Scaled Value: 40 | Target: Self (1)
                    Affected Spells: Emerald Blossom (355916), Fluttering Seedlings (361361)
                    Family Flags: 49
 Description      : $@spelldesc381921
@@ -6075,6 +6161,7 @@ Labels           : 16: Class Spells
                  : 292
                  : 615
                  : 1216: Evoker Spells
+                 : 7448: Readiness (1328946 effect#1)
 Attributes       : Not Shapeshifted (16), Do Not Sheath (18), No AutoCast (AI) (49), Ignore Line of Sight (66), Not On Player Controlled NPC (168), Vehicle Immunity Category (218), Aura Points On Client (268), Not In Arena (297), Reset cooldown upon ending an encounter (333), Allow Class Ability Procs (416)
 Aura Interrupt   : Raid Encounter End or M+ Start (41)
 Effects          :
@@ -6156,7 +6243,7 @@ Attributes       : Do Not Display (Spellbook, Aura Icon, Combat Log) (7), No Red
 Effects          :
 #1 (id=1032072)  : Apply Aura (6) | Cast while Moving (Whitelist) (330)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
-                   Affected Spells: Disintegrate (356995), Sleep Walk (360806), Blistering Scales (360827), Living Flame (361469), Echo (364343), Firestorm (368847), Temporal Anomaly (373861), Ebon Might (395152), Eruption (395160), Time Skip (404977), Bestow Weyrnstone (408233), Ebon Might (426404), Chrono Flames (431443), Disintegrate (1236949), Eruption (1259172), Temporal Barrier (1291636)
+                   Affected Spells: Disintegrate (356995), Sleep Walk (360806), Blistering Scales (360827), Living Flame (361469), Echo (364343), Firestorm (368847), Temporal Anomaly (373861), Nullifying Shroud (378464), Ebon Might (395152), Eruption (395160), Time Skip (404977), Bestow Weyrnstone (408233), Ebon Might (426404), Chrono Flames (431443), Disintegrate (1236949), Eruption (1259172), Temporal Barrier (1291636)
                    Family Flags: 2
 Description      : $@spelldesc358267
 
@@ -6295,7 +6382,7 @@ Effects          :
                    Family Flags: 52
 #2 (id=1034314)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0) | Attributes: Suppress Points Stacking (6)
                    Base Value: 50 | Scaled Value: 50 | PvP Coefficient: 0.5 | Target: Self (1)
-                   Affected Spells: Living Flame (361500), Living Flame (361509)
+                   Affected Spells: Living Flame (361500), Living Flame (361509), Living Flame (1322326), Living Flame (1323874), Living Flame (1324591)
                    Family Flags: 22, 50
 #3 (id=1089731)  : Apply Aura (6) | Apply Percent Modifier w/ Label (218): Spell Effect 2 (12) | Attributes: Suppress Points Stacking (6)
                    Base Value: -100 | Scaled Value: -100 | Misc Value: 12 | Misc Value 2: 2731 (Label) | Target: Self (1)
@@ -6334,6 +6421,7 @@ Labels           : 16: Class Spells
                  : 292
                  : 1216: Evoker Spells
                  : 1468: Black Evoker Spells
+                 : 7448: Readiness (1328946 effect#1)
 Affecting Spells : Hover (358267 effect#5), Hover (393271 effect#1), Close as Clutchmates (396043 effects: #1, #2), Mastery: Timewalker (406380 effect#2), Spatial Paradox (406732 effect#3), Spatial Paradox (406789 effect#3), Evoker Augmentation 10.1 Class Set 4pc (414878 effect#1), Arcane Reach (454983 effect#4)
 Family Flags     : 2, 56, 65, 67
 Attributes       : No Aura Cancel (31), Exclude Caster (51), Ignore Line of Sight (66), Only On Player (104), Limit N (165), Aura Points On Client (268), Allow Class Ability Procs (416), Periodic Refresh Extends Duration (436)
@@ -6422,7 +6510,7 @@ Aura Interrupt   : Leave World (19), Change Specialization (38), Raid Encounter 
 Effects          :
 #1 (id=1035680)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 20 | Scaled Value: 20 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
                    Modified By: Close as Clutchmates (396043 effect#1)
 #2 (id=1055269)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
@@ -6446,7 +6534,7 @@ Effects          :
                    Modified By: Close as Clutchmates (396043 effect#2), Evoker Augmentation 12.0 Class Set 4pc (1264820 effect#4)
 #6 (id=1282537)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 20 | Scaled Value: 20 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #7 (id=1282558)  : Apply Aura (6) | Periodic Dummy (226): every 1 seconds
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
@@ -6484,11 +6572,11 @@ Attributes       : Is Ability (4), Passive (6), Do Not Display (Spellbook, Aura 
 Effects          :
 #1 (id=1037188)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 27 | Scaled Value: 27 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #2 (id=1037189)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 27 | Scaled Value: 27 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #3 (id=1037190)  : Apply Aura (6) | Modify Pet Damage Done% (429)
                    Base Value: 27 | Scaled Value: 27 | Target: Self (1)
@@ -6496,11 +6584,11 @@ Effects          :
                    Base Value: 27 | Scaled Value: 27 | Target: Self (1)
 #5 (id=1037192)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
-                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991)
+                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991), Living Flame (1323874)
                    Family Flags: 1
 #6 (id=1037193)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 0 | Scaled Value: 0 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991)
+                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991), Living Flame (1323874)
                    Family Flags: 1
 #7 (id=1037194)  : Apply Aura (6) | Modify Mana Regen% (379)
                    Base Value: 2 | Scaled Value: 2 | Target: Self (1)
@@ -6515,11 +6603,11 @@ Effects          :
                    Affected Spells (Label): Energizing Flame (400006)
 #12 (id=1080999) : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 70 | Scaled Value: 70 | Target: Self (1)
-                   Affected Spells: Living Flame (361509)
+                   Affected Spells: Living Flame (361509), Living Flame (1323874)
                    Family Flags: 22
 #13 (id=1081000) : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 56 | Scaled Value: 56 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Living Flame (361509)
+                   Affected Spells: Living Flame (361509), Living Flame (1323874)
                    Family Flags: 22
 #14 (id=1081001) : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 135 | Scaled Value: 135 | Target: Self (1)
@@ -6577,6 +6665,7 @@ Labels           : 16: Class Spells
                  : 292
                  : 1216: Evoker Spells
                  : 1468: Black Evoker Spells
+                 : 7448: Readiness (1328946 effect#1)
 Affecting Spells : Tip the Scales (370553 effects: #1, #2), Ebon Might (395296 effect#4), Font of Magic (408083 effect#3), Unyielding Domain (412733 effect#2), Evoker Augmentation 12.1 Class Set 2pc (1296637 effect#1)
 Family Flags     : 59
 Attributes       : Not Shapeshifted (16), No Immunities (29), Is Channelled (34), Is Self Channelled (38), No Threat (42), Aura Stays After Combat (57), No Aura Icon (60), Name in Channel Bar (61), Include In Advanced Combat Log (72), Always Hit (114), Force Display Castbar (155), No Aura Log (202), Haste Affects Duration (273), Always Require PvP Target Match (430), Do Not Allow "Disable Movement Interrupt" (443)
@@ -6843,6 +6932,7 @@ Labels           : 16: Class Spells
                  : 1216: Evoker Spells
                  : 1467: Bronze Evoker Spells
                  : 2695: Spatial Paradox (406732 effect#8), Spatial Paradox (406789 effect#8)
+                 : 7448: Readiness (1328946 effect#1)
 Affecting Spells : Recall (403760 effect#2), Recall (455962 effect#1)
 Triggered By     : Breath of Eons (403758)
 Family Flags     : 63
@@ -7057,6 +7147,7 @@ Labels           : 16: Class Spells
                  : 292
                  : 1216: Evoker Spells
                  : 1467: Bronze Evoker Spells
+                 : 7448: Readiness (1328946 effect#1)
 Affecting Spells : Hover (358267 effect#5), Hover (393271 effect#1), Spatial Paradox (406732 effect#3), Spatial Paradox (406789 effect#3), Tomorrow, Today (412723 effect#1)
 Family Flags     : 2, 72
 Attributes       : Is Self Channelled (38), Name in Channel Bar (61), Reset cooldown upon ending an encounter (333), Allow Class Ability Procs (416)
@@ -7308,14 +7399,14 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | Misc Value: 1013 | Target: Self (1)
 #3 (id=1055874)  : Apply Aura (6) | Cast while Moving (Whitelist) (330)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
-                   Affected Spells: Disintegrate (356995), Sleep Walk (360806), Blistering Scales (360827), Living Flame (361469), Echo (364343), Firestorm (368847), Temporal Anomaly (373861), Ebon Might (395152), Eruption (395160), Time Skip (404977), Bestow Weyrnstone (408233), Ebon Might (426404), Chrono Flames (431443), Disintegrate (1236949), Eruption (1259172), Temporal Barrier (1291636)
+                   Affected Spells: Disintegrate (356995), Sleep Walk (360806), Blistering Scales (360827), Living Flame (361469), Echo (364343), Firestorm (368847), Temporal Anomaly (373861), Nullifying Shroud (378464), Ebon Might (395152), Eruption (395160), Time Skip (404977), Bestow Weyrnstone (408233), Ebon Might (426404), Chrono Flames (431443), Disintegrate (1236949), Eruption (1259172), Temporal Barrier (1291636)
                    Family Flags: 2
 #4 (id=1081267)  : Apply Aura (6) | Apply Percent Modifier w/ Label (218): Spell Range (5)
                    Base Value: 100 | Scaled Value: 100 | Misc Value: 5 | Misc Value 2: 16 (Label) | Target: Self (1)
                    Affected Spells (Label): Class Spells (16)
 #5 (id=1081268)  : Apply Aura (6) | Apply Percent Modifier w/ Label (218): Spell Range (5)
                    Base Value: 100 | Scaled Value: 100 | Misc Value: 5 | Misc Value 2: 3957 (Label) | Target: Self (1)
-                   Affected Spells (Label): Dwarven Medicine (416224), Brann's Epic Egg (432647), Idol of the Earthmother (439237), Brute Force Idol (458465), Idol of the Earthmother (458918), Idol of the Earthmother (458923), Idol of the Earthmother (458927), Dwarven Medicine (460909), Veteran of Ironforge (473250), L00T RAID-R (473679), L00T RAID-R (1213486), L00T RAID-R (1213487), L00T RAID-R (1213488), Pinged Augment Chip (1214502), Automatic Footbomb Dispenser (1214572), Pinged Augment Chip (1214796), Pinged Augment Chip (1214802), Three Dimensional Bioprinter (1214857), Three Dimensional Bioprinter (1214873), Biofuel Rocket Gear (1214882), Concussion (1214893), Pinged Augment Chip (1214905), Pinged Augment Chip (1214906), Pinged Augment Chip (1214907), Reverse Engineered Goblin Death Bomb (1214930), Reverse Engineered Goblin Death Bomb (1214932), Reverse Engineered Goblin Death Bomb (1214972), Reverse Engineered Goblin Death Bomb (1214994), Bomb Potion (1215011), Pacifist Rig (1215045), LifeLink Emergency Activator (1215051), Reverse Engineered Goblin Death Bomb (1215108), Reverse Engineered Goblin Death Bomb (1215109), Reverse Engineered Goblin Death Bomb (1215110), Reverse Engineered Goblin Death Bomb (1215111), Reverse Engineered Goblin Death Bomb (1215112), Reverse Engineered Goblin Death Bomb (1215114), Reverse Engineered Goblin Death Bomb (1215115), Reverse Engineered Goblin Death Bomb (1215116), Reverse Engineered Goblin Death Bomb (1215117), Silencing Potion (1215127), Three Dimensional Bioprinter (1215251), Three Dimensional Bioprinter (1215253), Three Dimensional Bioprinter (1215255), Three Dimensional Bioprinter (1215257), Mechasaur EZ-Build Kit (1215339), Mechasaur EZ-Build Kit (1215365), Mechasaur EZ-Build Kit (1215368), Mechasaur EZ-Build Kit (1215369), Pacifist Rig (1215958), Pacifist Rig (1215959), Pacifist Rig (1215960), Automatic Footbomb Dispenser (1216123), Automatic Footbomb Dispenser (1216129), Automatic Footbomb Dispenser (1216130), Biofuel Rocket Gear (1216680), Biofuel Rocket Gear (1216681), Biofuel Rocket Gear (1216682), Dwarven Medicine (1226262), Vampiric Reaping (1285825)
+                   Affected Spells (Label): Dwarven Medicine (416224), Brann's Epic Egg (432647), Idol of the Earthmother (439237), Brute Force Idol (458465), Idol of the Earthmother (458918), Idol of the Earthmother (458923), Idol of the Earthmother (458927), Dwarven Medicine (460909), Veteran of Ironforge (473250), L00T RAID-R (473679), L00T RAID-R (1213486), L00T RAID-R (1213487), L00T RAID-R (1213488), Pinged Augment Chip (1214502), Automatic Footbomb Dispenser (1214572), Pinged Augment Chip (1214796), Pinged Augment Chip (1214802), Three Dimensional Bioprinter (1214857), Three Dimensional Bioprinter (1214873), Biofuel Rocket Gear (1214882), Concussion (1214893), Pinged Augment Chip (1214905), Pinged Augment Chip (1214906), Pinged Augment Chip (1214907), Reverse Engineered Goblin Death Bomb (1214930), Reverse Engineered Goblin Death Bomb (1214932), Reverse Engineered Goblin Death Bomb (1214972), Reverse Engineered Goblin Death Bomb (1214994), Bomb Potion (1215011), Pacifist Rig (1215045), LifeLink Emergency Activator (1215051), Reverse Engineered Goblin Death Bomb (1215108), Reverse Engineered Goblin Death Bomb (1215109), Reverse Engineered Goblin Death Bomb (1215110), Reverse Engineered Goblin Death Bomb (1215111), Reverse Engineered Goblin Death Bomb (1215112), Reverse Engineered Goblin Death Bomb (1215114), Reverse Engineered Goblin Death Bomb (1215115), Reverse Engineered Goblin Death Bomb (1215116), Reverse Engineered Goblin Death Bomb (1215117), Silencing Potion (1215127), Three Dimensional Bioprinter (1215251), Three Dimensional Bioprinter (1215253), Three Dimensional Bioprinter (1215255), Three Dimensional Bioprinter (1215257), Mechasaur EZ-Build Kit (1215339), Mechasaur EZ-Build Kit (1215365), Mechasaur EZ-Build Kit (1215368), Mechasaur EZ-Build Kit (1215369), Pacifist Rig (1215958), Pacifist Rig (1215959), Pacifist Rig (1215960), Automatic Footbomb Dispenser (1216123), Automatic Footbomb Dispenser (1216129), Automatic Footbomb Dispenser (1216130), Biofuel Rocket Gear (1216680), Biofuel Rocket Gear (1216681), Biofuel Rocket Gear (1216682), Dwarven Medicine (1226262), Vampiric Reaping (1285825), Seething Echo of Predation (1331362)
 #6 (id=1081995)  : Apply Aura (6) | Modify Attacker Ranged Crit Chance (188)
                    Base Value: 40 | Scaled Value: 40 | Target: Self (1)
 #7 (id=1083267)  : Apply Aura (6) | Add Percent Modifier (108): Spell Radius (6)
@@ -7358,7 +7449,7 @@ Effects          :
                    Affected Spells (Label): Class Spells (16)
 #3 (id=1055983)  : Apply Aura (6) | Cast while Moving (Whitelist) (330)
                    Base Value: 0 | Scaled Value: 0 | Target: Targeted Ally (21)
-                   Affected Spells: Disintegrate (356995), Sleep Walk (360806), Blistering Scales (360827), Living Flame (361469), Echo (364343), Firestorm (368847), Temporal Anomaly (373861), Ebon Might (395152), Eruption (395160), Time Skip (404977), Bestow Weyrnstone (408233), Ebon Might (426404), Chrono Flames (431443), Disintegrate (1236949), Eruption (1259172), Temporal Barrier (1291636)
+                   Affected Spells: Disintegrate (356995), Sleep Walk (360806), Blistering Scales (360827), Living Flame (361469), Echo (364343), Firestorm (368847), Temporal Anomaly (373861), Nullifying Shroud (378464), Ebon Might (395152), Eruption (395160), Time Skip (404977), Bestow Weyrnstone (408233), Ebon Might (426404), Chrono Flames (431443), Disintegrate (1236949), Eruption (1259172), Temporal Barrier (1291636)
                    Family Flags: 2
 #4 (id=1055984)  : Apply Aura (6) | Replace Animation (Set) (312)
                    Base Value: 0 | Scaled Value: 0 | Misc Value: 1013 | Target: Targeted Ally (21)
@@ -9036,11 +9127,11 @@ Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log
 Effects          :
 #1 (id=1085014)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 8 | Scaled Value: 8 | PvP Coefficient: 0.5 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #2 (id=1085015)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 8 | Scaled Value: 8 | PvP Coefficient: 0.5 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 Description      : Your damage done is increased by $s1%.
 
@@ -9271,11 +9362,11 @@ Attributes       : Do Not Display Range (126), Do Not Display Duration (170), Au
 Effects          :
 #1 (id=1100655)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 5 | Scaled Value: 5 | PvP Coefficient: 0.5 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #2 (id=1101155)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 5 | Scaled Value: 5 | PvP Coefficient: 0.5 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #3 (id=1101157)  : Apply Aura (6) | Periodic Dummy (226): every 6 seconds
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
@@ -9335,11 +9426,11 @@ Attributes       : Do Not Display Range (126), Aura Points On Client (268), Allo
 Effects          :
 #1 (id=1101165)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 5 | Scaled Value: 5 | PvP Coefficient: 0.5 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #2 (id=1101166)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 5 | Scaled Value: 5 | PvP Coefficient: 0.5 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #3 (id=1101167)  : Apply Aura (6) | Periodic Trigger Spell (23): Essence Burst every 5 seconds
                    Base Value: 0 | Scaled Value: 0 | Trigger Spell: 359618 | Target: Self (1)
@@ -10772,13 +10863,13 @@ Aura Interrupt   : Leave World (19), Leave Combat (31), Change Specialization (3
 Effects          :
 #1 (id=1135590)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 1 | Scaled Value: 1 | Target: Self (1)
-                   Affected Spells: Disintegrate (356995), Living Flame (361500), Azure Strike (362969), Eruption (395160), Eruption (438653), Eruption (1259172), Azure Sweep (1265872)
+                   Affected Spells: Disintegrate (356995), Living Flame (361500), Azure Strike (362969), Eruption (395160), Eruption (438653), Eruption (1259172), Azure Sweep (1265872), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 6, 12, 50, 54
 #2 (id=1135591)  : Apply Aura (6) | Periodic Dummy (226): every 1 seconds
                    Base Value: 50 | Scaled Value: 50 | Target: Self (1)
 #3 (id=1168513)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 1 | Scaled Value: 1 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Disintegrate (356995), Living Flame (361500), Azure Strike (362969), Eruption (395160), Eruption (438653), Eruption (1259172), Azure Sweep (1265872)
+                   Affected Spells: Disintegrate (356995), Living Flame (361500), Azure Strike (362969), Eruption (395160), Eruption (438653), Eruption (1259172), Azure Sweep (1265872), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 6, 12, 50, 54
 Description      : $@spelldesc441246
 Tooltip          : Azure Strike, Living Flame, and $?c1[Disintegrate][Eruption] deal $w1% increased damage.
@@ -10955,7 +11046,7 @@ Effects          :
                    Family Flags: 52
 #2 (id=1138906)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0) | Attributes: Suppress Points Stacking (6)
                    Base Value: 100 | Scaled Value: 100 | PvP Coefficient: 0.5 | Target: Self (1)
-                   Affected Spells: Living Flame (361500), Living Flame (361509)
+                   Affected Spells: Living Flame (361500), Living Flame (361509), Living Flame (1322326), Living Flame (1323874), Living Flame (1324591)
                    Family Flags: 22, 50
 #3 (id=1138907)  : Apply Aura (6) | Apply Percent Modifier w/ Label (218): Spell Effect 2 (12) | Attributes: Suppress Points Stacking (6)
                    Base Value: -100 | Scaled Value: -100 | Misc Value: 12 | Misc Value 2: 2731 (Label) | Target: Self (1)
@@ -11102,11 +11193,9 @@ Effects          :
                    Base Value: 290 | Scaled Value: 290 | PvP Coefficient: 0.7 | Target: Self (1)
 #7 (id=1317269)  : Apply Aura (6) | Dummy (4)
                    Base Value: 115 | Scaled Value: 115 | Target: Self (1)
-Description      : $?c1[Disintegrate consumes ${$s2/1000}.1 sec of Fire Breath from enemies it damages, detonating it for $s4% of the amount consumed.
+Description      : Disintegrate consumes ${$s2/1000}.1 sec of Fire Breath from enemies it damages, detonating it for $s4% of the amount consumed.
 
-Pyre consumes ${$s3/1000} sec of Fire Breath from enemies it damages, detonating it for $s7% of the amount consumed.][Verdant Embrace consumes ${$s5/1000} sec of Dream Breath from allies it heals, detonating it and healing them for $s6% of the amount consumed.
-
-Emerald Blossom and Fluttering Seedlings consume ${$s1/1000} sec of Dream Breath from allies they heal, detonating it and healing them for $s6% of the amount consumed.]
+$?c1[Pyre consumes ${$s3/1000} sec of Fire Breath from enemies it damages, detonating it for $s7% of the amount consumed.][Emerald Blossom consumes ${$s1/1000} sec and Verdant Embrace consumes ${$s5/1000} sec of Dream Breath from allies, detonating it and healing them for $s6% of the amount consumed.]
 
 Name             : Consume Flame (desc=Red) (id=444089) [Spell Family (224)] 
 Class            : Evoker
@@ -11564,7 +11653,7 @@ Attributes       : Passive (6), Not In Spellbook (143), Do Not Log on Learn (355
 Effects          :
 #1 (id=1158019)  : Apply Aura (6) | Add Flat Modifier (107): Spell Range (5)
                    Base Value: 5 | Scaled Value: 5 | Misc Value: 5 | Target: Self (1)
-                   Affected Spells: Emerald Blossom (355913), Emerald Blossom (355916), Dream Breath (355941), Blistering Scales (360827), Verdant Embrace (360995), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361469), Living Flame (361509), Dream Flight (363502), Echo (364343), Expunge (365585), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Source of Magic (369459), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Cauterizing Flame (374251), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Prescience (409311), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Chrono Flames (431443), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991)
+                   Affected Spells: Emerald Blossom (355913), Emerald Blossom (355916), Dream Breath (355941), Blistering Scales (360827), Verdant Embrace (360995), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361469), Living Flame (361509), Dream Flight (363502), Echo (364343), Expunge (365585), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Source of Magic (369459), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Cauterizing Flame (374251), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Prescience (409311), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Chrono Flames (431443), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991), Living Flame (1323874)
                    Family Flags: 1, 10, 24, 52, 57, 61, 68, 73, 74, 79, 80
 #2 (id=1158020)  : Apply Aura (6) | Modify Attacker Ranged Crit Chance (188)
                    Base Value: 5 | Scaled Value: 5 | Target: Self (1)
@@ -12321,18 +12410,18 @@ Labels           : 16: Class Spells
 Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7)
 Effects          :
 #1 (id=1234901)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
-                   Base Value: 15 | Scaled Value: 15 | Target: Self (1)
+                   Base Value: 25 | Scaled Value: 25 | Target: Self (1)
                    Affected Spells: Echo (364343), Reversion (366155), Reversion (367364), Temporal Anomaly (373861), Temporal Anomaly (373862), Temporal Barrier (1291636)
                    Family Flags: 8, 11, 45
 #2 (id=1283597)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
-                   Base Value: 15 | Scaled Value: 15 | Misc Value: 22 | Target: Self (1)
+                   Base Value: 25 | Scaled Value: 25 | Misc Value: 22 | Target: Self (1)
                    Affected Spells: Rewind (363534), Reversion (366155), Reversion (367364)
                    Family Flags: 8, 29
 #3 (id=1294408)  : Apply Aura (6) | Apply Percent Modifier w/ Label (218): Spell Effect 2 (12)
-                   Base Value: 15 | Scaled Value: 15 | Misc Value: 12 | Misc Value 2: 6229 (Label) | Target: Self (1)
+                   Base Value: 25 | Scaled Value: 25 | Misc Value: 12 | Misc Value 2: 6229 (Label) | Target: Self (1)
                    Affected Spells (Label): Temporal Anomaly (373861), Temporal Barrier (1291636)
 #4 (id=1319670)  : Apply Aura (6) | Add Percent Modifier (108): Spell Coefficient (24)
-                   Base Value: 15 | Scaled Value: 15 | Misc Value: 24 | Target: Self (1)
+                   Base Value: 25 | Scaled Value: 25 | Misc Value: 24 | Target: Self (1)
                    Affected Spells: Temporal Barrier (1291636)
                    Family Flags: 90
 Description      : Bronze healing and absorption increased by $s1%.
@@ -12377,6 +12466,17 @@ Effects          :
                    Family Flags: 21, 27, 35
 Description      : Your empower spells are $s1% more effective. While charging a healing empower spell, you cannot be knocked back.
 
+Name             : Nullifying Shroud (desc=PvP Talent) (id=1241352) [Spell Family (224), Passive] 
+Talent Entry     : Generic [tree=class, row=3, col=7, max_rank=1, req_points=0]
+Class            : Evoker
+School           : Arcane
+Spell Type       : None
+Attributes       : Passive (6), Do Not Log on Learn (355)
+Effects          :
+#1 (id=1240306)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 0 | Scaled Value: 0 | Trigger Spell: 383618 | Target: Self (1)
+Description      : Verdant Embrace wreathes you in arcane energy, preventing the next full loss of control effect against you. Lasts $378464d.
+
 Name             : Dream Simulacrum (id=1241669) [Spell Family (224), Passive] 
 Talent Entry     : Preservation [tree=spec, row=10, col=1, max_rank=1, req_points=20, select_idx=100]
 Class            : Evoker
@@ -12415,7 +12515,7 @@ Effects          :
 Description      : Verdant Embrace gains an additional charge.
 
 Name             : Twin Echoes (desc=Bronze) (id=1242031) [Spell Family (224), Passive] 
-Talent Entry     : Preservation [tree=spec, row=10, col=5, max_rank=1, req_points=20]
+Talent Entry     : Preservation [tree=spec, row=8, col=2, max_rank=1, req_points=20]
 Class            : Evoker
 School           : Physical
 Spell Type       : None
@@ -12465,7 +12565,7 @@ Aura Interrupt   : Change Specialization (38)
 Effects          :
 #1 (id=1242430)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 50 | Scaled Value: 50 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991)
+                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991), Living Flame (1323874)
                    Family Flags: 1
 #2 (id=1242431)  : Apply Aura (6) | Dummy (4)
                    Base Value: 100 | Scaled Value: 100 | Target: Self (1)
@@ -12584,14 +12684,14 @@ Labels           : 16: Class Spells
                  : 1466: Green Evoker Spells
 Stacks           : 1 maximum
 Proc Chance      : 101%
-Affecting Spells : Devastation Evoker (356809 effects: #5, #6), Preservation Evoker (356810 effects: #1, #2), Initial Evoker (356816 effects: #5, #6), Honed Aggression (371038 effect#1), Attuned to the Dream (376930 effects: #1, #2), Boon of the Covenants (387169 effects: #1, #2), Augmentation Evoker (396186 effects: #5, #6), Arcane Reach (454983 effect#1), Inner Flame (1242747 effect#1), Preservation Evoker (1256944 effects: #1, #2), Evoker - Midnight PrePatch - 11.2 Class Set 2pc - Healing (1283653 effects: #1, #2), Evoker - Midnight PrePatch - 11.2 Class Set 4pc - Healing (1283654 effects: #1, #2)
+Affecting Spells : Devastation Evoker (356809 effects: #5, #6), Preservation Evoker (356810 effects: #1, #2), Initial Evoker (356816 effects: #5, #6), Honed Aggression (371038 effect#1), Attuned to the Dream (376930 effects: #1, #2), Boon of the Covenants (387169 effects: #1, #2), Augmentation Evoker (396186 effects: #5, #6), Arcane Reach (454983 effect#1), Inner Flame (1242747 effect#1), Merithra's Blessing (1256682 effect#1), Preservation Evoker (1256944 effects: #1, #2), Evoker - Midnight PrePatch - 11.2 Class Set 2pc - Healing (1283653 effects: #1, #2), Evoker - Midnight PrePatch - 11.2 Class Set 4pc - Healing (1283654 effects: #1, #2)
 Family Flags     : 1, 85
 Attributes       : Allow Cast While Dead (23), Bouncy Chain Missiles (146), Treat as Area Effect (175), Not On Trivial (182), Area Effects Use Target Radius (328), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1264151)  : Dummy (3)
                    Base Value: 0 | Scaled Value: 0
 #2 (id=1264152)  : Direct Heal (10) | Attributes: Add Target (Dest) Combat Reach to AOE (11)
-                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 2.25 | PvP Coefficient: 1.4 | Chain Multiplier: 1 | Chain Targets: 5 | Target: Chain Heal Ally (45)
+                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 3.735 | PvP Coefficient: 1.4 | Chain Multiplier: 1 | Chain Targets: 3 | Target: Chain Heal Ally (45)
 #3 (id=1308097)  : Dummy (3)
                    Base Value: 30 | Scaled Value: 30
 Description      : Spring a bloom of life from your target, healing them and up to ${$x2-1} other allies within $s3 yards for $s2. Blooms may heal your primary target multiple times if no nearby injured allies are present.
@@ -12608,9 +12708,11 @@ Labels           : 16: Class Spells
                  : 1216: Evoker Spells
 Attributes       : Passive (6), Not In Spellbook (143), Do Not Log on Learn (355), Allow Class Ability Procs (416)
 Effects          :
-#1 (id=1264311)  : Apply Aura (6) | Dummy (4)
-                   Base Value: 5 | Scaled Value: 5 | Target: Self (1)
-Description      : Reversion protects allies, reversing ${$s1/10}.1% of all damage taken and healing them instead.
+#1 (id=1264311)  : Apply Aura (6) | Add Flat Modifier (107): Spell Chain Targets (17)
+                   Base Value: 2 | Scaled Value: 2 | Misc Value: 17 | Target: Self (1)
+                   Affected Spells: Merithra's Blessing (1256581)
+                   Family Flags: 85
+Description      : Merithra's Blessing bounces to $s2 additional allies.
 
 Name             : Merithra's Blessing (desc=Green) (id=1256688) [Spell Family (224)] 
 Class            : Evoker
@@ -12659,11 +12761,11 @@ Attributes       : Is Ability (4), Passive (6), Do Not Display (Spellbook, Aura 
 Effects          :
 #1 (id=1264707)  : Apply Aura (6) | Modify Percent PVP Multiplier (647): Direct Amount (0)
                    Base Value: 40 | Scaled Value: 40 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #2 (id=1266465)  : Apply Aura (6) | Modify Percent PVP Multiplier (647): Periodic Amount (1)
                    Base Value: 40 | Scaled Value: 40 | Misc Value: 1 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #3 (id=1266466)  : Apply Aura (6) | Apply Percent Modifier w/ Label (218): Spell Direct Amount (0)
                    Base Value: -25 | Scaled Value: -25 | Misc Value 2: 2840 (Label) | Target: Self (1)
@@ -12681,11 +12783,11 @@ Attributes       : Is Ability (4), Passive (6), Do Not Display (Spellbook, Aura 
 Effects          :
 #1 (id=1264709)  : Apply Aura (6) | Modify Percent PVP Multiplier (647): Direct Amount (0)
                    Base Value: 4 | Scaled Value: 4 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #2 (id=1266456)  : Apply Aura (6) | Modify Percent PVP Multiplier (647): Periodic Amount (1)
                    Base Value: 4 | Scaled Value: 4 | Misc Value: 1 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #3 (id=1266457)  : Apply Aura (6) | Modify Flat PVP Multiplier by Label (648): Modify Effect 1 (5)
                    Base Value: 10 | Scaled Value: 10 | Misc Value: 5 | Misc Value 2: 5440 (Label) | Target: Self (1)
@@ -12706,20 +12808,20 @@ Labels           : 16: Class Spells
 Attributes       : Is Ability (4), Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Do Not Log (8), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1264710)  : Apply Aura (6) | Modify Percent PVP Multiplier (647): Direct Amount (0)
-                   Base Value: 0 | Scaled Value: 0 | Target: Self (1)
-                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991)
+                   Base Value: 18 | Scaled Value: 18 | Target: Self (1)
+                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991), Living Flame (1323874)
                    Family Flags: 1
 #2 (id=1266445)  : Apply Aura (6) | Modify Percent PVP Multiplier (647): Periodic Amount (1)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 1 | Target: Self (1)
-                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991)
+                   Base Value: 18 | Scaled Value: 18 | Misc Value: 1 | Target: Self (1)
+                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991), Living Flame (1323874)
                    Family Flags: 1
 #3 (id=1266446)  : Apply Aura (6) | Modify Percent PVP Multiplier (647): Direct Amount (0)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #4 (id=1266447)  : Apply Aura (6) | Modify Percent PVP Multiplier (647): Periodic Amount (1)
                    Base Value: 0 | Scaled Value: 0 | Misc Value: 1 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #5 (id=1266448)  : Apply Aura (6) | Apply Flat Modifier w/ Label (219): Spell Effect 1 (3)
                    Base Value: -15 | Scaled Value: -15 | Misc Value: 3 | Misc Value 2: 2672 (Label) | Target: Self (1)
@@ -12730,9 +12832,9 @@ Effects          :
                    Affected Spells (Category): PvP Trinket (42292), Honorable Medallion (195710), Gladiator's Medallion (336126), Gladiator's Fastidious Resolve (363117)
 #8 (id=1266451)  : Apply Aura (6) | Modify Percent PVP Multiplier (647): Direct Amount (0)
                    Base Value: -20 | Scaled Value: -20 | Target: Self (1)
-                   Affected Spells: Living Flame (361500)
+                   Affected Spells: Living Flame (361500), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 50
-#9 (id=1367980)  : Apply Aura (6) | Modify Percent PVP Multiplier by Label (649): Modify Effect 2 (6)
+#9 (id=1367982)  : Apply Aura (6) | Modify Percent PVP Multiplier by Label (649): Modify Effect 2 (6)
                    Base Value: 60 | Scaled Value: 60 | Misc Value: 6 | Misc Value 2: 7444 (Label) | Target: Self (1)
 
 Name             : Duplicate (id=1259171) [Spell Family (224)] 
@@ -13441,11 +13543,11 @@ Effects          :
                    Base Value: 4 | Scaled Value: 4 | Target: Self (1)
 #2 (id=1284725)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0) | Attributes: Suppress Points Stacking (6)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #3 (id=1284744)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22) | Attributes: Suppress Points Stacking (6)
                    Base Value: 0 | Scaled Value: 0 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #4 (id=1284745)  : Apply Aura (6) | Periodic Dummy (226): every 6 seconds
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
@@ -13500,11 +13602,11 @@ Effects          :
                    Base Value: 4 | Scaled Value: 4 | Target: Self (1)
 #2 (id=1284750)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0) | Attributes: Suppress Points Stacking (6)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #3 (id=1284751)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22) | Attributes: Suppress Points Stacking (6)
                    Base Value: 0 | Scaled Value: 0 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #4 (id=1284752)  : Apply Aura (6) | Periodic Dummy (226): every 4 seconds
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
@@ -13565,11 +13667,11 @@ Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log
 Effects          :
 #1 (id=1298153)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 6 | Scaled Value: 6 | PvP Coefficient: 0.33 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #2 (id=1298154)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 6 | Scaled Value: 6 | PvP Coefficient: 0.33 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #3 (id=1298155)  : Apply Aura (6) | Modify Pet Damage Done% (429)
                    Base Value: 6 | Scaled Value: 6 | PvP Coefficient: 0.33 | Target: Self (1)
@@ -13591,11 +13693,11 @@ Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log
 Effects          :
 #1 (id=1298157)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 10 | Scaled Value: 10 | PvP Coefficient: 0.33 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #2 (id=1298158)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 10 | Scaled Value: 10 | PvP Coefficient: 0.33 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322)
+                   Affected Spells: Deep Breath (353759), Disintegrate (356995), Fire Breath (357209), Pyre (357212), Eternity Surge (359077), Living Flame (361500), Azure Strike (362969), Firestorm (369374), Eruption (395160), Upheaval (396288), Eruption (424428), Eruption (438653), Melt Armor (441172), Fire Breath (444249), Firestorm (456657), Disintegrate (1236949), Pyre (1236970), Eruption (1259172), Unravel (1264379), Shattering Star (1265804), Azure Sweep (1265872), Twin Flame (1265980), Unbound Flame (1292322), Living Flame (1322326), Living Flame (1324591)
                    Family Flags: 0
 #3 (id=1298159)  : Apply Aura (6) | Modify Pet Damage Done% (429)
                    Base Value: 10 | Scaled Value: 10 | PvP Coefficient: 0.33 | Target: Self (1)
@@ -13618,11 +13720,11 @@ Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log
 Effects          :
 #1 (id=1298161)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 6 | Scaled Value: 6 | PvP Coefficient: 0.33 | Target: Self (1)
-                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991)
+                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991), Living Flame (1323874)
                    Family Flags: 1
 #2 (id=1298162)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 6 | Scaled Value: 6 | PvP Coefficient: 0.33 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991)
+                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991), Living Flame (1323874)
                    Family Flags: 1
 Description      : Healing is increased by $s1%.
 
@@ -13640,11 +13742,11 @@ Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log
 Effects          :
 #1 (id=1298163)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 10 | Scaled Value: 10 | PvP Coefficient: 0.33 | Target: Self (1)
-                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991)
+                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991), Living Flame (1323874)
                    Family Flags: 1
 #2 (id=1298164)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 10 | Scaled Value: 10 | PvP Coefficient: 0.33 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991)
+                   Affected Spells: Emerald Blossom (355916), Dream Breath (355941), Verdant Embrace (361195), Fluttering Seedlings (361361), Living Flame (361509), Dream Flight (363502), Echo (364343), Reversion (366155), Spiritbloom (367230), Spiritbloom (367231), Reversion (367364), Lifebind (373267), Lifebind (373268), Emerald Blossom (373766), Temporal Anomaly (373862), Dream Breath (376788), Panacea (387763), Defy Fate (404381), Spiritbloom (409894), Verdant Embrace (409895), Molten Blood (410651), Insurance! (1215550), Insurance! (1215553), Merithra's Blessing (1256581), Twin Flame (1265991), Living Flame (1323874)
                    Family Flags: 1
 Description      : Healing is increased by $s1%.
 
@@ -13800,7 +13902,7 @@ Family Flags     : 2, 45, 90
 Attributes       : Limit N (165), Spell Haste Affects Periodic (173), Aura Points On Client (268), Haste Affects Duration (273), Missile Speed is Delay (in sec) (292), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1311112)  : Apply Aura (6) | Absorb Damage (69) | Attributes: Aura Points Stack (9)
-                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 11.7 | Misc Value: 0x7f | Radius: 0 - 40 yards | Target: at Targeted Ally (132) -> At Ally in Area (31)
+                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 9.945 | PvP Coefficient: 1.176 | Misc Value: 0x7f | Radius: 0 - 40 yards | Target: at Targeted Ally (132) -> At Ally in Area (31)
                    Affected School(s): All
 #2 (id=1311705)  : Dummy (3)
                    Base Value: 4 | Scaled Value: 4
@@ -13809,7 +13911,6 @@ Effects          :
                    Base Value: 30 | Scaled Value: 30
 Description      : Send out a ripple of temporal energy, absorbing $s1 damage and applying Echo at $s3% effectiveness on your target and up to $s2 allies within $a1 yds.
 Tooltip          : Absorbing $w1 damage.
-Variables        : $shield=${$SP*6*(1+$@versadmg)}
 
 Name             : Unbound Flame (desc=Red) (id=1292321) [Spell Family (224)] 
 Class            : Evoker
@@ -13977,7 +14078,7 @@ Labels           : 16: Class Spells
 Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
 Effects          :
 #1 (id=1319311)  : Apply Aura (6) | Dummy (4)
-                   Base Value: 100 | Scaled Value: 100 | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 50 | Scaled Value: 50 | PvP Coefficient: 0.5 | Target: Self (1)
 Description      : Consuming Essence Burst sends forth a Living Flame at your target at $s1% effectiveness, or a nearby injured target if they are full health.
 
 Name             : Evoker Preservation 12.1 Class Set 4pc (id=1296642) [Spell Family (224), Passive, Hidden] 
@@ -14020,4 +14121,80 @@ Effects          :
                    Affected Spells (Label): Fate Mirror (412774)
 Description      : $@spelldesc1296638
 Tooltip          : Fate Mirror echoes $1296638s1% of damage.
+
+Name             : Living Flame (desc=Red) (id=1322326) [Spell Family (224)] 
+Class            : Evoker
+School           : Fire
+Spell Type       : Magic
+Range            : 100 yards
+GCD              : 1.5 seconds
+Velocity         : 45 yards/sec
+Duration         : 12 seconds
+Labels           : 16: Class Spells
+                 : 292
+                 : 1216: Evoker Spells
+                 : 1464: Red Evoker Spells
+Stacks           : 3 maximum
+Proc Chance      : 101%
+Affecting Spells : Devastation Evoker (356809 effects: #1, #2, #14, #15), Preservation Evoker (356810 effects: #3, #4, #19), Initial Evoker (356816 effects: #3, #4), Engulfing Blaze (370837 effect#2), Spellweaver's Dominance (370845 effect#1), Honed Aggression (371038 effect#1), Enkindled (375554 effects: #1, #2), Ancient Flame (375583 effects: #1, #2), Inner Radiance (386405 effect#1), Boon of the Covenants (387169 effects: #1, #2), Lifespark (394552 effect#2), Ebon Might (395296 effects: #1, #6), Augmentation Evoker (396186 effects: #1, #2), Evoker Augmentation 10.0 Class Set 4pc (415221 effects: #1, #2), Emerald Trance (424155 effects: #1, #2), Emerald Trance (424402 effects: #1, #2), Unrelenting Siege (441248 effects: #1, #3), Lifespark (443176 effect#2), Augmentation Evoker (1256942 effects: #1, #2), Devastation Evoker (1256943 effects: #1, #2), Preservation Evoker (1256944 effects: #3, #4, #8), Rising Fury (1271783 effects: #2, #3), Risen Fury (1271799 effects: #2, #3), Evoker - Midnight PrePatch - 11.2 Class Set 2pc (1283651 effects: #1, #2), Evoker - Midnight PrePatch - 11.2 Class Set 4pc (1283652 effects: #1, #2)
+Family Flags     : 0, 7, 50
+Attributes       : Active Threat (94), DoT Stacking Rule (103), Not a Proc (105), Do Not Display Range (126), Spell Haste Affects Periodic (173), Periodic Can Crit (265), Aura Points On Client (268), Allow Class Ability Procs (416), Nameplate Personal Buffs/Debuffs (423), Do Not Display Cast Time (441)
+Effects          :
+#1 (id=1358048)  : School Damage (2): fire
+                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | SP Coefficient: 2.32001 | Chain Multiplier: 1 | Chain Targets: 1 | Target: Targeted Enemy (6)
+#2 (id=1358049)  : Apply Aura (6) | Periodic Damage (3): fire every 3 seconds
+                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | SP Coefficient: 0.066286 | Target: Targeted Enemy (6)
+Description      : $@spelldesc361469
+Tooltip          : Burning for $w2 Fire damage every $t2 sec.
+
+Name             : Living Flame (desc=Red) (id=1323874) [Spell Family (224)] 
+Class            : Evoker
+School           : Fire
+Spell Type       : Magic
+Range            : 100 yards
+Velocity         : 40 yards/sec
+Duration         : 12 seconds
+Labels           : 16: Class Spells
+                 : 292
+                 : 741: Healing Spells
+                 : 1216: Evoker Spells
+                 : 1464: Red Evoker Spells
+Stacks           : 3 maximum
+Proc Chance      : 101%
+Affecting Spells : Devastation Evoker (356809 effects: #5, #6, #7, #8), Preservation Evoker (356810 effects: #1, #2, #22), Initial Evoker (356816 effects: #5, #6, #10), Engulfing Blaze (370837 effect#2), Honed Aggression (371038 effect#1), Call of Ysera (373834 effect#2), Enkindled (375554 effects: #1, #2), Ancient Flame (375583 effects: #1, #2), Attuned to the Dream (376930 effects: #1, #2), Inner Radiance (386405 effect#1), Boon of the Covenants (387169 effects: #1, #2), Lifespark (394552 effect#2), Augmentation Evoker (396186 effects: #5, #6, #12, #13), Lifespark (443176 effect#2), Arcane Reach (454983 effect#1), Inner Flame (1242747 effect#1), Preservation Evoker (1256944 effects: #1, #2), Evoker - Midnight PrePatch - 11.2 Class Set 2pc - Healing (1283653 effects: #1, #2), Evoker - Midnight PrePatch - 11.2 Class Set 4pc - Healing (1283654 effects: #1, #2)
+Family Flags     : 1, 7, 22
+Attributes       : Active Threat (94), DoT Stacking Rule (103), Do Not Display Range (126), Spell Haste Affects Periodic (173), Periodic Can Crit (265), Aura Points On Client (268), Allow Class Ability Procs (416), Do Not Display Cast Time (441)
+Effects          :
+#1 (id=1360521)  : Direct Heal (10)
+                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | SP Coefficient: 7.8 | PvP Coefficient: 0.8333 | Chain Multiplier: 1 | Chain Targets: 1 | Target: Targeted Ally (21)
+#2 (id=1360522)  : Apply Aura (6) | Periodic Heal (8): every 3 seconds
+                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | SP Coefficient: 0.13 | Chain Multiplier: 1 | Chain Targets: 1 | Target: Targeted Ally (21)
+Description      : $@spelldesc361469
+Tooltip          : Healing for $w2 every $t2 sec.
+
+Name             : Living Flame (desc=Red) (id=1324591) [Spell Family (224)] 
+Class            : Evoker
+School           : Fire
+Spell Type       : Magic
+Range            : 100 yards
+GCD              : 1.5 seconds
+Velocity         : 45 yards/sec
+Duration         : 12 seconds
+Labels           : 16: Class Spells
+                 : 292
+                 : 1216: Evoker Spells
+                 : 1464: Red Evoker Spells
+                 : 7325
+Stacks           : 3 maximum
+Proc Chance      : 101%
+Affecting Spells : Devastation Evoker (356809 effects: #1, #2, #14, #15), Preservation Evoker (356810 effects: #3, #4, #19), Initial Evoker (356816 effects: #3, #4), Engulfing Blaze (370837 effect#2), Spellweaver's Dominance (370845 effect#1), Honed Aggression (371038 effect#1), Enkindled (375554 effects: #1, #2), Ancient Flame (375583 effects: #1, #2), Inner Radiance (386405 effect#1), Boon of the Covenants (387169 effects: #1, #2), Lifespark (394552 effect#2), Ebon Might (395296 effects: #1, #6), Augmentation Evoker (396186 effects: #1, #2), Evoker Augmentation 10.0 Class Set 4pc (415221 effects: #1, #2), Emerald Trance (424155 effects: #1, #2), Emerald Trance (424402 effects: #1, #2), Unrelenting Siege (441248 effects: #1, #3), Lifespark (443176 effect#2), Augmentation Evoker (1256942 effects: #1, #2), Devastation Evoker (1256943 effects: #1, #2), Preservation Evoker (1256944 effects: #3, #4, #8), Rising Fury (1271783 effects: #2, #3), Risen Fury (1271799 effects: #2, #3), Evoker - Midnight PrePatch - 11.2 Class Set 2pc (1283651 effects: #1, #2), Evoker - Midnight PrePatch - 11.2 Class Set 4pc (1283652 effects: #1, #2)
+Family Flags     : 0, 7, 50
+Attributes       : Active Threat (94), DoT Stacking Rule (103), Not a Proc (105), Do Not Display Range (126), Spell Haste Affects Periodic (173), Periodic Can Crit (265), Aura Points On Client (268), Allow Class Ability Procs (416), Nameplate Personal Buffs/Debuffs (423), Do Not Display Cast Time (441)
+Effects          :
+#1 (id=1361466)  : School Damage (2): fire
+                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | SP Coefficient: 2.32001 | Chain Multiplier: 1 | Chain Targets: 1 | Target: Targeted Enemy (6)
+#2 (id=1361467)  : Apply Aura (6) | Periodic Damage (3): fire every 3 seconds
+                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | SP Coefficient: 0.066286 | Target: Targeted Enemy (6)
+Description      : $@spelldesc361469
+Tooltip          : Burning for $w2 Fire damage every $t2 sec.
 
