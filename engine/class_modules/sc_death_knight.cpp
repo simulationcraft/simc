@@ -707,6 +707,7 @@ struct death_knight_td_t : public actor_target_data_t
   struct counter_t
   {
     int sr_seconds;
+    int sr_extended;
   } counter;
 
   death_knight_td_t( player_t& target, death_knight_t& p );
@@ -1001,6 +1002,7 @@ public:
     propagate_const<action_t*> putrefy_fk_st;
     propagate_const<action_t*> putrefy_fk_aoe;
     propagate_const<action_t*> dread_plague_death;
+    propagate_const<action_t*> soul_reaper_pulse; 
   } background_actions;
 
   struct runeforge_actions_t
@@ -1593,6 +1595,7 @@ public:
 
     // Unholy Tier Set Spells
     const spell_data_t* blighted_buff;
+    const spell_data_t* soul_reaper_pulse;
 
     // Rider of the Apocalypse non-talent spells
     const spell_data_t* a_feast_of_souls_buff;
@@ -3733,6 +3736,14 @@ struct lesser_ghoul_pet_t final : public base_ghoul_pet_t
           unholy_devotion_duration *= dk()->talent.unholy.forbidden_knowledge_3->effectN( 2 ).percent();
           cycle_of_death_cdr *= dk()->talent.unholy.forbidden_knowledge_3->effectN( 2 ).percent();
           dk()->background_actions.putrefy_fk_st->execute_on_target( dk()->target );
+          break;
+        case PUTREFY_SOURCE_SOUL_REAPER:
+          if ( dk()->sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B2 ) )
+          {
+            unholy_devotion_duration *= dk()->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 3 ).percent();
+            cycle_of_death_cdr *= dk()->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 3 ).percent();
+          }
+          dk()->background_actions.putrefy_st->execute_on_target( dk()->target );
           break;
         default:
           dk()->background_actions.putrefy_st->execute_on_target( dk()->target );
@@ -6694,6 +6705,7 @@ struct summon_lesser_ghoul_t : public death_knight_summon_spell_t
     {
       case lesser_ghoul_e::LESSER_SOUL_REAPER:
         putrefy_source = PUTREFY_SOURCE_SOUL_REAPER;
+        putrefy_instantly = p->sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B2 );
         break;
       case lesser_ghoul_e::LESSER_PUTREFY:
         putrefy_source = PUTREFY_SOURCE_PUTREFY;
@@ -12594,6 +12606,15 @@ struct scourge_strike_base_t : public death_knight_melee_attack_t
     {
       p()->trigger_infliction_of_sorrow( state->target, this->data().id() == p()->spell.vampiric_strike->id() );
     }
+
+    if ( td && p()->sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B2 ) &&
+         td->counter.sr_extended <
+             as<int>( p()->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 2 ).base_value() ) )
+    {
+      td->debuff.soul_reaper->extend_duration(
+          p()->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 1 ).time_value() );
+      td->counter.sr_extended++;
+    }
   }
 
   void execute() override
@@ -12715,6 +12736,8 @@ struct soul_reaper_t final : public death_knight_spell_t
   {
     parse_options( options_str );
     p->cooldown.soul_reaper = cooldown;
+    if ( p->sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B4 ) )
+      add_child( p->background_actions.soul_reaper_pulse );
   }
 
   void execute() override
@@ -12724,7 +12747,7 @@ struct soul_reaper_t final : public death_knight_spell_t
     int stacks = std::min( as<int>( data().effectN( 3 ).base_value() ), p()->buffs.lesser_ghoul_ready->check() );
     p()->buffs.lesser_ghoul_ready->consume( this, stacks );
     for ( int i = 0; i < stacks; i++ )
-      p()->pet_summon.fs_ghoul->execute();
+      p()->pet_summon.sr_ghoul->execute();
   }
 
   void impact( action_state_t* s ) override
@@ -12739,6 +12762,29 @@ struct soul_reaper_t final : public death_knight_spell_t
       return false;
 
     return death_knight_spell_t::target_ready( tar );
+  }
+};
+
+struct soul_reaper_pulse_t final : public death_knight_spell_t
+{
+  soul_reaper_pulse_t( std::string_view n, death_knight_t* p )
+    : death_knight_spell_t( n, p, p->spell.soul_reaper_pulse )
+  {
+    background = true;
+  }
+
+  double composite_da_multiplier( const action_state_t* state ) const override
+  {
+    double m = death_knight_spell_t::composite_da_multiplier( state );
+
+    if ( state->chain_target != 0 )
+      m *= data().effectN( 2 ).percent();
+
+    auto td = get_td( state->action->target );
+
+    m *= 1.0 + ( td->counter.sr_seconds * p()->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B4 )->effectN( 1 ).percent() );
+
+    return m;
   }
 };
 
@@ -13523,7 +13569,8 @@ void death_knight_t::trigger_dread_plague_death( player_t* t )
   if ( tl.empty() )
     return;
 
-  background_actions.dread_plague_death->execute();
+  if ( sim->dbc->wowv() < "12.2.0" )
+    background_actions.dread_plague_death->execute();
 
   std::sort( tl.begin(), tl.end(),
              []( player_t* a, player_t* b ) { return a->health_percentage() < b->health_percentage(); } );
@@ -14304,6 +14351,8 @@ void death_knight_t::create_actions()
     {
       pet_summon.sr_ghoul = get_action<summon_lesser_ghoul_t>( "sr_ghoul", this, spell.summon_putrefy_ghoul,
                                                                          lesser_ghoul_e::LESSER_SOUL_REAPER );
+      if( sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B4 ) )
+        background_actions.soul_reaper_pulse = get_action<soul_reaper_pulse_t>( "soul_reaper_pulse", this );
     }
   }
 
@@ -15415,6 +15464,7 @@ void death_knight_t::spell_lookups()
 
   // Unholy Tier Set Spells
   spell.blighted_buff = conditional_spell_lookup( sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID1, B4 ), 1271199 );
+  spell.soul_reaper_pulse = conditional_spell_lookup( sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B2 ), 1326339 );
 
   // Rider of the Apocalypse Spells
   spell.a_feast_of_souls_buff = conditional_spell_lookup( talent.rider.a_feast_of_souls.ok(), 440861 );
@@ -15771,12 +15821,22 @@ inline death_knight_td_t::death_knight_td_t( player_t& target, death_knight_t& p
   dot.infected_claws = target.get_dot( "infected_claws", &p );
 
   counter.sr_seconds = 0;
+  counter.sr_extended = 0;
 
   debuff.soul_reaper =
       make_debuff( p.talent.unholy.soul_reaper.ok(), *this, "soul_reaper_debuff", p.spell.soul_reaper_debuff )
           ->set_tick_callback( [ & ]( buff_t* b, int, timespan_t ) {
             if ( p.sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B2 ) )
-            p.background_actions.soul_reaper->execute_on_target( b->player );
+              counter.sr_seconds++;
+            if ( p.sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B4 ) )
+              p.background_actions.soul_reaper_pulse->execute_on_target( &target );
+          } )
+          ->set_expire_callback( [ & ]( buff_t* b, int, timespan_t ) {
+            if ( p.sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B2 ) )
+            {
+              counter.sr_seconds = 0;
+              counter.sr_extended = 0;
+            }
           } );
 
   // Rider of the Apocalypse Debuffs
