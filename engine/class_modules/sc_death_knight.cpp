@@ -704,6 +704,11 @@ struct death_knight_td_t : public actor_target_data_t
     bool razorice_consumed;
   } flag;
 
+  struct counter_t
+  {
+    int sr_seconds;
+  } counter;
+
   death_knight_td_t( player_t& target, death_knight_t& p );
 
   template <typename Buff = buff_t, typename... Args>
@@ -15765,8 +15770,14 @@ inline death_knight_td_t::death_knight_td_t( player_t& target, death_knight_t& p
   // Unholy
   dot.infected_claws = target.get_dot( "infected_claws", &p );
 
+  counter.sr_seconds = 0;
+
   debuff.soul_reaper =
-      make_debuff( p.talent.unholy.soul_reaper.ok(), *this, "soul_reaper_debuff", p.spell.soul_reaper_debuff );
+      make_debuff( p.talent.unholy.soul_reaper.ok(), *this, "soul_reaper_debuff", p.spell.soul_reaper_debuff )
+          ->set_tick_callback( [ & ]( buff_t* b, int, timespan_t ) {
+            if ( p.sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B2 ) )
+            p.background_actions.soul_reaper->execute_on_target( b->player );
+          } );
 
   // Rider of the Apocalypse Debuffs
   debuff.chains_of_ice_trollbane_slow =
