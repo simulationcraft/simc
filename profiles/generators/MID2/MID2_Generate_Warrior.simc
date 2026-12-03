@@ -5,7 +5,7 @@ spec=arms
 role=attack
 position=back
 talents=CcEAAAAAAAAAAAAAAAAAAAAAAAzMzsMzMmZGAAAghphxYmxyMzMzgxMDAAAAgZWmZAhxyyALgBMDTIzgNwMjtx2ALzsMAzMAYGGA
-omnium_talents=136822:1/136823:1/136817:1/136821:1/136814:1
+omnium_talents=136822:1/136823:1/136817:1/136821:1/141201:1
 
 head=tempered_horns_of_the_jade_warlord,id=271456,bonus_id=13335/12854/13750,gem_id=240967,enchant_id=7961
 neck=aqirbane_reliquary,id=268265,bonus_id=13335/13848/13987,gem_id=240914/240906
@@ -33,7 +33,7 @@ spec=fury
 role=attack
 position=back
 talents=CgEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgGDzMmZ2MzMzMDjZmZGzMzsMzMmZmZzYmBAAixy2ALgJYGmAzwGwMDjNAAYmhxYYMYM
-omnium_talents=136822:1/136823:1/136817:1/136818:1/136814:1
+omnium_talents=136822:1/136823:1/136817:1/136818:1/141201:1
 
 head=tempered_horns_of_the_jade_warlord,id=271456,bonus_id=13335/12854/13750,gem_id=240967,enchant_id=7961
 neck=aqirbane_reliquary,id=268265,bonus_id=13335/13848/13987,gem_id=240918/240892
@@ -62,7 +62,7 @@ spec=protection
 role=tank
 position=front
 talents=CkEAAAAAAAAAAAAAAAAAAAAAA02AAAzMDzMzMzMzmxsMjxYmGGDLzMzMDGzMAAAAYZAYGDAsYGDbwAzwCNmZBmxMDmNAAzMAgZgxA
-omnium_talents=136822:1/136817:1/136815:1/136814:1
+omnium_talents=136822:1/136817:1/136815:1/141201:1
 
 head=tempered_horns_of_the_jade_warlord,id=271456,ilevel=334,gem_id=240906,enchant_id=7961,redirected_base_stats=268229
 neck=aqirbane_reliquary,id=268265,ilevel=344,gem_id=240906/240906

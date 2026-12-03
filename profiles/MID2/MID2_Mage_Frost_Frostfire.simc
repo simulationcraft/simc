@@ -6,7 +6,7 @@ race=tauren
 role=spell
 position=ranged_back
 talents=CAEAAAAAAAAAAAAAAAAAAAAAAYGGLzMzsMmZmYmZGjZMziZmZmxMzsMTzMLzCAAAaBAAAAAA2AYbZMzMDsNjxM2WAAAAzMYGYADMMA
-omnium_talents=136822:1/136816:1/136817:1/136815:1/136814:1
+omnium_talents=136822:1/136816:1/136817:1/136815:1/141294:1/141201:1/141198:1
 
 # Default consumables
 potion=potion_of_recklessness_2
@@ -129,18 +129,18 @@ legs=primal_leywardens_tailored_legwraps,id=271563,bonus_id=4786/4800/12854/1369
 feet=cackling_soultreads,id=268255,bonus_id=13662/13848,enchant_id=7993
 finger1=band_of_the_swarmcaller,id=281029,bonus_id=4786/4800/12854/13750,gem_id=240898,enchant_id=7967
 finger2=apex_brutes_claw_ring,id=268252,bonus_id=4786/4800/12854/13750,gem_id=240906,enchant_id=7967
-trinket1=twisted_horrors_tendril,id=281215,bonus_id=4786/4800/12854
-trinket2=font_of_venomous_rage,id=270168,bonus_id=13662/13848
+trinket1=twisted_horrors_tendril,id=281215,bonus_id=4786/4800/12856,ilevel=341
+trinket2=gebbos_bottomless_bag,id=270164,bonus_id=12856/13662,ilevel=341
 main_hand=janthrazet_the_soul_fang,id=271092,bonus_id=13662/13848,enchant_id=8689
-off_hand=alnhara_lantern,id=245769,bonus_id=8790/8960/13751/13771/13836/9627,crafted_stats=32/49
+off_hand=alnhara_lantern,id=245769,bonus_id=8790/8960/13751/13771/13836/9627/13852,ilevel=337,crafted_stats=32/49
 
 # Gear Summary
-# gear_ilvl=338.00
-# gear_stamina=40501
-# gear_intellect=2572
-# gear_crit_rating=1062
-# gear_haste_rating=863
-# gear_mastery_rating=1167
+# gear_ilvl=338.63
+# gear_stamina=40637
+# gear_intellect=2791
+# gear_crit_rating=1063
+# gear_haste_rating=864
+# gear_mastery_rating=1018
 # gear_versatility_rating=123
 # gear_leech_rating=28
 # gear_avoidance_rating=148

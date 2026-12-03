@@ -63,7 +63,7 @@ timeofday=night
 role=attack
 position=back
 talents=CcGADBD3hSPCL9Y9gz68WcKvMAAAAAAwYMjHwYmZMmtFPwyYbmZGzMDAAAALBzmhxMjaGzyYmZmtxMAAAAAAwADAAAgmZZ2mZmZ2mZpZZmlNwMDwiZwAAYmBzshB
-omnium_talents=136814:1/136821:1/136817:1/136823:1/136822:1
+omnium_talents=141201:1/136821:1/136817:1/136823:1/136822:1
 
 head=enigmatic_dreamwatchers_somnolent_stare,id=271528,bonus_id=13692/13698/13847/4800/4786/13848,ilevel=344,enchant_id=8017,redirected_base_stats=271875
 neck=aqirbane_reliquary,id=268265,bonus_id=13987/4800/4786/13848/13750,ilevel=344,gem_id=240983

@@ -5,7 +5,7 @@ role=attack
 position=back
 spec=retribution
 talents=CYEAAAAAAAAAAAAAAAAAAAAAAAAAAAANbbzMzywMDAAAAAAjyYGmZsNmthZ2mxYMGmxCbDDYWmtZmZrBBAAsAYAwYGmBzYmZDYmZYMjBD
-omnium_talents=136822:1/136816:1/136817:1/136821:1/136814:1
+omnium_talents=136822:1/136816:1/136817:1/136821:1/141201:1
 
 potion=potion_of_recklessness_2
 
@@ -34,7 +34,7 @@ role=attack
 position=back
 spec=retribution
 talents=CYEAAAAAAAAAAAAAAAAAAAAAAAAAAAANbbzMzywMDAAAAAAzUGzwMjtxsNMz2MGjxwMWYbAAAZmptZmtZAAbAGAMmhZwMmZ2w2MYYMjBD
-omnium_talents=136822:1/136816:1/136817:1/136821:1/136814:1
+omnium_talents=136822:1/136816:1/136817:1/136821:1/141201:1
 
 potion=potion_of_recklessness_2
 
@@ -63,7 +63,7 @@ role=tank
 position=front
 spec=protection
 talents=CIEAAAAAAAAAAAAAAAAAAAAAAsNzYWmZMzYmxyyALzCDDAwAAAAAAg0MDzYmZMzs1GAGYGYGsNAAwMTbzMLzAEYzyGGAGmhxAAsNDwMAjN
-omnium_talents=136822:1/136816:1/136817:1/136815:1/136826:1
+omnium_talents=136822:1/136816:1/136817:1/136815:1/141199:1
 
 head=,id=271465,bonus_id=13692/13698/1808,gem_id=240983,ilevel=334,enchant_id=7991,redirected_base_stats=268229
 neck=,id=268265,gem_id=240890/240890,bonus_id=13708/13668,ilevel=344
@@ -91,7 +91,7 @@ role=tank
 position=front
 spec=protection
 talents=CIEAAAAAAAAAAAAAAAAAAAAAAsNzYWmZMzYmxyyALzCDDAwAAAAAAg0MDzYmZMzs1GAGYGYGsNAAACwMzyySLzMWsthBghZYMAYmBAzAM2A
-omnium_talents=136822:1/136816:1/136817:1/136815:1/136826:1
+omnium_talents=136822:1/136816:1/136817:1/136815:1/141199:1
 
 head=,id=237832,enchant_id=7961,gem_id=240983,bonus_id=13836/13751/9627/8960/12384/13750,crafted_stats=32/36,crafting_quality=5
 neck=,id=268265,gem_id=240910/240910,bonus_id=13987,ilevel=344

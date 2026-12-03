@@ -5,7 +5,7 @@ race=troll
 role=attack
 position=back
 talents=CMQAAAAAAAAAAAAAAAAAAAAAAYmlxsNDGAAAAAYWGsNDAAAAAIbzMzMzMjxyMzMbzsMzMzYGzYMmZMMAbmlBGwSwywEYYxgZGgxYA
-omnium_talents=136822:1/136819:1/136817:1/136821:1/136814:1
+omnium_talents=136822:1/136819:1/136817:1/136821:1/141201:1
 
 head=chosen_bloodslayers_spirit_shroud,id=271510,bonus_id=13692/13698/13750/13847/13848,gem_id=240967,enchant_id=7991,redirected_base_stats=271875
 neck=aqirbane_reliquary,id=268265,bonus_id=13662/13668/13708/13848,gem_id=240914/240898
@@ -34,7 +34,7 @@ race=troll
 role=attack
 position=back
 talents=CMQAAAAAAAAAAAAAAAAAAAAAAYmlxsNDGAAAAAYWGsNDAAAAAIbzMzMzMjxyMzMbzsMzMzYGzYMmZMMAGYBmxoxsBy2A2MAYmZMGA
-omnium_talents=136822:1/136819:1/136817:1/136821:1/136814:1
+omnium_talents=136822:1/136819:1/136817:1/136821:1/141201:1
 
 head=chosen_bloodslayers_spirit_shroud,id=271510,bonus_id=13692/13698/13750/13847/13848,gem_id=240967,enchant_id=7991,redirected_base_stats=271875
 neck=aqirbane_reliquary,id=268265,bonus_id=13662/13668/13708/13848,gem_id=240914/240900
@@ -63,7 +63,7 @@ role=attack
 position=back
 spec=outlaw
 talents=CQQAAAAAAAAAAAAAAAAAAAAAAAgx2MMzMmZmtZmZmZMmF4BmZbaZw2MAAAAAALLzMzwMzMziZmZbAAAAYmBAjZxwQGYWYhWYjBYmBDMA
-omnium_talents=136822:1/136823:1/136817:1/136820:1/136814:1
+omnium_talents=136822:1/136823:1/136817:1/136820:1/141201:1
 
 head=chosen_bloodslayers_spirit_shroud,id=271510,bonus_id=13692/13698/13750/13847/13848,gem_id=240967,enchant_id=8017,redirected_base_stats=271875
 neck=aqirbane_reliquary,id=268265,bonus_id=13662/13668/13708/13848,gem_id=240914/240898
@@ -91,7 +91,7 @@ role=attack
 position=back
 spec=subtlety
 talents=CUQAAAAAAAAAAAAAAAAAAAAAAAgx2MAAAAAwsMGLTMbbjxMDDzMzMzw8AbzYGbbzMzMzMjBjZ2GAAAAGMmFzyADYBsMMhMLYGmZAmxA
-omnium_talents=136822:1/136816:1/136817:1/136818:1/136814:1
+omnium_talents=136822:1/136816:1/136817:1/136818:1/141201:1
 
 
 head=chosen_bloodslayers_spirit_shroud,id=271510,bonus_id=13692/13698/13750/13847/13848,gem_id=240983,enchant_id=8017,redirected_base_stats=271875

@@ -6,7 +6,7 @@ race=dwarf
 role=spell
 position=ranged_back
 talents=C8DAAAAAAAAAAAAAAAAAAAAAAYGGLzMzswMzIzMGAAAmZZGzMLzCEAAwiZG2mZmZGLAAAAAYxMzMDAAMzwMzMzMzsAMzAyYMGMYMA
-omnium_talents=136822:1/136816:1/136817:1/136818:1/136814:1
+omnium_talents=136822:1/136816:1/136817:1/136818:1/141201:1
 
 # Default consumables
 potion=lights_potential_2
