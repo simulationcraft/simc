@@ -685,7 +685,7 @@ struct death_knight_td_t : public actor_target_data_t
     propagate_const<buff_t*> frostreaper;
 
     // Unholy
-    propagate_const<buff_t*> soul_reaper;
+    buff_t* soul_reaper;
 
     // Rider of the Apocalypse
     propagate_const<buff_t*> chains_of_ice_trollbane_slow;
@@ -706,13 +706,12 @@ struct death_knight_td_t : public actor_target_data_t
 
   struct counter_t
   {
-    int sr_seconds;
     int sr_extended;
   } counter;
 
   death_knight_td_t( player_t& target, death_knight_t& p );
 
-  template <typename Buff = buff_t, typename... Args>
+  template <typename Buff = buffs::death_knight_buff_t, typename... Args>
   inline buff_t* make_debuff( bool b, Args&&... args );
 };
 
@@ -5553,6 +5552,8 @@ protected:
   using base_t = death_knight_buff_base_t<Base>;
 
 public:
+  timespan_t application_time;
+
   death_knight_buff_base_t( death_knight_t* p, std::string_view n, const spell_data_t* s = spell_data_t::nil(),
                             const item_t* item = nullptr )
     : Base( p, n, s, item )
@@ -5568,6 +5569,17 @@ public:
   death_knight_t* p() const
   {
     return debug_cast<death_knight_t*>( Base::source );
+  }
+
+  void start( int stacks, double value, timespan_t duration ) override
+  {
+    Base::start( stacks, value, duration );
+    this->application_time = p()->sim->current_time();
+  }
+
+  timespan_t time_since_application() const
+  {
+    return p()->sim->current_time() - this->application_time;
   }
 };
 
@@ -12785,8 +12797,9 @@ struct soul_reaper_pulse_t final : public death_knight_spell_t
       m *= data().effectN( 2 ).percent();
 
     auto td = get_td( state->action->target );
+    buffs::death_knight_buff_t* sr_buff = debug_cast<buffs::death_knight_buff_t*>( td->debuff.soul_reaper );
 
-    m *= 1.0 + ( td->counter.sr_seconds * p()->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B4 )->effectN( 1 ).percent() );
+    m *= 1.0 + ( sr_buff->time_since_application().total_seconds() * p()->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B4 )->effectN( 1 ).percent() );
 
     return m;
   }
@@ -15824,21 +15837,17 @@ inline death_knight_td_t::death_knight_td_t( player_t& target, death_knight_t& p
   // Unholy
   dot.infected_claws = target.get_dot( "infected_claws", &p );
 
-  counter.sr_seconds = 0;
   counter.sr_extended = 0;
 
   debuff.soul_reaper =
       make_debuff( p.talent.unholy.soul_reaper.ok(), *this, "soul_reaper_debuff", p.spell.soul_reaper_debuff )
           ->set_tick_callback( [ & ]( buff_t* b, int, timespan_t ) {
-            if ( p.sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B2 ) )
-              counter.sr_seconds++;
             if ( p.sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B4 ) )
               p.background_actions.soul_reaper_pulse->execute_on_target( &target );
           } )
           ->set_expire_callback( [ & ]( buff_t* b, int, timespan_t ) {
             if ( p.sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B2 ) )
             {
-              counter.sr_seconds = 0;
               counter.sr_extended = 0;
             }
           } );
