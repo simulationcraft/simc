@@ -191,7 +191,7 @@ class DataStore:
 
         dbcf = dbc.file.DBCFile(self.options, self.path(fn))
         if not dbcf.open():
-            logging.error("Failed to open %s, exiting", fn)
+            logging.error("Failed to open %s, exiting", fn, stack_info=True)
             sys.exit(1)
 
         dbase = DBCDB(dbcf.record_class(), dbcf.parser)
@@ -206,6 +206,13 @@ class DataStore:
             self.__apply_hotfixes(dbcf.parser, dbase)
 
         return dbase
+
+    def exists(self, fn):
+        if fn in self.databases:
+            return True
+
+        dbcf = dbc.file.DBCFile(self.options, self.path(fn))
+        return dbcf.exists()
 
     def link(self, source, source_key, target, target_attr, validator = None):
         key = [source]

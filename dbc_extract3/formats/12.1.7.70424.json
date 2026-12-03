@@ -1628,9 +1628,9 @@
   },
   "Spell": {
     "fields": [
-      { "data_type": "S", "field": "rank" },
-      { "data_type": "S", "field": "desc" },
-      { "data_type": "S", "field": "tt"   }
+      { "data_type": "S", "field": "name" },
+      { "data_type": "S", "field": "description" },
+      { "data_type": "S", "field": "aura_description"   }
     ]
   },
   "SpellAuraOptions": {

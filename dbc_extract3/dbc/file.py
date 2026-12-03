@@ -152,6 +152,21 @@ class DBCFile:
 
         return self.parser.open()
 
+    def exists(self):
+        f = None
+        # See that file exists already
+        normalized_path = os.path.abspath(self.file_name)
+        real_path = None
+        for i in ['', '.db2']:
+            if os.access(normalized_path + i, os.R_OK):
+                real_path = normalized_path + i
+                break
+
+        if not real_path:
+            return False
+
+        return True
+
     def find(self, dbc_id):
         info = self.parser.get_dbc_info(dbc_id)
         if info.dbc_id != dbc_id:
