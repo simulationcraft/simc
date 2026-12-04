@@ -711,7 +711,7 @@ struct death_knight_td_t : public actor_target_data_t
 
   death_knight_td_t( player_t& target, death_knight_t& p );
 
-  template <typename Buff = buffs::death_knight_buff_t, typename... Args>
+  template <typename Buff = buff_t, typename... Args>
   inline buff_t* make_debuff( bool b, Args&&... args );
 };
 
