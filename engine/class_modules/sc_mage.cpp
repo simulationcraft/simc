@@ -279,6 +279,7 @@ public:
     buff_t* overpowered_missiles;
     buff_t* presence_of_mind;
     buff_t* prismatic_bolt;
+    buff_t* void_focus;
 
 
     // Fire
@@ -2754,6 +2755,12 @@ struct arcane_barrage_t final : public arcane_mage_spell_t
     }
     else
     {
+      // TODO: The behavior currently does not match the tooltip:
+      // buff is granted on reaching max salvo, not gated behind consuming with barrage.
+      // TODO: (when fixed) Check if Arcane Soul barrages at max salvo, can trigger this repeatedly.
+      // if ( p()->sets->has_set_bonus( MAGE_ARCANE, MID3, B4 ) && p()->buffs.arcane_salvo->at_max_stacks() )
+      //   p()->buffs.void_focus->trigger( as<int>( p()->sets->set( MAGE_ARCANE, MID3, B4 )->effectN( 1 ).base_value() ) );
+
       p()->buffs.arcane_salvo->expire();
     }
 
@@ -2803,6 +2810,7 @@ struct arcane_barrage_t final : public arcane_mage_spell_t
     am *= arcane_charge_multiplier( true );
     am *= 1.0 + p()->buffs.arcane_salvo->check_stack_value();
     am *= 1.0 + p()->buffs.intuition->check_value();
+    am *= 1.0 + p()->buffs.void_focus->check() * p()->buffs.void_focus->data().effectN( 2 ).percent();
 
     return am;
   }
@@ -6413,6 +6421,13 @@ void mage_t::create_buffs()
                                         { if ( cur == 0 ) cooldowns.presence_of_mind->start( cooldowns.presence_of_mind->action ); } );
   buffs.prismatic_bolt            = make_buff( this, "prismatic_bolt", find_spell( 1295942 ) )
                                       ->set_chance( talents.prismatic_bolt_1.ok() );
+  buffs.void_focus                = make_buff( this, "void_focus", find_spell( 1322837 ) )
+                                      ->set_pct_buff_type_from_effect( 1 )
+                                      ->set_default_value( 0.02 ) // Spell data says 1.5%, but the buff gives 2%
+                                      ->set_freeze_stacks( true )
+                                      ->set_tick_callback( [] ( buff_t* b, int, timespan_t )
+                                        { b->decrement(); } )
+                                      ->set_chance( sets->has_set_bonus( MAGE_ARCANE, MID3, B4 ) );
 
 
   // Fire
@@ -7255,7 +7270,13 @@ void mage_t::trigger_arcane_salvo( proc_t* source, int stacks, double chance )
       buff->predict();
 
     if ( buff->at_max_stacks() && old_stacks < new_stacks )
+    {
       buffs.intuition->trigger();
+
+      // Bug: Void Focus is granted on reaching max Salvo, not on consuming it with Barrage (see arcane_barrage_t).
+      if ( bugs && sets->has_set_bonus( MAGE_ARCANE, MID3, B4 ) )
+        buffs.void_focus->trigger( as<int>( sets->set( MAGE_ARCANE, MID3, B4 )->effectN( 1 ).base_value() ) );
+    }
 
     assert( source );
     for ( int i = 0; i < stacks; i++ )
