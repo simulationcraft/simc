@@ -974,16 +974,23 @@ public:
 
     // Vengeance
     const spell_data_t* mid1_vengeance_4pc;
-    const spell_data_t* explosion_of_the_soul;
     const spell_data_t* mid2_vengeance_2pc;
     const spell_data_t* mid2_vengeance_4pc;
+    const spell_data_t* mid3_vengeance_2pc;
+    const spell_data_t* mid3_vengeance_4pc;
 
     // Auxilliary
-    const spell_data_t* stars_fury;  // MID1 Devourer 4pc Energize
-    const spell_data_t* soulburst_buff;       // MID2 Devourer 2pc buff
-    const spell_data_t* soulburst_damage;     // MID2 Devourer 2pc damage
-    const spell_data_t* star_remnant_buff;    // MID3 Devourer 4pc buff
-    const spell_data_t* star_remnant_damage;  // MID3 Devourer 4pc buff
+    const spell_data_t* stars_fury;                      // MID1 Devourer 4pc Energize
+    const spell_data_t* soulburst_buff;                  // MID2 Devourer 2pc buff
+    const spell_data_t* soulburst_damage;                // MID2 Devourer 2pc damage
+    const spell_data_t* star_remnant_buff;               // MID3 Devourer 4pc buff
+    const spell_data_t* star_remnant_damage;             // MID3 Devourer 4pc buff
+    const spell_data_t* void_beam;                       // MID3 Havoc 4pc
+    const spell_data_t* explosion_of_the_soul;           // MID1 Vengeance 4pc damage
+    const spell_data_t* void_immolation_buff;            // MID3 Vengeance 4pc buff
+    const spell_data_t* void_immolation_damage_initial;  // MID3 Vengeance 4pc initial damage
+    const spell_data_t* void_immolation_damage_tick;     // MID3 Vengeance 4pc tick damage
+    const spell_data_t* void_explosion;                  // MID3 Vengeance 2pc tick
   } set_bonuses;
 
   // Mastery Spells
@@ -6595,7 +6602,7 @@ struct collapsing_star_t : public demon_hunter_spell_t
       dh()->cooldown.the_hunt->reset( false );
     }
 
-    if ( dh()->sets->has_set_bonus( DEMON_HUNTER_DEVOURER, MID3, B4 ))
+    if ( dh()->sets->has_set_bonus( DEMON_HUNTER_DEVOURER, MID3, B4 ) )
     {
       dh()->buff.star_remnant->trigger();
     }
@@ -11463,6 +11470,8 @@ void demon_hunter_t::init_spells()
   set_bonuses.mid1_vengeance_4pc = sets->set( DEMON_HUNTER_VENGEANCE, MID1, B4 );
   set_bonuses.mid2_vengeance_2pc = sets->set( DEMON_HUNTER_VENGEANCE, MID2, B2 );
   set_bonuses.mid2_vengeance_4pc = sets->set( DEMON_HUNTER_VENGEANCE, MID2, B4 );
+  set_bonuses.mid3_vengeance_2pc = sets->set( DEMON_HUNTER_VENGEANCE, MID3, B2 );
+  set_bonuses.mid3_vengeance_4pc = sets->set( DEMON_HUNTER_VENGEANCE, MID3, B4 );
 
   // Set Bonus Auxilliary ===================================================
   set_bonuses.stars_fury = conditional_spell_lookup( sets->has_set_bonus( DEMON_HUNTER_DEVOURER, MID1, B4 ),
@@ -11471,11 +11480,17 @@ void demon_hunter_t::init_spells()
       conditional_spell_lookup( sets->has_set_bonus( DEMON_HUNTER_DEVOURER, MID2, B2 ), 1297433 );
   set_bonuses.soulburst_damage =
       conditional_spell_lookup( sets->has_set_bonus( DEMON_HUNTER_DEVOURER, MID2, B2 ), 1297432 );
-  set_bonuses.explosion_of_the_soul = conditional_spell_lookup( set_bonuses.mid1_vengeance_4pc->ok(), 1276488 );
   set_bonuses.star_remnant_buff =
       conditional_spell_lookup( sets->has_set_bonus( DEMON_HUNTER_DEVOURER, MID3, B4 ), 1334252 );
   set_bonuses.star_remnant_damage =
       conditional_spell_lookup( sets->has_set_bonus( DEMON_HUNTER_DEVOURER, MID3, B4 ), 1334276 );
+  set_bonuses.void_beam = conditional_spell_lookup( sets->has_set_bonus( DEMON_HUNTER_HAVOC, MID3, B4 ), 1333085 );
+  set_bonuses.explosion_of_the_soul = conditional_spell_lookup( set_bonuses.mid1_vengeance_4pc->ok(), 1276488 );
+  set_bonuses.void_explosion  = conditional_spell_lookup( set_bonuses.mid3_vengeance_2pc->ok(), 1334011 );
+  set_bonuses.void_immolation_buff  = conditional_spell_lookup( set_bonuses.mid3_vengeance_4pc->ok(), 1334151 );
+  set_bonuses.void_immolation_damage_initial =
+      conditional_spell_lookup( set_bonuses.mid3_vengeance_4pc->ok(), 1334154 );
+  set_bonuses.void_immolation_damage_tick = conditional_spell_lookup( set_bonuses.mid3_vengeance_4pc->ok(), 1334158 );
 
   // Wounded Quarry (442808) is affected by Demon Hide.
   register_passive_affect_list( talent.havoc.demon_hide,
