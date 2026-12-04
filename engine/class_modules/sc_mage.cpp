@@ -415,6 +415,7 @@ public:
   {
     accumulated_rng_t* augury_abounds;
     accumulated_rng_t* clearcasting;
+    accumulated_rng_t* clearcasting_illuminated_thoughts;
     accumulated_rng_t* pyromaniac;
     accumulated_rng_t* rapid_refreezing;
     accumulated_rng_t* spellfire_spheres;
@@ -573,7 +574,6 @@ public:
     // Row 7
     player_talent_t consortiums_bauble;
     player_talent_t arcane_tempo;
-    player_talent_t aether_attunement;
     player_talent_t aegwynns_technique;
     player_talent_t arcane_echo;
     player_talent_t resonance;
@@ -1560,6 +1560,7 @@ struct mage_spell_t : public spell_t
     // Misc
     bool clearcasting = false;
     bool fires_ire = true;
+    bool illuminated_thoughts = false;
     bool overflowing_energy = false;
   } affected_by;
 
@@ -1854,7 +1855,10 @@ public:
 
     if ( p()->spec.clearcasting->ok() && triggers.clearcasting )
     {
-      int result = p()->accumulated_rng.clearcasting->trigger();
+      auto rng_stream = affected_by.illuminated_thoughts && p()->talents.illuminated_thoughts.ok()
+        ? p()->accumulated_rng.clearcasting_illuminated_thoughts
+        : p()->accumulated_rng.clearcasting;
+      int result = rng_stream->trigger();
       if ( result == ARNG_GUARANTEED || ( !background && result ) )
       {
         p()->trigger_clearcasting( clearcasting_source, 1.0, false );
@@ -2611,7 +2615,6 @@ struct arcane_orb_t final : public arcane_mage_spell_t
     parse_options( options_str );
     may_miss = false;
     aoe = -1;
-    triggers.clearcasting = true;
 
     std::string_view bolt_name;
     switch ( type )
@@ -2659,7 +2662,10 @@ struct arcane_orb_t final : public arcane_mage_spell_t
     arcane_mage_spell_t::execute();
 
     p()->trigger_arcane_charge();
-    p()->trigger_arcane_salvo( salvo_source, as<int>( p()->talents.expanded_mind->effectN( 2 ).base_value() ) );
+
+    // Not in spelldata: The cap is listed as a tooltip variable in the description, rather than a data field
+    int salvo = as<int>( p()->talents.expanded_mind->effectN( 2 ).base_value() * std::min( 3, num_targets_hit ) );
+    p()->trigger_arcane_salvo( salvo_source, salvo );
   }
 
   void impact( action_state_t* s ) override
@@ -2839,6 +2845,7 @@ struct arcane_blast_t final : public arcane_mage_spell_t
   {
     parse_options( options_str );
     triggers.clearcasting = triggers.spellfire_sphere = triggers.mana_cascade = true;
+    affected_by.illuminated_thoughts = true;
   }
 
   double cost_pct_multiplier() const override
@@ -2991,6 +2998,7 @@ struct arcane_pulse_t final : public arcane_mage_spell_t
     parse_options( options_str );
     aoe = -1;
     triggers.clearcasting = triggers.spellfire_sphere = triggers.mana_cascade = !echo;
+    affected_by.illuminated_thoughts = true;
     reduced_aoe_targets = data().effectN( 2 ).base_value();
 
     if ( echo )
@@ -3023,12 +3031,18 @@ struct arcane_pulse_t final : public arcane_mage_spell_t
     player_t* effect_target = target;
     if ( !background )
     {
-      p()->trigger_arcane_salvo( salvo_source, as<int>( p()->talents.expanded_mind->effectN( 1 ).base_value() ) );
+      // Not in spelldata: The cap is listed as a tooltip variable in the description, rather than a data field
+      int salvo = as<int>( p()->talents.expanded_mind->effectN( 4 ).base_value() * std::min( 4, num_targets_hit ) );
+      p()->trigger_arcane_salvo( salvo_source, salvo );
+
       effect_target = rng().range( target_list() );
       p()->trigger_splinter( effect_target );
 
       // Echo benefits but does not consume Cumulative Power
       p()->buffs.cumulative_power->expire();
+
+      int meteorites = std::min( as<int>( p()->talents.pyrocosm->effectN( 3 ).base_value() ), num_targets_hit );
+      trigger_meteorite( effect_target, meteorites );
     }
 
     if ( arcane_pulse_echo && rng().roll( p()->talents.reverberate->effectN( 1 ).percent() ) )
@@ -3139,7 +3153,6 @@ struct arcane_missiles_tick_t final : public custom_state_spell_t<arcane_mage_sp
 
     assert( custom_state_spell_t::n_targets() == 0 );
     int targets = 1;
-    targets += as<int>( p()->talents.aether_attunement->effectN( 2 ).base_value() );
     if ( p()->buffs.overpowered_missiles->check() )
       targets += as<int>( p()->buffs.overpowered_missiles->data().effectN( 2 ).base_value() );
     return targets == 1 ? 0 : targets;
@@ -4790,9 +4803,6 @@ struct meteorite_impact_t final : public mage_spell_t
     if ( p()->specialization() == MAGE_FIRE )
       // TODO: Double check apply_recharge_rate
       p()->cooldowns.fire_blast->adjust( -p()->talents.pyrocosm->effectN( 4 ).time_value(), true, false );
-    else
-      // TODO: Interactions with CC proc chance increases?
-      p()->trigger_clearcasting( clearcasting_source, p()->talents.pyrocosm->effectN( 5 ).percent() );
   }
 };
 
@@ -4806,6 +4816,13 @@ struct meteorite_t final : public mage_spell_t
     travel_delay = p->find_spell( 449560 )->missile_speed();
 
     add_child( impact_action );
+  }
+
+  void execute() override
+  {
+    mage_spell_t::execute();
+
+    p()->trigger_arcane_salvo( salvo_source, 1, p()->talents.spellfire_salvo->effectN( 3 ).percent() );
   }
 };
 
@@ -6083,7 +6100,6 @@ void mage_t::init_spells()
   // Row 7
   talents.consortiums_bauble      = find_talent_spell( talent_tree::SPECIALIZATION, "Consortium's Bauble"   );
   talents.arcane_tempo            = find_talent_spell( talent_tree::SPECIALIZATION, "Arcane Tempo"          );
-  talents.aether_attunement       = find_talent_spell( talent_tree::SPECIALIZATION, "Aether Attunement"     );
   talents.aegwynns_technique      = find_talent_spell( talent_tree::SPECIALIZATION, "Aegwynn's Technique"   );
   talents.arcane_echo             = find_talent_spell( talent_tree::SPECIALIZATION, "Arcane Echo"           );
   talents.resonance               = find_talent_spell( talent_tree::SPECIALIZATION, "Resonance"             );
@@ -6625,9 +6641,15 @@ void mage_t::init_rng()
   accumulated_rng.pyromaniac = get_accumulated_rng( "pyromaniac", talents.pyromaniac.ok() ? 0.00605 : 0.0 );
 
   double cc_chance = spec.clearcasting->effectN( 2 ).percent();
+  unsigned cc_constant_cap = bugs ? 13 : options.clearcasting_blp_threshold;
   // TODO: There is no longer a cap on the BLP but the constant still assumes a BLP cap is present
   accumulated_rng.clearcasting = get_accumulated_rng(
-    "clearcasting", prd::find_constant( cc_chance, bugs ? 13 : options.clearcasting_blp_threshold ),
+    "clearcasting", prd::find_constant( cc_chance, cc_constant_cap ), options.clearcasting_blp_threshold );
+
+  // Illuminated Thoughts adds to the Clearcasting chance of Arcane Blast and Arcane Pulse.
+  double it_chance = talents.illuminated_thoughts.ok() ? talents.illuminated_thoughts->effectN( 1 ).percent() : 0.0;
+  accumulated_rng.clearcasting_illuminated_thoughts = get_accumulated_rng(
+    "clearcasting_illuminated_thoughts", prd::find_constant( cc_chance + it_chance, cc_constant_cap ),
     options.clearcasting_blp_threshold );
 
   double sphere_chance = talents.spellfire_spheres->effectN( specialization() == MAGE_FIRE ? 2 : 1 ).percent();
