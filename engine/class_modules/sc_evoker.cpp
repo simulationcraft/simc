@@ -10700,6 +10700,7 @@ void evoker_t::create_buffs()
                          ->set_duration( 0_s )
                          ->set_constant_behavior( buff_constant_behavior::NEVER_CONSTANT )
                          ->set_refresh_behavior( buff_refresh_behavior::DURATION )
+                         ->set_tick_behavior( buff_tick_behavior::REFRESH )
                          ->set_pct_buff_type( STAT_PCT_BUFF_HASTE )
                          ->set_default_value_from_effect( 1 );
 
