@@ -5234,11 +5234,14 @@ struct living_flame_damage_t : public living_flame_base_t<evoker_spell_t>
   chrono_flame_damage_t* chrono_flame;
   voidinfused_living_flame_t* voidinfused_flame;
   living_flame_damage_t( evoker_t* p, std::string_view name = "living_flame", bool afterimage = false )
-    : base_t( std::string( name ) + "_damage", p, p->spec.living_flame_damage, afterimage ), chrono_flame( nullptr )
+    : base_t( std::string( name ) + "_damage", p, p->spec.living_flame_damage, afterimage ),
+      chrono_flame( nullptr ),
+      voidinfused_flame( nullptr )
   {
     if ( p->talent.chronowarden.chrono_flame.enabled() )
     {
-      chrono_flame = p->get_secondary_action<chrono_flame_damage_t>( "chrono_flame", "_" + std::string( name ) );
+      auto cf_name    = "chrono_flame_" + std::string( name );
+      chrono_flame = p->get_secondary_action<chrono_flame_damage_t>( cf_name, cf_name );
       if ( name != "living_flame" )
       {
         add_child( chrono_flame );
@@ -5247,8 +5250,12 @@ struct living_flame_damage_t : public living_flame_base_t<evoker_spell_t>
 
     if ( p->sets->has_set_bonus( EVOKER_DEVASTATION, MID3, B2 ) )
     {
-      voidinfused_flame =
-          p->get_secondary_action<voidinfused_living_flame_t>( "voidinfused_living_flame", "_" + std::string( name ) );
+      auto vif_name     = "voidinfused_" + std::string( name );
+      voidinfused_flame = p->get_secondary_action<voidinfused_living_flame_t>( vif_name, vif_name );
+      if ( name != "living_flame" )
+      {
+        add_child( voidinfused_flame );
+      }
     }
   }
 
@@ -5295,11 +5302,13 @@ struct living_flame_damage_t : public living_flame_base_t<evoker_spell_t>
     {
       chrono_flame->execute_on_target( state->target );
     }
-
+        
     if ( voidinfused_flame && cast_state( state )->void_infused )
     {
-      voidinfused_flame->execute_on_target( state->target );
+      auto amount = state->result_amount * p()->sets->set( EVOKER_DEVASTATION, MID3, B2 )->effectN( 2 ).percent();
+      voidinfused_flame->execute_on_target( state->target, amount );
     }
+
 
     if ( p()->talent.flameshaper.titanic_precision.ok() && state->result == RESULT_CRIT &&
          rng().roll( p()->talent.ruby_essence_burst->effectN( 1 ).percent() ) )
@@ -6952,6 +6961,11 @@ struct living_flame_t : public evoker_spell_t
     if ( p->talent.chronowarden.chrono_flame.enabled() )
     {
       add_child( p->get_secondary_action<chrono_flame_damage_t>( "chrono_flame_living_flame" ) );
+    }
+
+    if ( p->sets->has_set_bonus( EVOKER_DEVASTATION, MID3, B2 ) )
+    {
+      add_child( p->get_secondary_action<voidinfused_living_flame_t>( "voidinfused_living_flame", "voidinfused_living_flame" ) );
     }
 
     // TODO: implement option to cast heal instead
