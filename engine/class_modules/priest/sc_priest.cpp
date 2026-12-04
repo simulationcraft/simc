@@ -217,7 +217,9 @@ public:
     if ( p.sets->has_set_bonus( PRIEST_SHADOW, MID3, B4 ) )
     {
       child_void_tear = new void_tear_t( p );
-      add_child( child_void_tear );
+
+      if ( !child_void_tear->stats->parent )
+        add_child( child_void_tear );
     }
 
     if ( p.sets->has_set_bonus( PRIEST_SHADOW, MID3, B2 ) )
