@@ -107,6 +107,19 @@ struct priest_pet_t : public pet_t
     return m;
   }
 
+  double composite_player_target_multiplier( player_t* target, school_e school ) const override
+  {
+    double multiplier = pet_t::composite_player_target_multiplier( target, school );
+    // Void Tear currently does not affect pet damage in game.
+    if ( !o().bugs && o().dot_spells.void_tear->ok() )
+    {
+      const auto* td = o().find_target_data( target );
+      if ( td && td->dots.void_tear->is_ticking() )
+        multiplier *= 1.0 + o().dot_spells.void_tear->effectN( 2 ).percent();
+    }
+    return multiplier;
+  }
+
   resource_e primary_resource() const override
   {
     return RESOURCE_ENERGY;
@@ -699,6 +712,9 @@ struct fiend_melee_t : public priest_pet_melee_t
     base_dd_min             = weapon->min_dmg;
     base_dd_max             = weapon->max_dmg;
     attack_power_mod.direct = 1.0;
+    if ( p.o().is_ptr() && p.o().specialization() == PRIEST_SHADOW &&
+         p.fiend_type == base_fiend_pet_t::fiend_type::Shadowfiend )
+      base_dd_multiplier *= 2.5;
   }
 
   base_fiend_pet_t& p()
