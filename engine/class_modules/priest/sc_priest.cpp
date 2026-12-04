@@ -2308,13 +2308,15 @@ struct atonement_t final : public priest_heal_t
     if ( state->chain_target > 0 )
       amount *= base_aoe_multiplier;
 
+    auto atonement_scaler = p().dbc->wowv() >= wowv_t( 12, 2, 0 ) ? 0.5 : 0.75;
+
     if ( state->target->health_percentage() >= 100.0 && state->n_targets >= reduced_aoe_targets )
     {
-      amount *= std::pow( reduced_aoe_targets / state->n_targets, 0.5 );
+      amount *= std::pow( reduced_aoe_targets / state->n_targets, atonement_scaler );
     }
     else if ( missing_hp_targets > reduced_aoe_targets )
     {
-      amount *= std::pow( reduced_aoe_targets / missing_hp_targets, 0.5 );
+      amount *= std::pow( reduced_aoe_targets / missing_hp_targets, atonement_scaler );
     }
 
     amount *= composite_aoe_multiplier( state );
