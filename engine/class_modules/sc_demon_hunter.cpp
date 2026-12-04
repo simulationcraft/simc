@@ -1208,13 +1208,14 @@ public:
     attack_t* essence_break_proc                                   = nullptr;
     spell_t* glaive_tempest                                        = nullptr;
     spell_t* collective_anguish                                    = nullptr;
-    spell_t* void_beam                                             = nullptr;
-    spell_t* void_strike                                           = nullptr;
+    spell_t* void_beam                                             = nullptr;  // Havoc MID3 4p
+    spell_t* void_strike                                           = nullptr;  // Havoc MID3 4p
 
     // Vengeance
     spell_t* infernal_armor = nullptr;
     spell_t* retaliation    = nullptr;
     heal_t* frailty_heal    = nullptr;
+    spell_t* void_explosion = nullptr;  // Vengeance MID3 2p
 
     // Aldrachi Reaver
     attack_t* art_of_the_glaive = nullptr;
@@ -4450,6 +4451,18 @@ struct sigil_of_flame_t : public demon_hunter_spell_t
       dot_behavior        = dot_behavior_e::DOT_REFRESH_DURATION;
     }
 
+    void execute() override
+    {
+      demon_hunter_sigil_t::execute();
+
+      if ( dh()->set_bonuses.mid3_vengeance_2pc->ok() )
+      {
+        make_event<delayed_execute_event_t>(
+            *sim, dh(), dh()->active.void_explosion, target,
+            timespan_t::from_seconds( dh()->set_bonuses.mid3_vengeance_2pc->effectN( 1 ).base_value() ) );
+      }
+    }
+
     void impact( action_state_t* s ) override
     {
       demon_hunter_sigil_t::impact( s );
@@ -4585,9 +4598,9 @@ struct void_beam_t : public demon_hunter_spell_t
     update_flags &= ~STATE_HASTE;
   }
 
-  void last_tick(dot_t* d) override
+  void last_tick( dot_t* d ) override
   {
-    demon_hunter_spell_t::last_tick(d);
+    demon_hunter_spell_t::last_tick( d );
 
     // it executes on the player's current target, not necessarily who they were
     // targeting when they cast Eye Beam
@@ -5406,6 +5419,18 @@ struct spirit_bomb_t : public demon_hunter_spell_t
       background = dual   = true;
       aoe                 = -1;
       reduced_aoe_targets = p->talent.vengeance.spirit_bomb->effectN( 3 ).base_value();
+    }
+
+    void execute() override
+    {
+      base_t::execute();
+
+      if ( dh()->set_bonuses.mid3_vengeance_2pc->ok() )
+      {
+        make_event<delayed_execute_event_t>(
+            *sim, dh(), dh()->active.void_explosion, target,
+            timespan_t::from_seconds( dh()->set_bonuses.mid3_vengeance_2pc->effectN( 1 ).base_value() ) );
+      }
     }
 
     void impact( action_state_t* s ) override
@@ -6945,6 +6970,16 @@ struct rolling_torment_energize_t : demon_hunter_energize_t
 
     // 2026-04-29 -- Celestial Echoes is additive, not multiplicative.
     return e * stacks + dh()->talent.annihilator.celestial_echoes->effectN( 2 ).base_value();
+  }
+};
+
+struct void_explosion_t : public demon_hunter_spell_t
+{
+  void_explosion_t( util::string_view n, demon_hunter_t* p )
+    : demon_hunter_spell_t( n, p, p->set_bonuses.void_explosion )
+  {
+    background = dual = true;
+    aoe               = -1;
   }
 };
 
@@ -11684,6 +11719,10 @@ void demon_hunter_t::init_spells()
   if ( talent.vengeance.frailty->ok() )
   {
     active.frailty_heal = get_background_action<frailty_heal_t>( "frailty" );
+  }
+  if ( sets->has_set_bonus( DEMON_HUNTER_VENGEANCE, MID3, B2 ) )
+  {
+    active.void_explosion = get_background_action<void_explosion_t>( "void_explosion" );
   }
 
   if ( talent.aldrachi_reaver.fury_of_the_aldrachi->ok() )
