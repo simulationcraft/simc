@@ -864,7 +864,6 @@ public:
     const spell_data_t* cycle_of_hatred_buff;
     const spell_data_t* furious_throws_damage;
     const spell_data_t* collective_anguish;
-    const spell_data_t* collective_anguish_damage;
     const spell_data_t* essence_break_proc_damage;
     const spell_data_t* empowered_eye_beam_buff;
     const spell_data_t* empowered_eye_beam_damage;
@@ -986,6 +985,7 @@ public:
     const spell_data_t* star_remnant_buff;               // MID3 Devourer 4pc buff
     const spell_data_t* star_remnant_damage;             // MID3 Devourer 4pc buff
     const spell_data_t* void_beam;                       // MID3 Havoc 4pc
+    const spell_data_t* void_strike;                     // MID3 Havoc 4pc
     const spell_data_t* explosion_of_the_soul;           // MID1 Vengeance 4pc damage
     const spell_data_t* void_immolation_buff;            // MID3 Vengeance 4pc buff
     const spell_data_t* void_immolation_damage_initial;  // MID3 Vengeance 4pc initial damage
@@ -1208,6 +1208,8 @@ public:
     attack_t* essence_break_proc                                   = nullptr;
     spell_t* glaive_tempest                                        = nullptr;
     spell_t* collective_anguish                                    = nullptr;
+    spell_t* void_beam                                             = nullptr;
+    spell_t* void_strike                                           = nullptr;
 
     // Vengeance
     spell_t* infernal_armor = nullptr;
@@ -4074,8 +4076,13 @@ struct eye_beam_base_t : public student_of_suffering_trigger_t<final_breath_trig
     // Collective Anguish
     if ( dh()->active.collective_anguish )
     {
-      dh()->active.collective_anguish->set_target( target );
-      dh()->active.collective_anguish->execute();
+      dh()->active.collective_anguish->execute_on_target( target );
+    }
+
+    // Void Beam
+    if ( dh()->active.void_beam )
+    {
+      dh()->active.void_beam->execute_on_target( target );
     }
   }
 
@@ -4518,8 +4525,8 @@ struct collective_anguish_t : public demon_hunter_spell_t
 {
   struct collective_anguish_tick_t : public demon_hunter_spell_t
   {
-    collective_anguish_tick_t( util::string_view name, demon_hunter_t* p )
-      : demon_hunter_spell_t( name, p, p->spec.collective_anguish_damage )
+    collective_anguish_tick_t( util::string_view n, demon_hunter_t* p, const spell_data_t* s )
+      : demon_hunter_spell_t( n, p, s )
     {
       dual = true;
       aoe  = -1;
@@ -4533,7 +4540,8 @@ struct collective_anguish_t : public demon_hunter_spell_t
     dual                 = true;
     tick_on_application  = false;
 
-    tick_action = p->get_background_action<collective_anguish_tick_t>( "collective_anguish_tick" );
+    tick_action =
+        p->get_background_action<collective_anguish_tick_t>( "collective_anguish_tick", data().effectN( 1 ).trigger() );
   }
 
   // Behaves as a channeled spell, although we can't set channeled = true since it is background
@@ -4543,6 +4551,57 @@ struct collective_anguish_t : public demon_hunter_spell_t
 
     // Channeled dots get haste snapshotted in action_t::init() and we replicate that here
     update_flags &= ~STATE_HASTE;
+  }
+};
+
+// Void Beam ================================================================
+
+struct void_beam_t : public demon_hunter_spell_t
+{
+  struct void_beam_tick_t : public demon_hunter_spell_t
+  {
+    void_beam_tick_t( util::string_view n, demon_hunter_t* p, const spell_data_t* s ) : demon_hunter_spell_t( n, p, s )
+    {
+      dual = true;
+      aoe  = -1;
+    }
+  };
+
+  void_beam_t( util::string_view name, demon_hunter_t* p ) : demon_hunter_spell_t( name, p, p->set_bonuses.void_beam )
+  {
+    may_miss = channeled = false;
+    dual                 = true;
+    tick_on_application  = false;
+
+    tick_action = p->get_background_action<void_beam_tick_t>( "void_beam_tick", data().effectN( 1 ).trigger() );
+  }
+
+  // Behaves as a channeled spell, although we can't set channeled = true since it is background
+  void init() override
+  {
+    demon_hunter_spell_t::init();
+
+    // Channeled dots get haste snapshotted in action_t::init() and we replicate that here
+    update_flags &= ~STATE_HASTE;
+  }
+
+  void last_tick(dot_t* d) override
+  {
+    demon_hunter_spell_t::last_tick(d);
+
+    // it executes on the player's current target, not necessarily who they were
+    // targeting when they cast Eye Beam
+    dh()->active.void_strike->execute_on_target( dh()->target );
+  }
+};
+
+// Void Strike ==============================================================
+
+struct void_strike_t : public demon_hunter_spell_t
+{
+  void_strike_t( util::string_view name, demon_hunter_t* p )
+    : demon_hunter_spell_t( name, p, p->set_bonuses.void_strike )
+  {
   }
 };
 
@@ -11302,7 +11361,6 @@ void demon_hunter_t::init_spells()
   spec.cycle_of_hatred_buff                      = talent_spell_lookup( talent.havoc.cycle_of_hatred, 1214887 );
   spec.furious_throws_damage                     = talent_spell_lookup( talent.havoc.furious_throws, 393035 );
   spec.collective_anguish                        = talent_spell_lookup( talent.havoc.collective_anguish, 393831 );
-  spec.collective_anguish_damage                 = spec.collective_anguish->effectN( 1 ).trigger();
   spec.essence_break_proc_damage                 = talent_spell_lookup( talent.havoc.essence_break, 1245759 );
   spec.empowered_eye_beam_buff                   = talent_spell_lookup( talent.havoc.eternal_hunt_1, 1271144 );
   spec.empowered_eye_beam_damage                 = talent_spell_lookup( talent.havoc.eternal_hunt_1, 1287949 );
@@ -11484,9 +11542,10 @@ void demon_hunter_t::init_spells()
       conditional_spell_lookup( sets->has_set_bonus( DEMON_HUNTER_DEVOURER, MID3, B4 ), 1334252 );
   set_bonuses.star_remnant_damage =
       conditional_spell_lookup( sets->has_set_bonus( DEMON_HUNTER_DEVOURER, MID3, B4 ), 1334276 );
-  set_bonuses.void_beam = conditional_spell_lookup( sets->has_set_bonus( DEMON_HUNTER_HAVOC, MID3, B4 ), 1333085 );
+  set_bonuses.void_beam   = conditional_spell_lookup( sets->has_set_bonus( DEMON_HUNTER_HAVOC, MID3, B4 ), 1333085 );
+  set_bonuses.void_strike = conditional_spell_lookup( sets->has_set_bonus( DEMON_HUNTER_HAVOC, MID3, B4 ), 1334336 );
   set_bonuses.explosion_of_the_soul = conditional_spell_lookup( set_bonuses.mid1_vengeance_4pc->ok(), 1276488 );
-  set_bonuses.void_explosion  = conditional_spell_lookup( set_bonuses.mid3_vengeance_2pc->ok(), 1334011 );
+  set_bonuses.void_explosion        = conditional_spell_lookup( set_bonuses.mid3_vengeance_2pc->ok(), 1334011 );
   set_bonuses.void_immolation_buff  = conditional_spell_lookup( set_bonuses.mid3_vengeance_4pc->ok(), 1334151 );
   set_bonuses.void_immolation_damage_initial =
       conditional_spell_lookup( set_bonuses.mid3_vengeance_4pc->ok(), 1334154 );
@@ -11609,6 +11668,13 @@ void demon_hunter_t::init_spells()
   if ( talent.havoc.collective_anguish->ok() )
   {
     active.collective_anguish = get_background_action<collective_anguish_t>( "collective_anguish" );
+  }
+  if ( sets->has_set_bonus( DEMON_HUNTER_HAVOC, MID3, B4 ) )
+  {
+    active.void_beam   = get_background_action<void_beam_t>( "void_beam" );
+    active.void_strike = get_background_action<void_strike_t>( "void_strike" );
+
+    active.void_beam->add_child( active.void_strike );
   }
 
   if ( talent.vengeance.retaliation->ok() )
