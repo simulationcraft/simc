@@ -1354,7 +1354,7 @@ public:
       m *= priest().talents.shared.deaths_torment->effectN( 2 ).percent();
     }
 
-    if ( s->target->health_percentage() < execute_percent )
+    if ( s->target->health_percentage() < execute_percent || priest().buffs.void_infusion->check() )
     {
       if ( sim->debug )
       {
@@ -1371,6 +1371,9 @@ public:
   {
     ab::execute();
 
+    if ( ab::background )
+      return;
+
     if ( priest().talents.shadow.death_and_madness.enabled() )
     {
       // Cooldown is reset only if you have't already gotten a reset
@@ -1382,6 +1385,12 @@ public:
           cooldown->reset( false );
         }
       }
+    }
+
+    if ( priest().buffs.void_infusion->check() )
+    {
+      cooldown->reset( false );
+      priest().buffs.void_infusion->decrement();
     }
   }
 
@@ -1440,11 +1449,21 @@ public:
           chance *= priest().talents.shared.deaths_torment->effectN( 2 ).percent();
         }
 
-        if ( ( save_health_percentage <= execute_percent ) && rng().roll( chance ) )
+        if ( ( save_health_percentage <= execute_percent || priest().buffs.void_infusion->check() ) &&
+             rng().roll( chance ) )
         {
           priest().procs.shadowfiend->occur();
           priest().pets.shadowfiend.spawn();
         }
+      }
+
+      if ( priest().buffs.void_infusion->check() )
+      {
+        // needs to complete its WWE entrance animation before it can pump.
+        make_event( sim, 1_s, [ this ]() {
+          priest().pets.voidwraith.spawn(
+              priest().sets->set( PRIEST_DISCIPLINE, MID3, B4 )->effectN( 2 ).time_value() );
+        } );
       }
 
       if ( priest().talents.shared.deaths_torment.enabled() )
@@ -1778,7 +1797,7 @@ struct flash_heal_t final : public priest_heal_t
 
   flash_heal_t( priest_t& p, util::string_view name, util::string_view options_str, bool bind = false )
     : priest_heal_t( name, p, p.find_class_spell( "Flash Heal" ) ),
-      atonement_duration( timespan_t::from_seconds( p.talents.discipline.atonement_buff->effectN( 3 ).base_value() ) ),
+      atonement_duration( ( p.talents.discipline.atonement_buff->duration() + p.talents.oracle.preemptive_care->effectN( 1 ).time_value() ) ),
       binding_heal_percent( p.talents.binding_heals->effectN( 1 ).percent() ),
       binding( bind )
   {
@@ -1868,7 +1887,8 @@ struct renew_t final : public priest_heal_t
 
   renew_t( priest_t& p, util::string_view options_str )
     : priest_heal_t( "renew", p, p.specs.renew ),
-      atonement_duration( timespan_t::from_seconds( p.talents.discipline.atonement_buff->effectN( 3 ).base_value() ) )
+      atonement_duration( ( p.talents.discipline.atonement_buff->duration() +
+                            p.talents.oracle.preemptive_care->effectN( 1 ).time_value() ) )
   {
     parse_options( options_str );
     harmful = false;
@@ -1964,8 +1984,9 @@ struct power_word_shield_t final : public priest_absorb_t
   power_word_shield_t( priest_t& p, util::string_view options_str )
     : priest_absorb_t( "power_word_shield", p, p.find_class_spell( "Power Word: Shield" ) ),
       insanity( priest().specs.hallucinations->effectN( 1 ).resource() ),
-      atonement_duration( timespan_t::from_seconds( p.talents.discipline.atonement_buff->effectN( 3 ).base_value() +
-                                                    p.talents.discipline.indemnity->effectN( 1 ).base_value() ) ),
+      atonement_duration( ( p.talents.discipline.atonement_buff->duration() +
+                            p.talents.oracle.preemptive_care->effectN( 1 ).time_value() +
+                            timespan_t::from_seconds( p.talents.discipline.indemnity->effectN( 1 ).base_value() ) ) ),
       bns_data( p.talents.body_and_soul.ok() ? p.find_spell( 65081 ) : nullptr )
   {
     parse_options( options_str );
@@ -2087,8 +2108,9 @@ struct void_shield_t final : public priest_absorb_t
 
   void_shield_t( priest_t& p, util::string_view options_str )
     : priest_absorb_t( "void_shield", p, p.find_spell( 1253593 ) ),
-      atonement_duration( timespan_t::from_seconds( p.talents.discipline.atonement_buff->effectN( 3 ).base_value() +
-                                                    p.talents.discipline.indemnity->effectN( 1 ).base_value() ) ),
+      atonement_duration( ( p.talents.discipline.atonement_buff->duration() +
+                            p.talents.oracle.preemptive_care->effectN( 1 ).time_value() +
+                            timespan_t::from_seconds( p.talents.discipline.indemnity->effectN( 1 ).base_value() ) ) ),
       bns_data( p.talents.body_and_soul.ok() ? p.find_spell( 65081 ) : nullptr )
   {
     parse_options( options_str );
@@ -2246,6 +2268,12 @@ struct void_shield_t final : public priest_absorb_t
     priest().buffs.weal_and_woe->expire();
     priest().buffs.master_the_darkness->decrement();
     priest().buffs.dark_transference->decrement();
+    
+
+    if ( priest().sets->has_set_bonus( PRIEST_DISCIPLINE, MID3, B4 ) )
+    {
+      priest().buffs.void_infusion->trigger();
+    }
   }
 
   void impact( action_state_t* s ) override

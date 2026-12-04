@@ -602,6 +602,9 @@ struct shadowfiend_pet_t final : public base_fiend_pet_t
   {
     direct_power_mod = 0.408;  // New modifier after Spec Spell has been 0'd -- Anshlun 2020-10-06
 
+    if ( owner->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      direct_power_mod *= 2.5;
+
     npc_id = 19668;
 
     main_hand_weapon.min_dmg = owner->dbc->spell_scaling( owner->type, owner->level() ) * 2;
@@ -1176,7 +1179,7 @@ void priest_t::trigger_inescapable_torment( player_t* target, bool echo, double 
     }
   }
 
-  if ( talents.shared.mindbender.enabled() && pets.mindbender.n_active_pets() > 0 )
+  if ( pets.mindbender.n_active_pets() > 0 )
   {
     for ( auto a_pet : pets.mindbender )
     {
@@ -1186,7 +1189,7 @@ void priest_t::trigger_inescapable_torment( player_t* target, bool echo, double 
     }
   }
 
-  if ( talents.voidweaver.voidwraith.enabled() && pets.voidwraith.n_active_pets() > 0 )
+  if ( pets.voidwraith.n_active_pets() > 0 )
   {
     for ( auto a_pet : pets.voidwraith )
     {

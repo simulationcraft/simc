@@ -25,7 +25,9 @@ struct power_word_radiance_t final : public priest_heal_t
 
     aoe = 1 + as<int>( data().effectN( 3 ).base_value() );
 
-    atonement_duration = data().effectN( 4 ).percent() * p.talents.discipline.atonement_buff->duration();
+    atonement_duration = data().effectN( p.sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) ? 1 : 4 ).percent() *
+                         ( p.talents.discipline.atonement_buff->duration() +
+                           p.talents.oracle.preemptive_care->effectN( 1 ).time_value() );
   }
 
   power_word_radiance_t( priest_t& p, util::string_view options_str )
@@ -163,7 +165,7 @@ struct pain_suppression_t final : public priest_spell_t
 
 struct evangelism_t final : public priest_heal_t
 {
-  action_t* evangelism_radiance;
+  power_word_radiance_t* evangelism_radiance;
   double radiance_effectiveness;
   evangelism_t( priest_t& p, util::string_view options_str )
     : priest_heal_t( "evangelism", p, p.talents.discipline.evangelism ),
@@ -176,11 +178,18 @@ struct evangelism_t final : public priest_heal_t
     evangelism_radiance =
         priest().get_secondary_action<power_word_radiance_t>( "evangelism_radiance", "evangelism_radiance", "" );
 
+
     if ( !evangelism_radiance->stats->parent )
     {
       evangelism_radiance->proc = true;
       evangelism_radiance->dual = true;
       evangelism_radiance->base_multiplier *= radiance_effectiveness;
+
+      if ( priest().dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      {
+        evangelism_radiance->atonement_duration *= radiance_effectiveness;
+      }
+
       add_child( evangelism_radiance );
     }
   }
@@ -229,6 +238,49 @@ struct searing_light_t : public periodic_base_t
 // Dark Reprimand:
 // - Base(373129) -> (373130)
 // ==========================================================================
+struct contrition_t final : public priest_heal_t
+{
+  contrition_t( priest_t& p, std::string_view name ) : priest_heal_t( name, p, p.specs.contrition_heal )
+  {
+    aoe       = -1;
+    may_dodge = may_parry = may_block = harmful = false;
+    background                                  = true;
+    disc_mastery                                = true;
+    divine_aegis                                = true;
+  }
+
+  void init() override
+  {
+    priest_heal_t::init();
+    snapshot_flags |= STATE_TGT_MUL_DA | STATE_MUL_SPELL_DA | STATE_MUL_PLAYER_DAM;
+    snapshot_flags &= ~( STATE_CRIT | STATE_VERSATILITY );
+  }
+
+  int num_targets() const override
+  {
+    return as<int>( p().allies_with_atonement.size() );
+  }
+
+  size_t available_targets( std::vector<player_t*>& target_list ) const override
+  {
+    target_list.clear();
+
+    for ( auto t : p().allies_with_atonement )
+    {
+      target_list.push_back( t );
+    }
+
+    return target_list.size();
+  }
+
+  void activate() override
+  {
+    priest_heal_t::activate();
+
+    priest().allies_with_atonement.register_callback( [ this ]( player_t* ) { target_cache.is_valid = false; } );
+  }
+};
+
 
 // Penance channeled spell
 struct penance_base_t : public priest_spell_t
@@ -318,10 +370,14 @@ protected:
 
   struct penance_heal_t : public priest_heal_t
   {
-    // TODO: implement contrition
-    penance_heal_t( priest_t& p, util::string_view n, const spell_data_t* s ) : priest_heal_t( n, p, s )
+    action_t* contrition_heal;
+    penance_heal_t( priest_t& p, util::string_view n, const spell_data_t* s )
+      : priest_heal_t( n, p, s ), contrition_heal( nullptr )
     {
       background = dual = direct_tick = tick_may_crit = may_crit = true;
+
+      contrition_heal = new contrition_t( p, std::string( n ) + "_contrition" );
+      add_child( contrition_heal );
     }
 
     action_state_t* new_state() override
@@ -348,6 +404,17 @@ protected:
       return d;
     }
 
+    void impact( action_state_t* s ) override
+    {
+      priest_heal_t::impact( s );
+
+      auto* state = contrition_heal->get_state();
+      contrition_heal->snapshot_state( state, contrition_heal->amount_type( state ) );
+      state->target      = s->target;
+      state->crit_chance = s->result == RESULT_CRIT ? 1.0 : 0.0;
+      contrition_heal->schedule_execute( state );
+    }
+  
     void execute() override
     {
       priest_heal_t::execute();
@@ -462,7 +529,6 @@ public:
   void tick( dot_t* d ) override
   {
     priest_spell_t::tick( d );
-
 
     if ( d->get_tick_factor() >= 1.0 )
     {
@@ -754,6 +820,12 @@ void priest_t::create_buffs_discipline()
 {
   buffs.dark_transference =
       make_buff_fallback( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ), this, "dark_transference", find_spell( 1307795 ) );
+
+  buffs.void_infusion =
+      make_buff_fallback( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) && sets->has_set_bonus( PRIEST_DISCIPLINE, MID3, B4 ),
+                          this, "void_infusion" )
+          ->set_duration( 15_s )
+          ->set_constant_behavior( buff_constant_behavior::NEVER_CONSTANT );
 
   if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) )
   {

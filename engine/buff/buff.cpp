@@ -3014,14 +3014,14 @@ void buff_t::aura_gain()
     {
       if ( !player->is_sleeping() )
       {
-        sim->print_log( "{} gains {} (value={:.7g}, time_duration_multiplier={:.7g})", *player, buff_display_name,
-                        current_value, get_time_duration_multiplier() );
+        sim->print_log( "{} gains {} (value={:.7g}, time_duration_multiplier={:.7g}), duration={}", *player, buff_display_name,
+                        current_value, get_time_duration_multiplier(), remains() > 0_s ? remains() : buff_duration() );
       }
     }
     else
     {
-      sim->print_log( "Raid gains {} (value={:.7g}, time_duration_multiplier={:.7g})", buff_display_name, current_value,
-                      get_time_duration_multiplier() );
+      sim->print_log( "Raid gains {} (value={:.7g}, time_duration_multiplier={:.7g}), duration={}", buff_display_name, current_value,
+                      get_time_duration_multiplier(), remains() > 0_s ? remains() : buff_duration() );
     }
   }
 }
