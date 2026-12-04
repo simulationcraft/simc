@@ -416,7 +416,8 @@ public:
     buff_t* volatile_instinct;
 
     // Set Bonuses
-    buff_t* soulburst;  // MID2 Devourer 2p
+    buff_t* soulburst;     // MID2 Devourer 2p
+    buff_t* star_remnant;  // MID3 Devourer 4p
   } buff;
 
   // Talents
@@ -965,11 +966,8 @@ public:
   struct set_bonuses_t
   {
     // Devourer
-    const spell_data_t* stars_fury;  // MID1 Devourer 4pc Energize
     const spell_data_t* mid2_devourer_2pc;
     const spell_data_t* mid2_devourer_4pc;
-    const spell_data_t* soulburst_buff;    // MID2 Devourer 2pc buff
-    const spell_data_t* soulburst_damage;  // MID2 Devourer 2pc damage
 
     // Havoc
     const spell_data_t* mid2_havoc_4pc;
@@ -981,6 +979,11 @@ public:
     const spell_data_t* mid2_vengeance_4pc;
 
     // Auxilliary
+    const spell_data_t* stars_fury;  // MID1 Devourer 4pc Energize
+    const spell_data_t* soulburst_buff;       // MID2 Devourer 2pc buff
+    const spell_data_t* soulburst_damage;     // MID2 Devourer 2pc damage
+    const spell_data_t* star_remnant_buff;    // MID3 Devourer 4pc buff
+    const spell_data_t* star_remnant_damage;  // MID3 Devourer 4pc buff
   } set_bonuses;
 
   // Mastery Spells
@@ -5816,10 +5819,25 @@ struct devour_t : public consume_base_t
 
 struct consume_t : public consume_base_t
 {
+  struct star_remnant_t : demon_hunter_spell_t
+  {
+    star_remnant_t( util::string_view n, demon_hunter_t* p )
+      : demon_hunter_spell_t( n, p, p->set_bonuses.star_remnant_damage )
+    {
+    }
+  };
+
+  star_remnant_t* star_remnant;
   consume_t( demon_hunter_t* p, util::string_view o ) : consume_base_t( "consume", p, p->spec.consume, o )
   {
     execute_energize_action =
         p->get_background_action<demon_hunter_energize_t>( "consume_energize", p->spec.consume_energize );
+
+    if ( p->set_bonuses.star_remnant_damage->ok() )
+    {
+      star_remnant = p->get_background_action<star_remnant_t>( "star_remnant" );
+      add_child( star_remnant );
+    }
   }
 
   void init_finished() override
@@ -5827,6 +5845,17 @@ struct consume_t : public consume_base_t
     consume_base_t::init_finished();
 
     soul_fragment_generation_proc = dh()->proc.soul_fragment_from_consume;
+  }
+
+  void execute() override
+  {
+    consume_base_t::execute();
+
+    if ( dh()->buff.star_remnant->up() && star_remnant )
+    {
+      dh()->buff.star_remnant->decrement();
+      star_remnant->execute_on_target( target );
+    }
   }
 
   bool action_ready() override
@@ -6564,6 +6593,11 @@ struct collapsing_star_t : public demon_hunter_spell_t
     if ( sim->dbc->wowv() >= wowv_t( 12, 1, 5 ) && dh()->talent.scarred.demonic_intensity->ok() )
     {
       dh()->cooldown.the_hunt->reset( false );
+    }
+
+    if ( dh()->sets->has_set_bonus( DEMON_HUNTER_DEVOURER, MID3, B4 ))
+    {
+      dh()->buff.star_remnant->trigger();
     }
   }
 
@@ -10257,7 +10291,8 @@ void demon_hunter_t::create_buffs()
   buff.volatile_instinct = make_buff( this, "volatile_instinct", hero_spec.volatile_instinct );
 
   // Set Bonus Items ========================================================
-  buff.soulburst = make_buff( this, "soulburst", set_bonuses.soulburst_buff );
+  buff.soulburst    = make_buff( this, "soulburst", set_bonuses.soulburst_buff );
+  buff.star_remnant = make_buff( this, "star_remnant", set_bonuses.star_remnant_buff );
 }
 
 // demon_hunter_t::create_expression ========================================
@@ -11437,6 +11472,10 @@ void demon_hunter_t::init_spells()
   set_bonuses.soulburst_damage =
       conditional_spell_lookup( sets->has_set_bonus( DEMON_HUNTER_DEVOURER, MID2, B2 ), 1297432 );
   set_bonuses.explosion_of_the_soul = conditional_spell_lookup( set_bonuses.mid1_vengeance_4pc->ok(), 1276488 );
+  set_bonuses.star_remnant_buff =
+      conditional_spell_lookup( sets->has_set_bonus( DEMON_HUNTER_DEVOURER, MID3, B4 ), 1334252 );
+  set_bonuses.star_remnant_damage =
+      conditional_spell_lookup( sets->has_set_bonus( DEMON_HUNTER_DEVOURER, MID3, B4 ), 1334276 );
 
   // Wounded Quarry (442808) is affected by Demon Hide.
   register_passive_affect_list( talent.havoc.demon_hide,
