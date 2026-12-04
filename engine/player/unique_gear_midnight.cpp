@@ -5069,6 +5069,99 @@ void coiled_fangstone( special_effect_t& effect )
 
   effect.execute_action = create_proc_action<coiled_fangstone_t>( "coiled_fangstone", effect );
 }
+
+// 1319397 Everything???
+// TODO: is this 50/50 primary/secondary? or 1 in 5 for each stat? 
+void experimental_azerite_infuser( special_effect_t& effect )
+{
+  std::unordered_map<stat_e, buff_t*> buffs;
+  std::vector<stat_e> available_ratings;
+
+  create_all_stat_buffs( effect, effect.driver(), 0.0, [ &buffs, &available_ratings, effect ]( stat_e s, buff_t* b ) {
+    b->set_cooldown( 0_ms );  // Handled by the special effect
+    b->set_rppm( RPPM_DISABLE );  // Handled by the special effect
+      buffs[ s ] = b;
+      available_ratings.emplace_back( s );
+  } );
+
+  auto primary      = effect.player->convert_hybrid_stat( STAT_STR_AGI );
+  auto primary_name = primary == STAT_STRENGTH ? "Strength" : "Agility";
+  auto primary_idx  = primary == STAT_STRENGTH ? 1 : 2;
+  auto primary_buff =
+      create_buff<stat_buff_t>( effect.player, fmt::format( "unstable_infusion_{}", primary_name ), effect.driver() )
+          ->set_stat_from_effect( primary_idx, effect.driver()->effectN( primary_idx ).average( effect ) )
+          ->set_cooldown( 0_ms )
+          ->set_rppm( RPPM_DISABLE )
+          ->set_name_reporting( primary_name );
+
+  buffs[ primary ] = primary_buff;
+  available_ratings.emplace_back( primary );
+
+  struct unstable_infusion_proxy_t : public generic_proc_t
+  {
+    std::unordered_map<stat_e, buff_t*> buffs;
+    std::vector<stat_e> available_ratings;
+    unstable_infusion_proxy_t( const special_effect_t& e, std::unordered_map<stat_e, buff_t*> buffs,
+                               std::vector<stat_e> ratings )
+      : generic_proc_t( e, "unstable_infusion_proxy", e.driver() ), buffs( std::move( buffs ) ), available_ratings( std::move( ratings ) )
+    {
+      cooldown->duration = 0_ms;  // Handled by the special effect
+    }
+
+    void execute() override
+    {
+      generic_proc_t::execute();
+
+      buffs.at( rng().range( available_ratings ) )->trigger();
+    }
+  };
+
+  struct unstable_infusion_cb_t : public dbc_proc_callback_t
+  {
+    std::unordered_map<stat_e, buff_t*> buffs;
+    std::vector<stat_e> available_ratings;
+    unstable_infusion_cb_t( const special_effect_t& e, std::unordered_map<stat_e, buff_t*> buffs,
+                            std::vector<stat_e> ratings )
+      : dbc_proc_callback_t( e.player, e ), buffs( std::move( buffs ) ), available_ratings( std::move( ratings ) )
+    {
+    }
+
+    void execute( const spell_data_t*, player_t* t, action_state_t* ) override
+    {
+      stat_e chosen_stat = rng().range( available_ratings );
+
+      timespan_t remaining_duration = 0_s;
+
+      for ( stat_e stat : available_ratings )
+      {
+        auto buff = buffs.at( stat );
+        if ( buff->check() && stat != chosen_stat )
+        {
+          remaining_duration = buff->remains();
+          buff->expire();
+        }
+      }
+
+      if ( remaining_duration > 0_s )
+        buffs.at( chosen_stat )->trigger( remaining_duration );
+    }
+  };
+
+  auto buff_rppm = new special_effect_t( effect.player );
+  buff_rppm->name_str = "unstable_infusion_swap";
+  buff_rppm->spell_id = effect.driver()->id();
+  buff_rppm->cooldown_ = 0_ms; // Handled by the use effect
+  buff_rppm->cooldown_category_ = 0; // Handled by the use effect
+  buff_rppm->proc_flags2_       = PF2_ALL_HIT;
+  effect.player->special_effects.push_back( buff_rppm );
+
+  auto buff_cb = new unstable_infusion_cb_t( *buff_rppm, buffs, available_ratings );
+  buff_cb->initialize();
+  buff_cb->activate();
+
+  effect.execute_action = create_proc_action<unstable_infusion_proxy_t>( "unstable_infusion_proxy", effect, buffs, available_ratings );
+  effect.disable_buff();
+}
 }  // namespace trinkets
 
 namespace weapons
@@ -6646,6 +6739,8 @@ void register_special_effects()
   set_min_version( "12.1.5" );
   register_special_effect( 1310404, trinkets::twisted_horrors_tendril );
   register_special_effect( 1310446, DISABLED_EFFECT );  // twisted horror's tendril new target driver
+  set_min_version( "12.2.0" );
+  register_special_effect( 1319397, trinkets::experimental_azerite_infuser );
   reset_version_check();
   // Weapons
   register_special_effect( { 1253357, 1253359 }, weapons::torments_duality );  // umbral sabre & radiant foil
