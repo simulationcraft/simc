@@ -7136,7 +7136,7 @@ struct living_flame_t : public evoker_spell_t
         {
           if ( p()->buff.dragonrage->check() )
           {
-            p()->buff.rising_fury->increment();
+            p()->buff.rising_fury->bump( 1, p()->buff.rising_fury->current_value );
           }
           else
           {
