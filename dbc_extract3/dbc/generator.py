@@ -1580,6 +1580,9 @@ class SpellDataGenerator(DataGenerator):
          1305376, # Voracious Heart of Ula'tek
          1295898, 1295899, 1295900, 1295901, # Hunter's Ritual Stone
          1296890, # Ophidian Bone Whistle
+         # 12.2
+         1323899, # Worldsong Emitter
+         1328274, 1328230, 1328270, 1328290, # Scyphozoan Proliferator
         ),
 
         # Warrior:
