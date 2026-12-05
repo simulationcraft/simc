@@ -1031,7 +1031,7 @@ public:
   void trigger_atonement( action_state_t*, double );
   void trigger_divine_aegis( action_state_t* );
   void spawn_idol_of_cthun( action_state_t* );
-  void trigger_shadowy_apparitions( proc_t* proc, player_t* target, double apparition_damage_mod = 1.0 );
+  void trigger_shadowy_apparitions( proc_t* proc, player_t* target, double apparition_damage_mod = 1.0, bool triggers_shadeburst = true );
   void trigger_mid3_void_apparitions( player_t* target );
   void trigger_automatic_halo();
   void trigger_psychic_link( action_state_t* );

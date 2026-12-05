@@ -305,6 +305,7 @@ struct shadeburst_t final : public priest_spell_t
 // ==========================================================================
 struct shadowy_apparition_state_t : public action_state_t
 {
+  bool can_trigger_shadeburst;
   double number_spawned;
   double damage_modifier;
   player_t* parent_target;
@@ -315,7 +316,8 @@ struct shadowy_apparition_state_t : public action_state_t
       number_spawned( 1.0 ),
       damage_modifier( 1.0 ),
       parent_target( nullptr ),
-      trigger_source_name( "unknown" )
+      trigger_source_name( "unknown" ),
+      can_trigger_shadeburst( true )
   {
   }
 
@@ -333,16 +335,18 @@ struct shadowy_apparition_state_t : public action_state_t
     damage_modifier     = 1.0;
     parent_target       = nullptr;
     trigger_source_name = "unknown";
+    can_trigger_shadeburst = true;
   }
 
   void copy_state( const action_state_t* o ) override
   {
     action_state_t::copy_state( o );
-    auto other_sa_state = debug_cast<const shadowy_apparition_state_t*>( o );
-    number_spawned      = other_sa_state->number_spawned;
-    damage_modifier     = other_sa_state->damage_modifier;
-    parent_target       = other_sa_state->parent_target;
-    trigger_source_name = other_sa_state->trigger_source_name;
+    auto other_sa_state    = debug_cast<const shadowy_apparition_state_t*>( o );
+    number_spawned         = other_sa_state->number_spawned;
+    damage_modifier        = other_sa_state->damage_modifier;
+    parent_target          = other_sa_state->parent_target;
+    trigger_source_name    = other_sa_state->trigger_source_name;
+    can_trigger_shadeburst = other_sa_state->can_trigger_shadeburst;
   }
 };
 
@@ -437,7 +441,7 @@ public:
       auto* apparition_state = cast_state( s );
 
       if ( priest().background_actions.shadeburst && apparition_state->parent_target &&
-           apparition_state->parent_target->is_enemy() && s->target == apparition_state->parent_target )
+           apparition_state->parent_target->is_enemy() && s->target == apparition_state->parent_target && apparition_state->can_trigger_shadeburst )
       {
         player->sim->print_debug( "{} triggering shadeburst from {}. target={} parent={}", priest(),
                                   apparition_state->trigger_source_name, s->target->name(),
@@ -490,7 +494,7 @@ public:
   }
 
   /** Trigger a shadowy apparition */
-  void trigger( player_t* target, proc_t* proc, int vts, player_t* _parent_target, double damage_modifier = 1.0 )
+  void trigger( player_t* target, proc_t* proc, int vts, player_t* _parent_target, double damage_modifier = 1.0, bool triggers_shadeburst = true )
   {
     player->sim->print_debug( "{} triggered shadowy apparition on target {} from {}. vts_active={} parent={}", priest(),
                               *target, proc ? proc->name_str : "unknown", vts,
@@ -514,6 +518,8 @@ public:
     s->damage_modifier = damage_modifier;
 
     snapshot_state( s, amount_type( s ) );
+
+    s->can_trigger_shadeburst = triggers_shadeburst;
 
     proc->occur();
 
@@ -2639,7 +2645,7 @@ void priest_t::init_background_actions_shadow()
 // ==========================================================================
 // Trigger Shadowy Apparitions on all targets affected by vampiric touch
 // ==========================================================================
-void priest_t::trigger_shadowy_apparitions( proc_t* proc, player_t* target, double apparition_damage_mod )
+void priest_t::trigger_shadowy_apparitions( proc_t* proc, player_t* target, double apparition_damage_mod, bool triggers_shadeburst )
 {
   if ( !talents.shadow.shadowy_apparitions.enabled() )
   {
@@ -2672,11 +2678,13 @@ void priest_t::trigger_shadowy_apparitions( proc_t* proc, player_t* target, doub
            rng().roll( talents.shadow.void_apparitions_2->effectN( 2 ).percent() ) )
       {
         procs.void_apparition->occur();
-        background_actions.void_apparitions->trigger( priest_td->target, proc, vts, target, apparition_damage_mod );
+        background_actions.void_apparitions->trigger( priest_td->target, proc, vts, target, apparition_damage_mod,
+                                                      triggers_shadeburst );
       }
       else
       {
-        background_actions.shadowy_apparitions->trigger( priest_td->target, proc, vts, target, apparition_damage_mod );
+        background_actions.shadowy_apparitions->trigger( priest_td->target, proc, vts, target, apparition_damage_mod,
+                                                         triggers_shadeburst );
       }
     }
   }
@@ -2697,7 +2705,7 @@ void priest_t::trigger_mid3_void_apparitions( player_t* target )
     if ( td && td->dots.vampiric_touch->is_ticking() )
     {
       procs.void_apparition->occur();
-      background_actions.void_apparitions->trigger( td->target, procs.shadowy_apparition_mb, vts, target );
+      background_actions.void_apparitions->trigger( td->target, procs.shadowy_apparition_mb, vts, target, 1.0, true );
     }
   }
 }
@@ -2830,7 +2838,7 @@ void priest_t::trigger_horrific_vision( player_t* target )
   buffs.horrific_vision->trigger();
   if ( talents.shadow.void_apparitions_1.enabled() )
   {
-    trigger_shadowy_apparitions( procs.shadowy_apparition_nzoth, target );
+    trigger_shadowy_apparitions( procs.shadowy_apparition_nzoth, target, 1.0, false );
   }
 }
 
@@ -2846,7 +2854,7 @@ void priest_t::trigger_vision_of_nzoth( player_t* target )
 
   if ( talents.shadow.void_apparitions_1.enabled() )
   {
-    trigger_shadowy_apparitions( procs.shadowy_apparition_nzoth, target );
+    trigger_shadowy_apparitions( procs.shadowy_apparition_nzoth, target, 1.0, false );
   }
 }
 
@@ -2907,7 +2915,7 @@ void priest_t::spawn_thing_from_beyond( player_t* target )
 
   if ( talents.shadow.void_apparitions_1.enabled() )
   {
-    trigger_shadowy_apparitions( procs.shadowy_apparition_yogg, target );
+    trigger_shadowy_apparitions( procs.shadowy_apparition_yogg, target, 1.0, false );
   }
 }
 
@@ -2924,7 +2932,7 @@ void priest_t::trigger_idol_of_yshaarj( player_t* target )
 
   if ( talents.shadow.void_apparitions_1.enabled() )
   {
-    trigger_shadowy_apparitions( procs.shadowy_apparition_yshaarj, target );
+    trigger_shadowy_apparitions( procs.shadowy_apparition_yshaarj, target, 1.0, false );
   }
 }
 
