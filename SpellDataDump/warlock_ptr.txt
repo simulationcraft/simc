@@ -3497,8 +3497,9 @@ Effects          :
                    Base Value: 39 | Scaled Value: 39 | Misc Value 2: 3545 (Label) | Target: Self (1)
                    Affected Spells (Label): Soul Anathema (450538)
 #12 (id=261083)  : Apply Aura (6) | Apply Percent Modifier w/ Label (218): Spell Direct Amount (0)
-                   Base Value: 86 | Scaled Value: 86 | Misc Value 2: 3456 (Label) | Target: Self (1)
+                   Base Value: 21 | Scaled Value: 21 | Misc Value 2: 3456 (Label) | Target: Self (1)
                    Affected Spells (Label): Blackened Soul (445736)
+Hotfixed         : Base Value (86 -> 21)
 #13 (id=261084)  : Apply Aura (6) | Apply Percent Modifier w/ Label (218): Spell Direct Amount (0)
                    Base Value: 75 | Scaled Value: 75 | Misc Value 2: 5185 (Label) | Target: Self (1)
                    Affected Spells (Label): Wicked Reaping (449826)
@@ -16743,7 +16744,8 @@ Family Flags     : 49
 Attributes       : Missile Speed is Delay (in sec) (292), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1264823)  : Health Leech (9)
-                   Base Value: 0 | Scaled Value: 0 | Value Multiplier: 0.5 | SP Coefficient: 8.39552 | PvP Coefficient: 0.7 | Radius: 0 - 100 yards | Target: at Self (18) -> at Enemy in Area (16)
+                   Base Value: 0 | Scaled Value: 0 | Value Multiplier: 0.5 | SP Coefficient: 5.03731 | PvP Coefficient: 0.7 | Radius: 0 - 100 yards | Target: at Self (18) -> at Enemy in Area (16)
+Hotfixed         : SP Coefficient (8.39552 -> 5.03731)
 Description      : $@spelldesc1257052
 
 Name             : Unstable Affliction (id=1259790) [Spell Family (5)] 
@@ -16770,7 +16772,8 @@ Effects          :
 #1 (id=1269007)  : Dummy (3) | Attributes: Suppress Points Stacking (6)
                    Base Value: 6204 | Scaled Value: 6204 | Target: Targeted Enemy (6)
 #2 (id=1269008)  : Apply Aura (6) | Periodic Damage (3): shadow every 2 seconds
-                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 1.04314 | PvP Coefficient: 0.916668 | Target: Targeted Enemy (6)
+                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 0.782355 | PvP Coefficient: 0.916668 | Target: Targeted Enemy (6)
+Hotfixed         : SP Coefficient (1.04314 -> 0.782355)
 #3 (id=1305431)  : Apply Aura (6) | Dummy (4)
                    Base Value: 15 | Scaled Value: 15 | Target: Targeted Enemy (6)
 #4 (id=1305448)  : Apply Aura (6) | Dummy (4) | Attributes: Suppress Points Stacking (6)
