@@ -5427,11 +5427,33 @@ void flickering_azerite_corestone( special_effect_t& effect )
 
   auto stacking_buff = create_buff<stat_buff_t>( effect.player, stacking_buff_spell )
                            ->set_stat_from_effect_type( A_MOD_STAT, stats )
+                           ->set_constant_behavior( buff_constant_behavior::NEVER_CONSTANT )
                            ->set_period( effect.driver()->effectN( 1 ).period() );
 
   effect.custom_buff = stacking_buff;
 }
 
+// 1319600 Driver
+// 1323899 Buff
+void worldsong_emitter( special_effect_t& effect )
+{
+  auto stats = effect.driver()->effectN( 1 ).average( effect );
+
+  auto stacking_buff_spell = effect.player->find_spell( 1323899 );
+
+  auto stacking_buff = create_buff<stat_buff_t>( effect.player, stacking_buff_spell )
+                           ->set_stat_from_effect_type( A_MOD_STAT, stats )
+                           ->set_period( 0_s )
+                           ->disable_ticking( true )
+                           ->set_duration( effect.driver()->effectN( 1 ).trigger()->duration() )
+                           ->set_stack_behavior( buff_stack_behavior::ASYNCHRONOUS );
+
+  effect.custom_buff = stacking_buff;
+  // TODO: Create a custom event that periodically fires to emulate the player moving out of range of trinket.
+  // TODO: Hook movement to expire buffs too?
+
+  new dbc_proc_callback_t( effect.player, effect );
+}
 }  // namespace trinkets
 
 namespace weapons
@@ -7018,6 +7040,7 @@ void register_special_effects()
   register_special_effect( 1319363, trinkets::harbingers_eclipsing_onyx );
   register_special_effect( 1312057, DISABLED_EFFECT );  // Flickering Azerite Corestone's Effect Driver
   register_special_effect( 1312060, trinkets::flickering_azerite_corestone );
+  register_special_effect( 1319600, trinkets::worldsong_emitter );  
   reset_version_check();
   // Weapons
   register_special_effect( { 1253357, 1253359 }, weapons::torments_duality );  // umbral sabre & radiant foil
