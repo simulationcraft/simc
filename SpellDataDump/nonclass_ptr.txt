@@ -266266,6 +266266,7 @@ Labels           : 292
 Proc Chance      : 101%
 Real PPM         : 12
 Proc Flags       : Magic Heal, Magic Hostile Spell, Periodic, Helpful Periodic
+Triggered By     : Void Essence (1326770), Void Infusion (1326778)
 Attributes       : Passive (6), No Aura Icon (60), Can Proc From Procs (122), No Aura Log (202), Aura Points On Client (268), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=1353288)  : Apply Aura (6) | Dummy (4) | Scaling Class: Primary Attribute (-1)
@@ -268823,12 +268824,27 @@ School           : Physical
 Spell Type       : None
 Labels           : 292
                  : 3959: Item Effects
+Triggered By     : Light Speed (1326645)
 Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=1364426)  : Apply Aura (6) | Dummy (4) | Scaling Class: Secondary Rating (-7)
                    Base Value: 0 | Scaled Value: 290.935 (coefficient=2.219514) | PvP Coefficient: 0.5 | Target: Self (1)
 #2 (id=1364427)  : Apply Aura (6) | Dummy (4) | Scaling Class: Secondary Rating (-7)
                    Base Value: 0 | Scaled Value: 128.4015 (coefficient=0.979562) | PvP Coefficient: 0.5 | Target: Self (1)
+
+Name             : Light Speed (id=1326645) 
+School           : Physical
+Spell Type       : None
+Duration         : 20 seconds
+Attributes       : No Aura Cancel (31), Aura Is Buff (140), Aura Points On Client (268)
+Aura Interrupt   : Raid Encounter Start or M+ Start (40), Enter Instance (43)
+Effects          :
+#1 (id=1364605)  : Apply Aura (6) | Modify Rating (189)
+                   Base Value: 0 | Scaled Value: 0 | Rating: Haste | Target: Self (1)
+#2 (id=1364608)  : Dummy (3)
+                   Base Value: 0 | Scaled Value: 0 | Trigger Spell: 1326533 | Target: Self (1)
+Description      : The stars illuminate your target, granting you $1326533s1 Haste to speed them towards their demise.
+Tooltip          : Guided by the stars, gaining $w1 Haste.
 
 Name             : Opening (id=1326673) 
 School           : Physical
@@ -268919,6 +268935,37 @@ Fires $s1 round, piercing enemies in front of the player for $1326861s1 damage.
 Stuns the nearest enemy for $1326925d, preferring silver enemies.
 
 |CFFe6cc80"Pull the trigger, that the bullet might execute its contract."|r
+
+Name             : Void Essence (id=1326770) 
+School           : Shadow
+Spell Type       : None
+Duration         : Aura (infinite)
+Stacks           : 6 maximum
+Proc Chance      : 101%
+Attributes       : No Aura Cancel (31), Aura Is Buff (140), Aura Points On Client (268)
+Aura Interrupt   : Raid Encounter Start or M+ Start (40), Enter Instance (43)
+Effects          :
+#1 (id=1364777)  : Apply Aura (6) | Attribute (29) | Attributes: Aura Points Stack (9)
+                   Base Value: 0 | Scaled Value: 0 | Stat: Int | Target: Self (1)
+#2 (id=1365305)  : Dummy (3)
+                   Base Value: 0 | Scaled Value: 0 | Trigger Spell: 1319363 | Target: Self (1)
+Description      : The Onyx coalesces the Void around you, increasing your Intellect. At 4 stacks, it turns into a Void Infusion which further empowers you for 10 seconds.
+Tooltip          : Infused with Void energy, gaining $w1 Intellect.
+
+Name             : Void Infusion (id=1326778) 
+School           : Physical
+Spell Type       : None
+Range            : 100 yards
+Duration         : 10 seconds
+Attributes       : No Aura Cancel (31), Aura Is Buff (140), Aura Points On Client (268)
+Aura Interrupt   : Raid Encounter Start or M+ Start (40), Enter Instance (43)
+Effects          :
+#1 (id=1364791)  : Apply Aura (6) | Attribute (29)
+                   Base Value: 0 | Scaled Value: 0 | Stat: Int | Target: Current Target (25)
+#2 (id=1364792)  : Dummy (3)
+                   Base Value: 0 | Scaled Value: 0 | Trigger Spell: 1319363
+Description      : Fully infused with Void energy, gaining temporary but powerful bonuses to your Intellect.
+Tooltip          : Infused with Void, gaining $w1 Intellect.
 
 Name             : Shrapnel Round (id=1326859) [Hidden] 
 Class            : 
