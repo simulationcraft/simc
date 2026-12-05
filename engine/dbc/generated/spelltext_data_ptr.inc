@@ -1,5 +1,5 @@
 // Spell text, wow build 12.2.0.71269
-static constexpr std::array<spelltext_data_t, 30118> __ptr_spelltext_data { {
+static constexpr std::array<spelltext_data_t, 30121> __ptr_spelltext_data { {
   {      17, "Shields an ally for $d, absorbing $s1 damage.", "Absorbs $w1 damage.", 0 },
   {      53, "Stab the target, causing ${$s2*$<mult>} Physical damage. Damage increased by $s4% when you are behind your target$?s319949[, and critical strikes apply Find Weakness for $319949s1 sec][].\r\n\r\n|cFFFFFFFFAwards $s3 combo $lpoint:points;.|r", 0, 0 },
   {      56, "Stuns target for $d.", "Stunned.", 0 },
@@ -29800,6 +29800,7 @@ static constexpr std::array<spelltext_data_t, 30118> __ptr_spelltext_data { {
   { 1323882, "Your spells and abilities have a chance to let out a resonating hymn which uproots a nearby Azerite crystal. Standing within 10 yards of them grants $pri.", 0, 0 },
   { 1323883, "$@spelldesc1322280", 0, 0 },
   { 1323890, "$@spelldesc1322241", 0, 0 },
+  { 1323899, "Standing within 10 yards of an Azerite crystal unearthed by your Worldsong Resonator grants you Worldsong Blessing, increasing your $pri.", "Granted $w1 $pri by nearby Azerite crystals.", 0 },
   { 1323908, "$@spelldesc1322238", 0, 0 },
   { 1323910, "$@spelldesc1320942", "Petrified", 0 },
   { 1323911, "$@spelldesc1322217", "Your next Azure Strike is upgraded to Void Strike.", 0 },
@@ -29963,8 +29964,10 @@ static constexpr std::array<spelltext_data_t, 30118> __ptr_spelltext_data { {
   { 1328199, "$@spelldesc1328184", 0, 0 },
   { 1328202, "$@spelldesc1328184", 0, 0 },
   { 1328204, "$@spelldesc1328184", 0, 0 },
+  { 1328230, "Your attacks have a chance to make you proliferate, creating a double who attacks your foes for 20 sec.\r\n\r\nYour doubles attacks return some of the target's essence to you, granting stacking Haste which remains as long as your double still stands.", "You have proliferated and currently have a double.", 0 },
   { 1328250, "$@spelldesc1328184", 0, 0 },
   { 1328274, "$@spelldesc1319731", 0, 0 },
+  { 1328290, "Your doubles siphon the essence of your targets, granting you stacking Haste.", "Gorged on the stolen essence of your foes, gaining $w1 Haste.", 0 },
   { 1328400, "$@spellname1296120 applies $@spellname1328403 for $1328403d. If an enemy is slain while hexed, a Lasher grows from their corpse to attack your enemies.", 0, 0 },
   { 1328403, "$@spelldesc1328400", "Dying will summon a Lasher.", 0 },
   { 1328405, "$@spelldesc1328400", 0, 0 },
