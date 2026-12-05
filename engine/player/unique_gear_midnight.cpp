@@ -5957,7 +5957,8 @@ void call_the_swarm( special_effect_t& effect )
   effect.player->sim->error( UNVERIFIED_IMPLEMENTATION,
     "Band of the Swarmcaller: Damage is assumed to not be split amongst targets hit." );
 
-  auto missile = create_proc_action<generic_proc_t>( "call_the_swarm", effect, effect.trigger() );
+  // The driver no longer links to the missile in spell data.
+  auto missile = create_proc_action<generic_proc_t>( "call_the_swarm", effect, effect.player->find_spell( 1310083 ) );
 
   // assumed to not split so use generic_proc_t and just set aoe = -1;
   // possible 5 target DR based on driver effect#2?
