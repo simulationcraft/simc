@@ -1584,7 +1584,7 @@ class SpellDataGenerator(DataGenerator):
          1323899, # Worldsong Emitter
          1328274, 1328230, 1328270, 1328290, # Scyphozoan Proliferator
          1326645, # Enigmatic Constellation Carver
-         1326770, 1326778 # Harbinger's Eclipsing Onyx
+         1326770, 1326778, # Harbinger's Eclipsing Onyx
          1327217, 1327171, # Overloaded Titancore
         ),
 
