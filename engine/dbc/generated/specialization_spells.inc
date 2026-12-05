@@ -1,4 +1,4 @@
-// Talent tree specialization abilities, wow build 12.1.7.71263
+// Talent tree specialization abilities, wow build 12.1.7.71319
 static constexpr std::array<specialization_spell_entry_t, 617> __specialization_spell_data { {
   {  0,  535,  264656,      0, "Pathfinding"                       , 0 },
   {  0,  535,  264662,      0, "Endurance Training"                , 0 },
