@@ -7665,6 +7665,30 @@ namespace debuffs
 {
 using death_knight_debuff_t = death_knight_buff_base_t<buff_t>;
 
+struct soul_reaper_debuff_t final : public death_knight_debuff_t
+{
+  soul_reaper_debuff_t( death_knight_td_t& td, std::string_view name, const spell_data_t* spell )
+    : death_knight_debuff_t( td, name, spell )
+  {
+    set_tick_callback( [ & ]( buff_t* b, int, timespan_t ) {
+      if ( p()->sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B4 ) )
+        p()->background_actions.soul_reaper_pulse->execute_on_target( td.target );
+    } );
+      set_expire_callback( [ & ]( buff_t* b, int, timespan_t ) {
+      if ( p()->sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B2 ) )
+      {
+        td.counter.sr_extended = 0;
+      }
+    } );
+  }
+
+  void bump( int s, double v ) override
+  {
+    death_knight_debuff_t::bump( s, v );
+    application_time = sim->current_time();
+  }
+};
+
 }  // namespace debuffs
 
 // ==========================================================================
@@ -15852,18 +15876,8 @@ inline death_knight_td_t::death_knight_td_t( player_t& target, death_knight_t& p
 
   counter.sr_extended = 0;
 
-  debuff.soul_reaper =
-      make_debuff<buffs::death_knight_buff_t>( p.talent.unholy.soul_reaper.ok(), *this, "soul_reaper_debuff", p.spell.soul_reaper_debuff )
-          ->set_tick_callback( [ & ]( buff_t* b, int, timespan_t ) {
-            if ( p.sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B4 ) )
-              p.background_actions.soul_reaper_pulse->execute_on_target( &target );
-          } )
-          ->set_expire_callback( [ & ]( buff_t* b, int, timespan_t ) {
-            if ( p.sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B2 ) )
-            {
-              counter.sr_extended = 0;
-            }
-          } );
+  debuff.soul_reaper = make_debuff<soul_reaper_debuff_t>( p.talent.unholy.soul_reaper.ok(), *this, "soul_reaper_debuff",
+                                                          p.spell.soul_reaper_debuff );
 
   // Rider of the Apocalypse Debuffs
   debuff.chains_of_ice_trollbane_slow =
