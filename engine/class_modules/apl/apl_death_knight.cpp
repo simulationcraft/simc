@@ -372,7 +372,7 @@ void unholy( player_t* p )
 
   high_priority->add_action( "potion,if=(variable.st_planning|variable.adds_remain)&variable.cds_active" );
   high_priority->add_action( "invoke_external_buff,name=power_infusion,if=pet.army_ghoul.active|buff.forbidden_knowledge.up|buff.dark_transformation.up", "Use<a href = 'https://www.wowhead.com/spell=10060/power-infusion'> Power Infusion</ a> while<a href = 'https://www.wowhead.com/spell=1233448/dark-transformation'> Dark Transformation</ a> is up" );
-  high_priority->add_action( "soul_reaper,if=set_bonus.midnight_season_34pc&debuff.soul_reaper_debuff.up&debuff.soul_reaper_debuff.remains<gcd*2" );
+  high_priority->add_action( "soul_reaper,if=set_bonus.midnight_season_3_4pc&debuff.soul_reaper_debuff.up&debuff.soul_reaper_debuff.remains<gcd*2" );
   high_priority->add_action( "scourge_strike,if=buff.vampiric_strike.up&buff.essence_of_the_blood_queen.up&buff.essence_of_the_blood_queen.remains<gcd*3" );
 
   racials->add_action( "ancestral_call,if=variable.cds_active", "Racials" );
@@ -384,10 +384,10 @@ void unholy( player_t* p )
   racials->add_action( "fireblood,if=variable.cds_active" );
   racials->add_action( "lights_judgment,if=runic_power<20&rune<2" );
 
-  single_target->add_action( "festering_strike,if=talent.festering_scythe&fight_remains>10&(buff.festering_scythe.up&(buff.festering_scythe.remains<=3|buff.festering_scythe_tt.remains<3)|!buff.festering_scythe.up&buff.festering_scythe_tt.remains<3)|set_bonus.midnight_season_32pc&buff.lesser_ghoul_ready.stack<3&(target.health.pct<35&cooldown.soul_reaper.remains<gcd*3|cooldown.dark_transformation.remains<gcd*3)", "Single Target Rotation" );
-  single_target->add_action( "soul_reaper,target_if=min:health.pct,if=buff.dark_transformation.up&(cooldown.dark_transformation.remains<38|set_bonus.midnight_season_32pc&cooldown.dark_transformation.remains<42)|target.health.pct<35" );
+  single_target->add_action( "festering_strike,if=talent.festering_scythe&fight_remains>10&(buff.festering_scythe.up&(buff.festering_scythe.remains<=3|buff.festering_scythe_tt.remains<3)|!buff.festering_scythe.up&buff.festering_scythe_tt.remains<3)|set_bonus.midnight_season_3_2pc&buff.lesser_ghoul_ready.stack<3&(target.health.pct<35&cooldown.soul_reaper.remains<gcd*3|cooldown.dark_transformation.remains<gcd*3)", "Single Target Rotation" );
+  single_target->add_action( "soul_reaper,target_if=min:health.pct,if=buff.dark_transformation.up&(cooldown.dark_transformation.remains<38|set_bonus.midnight_season_3_2pc&cooldown.dark_transformation.remains<42)|target.health.pct<35" );
   single_target->add_action( "putrefy,if=buff.dark_transformation.up&runic_power.deficit>10" );
-  single_target->add_action( "scourge_strike,if=runic_power.deficit<90&(buff.essence_of_the_blood_queen.up&buff.essence_of_the_blood_queen.stack<buff.essence_of_the_blood_queen.max_stack|set_bonus.midnight_season_32pc&debuff.soul_reaper_debuff.up&buff.lesser_ghoul_ready.stack>=1&soul_reaper.n_extensions<6)" );
+  single_target->add_action( "scourge_strike,if=runic_power.deficit<90&(buff.essence_of_the_blood_queen.up&buff.essence_of_the_blood_queen.stack<buff.essence_of_the_blood_queen.max_stack|set_bonus.midnight_season_3_2pc&debuff.soul_reaper_debuff.up&buff.lesser_ghoul_ready.stack>=1&soul_reaper.n_extensions<6)" );
   single_target->add_action( "death_coil,if=buff.sudden_doom.react|runic_power.deficit<=10" );
   single_target->add_action( "putrefy,if=buff.dark_transformation.up" );
   single_target->add_action( "death_coil,if=buff.dark_transformation.up|buff.forbidden_knowledge.up|buff.essence_of_the_blood_queen.remains<5&!buff.vampiric_strike.react" );
