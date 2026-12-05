@@ -385,7 +385,7 @@ void unholy( player_t* p )
   racials->add_action( "lights_judgment,if=runic_power<20&rune<2" );
 
   single_target->add_action( "festering_strike,if=talent.festering_scythe&fight_remains>10&(buff.festering_scythe.up&(buff.festering_scythe.remains<=3|buff.festering_scythe_tt.remains<3)|!buff.festering_scythe.up&buff.festering_scythe_tt.remains<3)|set_bonus.mid3_2pc&buff.lesser_ghoul_ready.stack<3&(target.health.pct<35&cooldown.soul_reaper.remains<gcd*3|cooldown.dark_transformation.remains<gcd*3)", "Single Target Rotation" );
-  single_target->add_action( "soul_reaper,target_if=min:health.pct,if=buff.dark_transformation.up&cooldown.dark_transformation.remains<38|target.health.pct<35" );
+  single_target->add_action( "soul_reaper,target_if=min:health.pct,if=buff.dark_transformation.up&(cooldown.dark_transformation.remains<38|set_bonus.mid3_2pc&cooldown.dark_transformation.remains<42)|target.health.pct<35" );
   single_target->add_action( "putrefy,if=buff.dark_transformation.up&runic_power.deficit>10" );
   single_target->add_action( "scourge_strike,if=runic_power.deficit<90&(buff.essence_of_the_blood_queen.up&buff.essence_of_the_blood_queen.stack<buff.essence_of_the_blood_queen.max_stack|set_bonus.mid3_2pc&debuff.soul_reaper_debuff.up&buff.lesser_ghoul_ready.stack>=1&soul_reaper.n_extensions<6)" );
   single_target->add_action( "death_coil,if=buff.sudden_doom.react|runic_power.deficit<=10" );
