@@ -10,5 +10,6 @@ cd dbc_extract3
 robocopy "C:\Program Files (x86)\World of Warcraft\_xptr_\Cache\ADB\enUS" "%cd%\cache\ptr" DBCache.bin
 robocopy "C:\Program Files (x86)\Warcraft\_xptr_\Cache\ADB\enUS" "%cd%\cache\ptr" DBCache.bin
 robocopy "C:\World of Warcraft\_xptr_\Cache\ADB\enUS" "%cd%\cache\ptr" DBCache.bin
+robocopy "E:\Games\World of Warcraft\_xptr_\Cache\ADB\enUS" "%cd%\cache\ptr" DBCache.bin
 call generate.bat ptr %wowdir% %curr%\casc_extract\wow_ptr
 pause

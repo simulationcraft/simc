@@ -5297,6 +5297,89 @@ void scyphozoan_proliferator( special_effect_t& effect )
   effect.execute_action = create_proc_action<scyphozoan_proliferator_t>( "scyphozoan_proliferator", effect );
   new dbc_proc_callback_t( effect.player, effect );
 }
+
+// 1326533 Effect Driver
+// 1319385 Use Driver & Debuff
+// 1326645 Stat Buff
+void enigmatic_constellation_carver( special_effect_t& effect )
+{
+  unsigned equip_id = 1326533;
+  unsigned buff_id  = 1326645;
+  auto equip        = find_special_effect( effect.player, equip_id );
+  assert( equip && "Enigmatic Constellation Carver missing equip effect" );
+
+  auto stats       = equip->driver()->effectN( 1 ).average( effect );
+  auto extra_stats = equip->driver()->effectN( 2 ).average( effect );
+
+  auto buff_spell = effect.player->find_spell( buff_id );
+    
+  struct enigmatic_constellation_carver_t : public generic_proc_t
+  {
+    stat_buff_t* player_buff;
+    double base_haste;
+    double extra_haste;
+    enigmatic_constellation_carver_t( const special_effect_t& e, stat_buff_t* buff, double base_stats, double extra_stats )
+      : generic_proc_t( e, "enigmatic_constellation_carver", e.driver() ),
+        player_buff( buff ),
+        base_haste( base_stats ),
+        extra_haste( extra_stats )
+    {
+      target_debuff = e.driver();
+    }
+
+    buff_t* create_debuff( player_t* t ) override
+    {
+      if ( auto debuff = buff_t::find( t, "enigmatic_constellation_carver", player ) )
+        return debuff;
+
+      auto buff = make_buff( actor_pair_t( t, player ), "enigmatic_constellation_carver", target_debuff )
+                      ->set_expire_at_max_stack( true )
+                      ->set_stack_change_callback( [ this ]( buff_t* b, int old, int _new ) {
+                        if ( old == b->max_stack() )
+                        {
+                          if ( player_buff->check() && player_buff->stats.size() > 0 )
+                          {
+                            player_buff->stats[ 0 ].amount += extra_haste;
+                            player_buff->update_player_buff_stat( player_buff->stats[ 0 ], player_buff->stack() );
+                          }
+                        }
+                      } )
+                      ->set_cooldown( 0_s );
+
+      auto proc          = new special_effect_t( t );
+      proc->name_str     = "enigmatic_constellation_carver_debuff";
+      proc->spell_id     = data().id();
+      proc->proc_flags2_ = PF2_ALL_HIT | PF2_PERIODIC_DAMAGE;
+      proc->custom_buff  = buff;
+      proc->cooldown_    = 0_ms;
+      t->special_effects.push_back( proc );
+
+      auto damage_cb = new dbc_proc_callback_t( t, *proc );
+      damage_cb->activate_with_buff( buff, true );
+
+      return buff;
+    }
+
+    void impact( action_state_t* s ) override
+    {
+      proc_spell_t::impact( s );
+      get_debuff( s->target )->trigger();
+    }
+
+    void execute() override
+    {
+      generic_proc_t::execute();
+      
+      player_buff->expire();
+      player_buff->stats[ 0 ].amount = base_haste;
+      player_buff->trigger();
+    }
+  };
+
+  auto buff = create_buff<stat_buff_t>( effect.player, buff_spell )->set_stat_from_effect_type( A_MOD_RATING, stats );
+  effect.execute_action = new enigmatic_constellation_carver_t( effect, buff, stats, extra_stats );
+}
+
 }  // namespace trinkets
 
 namespace weapons
@@ -6878,6 +6961,8 @@ void register_special_effects()
   set_min_version( "12.2.0" );
   register_special_effect( 1319397, trinkets::experimental_azerite_infuser );
   register_special_effect( 1319731, trinkets::scyphozoan_proliferator );
+  register_special_effect( 1326533, DISABLED_EFFECT ); // Enigmatic Constellation Carver's Effect Driver
+  register_special_effect( 1319385, trinkets::enigmatic_constellation_carver );
   reset_version_check();
   // Weapons
   register_special_effect( { 1253357, 1253359 }, weapons::torments_duality );  // umbral sabre & radiant foil

@@ -1,5 +1,5 @@
 // Spell text, wow build 12.2.0.71269
-static constexpr std::array<spelltext_data_t, 30121> __ptr_spelltext_data { {
+static constexpr std::array<spelltext_data_t, 30124> __ptr_spelltext_data { {
   {      17, "Shields an ally for $d, absorbing $s1 damage.", "Absorbs $w1 damage.", 0 },
   {      53, "Stab the target, causing ${$s2*$<mult>} Physical damage. Damage increased by $s4% when you are behind your target$?s319949[, and critical strikes apply Find Weakness for $319949s1 sec][].\r\n\r\n|cFFFFFFFFAwards $s3 combo $lpoint:points;.|r", 0, 0 },
   {      56, "Stuns target for $d.", "Stunned.", 0 },
@@ -29894,6 +29894,7 @@ static constexpr std::array<spelltext_data_t, 30121> __ptr_spelltext_data { {
   { 1326609, "$@spelldesc1322186", "Damage taken from $@auracaster increased by $s1%.", 0 },
   { 1326639, "$@spelldesc1322210", "Your next Swipe in Cat Form becomes Void Slash.", 0 },
   { 1326642, "Swipe all nearby enemies, inflicting $s3 Physical damage. Deals reduced damage beyond $s4 targets.$?a231063[ Deals $231063s1% increased damage against bleeding targets.][] Also deals $1326790s1 Shadow damage split between enemies struck.\r\n\r\n|cFFFFFFFFAwards $s1 combo $lpoint:points;.|r", 0, 0 },
+  { 1326645, "The stars illuminate your target, granting you $1326533s1 Haste to speed them towards their demise.", "Guided by the stars, gaining $w1 Haste.", 0 },
   { 1326673, "Create a soulbound Mythic dungeon item appropriate for your loot specialization ($@lootspec) during Midnight Season 3.", 0, 0 },
   { 1326683, "Spending focus causes your next $@spellname1295429 to drop $s1 mines along your path that last for $1283529d. Mines inflict damage and reduce enemy movement speed for $1283552d.", 0, 0 },
   { 1326688, "$@spelldesc1326683", "Your next $@spellname1295429 drops mines along your path.", 0 },
@@ -29903,6 +29904,8 @@ static constexpr std::array<spelltext_data_t, 30121> __ptr_spelltext_data { {
   { 1326752, "$@spelldesc1322263", 0, 0 },
   { 1326753, "$@spelldesc1322214", 0, 0 },
   { 1326755, "|CFFFFFFFF$A1 Yard Rectangle|r\r\n\r\nFires $s1 round, piercing enemies in front of the player for $1326861s1 damage.\r\n\r\nStuns the nearest enemy for $1326925d, preferring silver enemies.\r\n\r\n|CFFe6cc80\"Pull the trigger, that the bullet might execute its contract.\"|r", 0, 0 },
+  { 1326770, "The Onyx coalesces the Void around you, increasing your Intellect. At 4 stacks, it turns into a Void Infusion which further empowers you for 10 seconds.", "Infused with Void energy, gaining $w1 Intellect.", 0 },
+  { 1326778, "Fully infused with Void energy, gaining temporary but powerful bonuses to your Intellect.", "Infused with Void, gaining $w1 Intellect.", 0 },
   { 1326782, "Return to where you were before visiting the Showcase.", 0, 0 },
   { 1326788, "$@spelldesc1322264", "All damage dealt by your spells and abilities increased by $s1%.", 0 },
   { 1326790, "$@spelldesc1326642", 0, 0 },
