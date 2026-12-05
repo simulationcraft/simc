@@ -5162,6 +5162,133 @@ void experimental_azerite_infuser( special_effect_t& effect )
   effect.execute_action = create_proc_action<unstable_infusion_proxy_t>( "unstable_infusion_proxy", effect, buffs, available_ratings );
   effect.disable_buff();
 }
+
+// 1319731 Driver
+// 1328290 Player Buff
+// 1328274 Pet Auto
+// 1328230 Pet Summon
+// 1328270 Pet Aura
+void scyphozoan_proliferator( special_effect_t& effect )
+{
+  auto buff = create_buff<stat_buff_t>( effect.player, effect.player->find_spell( 1328290 ) )
+                  ->add_stat_from_effect_type( A_MOD_RATING, effect.driver()->effectN( 2 ).average( effect ) );
+
+  struct proliferated_double_pet_t : public unique_gear_pet_t
+  {
+    struct devour_essence_t : public spell_t
+    {
+      devour_essence_t( proliferated_double_pet_t* p, const special_effect_t& e, const spell_data_t* s, action_t* a )
+        : spell_t( "devour_essence", p, s )
+      {
+        auto proxy = a;
+        auto it    = range::find( proxy->child_action, data().id(), &action_t::id );
+        if ( it != proxy->child_action.end() )
+          stats = ( *it )->stats;
+        else
+          proxy->add_child( this );
+
+        background = true;
+        repeating  = true;
+        base_dd_min = base_dd_max = e.driver()->effectN( 1 ).average( e );
+      }
+
+      void schedule_execute( action_state_t* state ) override
+      {
+        spell_t::schedule_execute( state );
+        // This pet uses a background repeating event with a ready type of READY_TRIGGER. Without constantly re-updating
+        // the started waiting trigger_ready would never function.
+        player->started_waiting = sim->current_time();
+      }
+
+      void impact( action_state_t* s ) override
+      {
+        spell_t::impact( s );
+        debug_cast<proliferated_double_pet_t*>( player )->player_buff->trigger();
+      }
+    };
+
+    proliferated_double_pet_t( const special_effect_t& e, action_t* parent = nullptr )
+      : unique_gear_pet_t( "proliferated_double", e, &parent->data() )
+    {
+      use_auto_attack = false;
+      parent_action   = parent;
+      player_buff     = buff_t::find( e.player, "stolen_essence" );
+    }
+
+    void create_actions() override
+    {
+      unique_gear_pet_t::create_actions();
+      devour_essence = new devour_essence_t( this, effect, find_spell( 1328274 ), parent_action );
+    }
+
+    void acquire_target( retarget_source event, player_t* context ) override
+    {
+      if ( devour_essence->execute_event && devour_essence->target->is_sleeping() )
+      {
+        event_t::cancel( devour_essence->execute_event );
+        started_waiting = sim->current_time();
+      }
+
+      unique_gear_pet_t::acquire_target( event, context );
+
+      if ( !devour_essence->execute_event )
+        trigger_ready();
+    }
+
+    resource_e primary_resource() const override
+    {
+      return RESOURCE_NONE;
+    }
+
+    void reschedule_double()
+    {
+      // Have to check the presecnce of a devour_essence->execute_event because this acts as our "executing" due to
+      // using a background repeating action. We do not wish to have multiple of these.
+      if ( executing || devour_essence->execute_event || buffs.movement->check() || buffs.stunned->check() )
+        return;
+
+      devour_essence->set_target( owner->target );
+      devour_essence->schedule_execute( nullptr );
+    }
+
+    void arise() override
+    {
+      unique_gear_pet_t::arise();
+      reschedule_double();
+    }
+
+    void schedule_ready( timespan_t /* delta_time */, bool /* waiting */ ) override
+    {
+      reschedule_double();
+    }
+
+  private:
+    devour_essence_t* devour_essence;
+    buff_t* player_buff;
+  };
+
+  struct sproliferated_double_t : public generic_proc_t
+  {
+    spawner::pet_spawner_t<proliferated_double_pet_t> proliferated_double;
+
+    sproliferated_double_t( const special_effect_t& e )
+      : generic_proc_t( e, "proliferated_double", e.player->find_spell( 1328230 ) ),
+        proliferated_double( "proliferated_double", e.player )
+    {
+      proliferated_double.set_creation_callback(
+          [ &e, this ]( player_t* ) { return new proliferated_double_pet_t( e, this ); } );
+      proliferated_double.set_default_duration( data().duration() );
+    }
+
+    void execute() override
+    {
+      generic_proc_t::execute();
+      proliferated_double.spawn();
+    }
+  };
+
+  effect.execute_action = create_proc_action<sproliferated_double_t>( "proliferated_double", effect );
+}
 }  // namespace trinkets
 
 namespace weapons
@@ -6741,6 +6868,7 @@ void register_special_effects()
   register_special_effect( 1310446, DISABLED_EFFECT );  // twisted horror's tendril new target driver
   set_min_version( "12.2.0" );
   register_special_effect( 1319397, trinkets::experimental_azerite_infuser );
+  register_special_effect( 1319731, trinkets::scyphozoan_proliferator );
   reset_version_check();
   // Weapons
   register_special_effect( { 1253357, 1253359 }, weapons::torments_duality );  // umbral sabre & radiant foil
