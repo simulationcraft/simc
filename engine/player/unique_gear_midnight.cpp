@@ -5433,27 +5433,41 @@ void flickering_azerite_corestone( special_effect_t& effect )
   effect.custom_buff = stacking_buff;
 }
 
+// Worldsong Emitter
 // 1319600 Driver
-// 1323899 Buff
+// 1323882 Area Trigger
+// 1323899 Stat Buff
 void worldsong_emitter( special_effect_t& effect )
 {
-  auto stats = effect.driver()->effectN( 1 ).average( effect );
+  auto buff = create_buff<stat_buff_t>( effect.player, effect.player->find_spell( 1323899 ) )
+                  ->set_stat_from_effect_type( A_MOD_STAT, effect.driver()->effectN( 1 ).average( effect ) )
+                  ->set_stack_behavior( buff_stack_behavior::ASYNCHRONOUS )
+                  ->set_refresh_behavior( buff_refresh_behavior::DISABLED )
+                  ->set_duration( effect.trigger()->duration() )
+                  ->disable_ticking( true );
 
-  auto stacking_buff_spell = effect.player->find_spell( 1323899 );
+  struct worldsong_emitter_t : public dbc_proc_callback_t
+  {
+    buff_t* buff;
+    timespan_t base_duration;
+    worldsong_emitter_t( const special_effect_t& e, buff_t* b )
+      : dbc_proc_callback_t( e.player, e ), buff( b ), base_duration( e.trigger()->duration() )
+    {
+    }
 
-  auto stacking_buff = create_buff<stat_buff_t>( effect.player, stacking_buff_spell )
-                           ->set_stat_from_effect_type( A_MOD_STAT, stats )
-                           ->set_period( 0_s )
-                           ->disable_ticking( true )
-                           ->set_duration( effect.driver()->effectN( 1 ).trigger()->duration() )
-                           ->set_stack_behavior( buff_stack_behavior::ASYNCHRONOUS );
+    void execute( const spell_data_t*, player_t* t, action_state_t* ) override
+    {
+      timespan_t rng_duration = rng().gauss_ab( base_duration * listener->midnight_opts.worldsong_emitter_uptime,
+                                                base_duration * 0.15, 100_ms, base_duration );
+      // Trinket checks every 1s if youre still in range of crystals, make sure the buff expires at the next check.
+      timespan_t duration = std::ceil( rng_duration.total_seconds() ) * 1_s;
+      buff->trigger( duration );
+    }
+  };
 
-  effect.custom_buff = stacking_buff;
-  // TODO: Create a custom event that periodically fires to emulate the player moving out of range of trinket.
-  // TODO: Hook movement to expire buffs too?
-
-  new dbc_proc_callback_t( effect.player, effect );
+  new worldsong_emitter_t( effect, buff );
 }
+
 }  // namespace trinkets
 
 namespace weapons
