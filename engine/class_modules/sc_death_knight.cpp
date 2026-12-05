@@ -12647,8 +12647,11 @@ struct scourge_strike_base_t : public death_knight_melee_attack_t
          td->counter.sr_extended <
              as<int>( p()->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 2 ).base_value() ) )
     {
-      td->debuff.soul_reaper->extend_duration(
-          p()->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 1 ).time_value() );
+      // first one after every SR cast just... doesnt work
+      if ( p()->bugs && td->counter.sr_extended != 0 )
+        td->debuff.soul_reaper->extend_duration(
+            p()->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 1 ).time_value() );
+
       td->counter.sr_extended++;
     }
   }
