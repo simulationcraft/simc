@@ -1,5 +1,5 @@
 // Spell text, wow build 12.2.0.71269
-static constexpr std::array<spelltext_data_t, 30124> __ptr_spelltext_data { {
+static constexpr std::array<spelltext_data_t, 30125> __ptr_spelltext_data { {
   {      17, "Shields an ally for $d, absorbing $s1 damage.", "Absorbs $w1 damage.", 0 },
   {      53, "Stab the target, causing ${$s2*$<mult>} Physical damage. Damage increased by $s4% when you are behind your target$?s319949[, and critical strikes apply Find Weakness for $319949s1 sec][].\r\n\r\n|cFFFFFFFFAwards $s3 combo $lpoint:points;.|r", 0, 0 },
   {      56, "Stuns target for $d.", "Stunned.", 0 },
@@ -29926,6 +29926,7 @@ static constexpr std::array<spelltext_data_t, 30124> __ptr_spelltext_data { {
   { 1327031, "Combine $s2 Fabled Embers while near the Catalyst in Silvermoon to create a piece of powerful Fabled equipment.\r\n\r\nTotal acquired: |cnWHITE_FONT_COLOR:$@currency3637 / $?we55057[75]?we55058[150]?we55059[225]?we55060[300]?we55061[375]?we55062[450]?we55067[525]?we55068[600]?we55069[675]?we55070[750]?we55071[825]?we55072[900]?we55073[975]?we55074[1050]?we55075[1125]?we55076[1200][]|r", 0, 0 },
   { 1327047, "$@spelldesc1322229", 0, 0 },
   { 1327054, "Boomstick and Takedown deal $s1% increased damage and inflict Twilight Rot on your primary target, dealing $1327047o Shadow over $1327047d.", "Suffering $s1 Shadow damage every $t1 sec.", 0 },
+  { 1327171, "The titancore overheats, increasing your Critical Strike. Further critical strikes improve this effect, and release Titanic Strikes for every 10 critical strikes dealt during the duration.", "The titancore burns red hot, granting you $w1 Critical Strike. Every 10 critical strikes will unleash a powerful Titanic Strike on your target.", 0 },
   { 1327217, "$@spelldesc1319654", 0, 0 },
   { 1327270, "$@spelldesc1322226", "Aimed Shot cooldown recovery rate increase by $s1%\r\nRapid Fire cooldown recovery rate increased by $s2%.", 0 },
   { 1327275, "$@spelldesc1322247", "Haste increased by $w1%.$?s1322248&$w4>0[\r\n\r\nOffensive abilities with cooldowns of ${$1322248s1/1000} sec or longer will recharge $s2% faster in ${$w4/1000} sec.]?s1322248&$w4==0[\r\n\r\nOffensive abilities with cooldowns of ${$1322248s1/1000} sec or longer are recharging $s2% faster.][]", 0 },
