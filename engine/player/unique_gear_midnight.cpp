@@ -5171,7 +5171,8 @@ void experimental_azerite_infuser( special_effect_t& effect )
 void scyphozoan_proliferator( special_effect_t& effect )
 {
   auto buff = create_buff<stat_buff_t>( effect.player, effect.player->find_spell( 1328290 ) )
-                  ->add_stat_from_effect_type( A_MOD_RATING, effect.driver()->effectN( 2 ).average( effect ) );
+                  ->add_stat_from_effect_type( A_MOD_RATING, effect.driver()->effectN( 2 ).average( effect ) )
+                  ->set_refresh_behavior( buff_refresh_behavior::DISABLED );
 
   struct proliferated_double_pet_t : public unique_gear_pet_t
   {
@@ -5267,12 +5268,12 @@ void scyphozoan_proliferator( special_effect_t& effect )
     buff_t* player_buff;
   };
 
-  struct sproliferated_double_t : public generic_proc_t
+  struct scyphozoan_proliferator_t : public generic_proc_t
   {
     spawner::pet_spawner_t<proliferated_double_pet_t> proliferated_double;
 
-    sproliferated_double_t( const special_effect_t& e )
-      : generic_proc_t( e, "proliferated_double", e.player->find_spell( 1328230 ) ),
+    scyphozoan_proliferator_t( const special_effect_t& e )
+      : generic_proc_t( e, "scyphozoan_proliferator", e.player->find_spell( 1328230 ) ),
         proliferated_double( "proliferated_double", e.player )
     {
       proliferated_double.set_creation_callback(
@@ -5287,7 +5288,8 @@ void scyphozoan_proliferator( special_effect_t& effect )
     }
   };
 
-  effect.execute_action = create_proc_action<sproliferated_double_t>( "proliferated_double", effect );
+  effect.execute_action = create_proc_action<scyphozoan_proliferator_t>( "scyphozoan_proliferator", effect );
+  new dbc_proc_callback_t( effect.player, effect );
 }
 }  // namespace trinkets
 
