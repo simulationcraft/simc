@@ -325,9 +325,9 @@ void unholy( player_t* p )
 {
   action_priority_list_t* default_ = p->get_action_priority_list( "default" );
   action_priority_list_t* precombat = p->get_action_priority_list( "precombat" );
-  action_priority_list_t* high_priority = p->get_action_priority_list( "high_priority" );
   action_priority_list_t* aoe = p->get_action_priority_list( "aoe" );
   action_priority_list_t* cooldowns = p->get_action_priority_list( "cooldowns" );
+  action_priority_list_t* high_priority = p->get_action_priority_list( "high_priority" );
   action_priority_list_t* racials = p->get_action_priority_list( "racials" );
   action_priority_list_t* single_target = p->get_action_priority_list( "single_target" );
   action_priority_list_t* trinkets = p->get_action_priority_list( "trinkets" );
@@ -355,10 +355,6 @@ void unholy( player_t* p )
   default_->add_action( "call_action_list,name=aoe,if=active_enemies>=3" );
   default_->add_action( "call_action_list,name=single_target,if=active_enemies<3" );
 
-  high_priority->add_action( "potion,if=(variable.st_planning|variable.adds_remain)&variable.cds_active" );
-  high_priority->add_action( "invoke_external_buff,name=power_infusion,if=pet.army_ghoul.active|buff.forbidden_knowledge.up|buff.dark_transformation.up", "Use<a href = 'https://www.wowhead.com/spell=10060/power-infusion'> Power Infusion</ a> while<a href = 'https://www.wowhead.com/spell=1233448/dark-transformation'> Dark Transformation</ a> is up" );
-  high_priority->add_action( "scourge_strike,if=buff.vampiric_strike.up&buff.essence_of_the_blood_queen.up&buff.essence_of_the_blood_queen.remains<gcd*3" );
-
   aoe->add_action( "festering_strike,target_if=min:health.pct,if=talent.festering_scythe&(buff.festering_scythe.up&(buff.festering_scythe.remains<=3*gcd|buff.festering_scythe_tt.remains<3*gcd)|!buff.festering_scythe.up&buff.festering_scythe_tt.remains<3*gcd)", "Aoe Rotation" );
   aoe->add_action( "putrefy,if=buff.dark_transformation.up|charges=max_charges" );
   aoe->add_action( "soul_reaper,target_if=is_boss,if=buff.dark_transformation.up&cooldown.dark_transformation.remains<38|target.health.pct<35" );
@@ -374,6 +370,11 @@ void unholy( player_t* p )
   cooldowns->add_action( "army_of_the_dead,if=(variable.st_planning|variable.adds_remain)&(buff.festering_scythe_tt.up|!talent.festering_scythe)" );
   cooldowns->add_action( "dark_transformation,if=(variable.st_planning|variable.adds_remain)&!buff.blightfall.up&(pet.army_ghoul.active|cooldown.army_of_the_dead.remains>30|!talent.army_of_the_dead)|buff.blightfall.up&((active_enemies<=3|raid_event.pull.has_boss)&(talent.reaping&talent.soul_reaper&debuff.soul_reaper_debuff.up&debuff.soul_reaper_debuff.remains<gcd*2)|fight_remains<3|raid_event.adds.exists&raid_event.adds.remains<3|buff.dark_transformation.up&buff.dark_transformation.remains<gcd*2|trinket.1.proc.any_dps.up&trinket.1.proc.any_dps.remains<gcd*2|trinket.2.proc.any_dps.up&trinket.2.proc.any_dps.remains<gcd*2|cooldown.dark_transformation.remains<3)" );
 
+  high_priority->add_action( "potion,if=(variable.st_planning|variable.adds_remain)&variable.cds_active" );
+  high_priority->add_action( "invoke_external_buff,name=power_infusion,if=pet.army_ghoul.active|buff.forbidden_knowledge.up|buff.dark_transformation.up", "Use<a href = 'https://www.wowhead.com/spell=10060/power-infusion'> Power Infusion</ a> while<a href = 'https://www.wowhead.com/spell=1233448/dark-transformation'> Dark Transformation</ a> is up" );
+  high_priority->add_action( "soul_reaper,if=set_bonus.mid3_4pc&debuff.soul_reaper_debuff.up&debuff.soul_reaper_debuff.remains<gcd*2" );
+  high_priority->add_action( "scourge_strike,if=buff.vampiric_strike.up&buff.essence_of_the_blood_queen.up&buff.essence_of_the_blood_queen.remains<gcd*3" );
+
   racials->add_action( "ancestral_call,if=variable.cds_active", "Racials" );
   racials->add_action( "arcane_pulse,if=runic_power<20&rune<2" );
   racials->add_action( "arcane_torrent,if=runic_power<20&rune<2" );
@@ -383,10 +384,10 @@ void unholy( player_t* p )
   racials->add_action( "fireblood,if=variable.cds_active" );
   racials->add_action( "lights_judgment,if=runic_power<20&rune<2" );
 
-  single_target->add_action( "festering_strike,if=talent.festering_scythe&fight_remains>10&(buff.festering_scythe.up&(buff.festering_scythe.remains<=3|buff.festering_scythe_tt.remains<3)|!buff.festering_scythe.up&buff.festering_scythe_tt.remains<3)", "Single Target Rotation" );
+  single_target->add_action( "festering_strike,if=talent.festering_scythe&fight_remains>10&(buff.festering_scythe.up&(buff.festering_scythe.remains<=3|buff.festering_scythe_tt.remains<3)|!buff.festering_scythe.up&buff.festering_scythe_tt.remains<3)|set_bonus.mid3_2pc&buff.lesser_ghoul_ready.stack<3&(target.health.pct<35&cooldown.soul_reaper.remains<gcd*3|cooldown.dark_transformation.remains<gcd*3)", "Single Target Rotation" );
   single_target->add_action( "soul_reaper,target_if=min:health.pct,if=buff.dark_transformation.up&cooldown.dark_transformation.remains<38|target.health.pct<35" );
   single_target->add_action( "putrefy,if=buff.dark_transformation.up&runic_power.deficit>10" );
-  single_target->add_action( "scourge_strike,if=runic_power.deficit<90&buff.essence_of_the_blood_queen.up&buff.essence_of_the_blood_queen.stack<buff.essence_of_the_blood_queen.max_stack" );
+  single_target->add_action( "scourge_strike,if=runic_power.deficit<90&(buff.essence_of_the_blood_queen.up&buff.essence_of_the_blood_queen.stack<buff.essence_of_the_blood_queen.max_stack|set_bonus.mid3_2pc&debuff.soul_reaper_debuff.up&buff.lesser_ghoul_ready.stack>=1&soul_reaper.n_extensions<6)" );
   single_target->add_action( "death_coil,if=buff.sudden_doom.react|runic_power.deficit<=10" );
   single_target->add_action( "putrefy,if=buff.dark_transformation.up" );
   single_target->add_action( "death_coil,if=buff.dark_transformation.up|buff.forbidden_knowledge.up|buff.essence_of_the_blood_queen.remains<5&!buff.vampiric_strike.react" );
