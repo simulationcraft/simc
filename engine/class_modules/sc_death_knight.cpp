@@ -14715,6 +14715,15 @@ std::unique_ptr<expr_t> death_knight_t::create_expression( std::string_view name
     }
   }
 
+  if ( util::str_compare_ci( splits[ 0 ], "soul_reaper" ) && splits.size() == 2 )
+  {
+    if ( util::str_compare_ci( splits[ 1 ], "n_extensions" ) )
+    {
+      return make_fn_expr( "soul_reaper_n_extensions",
+                           [ & ]() { return get_target_data( target )->counter.sr_extended; } );
+    }
+  }
+
   return player_t::create_expression( name_str );
 }
 
