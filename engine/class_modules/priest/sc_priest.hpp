@@ -913,7 +913,7 @@ public:
     bool no_channel_macro_mfi                 = false;
 
     // Controls whether Discipline is "in a raid" or not.
-    bool discipline_in_raid = false;
+    bool discipline_in_raid = true;
 
     // 30% Chance that a Fire Mage steals the proc because you are slow or you just dont hit it or it just bugs out.
     double synergistic_brewterializer_tof_chance = 0.7;
@@ -1556,7 +1556,10 @@ struct priest_spell_t : public priest_action_t<spell_t>
 
   virtual double composite_atonement_multiplier( action_state_t* s )
   {
-    double mul = p().talents.discipline.atonement->effectN( 1 ).percent();
+    double mul = 1.0;
+
+    if ( !p().options.discipline_in_raid )
+      mul *= 1 + p().talents.discipline.atonement->effectN( 3 ).percent();
 
     if ( p().talents.discipline.abyssal_reverie.enabled() &&
          ( dbc::get_school_mask( s->action->school ) & SCHOOL_MASK_SHADOW ) == SCHOOL_MASK_SHADOW )

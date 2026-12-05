@@ -234,7 +234,7 @@ struct priest_pet_melee_t : public melee_attack_t
 
   virtual double composite_atonement_multiplier( action_state_t* /* s */ )
   {
-    double mul = p().o().talents.discipline.atonement->effectN( 1 ).percent();
+    double mul = 1.0;
 
     if ( !p().o().options.discipline_in_raid )
       mul *= 1 + p().o().talents.discipline.atonement->effectN( 3 ).percent();

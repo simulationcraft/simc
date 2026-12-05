@@ -1687,6 +1687,7 @@ std::vector<player_effect_t>* parse_action_base_t::get_effect_vector( const spel
     switch ( eff.misc_value1() )
     {
       case P_GENERIC:         str = "direct damage";          return &da_multiplier_effects;
+      case P_COEFFICIENT:     str = "coefficient";            return &da_multiplier_effects;
       case P_DURATION:        str = "duration";               return &dot_duration_effects;
       case P_TICK_DAMAGE:     str = "tick damage";            return &ta_multiplier_effects;
       case P_CAST_TIME:       str = "cast time";              return &execute_time_effects;

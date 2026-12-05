@@ -2046,11 +2046,6 @@ struct power_word_shield_t final : public priest_absorb_t
   {
     double m = priest_absorb_t::composite_da_multiplier( s );
 
-    if ( priest().buffs.weal_and_woe->check() )
-    {
-      m *= 1.0 + priest().buffs.weal_and_woe->check_value();
-    }
-
     if ( priest().buffs.dark_transference->check() )
     {
       m *= 1.0 + priest().buffs.dark_transference->check_value();
@@ -2307,6 +2302,7 @@ struct atonement_t final : public priest_heal_t
     disc_mastery                                = true;
     divine_aegis                                = false;
 
+    base_multiplier     = p.talents.discipline.atonement->effectN( 1 ).percent();
     reduced_aoe_targets = p.talents.discipline.atonement->effectN( 2 ).base_value();
   }
 
