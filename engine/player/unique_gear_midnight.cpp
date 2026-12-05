@@ -5334,7 +5334,7 @@ void enigmatic_constellation_carver( special_effect_t& effect )
 
       auto buff = make_buff( actor_pair_t( t, player ), "enigmatic_constellation_carver", target_debuff )
                       ->set_expire_at_max_stack( true )
-                      ->set_stack_change_callback( [ this ]( buff_t* b, int old, int _new ) {
+                      ->set_stack_change_callback( [ this ]( buff_t* b, int old, int ) {
                         if ( old == b->max_stack() )
                         {
                           if ( player_buff->check() && player_buff->stats.size() > 0 )
@@ -5378,6 +5378,37 @@ void enigmatic_constellation_carver( special_effect_t& effect )
 
   auto buff = create_buff<stat_buff_t>( effect.player, buff_spell )->set_stat_from_effect_type( A_MOD_RATING, stats );
   effect.execute_action = new enigmatic_constellation_carver_t( effect, buff, stats, extra_stats );
+}
+
+// 1319363 Effect Driver
+// 1326770 Stacking Stat Buff
+// 1326778 Stacked Stat Buff
+void harbingers_eclipsing_onyx( special_effect_t& effect )
+{
+  auto stats = effect.driver()->effectN( 1 ).average( effect );
+  auto procced_stats =
+      effect.driver()->effectN( 1 ).average( effect ) * 6 + effect.driver()->effectN( 2 ).average( effect );
+
+  auto stacking_buff_spell = effect.player->find_spell( 1326770 );
+  auto stacked_buff_spell  = effect.player->find_spell( 1326778 );
+
+  auto stacked_buff = create_buff<stat_buff_t>( effect.player, stacked_buff_spell )
+                          ->set_stat_from_effect_type( A_MOD_STAT, procced_stats );
+
+  auto stacking_buff = create_buff<stat_buff_t>( effect.player, stacking_buff_spell )
+                           ->set_stat_from_effect_type( A_MOD_STAT, stats )
+                           ->set_expire_at_max_stack( true )
+                           ->add_stack_change_callback( [ stacked_buff ]( buff_t* b, int old, int ) {
+                             if ( old == b->max_stack() )
+                             {
+                               stacked_buff->trigger();
+                             }
+                           } );
+
+  effect.custom_buff = stacking_buff;
+
+  auto cb = new dbc_proc_callback_t( effect.player, effect );
+  cb->deactivate_with_buff( stacked_buff );
 }
 
 }  // namespace trinkets
@@ -6963,6 +6994,7 @@ void register_special_effects()
   register_special_effect( 1319731, trinkets::scyphozoan_proliferator );
   register_special_effect( 1326533, DISABLED_EFFECT ); // Enigmatic Constellation Carver's Effect Driver
   register_special_effect( 1319385, trinkets::enigmatic_constellation_carver );
+  register_special_effect( 1319363, trinkets::harbingers_eclipsing_onyx );  
   reset_version_check();
   // Weapons
   register_special_effect( { 1253357, 1253359 }, weapons::torments_duality );  // umbral sabre & radiant foil
