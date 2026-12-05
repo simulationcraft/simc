@@ -416,8 +416,9 @@ public:
     buff_t* volatile_instinct;
 
     // Set Bonuses
-    buff_t* soulburst;     // MID2 Devourer 2p
-    buff_t* star_remnant;  // MID3 Devourer 4p
+    buff_t* soulburst;        // MID2 Devourer 2p
+    buff_t* star_remnant;     // MID3 Devourer 4p
+    buff_t* void_immolation;  // MID3 Vengeance 4p
   } buff;
 
   // Talents
@@ -979,18 +980,17 @@ public:
     const spell_data_t* mid3_vengeance_4pc;
 
     // Auxilliary
-    const spell_data_t* stars_fury;                      // MID1 Devourer 4pc Energize
-    const spell_data_t* soulburst_buff;                  // MID2 Devourer 2pc buff
-    const spell_data_t* soulburst_damage;                // MID2 Devourer 2pc damage
-    const spell_data_t* star_remnant_buff;               // MID3 Devourer 4pc buff
-    const spell_data_t* star_remnant_damage;             // MID3 Devourer 4pc buff
-    const spell_data_t* void_beam;                       // MID3 Havoc 4pc
-    const spell_data_t* void_strike;                     // MID3 Havoc 4pc
-    const spell_data_t* explosion_of_the_soul;           // MID1 Vengeance 4pc damage
-    const spell_data_t* void_immolation_buff;            // MID3 Vengeance 4pc buff
-    const spell_data_t* void_immolation_damage_initial;  // MID3 Vengeance 4pc initial damage
-    const spell_data_t* void_immolation_damage_tick;     // MID3 Vengeance 4pc tick damage
-    const spell_data_t* void_explosion;                  // MID3 Vengeance 2pc tick
+    const spell_data_t* stars_fury;              // MID1 Devourer 4pc Energize
+    const spell_data_t* soulburst_buff;          // MID2 Devourer 2pc buff
+    const spell_data_t* soulburst_damage;        // MID2 Devourer 2pc damage
+    const spell_data_t* star_remnant_buff;       // MID3 Devourer 4pc buff
+    const spell_data_t* star_remnant_damage;     // MID3 Devourer 4pc buff
+    const spell_data_t* void_beam;               // MID3 Havoc 4pc
+    const spell_data_t* void_strike;             // MID3 Havoc 4pc
+    const spell_data_t* explosion_of_the_soul;   // MID1 Vengeance 4pc damage
+    const spell_data_t* void_immolation_buff;    // MID3 Vengeance 4pc buff
+    const spell_data_t* void_immolation_damage;  // MID3 Vengeance 4pc initial damage
+    const spell_data_t* void_explosion;          // MID3 Vengeance 2pc tick
   } set_bonuses;
 
   // Mastery Spells
@@ -1212,10 +1212,12 @@ public:
     spell_t* void_strike                                           = nullptr;  // Havoc MID3 4p
 
     // Vengeance
-    spell_t* infernal_armor = nullptr;
-    spell_t* retaliation    = nullptr;
-    heal_t* frailty_heal    = nullptr;
-    spell_t* void_explosion = nullptr;  // Vengeance MID3 2p
+    spell_t* infernal_armor       = nullptr;
+    spell_t* retaliation          = nullptr;
+    heal_t* frailty_heal          = nullptr;
+    spell_t* void_explosion       = nullptr;  // Vengeance MID3 2p
+    spell_t* void_immolation      = nullptr;  // Vengeance MID3 4p
+    spell_t* void_immolation_tick = nullptr;  // Vengeance MID3 4p
 
     // Aldrachi Reaver
     attack_t* art_of_the_glaive = nullptr;
@@ -2290,10 +2292,20 @@ public:
     // Vengeance
     if ( dh()->talent.vengeance.vulnerability->ok() )
     {
-      ab::parse_target_effects( d_fn( &demon_hunter_td_t::debuffs_t::frailty ), dh()->spec.frailty_debuff,
-                                effect_mask_t( false ).enable( 4, 5 ),
-                                dh()->talent.vengeance.vulnerability->effectN( 1 ).percent() +
-                                    dh()->talent.vengeance.soulcrush->effectN( 4 ).percent() );
+      ab::parse_target_effects(
+          d_fn( &demon_hunter_td_t::debuffs_t::frailty, false ), dh()->spec.frailty_debuff,
+          effect_mask_t( false ).enable( 4, 5 ), [ this ]( double v ) {
+            double vulnerability_value   = dh()->talent.vengeance.vulnerability->effectN( 1 ).percent();
+            double soulcrush_value       = dh()->talent.vengeance.soulcrush->effectN( 4 ).percent();
+            double void_immolation_value = 0.0;
+
+            if ( dh()->sets->has_set_bonus( DEMON_HUNTER_VENGEANCE, MID3, B4 ) && dh()->buff.void_immolation->check() )
+            {
+              void_immolation_value = std::max( dh()->buff.void_immolation->check_value(), 0.0 );
+            }
+
+            return vulnerability_value + soulcrush_value + void_immolation_value;
+          } );
     }
 
     // Vengeance Demon Hunter's DF S2 tier set spell data is baked into Fiery Brand's spell data at effect #4.
@@ -4671,6 +4683,102 @@ struct infernal_strike_t : public doomsayer_trigger_t<demon_hunter_spell_t>
 
 // Immolation Aura ==========================================================
 
+struct void_immolation_t : public demon_hunter_spell_t
+{
+  struct void_immolation_damage_t : demon_hunter_spell_t
+  {
+    bool initial;
+
+    void_immolation_damage_t( util::string_view name, demon_hunter_t* p, const spell_data_t* s, bool initial )
+      : demon_hunter_spell_t( name, p, s ), initial( initial )
+    {
+      background = dual = true;
+      aoe               = -1;
+
+      // Rename gain for periodic energizes. Initial hit action doesn't energize.
+      gain = p->get_gain( "void_immolation_tick" );
+      if ( !initial )
+      {
+        energize_amount = data().effectN( 3 ).base_value();
+      }
+    }
+
+    void impact( action_state_t* s ) override
+    {
+      demon_hunter_spell_t::impact( s );
+
+      if ( result_is_hit( s->result ) )
+      {
+        bool spawn_fallout_soul = false;
+        if ( dh()->talent.vengeance.fallout->ok() )
+        {
+          spawn_fallout_soul = s->n_targets == 1 || rng().roll( 0.60 );
+        }
+
+        if ( initial && spawn_fallout_soul )
+        {
+          dh()->spawn_soul_fragment( dh()->proc.soul_fragment_from_fallout, soul_fragment::LESSER, 1 );
+        }
+
+        if ( dh()->talent.vengeance.charred_flesh->ok() )
+        {
+          auto duration_extension        = dh()->talent.vengeance.charred_flesh->effectN( 1 ).time_value();
+          demon_hunter_td_t* target_data = td( s->target );
+          if ( target_data->dots.fiery_brand->is_ticking() )
+          {
+            target_data->dots.fiery_brand->adjust_duration( duration_extension );
+          }
+          if ( target_data->dots.sigil_of_flame->is_ticking() )
+          {
+            target_data->dots.sigil_of_flame->adjust_duration( duration_extension );
+          }
+        }
+
+        if ( s->result == RESULT_CRIT && dh()->talent.vengeance.volatile_flameblood->ok() &&
+             dh()->cooldown.volatile_flameblood_icd->up() )
+        {
+          dh()->resource_gain( RESOURCE_FURY, dh()->talent.vengeance.volatile_flameblood->effectN( 1 ).base_value(),
+                               dh()->talent.vengeance.volatile_flameblood->effectN( 1 ).m_delta(),
+                               dh()->gain.volatile_flameblood );
+          dh()->cooldown.volatile_flameblood_icd->start(
+              dh()->talent.vengeance.volatile_flameblood->internal_cooldown() );
+        }
+      }
+    }
+
+    result_amount_type amount_type( const action_state_t*, bool ) const override
+    {
+      return initial ? result_amount_type::DMG_DIRECT : result_amount_type::DMG_OVER_TIME;
+    }
+  };
+
+  void_immolation_t( util::string_view n, demon_hunter_t* p )
+    : demon_hunter_spell_t( n, p, p->set_bonuses.void_immolation_buff )
+  {
+    background = dual = true;
+
+    energize_amount = data().effectN( 3 ).base_value();
+
+    execute_action = p->get_background_action<void_immolation_damage_t>( "void_immolation_initial",
+                                                                         p->set_bonuses.void_immolation_damage, true );
+    add_child( execute_action );
+
+    if ( !p->active.void_immolation_tick )
+    {
+      p->active.void_immolation_tick = p->get_background_action<void_immolation_damage_t>(
+          "void_immolation_tick", data().effectN( 1 ).trigger(), false );
+      add_child( p->active.void_immolation_tick );
+    }
+  }
+
+  void execute() override
+  {
+    dh()->buff.void_immolation->trigger();
+
+    demon_hunter_spell_t::execute();
+  }
+};
+
 struct immolation_aura_state_t : public action_state_t
 {
   double growing_inferno_multiplier;
@@ -4905,6 +5013,12 @@ struct immolation_aura_t : public demon_hunter_spell_t
       add_child( p->active.ragefire );
     }
 
+    if ( p->sets->has_set_bonus( DEMON_HUNTER_VENGEANCE, MID3, B4 ) && !p->active.void_immolation )
+    {
+      p->active.void_immolation = p->get_background_action<void_immolation_t>( "void_immolation" );
+      add_child( p->active.void_immolation );
+    }
+
     // Add damage modifiers in immolation_aura_damage_t, not here.
   }
 
@@ -4923,6 +5037,13 @@ struct immolation_aura_t : public demon_hunter_spell_t
     if ( action_list->name_str == "precombat" )
     {
       internal_cooldown->reset( false );
+    }
+
+    if ( dh()->set_bonuses.mid3_vengeance_4pc->ok() )
+    {
+      make_event<delayed_execute_event_t>(
+          *sim, dh(), dh()->active.void_immolation, dh(),
+          timespan_t::from_seconds( dh()->set_bonuses.mid3_vengeance_4pc->effectN( 1 ).base_value() ) );
     }
   }
 
@@ -9569,6 +9690,23 @@ struct impending_apocalypse_buff_t : public demon_hunter_buff_t<buff_t>
   }
 };
 
+struct void_immolation_buff_t : public demon_hunter_buff_t<buff_t>
+{
+  void_immolation_buff_t( demon_hunter_t* p ) : base_t( *p, "void_immolation", p->set_bonuses.void_immolation_buff )
+  {
+    set_cooldown( timespan_t::zero() );
+    set_partial_tick( true );
+    set_quiet( true );
+    set_default_value_from_effect( 6, 0.01 ); // spell data has it as 4 but it should be 0.04
+
+    if ( p->sets->has_set_bonus( DEMON_HUNTER_VENGEANCE, MID3, B4 ) )
+    {
+      set_tick_callback(
+          [ p ]( buff_t*, int, timespan_t ) { p->active.void_immolation_tick->execute_on_target( p->target ); } );
+    }
+  }
+};
+
 }  // end namespace buffs
 
 // Namespace Actions post buffs
@@ -10392,8 +10530,9 @@ void demon_hunter_t::create_buffs()
   buff.volatile_instinct = make_buff( this, "volatile_instinct", hero_spec.volatile_instinct );
 
   // Set Bonus Items ========================================================
-  buff.soulburst    = make_buff( this, "soulburst", set_bonuses.soulburst_buff );
-  buff.star_remnant = make_buff( this, "star_remnant", set_bonuses.star_remnant_buff );
+  buff.soulburst       = make_buff( this, "soulburst", set_bonuses.soulburst_buff );
+  buff.star_remnant    = make_buff( this, "star_remnant", set_bonuses.star_remnant_buff );
+  buff.void_immolation = make_buff<void_immolation_buff_t>( this );
 }
 
 // demon_hunter_t::create_expression ========================================
@@ -11579,12 +11718,10 @@ void demon_hunter_t::init_spells()
       conditional_spell_lookup( sets->has_set_bonus( DEMON_HUNTER_DEVOURER, MID3, B4 ), 1334276 );
   set_bonuses.void_beam   = conditional_spell_lookup( sets->has_set_bonus( DEMON_HUNTER_HAVOC, MID3, B4 ), 1333085 );
   set_bonuses.void_strike = conditional_spell_lookup( sets->has_set_bonus( DEMON_HUNTER_HAVOC, MID3, B4 ), 1334336 );
-  set_bonuses.explosion_of_the_soul = conditional_spell_lookup( set_bonuses.mid1_vengeance_4pc->ok(), 1276488 );
-  set_bonuses.void_explosion        = conditional_spell_lookup( set_bonuses.mid3_vengeance_2pc->ok(), 1334011 );
-  set_bonuses.void_immolation_buff  = conditional_spell_lookup( set_bonuses.mid3_vengeance_4pc->ok(), 1334151 );
-  set_bonuses.void_immolation_damage_initial =
-      conditional_spell_lookup( set_bonuses.mid3_vengeance_4pc->ok(), 1334154 );
-  set_bonuses.void_immolation_damage_tick = conditional_spell_lookup( set_bonuses.mid3_vengeance_4pc->ok(), 1334158 );
+  set_bonuses.explosion_of_the_soul  = conditional_spell_lookup( set_bonuses.mid1_vengeance_4pc->ok(), 1276488 );
+  set_bonuses.void_explosion         = conditional_spell_lookup( set_bonuses.mid3_vengeance_2pc->ok(), 1334011 );
+  set_bonuses.void_immolation_buff   = conditional_spell_lookup( set_bonuses.mid3_vengeance_4pc->ok(), 1334151 );
+  set_bonuses.void_immolation_damage = conditional_spell_lookup( set_bonuses.mid3_vengeance_4pc->ok(), 1334154 );
 
   // Wounded Quarry (442808) is affected by Demon Hide.
   register_passive_affect_list( talent.havoc.demon_hide,
@@ -12928,6 +13065,7 @@ void demon_hunter_t::parse_player_effects()
   parse_effects( buff.pursuit_of_angryness, USE_CURRENT );
 
   // Set Bonuses
+  parse_effects( buff.void_immolation );
 }
 
 // demon_hunter_t::max_soul_fragments =============================================

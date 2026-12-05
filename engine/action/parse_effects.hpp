@@ -139,6 +139,7 @@ struct player_effect_t
 struct target_effect_t
 {
   std::function<double( actor_target_data_t* )> func = nullptr;
+  std::function<double( double )> value_func = nullptr;
   double value = 0.0;
   uint16_t type = USE_DATA;  // for internal flags only
   bool mastery = false;
@@ -150,6 +151,9 @@ struct target_effect_t
 
   target_effect_t& set_func( std::function<double( actor_target_data_t* )> f )
   { func = std::move( f ); return *this; }
+
+  target_effect_t& set_value_func( std::function<double( double )> f )
+  { value_func = std::move( f ); return *this; }
 
   target_effect_t& set_value( double v )
   { value = v; return *this; }
@@ -554,14 +558,15 @@ public:
   //                                 unless an optional condition function is provided.
   //
   // The following optional arguments can be used in any order:
-  //   (const spell_data_t*) spells: List of spells with redirect effects that modify the effects on the buff
-  //   (bool F())         condition: Function that takes no arguments and returns true if the effect should apply
-  //   (unsigned)       ignore_mask: Bitmask to skip effect# n corresponding to the n'th bit
-  //   (double)               value: Directly set the value, this overrides all other parsed values
-  //   (parse_flag_e)         flags: Various flags to control how the value is calculated when the action executes
-  //                    USE_DEFAULT: Use the buff's default value instead of spell effect data value
-  //                    USE_CURRENT: Use the buff's current value instead of spell effect data value
-  //                  IGNORE_STACKS: Ignore stacks of the buff and don't multiply the value
+  //   (const spell_data_t*)  spells: List of spells with redirect effects that modify the effects on the buff
+  //   (bool F())          condition: Function that takes no arguments and returns true if the effect should apply
+  //   (unsigned)        ignore_mask: Bitmask to skip effect# n corresponding to the n'th bit
+  //   (double)                value: Directly set the value, this overrides all other parsed values
+  //   (double F(double)) value_func: Function that takes the parsed value and returns a value, this overrides all other parsed values
+  //   (parse_flag_e)          flags: Various flags to control how the value is calculated when the action executes
+  //                     USE_DEFAULT: Use the buff's default value instead of spell effect data value
+  //                     USE_CURRENT: Use the buff's current value instead of spell effect data value
+  //                   IGNORE_STACKS: Ignore stacks of the buff and don't multiply the value
   //
   // Example 1: Parse buff1, ignore effects #1 #3 #5, modify by talent1, modify by tier1:
   //   parse_effects( buff1, 0b10101U, talent1, tier1 );
@@ -621,12 +626,14 @@ public:
   }
 
   // Syntax: parse_target_effects( func, debuff[, spells|ignore_mask][,...] )
-  //   (int F(TD*))            func: Function taking the target_data as argument and returning an integer mutiplier
+  //   (int F(TD*))            func: Function taking the target_data as argument and returning an integer multiplier
   //   (const spell_data_t*) debuff: Spell data of the debuff
   //
   // The following optional arguments can be used in any order:
-  //   (const spell_data_t*) spells: List of spells with redirect effects that modify the effects on the debuff
-  //   (unsigned)       ignore_mask: Bitmask to skip effect# n corresponding to the n'th bit
+  //   (const spell_data_t*)  spells: List of spells with redirect effects that modify the effects on the debuff
+  //   (unsigned)        ignore_mask: Bitmask to skip effect# n corresponding to the n'th bit
+  //   (double)                value: Directly set the value, this overrides all other parsed values
+  //   (double F(double)) value_func: Function that takes the parsed value and returns a value, this overrides all other parsed values
   template <typename... Ts>
   void parse_target_effects( const std::function<double( actor_target_data_t* )>& fn, const spell_data_t* spell,
                              Ts... mods )
