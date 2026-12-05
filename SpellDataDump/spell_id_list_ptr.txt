@@ -21158,6 +21158,7 @@ Shaman
 1326788  Elemental Void
 1327806 *Shadow Conduit
 1328080 *Shadow Conduit
+1335245 *Shadow Conduit
 
 Warlock
 126      Eye of Kilrogg

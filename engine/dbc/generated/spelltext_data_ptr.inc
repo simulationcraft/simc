@@ -29888,7 +29888,7 @@ static constexpr std::array<spelltext_data_t, 30118> __ptr_spelltext_data { {
   { 1326511, "$@spelldesc1249281", "Your next $@spellname1295429 deals additional damage and generates Energy.", 0 },
   { 1326512, "$@spelldesc1249281", 0, 0 },
   { 1326529, "When you $@spellname1217201, your next $@spellname1295429 within $1326511d inflicts $1326512s1% increased damage and generates $1326512s2 energy.", 0, 0 },
-  { 1326577, "$@spelldesc1322223", "Kill Command damage increased by $s1%, and Kill Command releases a void nova, dealing $s1 Shadow damage to up to $s2 nearby enemies.", 0 },
+  { 1326577, "$@spelldesc1322223", "Kill Command damage increased by $s1%, and Kill Command releases a Void Nova, dealing $s1 Shadow damage to up to $s2 nearby enemies.", 0 },
   { 1326578, "$@spelldesc1322223", 0, 0 },
   { 1326609, "$@spelldesc1322186", "Damage taken from $@auracaster increased by $s1%.", 0 },
   { 1326639, "$@spelldesc1322210", "Your next Swipe in Cat Form becomes Void Slash.", 0 },
@@ -30121,7 +30121,8 @@ static constexpr std::array<spelltext_data_t, 30118> __ptr_spelltext_data { {
 } };
 
 // spelltext hotfix entries, wow build 12.2.0.71269
-static constexpr std::array<hotfix::client_hotfix_entry_t, 0> __ptr_spelltext_hotfix_data { {
+static constexpr std::array<hotfix::client_hotfix_entry_t, 1> __ptr_spelltext_hotfix_data { {
+  { 1326577,  1, "Kill Command damage increased by $s1%, and Kill Command releases a void nova, dealing $s1 Shadow damage to up to $s2 nearby enemies.", "Kill Command damage increased by $s1%, and Kill Command releases a Void Nova, dealing $s1 Shadow damage to up to $s2 nearby enemies." },
 } };
 
 // Spell description variables, wow build 12.2.0.71269

@@ -77347,8 +77347,9 @@ Effects          :
                    Base Value: 39 | Scaled Value: 39 | Misc Value 2: 3545 (Label) | Target: Self (1)
                    Affected Spells (Label): Soul Anathema (450538)
 #12 (id=261083)  : Apply Aura (6) | Apply Percent Modifier w/ Label (218): Spell Direct Amount (0)
-                   Base Value: 86 | Scaled Value: 86 | Misc Value 2: 3456 (Label) | Target: Self (1)
+                   Base Value: 21 | Scaled Value: 21 | Misc Value 2: 3456 (Label) | Target: Self (1)
                    Affected Spells (Label): Blackened Soul (445736)
+Hotfixed         : Base Value (86 -> 21)
 #13 (id=261084)  : Apply Aura (6) | Apply Percent Modifier w/ Label (218): Spell Direct Amount (0)
                    Base Value: 75 | Scaled Value: 75 | Misc Value 2: 5185 (Label) | Target: Self (1)
                    Affected Spells (Label): Wicked Reaping (449826)
@@ -219907,7 +219908,7 @@ Attributes       : Aura Is Debuff (26), DoT Stacking Rule (103), No Cast Log (12
 Effects          :
 #1 (id=786056)   : Apply Aura (6) | Modify Damage Taken% from Caster's Spells (271)
                    Base Value: 10 | Scaled Value: 10 | Target: Targeted Enemy (6)
-                   Affected Spells: Frostbolt (116), Cone of Cold (120), Frost Nova (122), Fireball (133), Arcane Explosion (1449), Flamestrike (2120), Scorch (2948), Arcane Missiles (5143), Arcane Missiles (7268), Pyroblast (11366), Arcane Blast (30451), Ice Lance (30455), Dragon's Breath (31661), Arcane Charge (36032), Arcane Barrage (44425), Frozen Orb (84721), Fire Blast (108853), Icicle (148022), Meteor (153561), Meteor (153564), Comet Storm (153595), Comet Storm (153596), Arcane Orb (153626), Arcane Orb (153640), Meteor Burn (155158), Supernova (157980), Blast Wave (157981), Ice Nova (157997), Blizzard (190356), Blizzard (190357), Ray of Frost (205021), Flurry (228354), Flurry (228596), Frostbolt (228597), Ice Lance (228598), Glacial Spike (228600), Comet Storm (228601), Cold Snap (235219), Frost Nova (235235), Time and Space (240689), Ebonbolt (257538), Blast Wave (268467), Blast Wave (268473), Blast Wave (268474), Blast Wave (268475), Fire Blast (319836), Meteor (351140), Blast Wave (389631), Arcane Explosion (414381), Frostfire Bolt (431044), Meteor (438607), Meteor (438608), Comet Storm (438609), Meteorite (449560), Meteorite Burn (449561), Meteorite (449569), Pyroblast (460475), Flamestrike (460476), Arcane Explosion (461508), Frostfire Bolt (468655), Glacial Spike (1236209), Glacial Spike (1236211), Arcane Pulse (1243460), Icicles (1246832), Freezing Winds (1247554), Blizzard (1248829), Flamestrike (1254851), Glacial Spike (1262860), Glacial Spike (1262862), Pyroblast (1262863), Prismatic Bolt (1295924), Comet (1329983), Comet (1329984)
+                   Affected Spells: Frostbolt (116), Cone of Cold (120), Frost Nova (122), Fireball (133), Arcane Explosion (1449), Flamestrike (2120), Scorch (2948), Arcane Missiles (5143), Arcane Missiles (7268), Pyroblast (11366), Arcane Blast (30451), Ice Lance (30455), Dragon's Breath (31661), Arcane Charge (36032), Arcane Barrage (44425), Frozen Orb (84721), Fire Blast (108853), Icicle (148022), Meteor (153561), Meteor (153564), Comet Storm (153595), Comet Storm (153596), Arcane Orb (153626), Arcane Orb (153640), Meteor Burn (155158), Supernova (157980), Blast Wave (157981), Ice Nova (157997), Blizzard (190356), Blizzard (190357), Ray of Frost (205021), Flurry (228354), Flurry (228596), Frostbolt (228597), Ice Lance (228598), Glacial Spike (228600), Comet Storm (228601), Cold Snap (235219), Frost Nova (235235), Time and Space (240689), Ebonbolt (257538), Blast Wave (268467), Blast Wave (268473), Blast Wave (268474), Blast Wave (268475), Fire Blast (319836), Meteor (351140), Blast Wave (389631), Arcane Explosion (414381), Frostfire Bolt (431044), Meteor (438607), Meteor (438608), Comet Storm (438609), Meteorite (449560), Meteorite Burn (449561), Meteorite (449569), Pyroblast (460475), Flamestrike (460476), Arcane Explosion (461508), Frostfire Bolt (468655), Glacial Spike (1236209), Glacial Spike (1236211), Arcane Pulse (1243460), Icicles (1246832), Freezing Winds (1247554), Blizzard (1248829), Flamestrike (1254851), Glacial Spike (1262860), Glacial Spike (1262862), Pyroblast (1262863), Prismatic Bolt (1295924), Comet (1329984)
                    Family Flags: 0, 1, 2, 4, 5, 6, 7, 9, 11, 12, 17, 21, 22, 23, 28, 29, 34, 38, 41, 47, 56, 64, 66, 69, 71, 77, 78, 83, 96, 102, 115, 117, 119, 120, 121, 122, 125, 127
 Description      : $@spelldesc307443
 Tooltip          : Damage taken from $@auracaster  increased by $w1%.
@@ -296685,7 +296686,7 @@ Attributes       : Passive (6), Include In Advanced Combat Log (72), Can Proc Fr
 Effects          :
 #1 (id=1016315)  : Apply Aura (6) | Add Flat Modifier (107): Spell Cooldown (11)
                    Base Value: 15000 | Scaled Value: 15000 | Misc Value: 11 | Target: Self (1)
-                   Affected Spells: Meteor (153561), Meteor (153564), Meteor Burn (155158), Meteor (351140), Meteor (438607), Meteor (438608), Meteorite (449560), Meteorite Burn (449561), Meteorite (449569), Comet (1329983), Comet (1329984)
+                   Affected Spells: Meteor (153561), Meteor (153564), Meteor Burn (155158), Meteor (351140), Meteor (438607), Meteor (438608), Meteorite (449560), Meteorite Burn (449561), Meteorite (449569), Comet (1329984)
                    Family Flags: 122
 #2 (id=1283939)  : Apply Aura (6) | Modify Cooldown Charge (Category) (411)
                    Base Value: 1 | Scaled Value: 1 | Misc Value: 2472 (Category) | Target: Self (1)
@@ -347560,7 +347561,7 @@ Attributes       : Passive (6), Include In Advanced Combat Log (72), Not In Spel
 Effects          :
 #1 (id=1087759)  : Apply Aura (6) | Add Flat Modifier (107): Spell Cooldown (11)
                    Base Value: -15000 | Scaled Value: -15000 | Misc Value: 11 | Target: Self (1)
-                   Affected Spells: Meteor (153561), Meteor (153564), Meteor Burn (155158), Meteor (351140), Meteor (438607), Meteor (438608), Meteorite (449560), Meteorite Burn (449561), Meteorite (449569), Comet (1329983), Comet (1329984)
+                   Affected Spells: Meteor (153561), Meteor (153564), Meteor Burn (155158), Meteor (351140), Meteor (438607), Meteor (438608), Meteorite (449560), Meteorite Burn (449561), Meteorite (449569), Comet (1329984)
                    Family Flags: 122
 Description      : Meteor's cooldown is reduced by ${$s1/-1000} sec.
 
@@ -360701,11 +360702,11 @@ Effects          :
                    Family Flags: 5
 #3 (id=1252409)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 4 | Scaled Value: 4 | Target: Self (1)
-                   Affected Spells: Frostbolt (116), Cone of Cold (120), Flamestrike (2120), Scorch (2948), Ignite (12654), Ice Lance (30455), Living Bomb (44461), Frozen Orb (84721), Fire Blast (108853), Meteor (153564), Comet Storm (153595), Comet Storm (153596), Blast Wave (157981), Ice Nova (157997), Blizzard (190356), Blizzard (190357), Ray of Frost (205021), Flame Patch (205472), Flurry (228354), Flurry (228596), Frostbolt (228597), Ice Lance (228598), Glacial Spike (228600), Comet Storm (228601), Blast Wave (268467), Blast Wave (268473), Blast Wave (268474), Blast Wave (268475), Fire Blast (319836), Meteor (351140), Blast Wave (389631), Meteor (438607), Meteor (438608), Comet Storm (438609), Living Bomb (438674), Meteorite (449560), Meteorite (449569), Living Bomb (453251), Flamestrike (460476), Living Bomb (464884), Frostfire Bolt (468655), Ignite (1236160), Shatter (1246949), Freezing Winds (1247554), Blizzard (1248829), Flamestrike (1254851), Ignite (1262887), Winter's End (1280757), Comet (1329983), Comet (1329984)
+                   Affected Spells: Frostbolt (116), Cone of Cold (120), Flamestrike (2120), Scorch (2948), Ignite (12654), Ice Lance (30455), Living Bomb (44461), Frozen Orb (84721), Fire Blast (108853), Meteor (153564), Comet Storm (153595), Comet Storm (153596), Blast Wave (157981), Ice Nova (157997), Blizzard (190356), Blizzard (190357), Ray of Frost (205021), Flame Patch (205472), Flurry (228354), Flurry (228596), Frostbolt (228597), Ice Lance (228598), Glacial Spike (228600), Comet Storm (228601), Blast Wave (268467), Blast Wave (268473), Blast Wave (268474), Blast Wave (268475), Fire Blast (319836), Meteor (351140), Blast Wave (389631), Meteor (438607), Meteor (438608), Comet Storm (438609), Living Bomb (438674), Meteorite (449560), Meteorite (449569), Living Bomb (453251), Flamestrike (460476), Living Bomb (464884), Frostfire Bolt (468655), Ignite (1236160), Shatter (1246949), Freezing Winds (1247554), Blizzard (1248829), Flamestrike (1254851), Ignite (1262887), Winter's End (1280757), Comet (1329984)
                    Family Flags: 1, 2, 4, 5, 7, 9, 17, 27, 28, 35, 38, 48, 52, 56, 78, 82, 88, 96, 102, 119, 120
 #4 (id=1252410)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 4 | Scaled Value: 4 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Frostbolt (116), Cone of Cold (120), Flamestrike (2120), Scorch (2948), Ignite (12654), Ice Lance (30455), Living Bomb (44461), Frozen Orb (84721), Fire Blast (108853), Meteor (153564), Comet Storm (153595), Comet Storm (153596), Blast Wave (157981), Ice Nova (157997), Blizzard (190356), Blizzard (190357), Ray of Frost (205021), Flame Patch (205472), Flurry (228354), Flurry (228596), Frostbolt (228597), Ice Lance (228598), Glacial Spike (228600), Comet Storm (228601), Blast Wave (268467), Blast Wave (268473), Blast Wave (268474), Blast Wave (268475), Fire Blast (319836), Meteor (351140), Blast Wave (389631), Meteor (438607), Meteor (438608), Comet Storm (438609), Living Bomb (438674), Meteorite (449560), Meteorite (449569), Living Bomb (453251), Flamestrike (460476), Living Bomb (464884), Frostfire Bolt (468655), Ignite (1236160), Glacial Spike (1236209), Glacial Spike (1236211), Shatter (1246949), Freezing Winds (1247554), Blizzard (1248829), Flamestrike (1254851), Glacial Spike (1262860), Glacial Spike (1262862), Ignite (1262887), Winter's End (1280757), Comet (1329983), Comet (1329984)
+                   Affected Spells: Frostbolt (116), Cone of Cold (120), Flamestrike (2120), Scorch (2948), Ignite (12654), Ice Lance (30455), Living Bomb (44461), Frozen Orb (84721), Fire Blast (108853), Meteor (153564), Comet Storm (153595), Comet Storm (153596), Blast Wave (157981), Ice Nova (157997), Blizzard (190356), Blizzard (190357), Ray of Frost (205021), Flame Patch (205472), Flurry (228354), Flurry (228596), Frostbolt (228597), Ice Lance (228598), Glacial Spike (228600), Comet Storm (228601), Blast Wave (268467), Blast Wave (268473), Blast Wave (268474), Blast Wave (268475), Fire Blast (319836), Meteor (351140), Blast Wave (389631), Meteor (438607), Meteor (438608), Comet Storm (438609), Living Bomb (438674), Meteorite (449560), Meteorite (449569), Living Bomb (453251), Flamestrike (460476), Living Bomb (464884), Frostfire Bolt (468655), Ignite (1236160), Glacial Spike (1236209), Glacial Spike (1236211), Shatter (1246949), Freezing Winds (1247554), Blizzard (1248829), Flamestrike (1254851), Glacial Spike (1262860), Glacial Spike (1262862), Ignite (1262887), Winter's End (1280757), Comet (1329984)
                    Family Flags: 1, 2, 4, 5, 7, 9, 17, 27, 28, 35, 38, 48, 52, 56, 64, 78, 82, 88, 96, 102, 119, 120
 Description      : $?a137020[Frostfire Bolt grants Brain Freeze $s1% more often]?a137019[Frostfire Bolt's critical strike chance is increased by $s2%][Frostfire Bolt grants Brain Freeze $s1% more often and its critical strike chance is increased by $s2%].
 
@@ -360851,11 +360852,11 @@ Effects          :
                    Base Value: 5 | Scaled Value: 5 | Target: Self (1)
 #4 (id=1290720)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 25 | Scaled Value: 25 | Target: Self (1)
-                   Affected Spells: Meteor (153564), Meteor (351140), Meteor (438607), Meteor (438608), Meteorite (449560), Meteorite (449569), Comet (1329983), Comet (1329984)
+                   Affected Spells: Meteor (153564), Meteor (351140), Meteor (438607), Meteor (438608), Meteorite (449560), Meteorite (449569), Comet (1329984)
                    Family Flags: 96
 #5 (id=1290723)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 25 | Scaled Value: 25 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Meteor (153561), Meteor (153564), Meteor Burn (155158), Meteor (351140), Meteor (438607), Meteor (438608), Meteorite (449560), Meteorite Burn (449561), Meteorite (449569), Comet (1329983), Comet (1329984)
+                   Affected Spells: Meteor (153561), Meteor (153564), Meteor Burn (155158), Meteor (351140), Meteor (438607), Meteor (438608), Meteorite (449560), Meteorite Burn (449561), Meteorite (449569), Comet (1329984)
                    Family Flags: 122
 Description      : $?a137020[Glacial Spike damage increased by $s1% and it now explodes on impact, dealing $s2% of its damage to up to $s3 nearby enemies.
 
@@ -466565,7 +466566,7 @@ Effects          :
                    Family Flags: 5, 7, 9, 56, 78, 85, 102, 119
 #2 (id=1248484)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 0 | Scaled Value: 0 | SP Coefficient: 1.6 | Target: Self (1)
-                   Affected Spells: Ice Lance (30455), Meteor (153564), Comet Storm (153595), Comet Storm (153596), Ice Lance (228598), Comet Storm (228601), Meteor (351140), Meteor (438607), Meteor (438608), Comet Storm (438609), Meteorite (449560), Meteorite (449569), Shatter (1246949), Winter's End (1280757), Comet (1329983), Comet (1329984)
+                   Affected Spells: Ice Lance (30455), Meteor (153564), Comet Storm (153595), Comet Storm (153596), Ice Lance (228598), Comet Storm (228601), Meteor (351140), Meteor (438607), Meteor (438608), Comet Storm (438609), Meteorite (449560), Meteorite (449569), Shatter (1246949), Winter's End (1280757), Comet (1329984)
                    Family Flags: 17, 35, 96, 120
 #3 (id=1280803)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 0 | Scaled Value: 0 | SP Coefficient: 1.6 | Misc Value: 22 | Target: Self (1)
@@ -466573,7 +466574,7 @@ Effects          :
                    Family Flags: 5, 7, 9, 56, 78, 85, 102, 119
 #4 (id=1280804)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 0 | Scaled Value: 0 | SP Coefficient: 1.6 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Ice Lance (30455), Meteor (153564), Comet Storm (153595), Comet Storm (153596), Ice Lance (228598), Comet Storm (228601), Meteor (351140), Meteor (438607), Meteor (438608), Comet Storm (438609), Meteorite (449560), Meteorite (449569), Shatter (1246949), Winter's End (1280757), Comet (1329983), Comet (1329984)
+                   Affected Spells: Ice Lance (30455), Meteor (153564), Comet Storm (153595), Comet Storm (153596), Ice Lance (228598), Comet Storm (228601), Meteor (351140), Meteor (438607), Meteor (438608), Comet Storm (438609), Meteorite (449560), Meteorite (449569), Shatter (1246949), Winter's End (1280757), Comet (1329984)
                    Family Flags: 17, 35, 96, 120
 #5 (id=1283499)  : Apply Aura (6) | Apply Percent Modifier w/ Label (218): Spell Direct Amount (0)
                    Base Value: 0 | Scaled Value: 0 | SP Coefficient: 1.6 | Misc Value 2: 5945 (Label) | Target: Self (1)
@@ -467698,7 +467699,7 @@ Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log
 Effects          :
 #1 (id=1250585)  : Apply Aura (6) | Add Percent Modifier (108): Spell Critical Bonus Multiplier (15)
                    Base Value: 20 | Scaled Value: 20 | Misc Value: 15 | Target: Self (1)
-                   Affected Spells: Frostbolt (116), Dragon's Breath (31661), Fire Blast (108853), Meteor (153564), Flurry (228354), Flurry (228596), Frostbolt (228597), Glacial Spike (228600), Fire Blast (319836), Meteor (351140), Meteor (438607), Meteor (438608), Meteorite (449560), Meteorite (449569), Frostfire Bolt (468655), Comet (1329983), Comet (1329984)
+                   Affected Spells: Frostbolt (116), Dragon's Breath (31661), Fire Blast (108853), Meteor (153564), Flurry (228354), Flurry (228596), Frostbolt (228597), Glacial Spike (228600), Fire Blast (319836), Meteor (351140), Meteor (438607), Meteor (438608), Meteorite (449560), Meteorite (449569), Frostfire Bolt (468655), Comet (1329984)
                    Family Flags: 1, 5, 23, 88, 96, 102
 #2 (id=1250586)  : Apply Aura (6) | Add Percent Modifier (108): Spell Critical Bonus Multiplier (15)
                    Base Value: 20 | Scaled Value: 20 | Misc Value: 15 | Target: Self (1)
@@ -467740,7 +467741,7 @@ Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log
 Effects          :
 #1 (id=1250595)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 20 | Scaled Value: 20 | Target: Self (1)
-                   Affected Spells: Meteor (153564), Meteor (351140), Meteor (438607), Meteor (438608), Meteorite (449560), Meteorite (449569), Comet (1329983), Comet (1329984)
+                   Affected Spells: Meteor (153564), Meteor (351140), Meteor (438607), Meteor (438608), Meteorite (449560), Meteorite (449569), Comet (1329984)
                    Family Flags: 96
 #2 (id=1250596)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 50 | Scaled Value: 50 | Target: Self (1)
@@ -467748,7 +467749,7 @@ Effects          :
                    Family Flags: 120
 #3 (id=1250597)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 20 | Scaled Value: 20 | Target: Self (1)
-                   Affected Spells: Meteor (153564), Meteor (351140), Meteor (438607), Meteor (438608), Meteorite (449560), Meteorite (449569), Comet (1329983), Comet (1329984)
+                   Affected Spells: Meteor (153564), Meteor (351140), Meteor (438607), Meteor (438608), Meteorite (449560), Meteorite (449569), Comet (1329984)
                    Family Flags: 96
 #4 (id=1250598)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 20 | Scaled Value: 20 | Target: Self (1)
@@ -479012,7 +479013,8 @@ Family Flags     : 49
 Attributes       : Missile Speed is Delay (in sec) (292), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1264823)  : Health Leech (9)
-                   Base Value: 0 | Scaled Value: 0 | Value Multiplier: 0.5 | SP Coefficient: 8.39552 | PvP Coefficient: 0.7 | Radius: 0 - 100 yards | Target: at Self (18) -> at Enemy in Area (16)
+                   Base Value: 0 | Scaled Value: 0 | Value Multiplier: 0.5 | SP Coefficient: 5.03731 | PvP Coefficient: 0.7 | Radius: 0 - 100 yards | Target: at Self (18) -> at Enemy in Area (16)
+Hotfixed         : SP Coefficient (8.39552 -> 5.03731)
 Description      : $@spelldesc1257052
 
 Name             : Rapture (id=1257067) [Hidden] 
@@ -481809,7 +481811,8 @@ Effects          :
 #1 (id=1269007)  : Dummy (3) | Attributes: Suppress Points Stacking (6)
                    Base Value: 6204 | Scaled Value: 6204 | Target: Targeted Enemy (6)
 #2 (id=1269008)  : Apply Aura (6) | Periodic Damage (3): shadow every 2 seconds
-                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 1.04314 | PvP Coefficient: 0.916668 | Target: Targeted Enemy (6)
+                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 0.782355 | PvP Coefficient: 0.916668 | Target: Targeted Enemy (6)
+Hotfixed         : SP Coefficient (1.04314 -> 0.782355)
 #3 (id=1305431)  : Apply Aura (6) | Dummy (4)
                    Base Value: 15 | Scaled Value: 15 | Target: Targeted Enemy (6)
 #4 (id=1305448)  : Apply Aura (6) | Dummy (4) | Attributes: Suppress Points Stacking (6)
@@ -524960,7 +524963,7 @@ Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log
 Effects          :
 #1 (id=1357926)  : Apply Aura (6) | Add Flat Modifier (107): Spell Cooldown (11)
                    Base Value: -10000 | Scaled Value: -10000 | Misc Value: 11 | Target: Self (1)
-                   Affected Spells: Meteor (153561), Meteor (153564), Meteor Burn (155158), Meteor (351140), Meteor (438607), Meteor (438608), Meteorite (449560), Meteorite Burn (449561), Meteorite (449569), Comet (1329983), Comet (1329984)
+                   Affected Spells: Meteor (153561), Meteor (153564), Meteor Burn (155158), Meteor (351140), Meteor (438607), Meteor (438608), Meteorite (449560), Meteorite Burn (449561), Meteorite (449569), Comet (1329984)
                    Family Flags: 122
 #2 (id=1367316)  : Apply Aura (6) | Dummy (4)
                    Base Value: 1 | Scaled Value: 1 | PvP Coefficient: 0.5 | Target: Self (1)
@@ -524989,6 +524992,7 @@ Effects          :
 Description      : Frozen Orb periodically fires Void Bolts at nearby enemies dealing $1329980s1 Shadow damage. Casting Frozen Orb grants you a Thermal Void.
 
 Name             : Mage Frost 12.2 Class Set 4pc (id=1322236) [Spell Family (3), Passive, Hidden] 
+Hotfixed         : Proc Chance (50 -> 35), Internal Cooldown (0 -> 1000)
 Class            : Mage
 School           : Physical
 Spell Type       : None
@@ -524996,7 +525000,8 @@ Labels           : 16: Class Spells
                  : 17: Mage Spells
                  : 292
                  : 7284
-Proc Chance      : 50%
+Internal Cooldown: 1 seconds
+Proc Chance      : 35%
 Proc Flags       : Generic Hostile Spell, Magic Hostile Spell, Periodic
 Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Can Proc From Procs (122), Allow Entering Arena (149), Disable Aura While Dead (226)
 Effects          :
@@ -528570,6 +528575,7 @@ Effects          :
                    Base Value: 0 | Scaled Value: 128.4015 (coefficient=0.979562) | PvP Coefficient: 0.5 | Target: Self (1)
 
 Name             : Void Claws (id=1326577) [Spell Family (9)] 
+Hotfixed         : Tooltip
 Class            : Hunter
 School           : Physical
 Spell Type       : None
@@ -528592,7 +528598,7 @@ Effects          :
                    Affected Spells: Kill Command (34026), Kill Command (83381)
                    Family Flags: 43
 Description      : $@spelldesc1322223
-Tooltip          : Kill Command damage increased by $s1%, and Kill Command releases a void nova, dealing $s1 Shadow damage to up to $s2 nearby enemies.
+Tooltip          : Kill Command damage increased by $s1%, and Kill Command releases a Void Nova, dealing $s1 Shadow damage to up to $s2 nearby enemies.
 
 Name             : Void Nova (id=1326578) [Spell Family (9)] 
 Class            : Hunter
@@ -531043,21 +531049,22 @@ Effects          :
 Description      : Deals $s1 Shadow damage.
 
 Name             : Comet (id=1329983) [Spell Family (3)] 
+Hotfixed         : School (4 -> 32), Affecting Spells
 Class            : Mage
-School           : Fire
+School           : Shadow
 Spell Type       : Magic
 Range            : 100 yards
 Labels           : 16: Class Spells
                  : 17: Mage Spells
-                 : 52
                  : 292
-Affecting Spells : Fire Mage (137019 effects: #1, #2), Frost Mage (137020 effects: #1, #2), Arcane Mage (137021 effects: #1, #2), Combustion (190319 effects: #1, #3, #4), Lonely Winter (205024 effects: #1, #2), Norgannon's Foresight (236380 effect#1), Radiant Spark Vulnerability (307454 effect#1), Deathborne (324220 effects: #2, #7), Siphoned Malice (337090 effects: #1, #2), Arcane Surge (365362 effects: #1, #2), Firefall (384033 effect#1), Touch of Ice (394994 effects: #1, #2), Charring Embers (408665 effect#1), Arcane Overload (409022 effect#1), Blast Zone (416719 effect#1), Numbing Blast (417490 effect#1), Searing Rage (424285 effect#1), Forethought (424293 effects: #1, #2), Frostfire Infusion (431166 effects: #3, #4), Flash Freezeburn (431178 effects: #4, #5), Spellfire Sphere (448604 effects: #1, #2), Fire's Ire (450831 effect#2), Charring Embers (453122 effect#1), Blessing of the Phoenix (455134 effect#1), Molten Fury (458910 effect#1), Clarity (1216178 effects: #1, #2), Rollin' Hot (1219035 effects: #1, #2), Charm of Aegwynn (1244105 effect#1), Mastery: Freeze and Shatter (1246752 effects: #2, #4), Dualcasting Adept (1248014 effect#1), Blast Radius (1248016 effects: #1, #3), Arcane Mage (1256909 effects: #1, #2), Fire Mage (1256911 effects: #1, #2), Frost Mage (1256913 effects: #1, #2), Hand of Frost (1263263 effects: #1, #2), Mage - Midnight PrePatch - 11.2 Class Set 2pc (1283634 effects: #1, #2), Mage - Midnight PrePatch - 11.2 Class Set 4pc (1283635 effects: #1, #2), Mage Fire 12.2 Class Set 4pc (1322234 effect#1)
+Affecting Spells : Fire Mage (137019 effects: #1, #2), Frost Mage (137020 effects: #1, #2), Arcane Mage (137021 effects: #1, #2), Combustion (190319 effects: #1, #3, #4), Lonely Winter (205024 effects: #1, #2), Norgannon's Foresight (236380 effect#1), Deathborne (324220 effects: #2, #7), Siphoned Malice (337090 effects: #1, #2), Arcane Surge (365362 effects: #1, #2), Touch of Ice (394994 effects: #1, #2), Charring Embers (408665 effect#1), Arcane Overload (409022 effect#1), Numbing Blast (417490 effect#1), Searing Rage (424285 effect#1), Forethought (424293 effects: #1, #2), Spellfire Sphere (448604 effects: #1, #2), Fire's Ire (450831 effect#2), Charring Embers (453122 effect#1), Blessing of the Phoenix (455134 effect#1), Molten Fury (458910 effect#1), Clarity (1216178 effects: #1, #2), Rollin' Hot (1219035 effects: #1, #2), Charm of Aegwynn (1244105 effect#1), Arcane Mage (1256909 effects: #1, #2), Fire Mage (1256911 effects: #1, #2), Frost Mage (1256913 effects: #1, #2), Hand of Frost (1263263 effects: #1, #2), Mage - Midnight PrePatch - 11.2 Class Set 2pc (1283634 effects: #1, #2), Mage - Midnight PrePatch - 11.2 Class Set 4pc (1283635 effects: #1, #2)
 Triggered By     : Comet (1329984)
-Family Flags     : 3, 96, 122
+Family Flags     : 3
 Attributes       : Spell Haste Affects Periodic (173), Always AOE Line of Sight (186), Haste Affects Duration (273), Missile Speed is Delay (in sec) (292), Allow Class Ability Procs (416)
 Effects          :
-#1 (id=1369870)  : School Damage (2): fire
-                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | SP Coefficient: 6.25 | PvP Coefficient: 0.8 | Radius: 0 - 8 yards | Target: at Area (87) -> at Enemy in Area (16)
+#1 (id=1369870)  : School Damage (2): shadow
+                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | SP Coefficient: 3 | PvP Coefficient: 0.8 | Radius: 0 - 8 yards | Target: at Area (87) -> at Enemy in Area (16)
+Hotfixed         : SP Coefficient (6.25 -> 3)
                    Modified By: Rollin' Hot (1219035 effect#2)
 Description      : $@spelldesc153561
 

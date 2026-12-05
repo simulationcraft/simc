@@ -21189,6 +21189,7 @@ Effects          :
 Description      : $@spelldesc1322226
 
 Name             : Void Claws (id=1326577) [Spell Family (9)] 
+Hotfixed         : Tooltip
 Class            : Hunter
 School           : Physical
 Spell Type       : None
@@ -21211,7 +21212,7 @@ Effects          :
                    Affected Spells: Kill Command (34026), Kill Command (83381)
                    Family Flags: 43
 Description      : $@spelldesc1322223
-Tooltip          : Kill Command damage increased by $s1%, and Kill Command releases a void nova, dealing $s1 Shadow damage to up to $s2 nearby enemies.
+Tooltip          : Kill Command damage increased by $s1%, and Kill Command releases a Void Nova, dealing $s1 Shadow damage to up to $s2 nearby enemies.
 
 Name             : Void Nova (id=1326578) [Spell Family (9)] 
 Class            : Hunter
