@@ -5206,6 +5206,12 @@ void scyphozoan_proliferator( special_effect_t& effect )
         spell_t::impact( s );
         debug_cast<proliferated_double_pet_t*>( player )->player_buff->trigger();
       }
+
+      timespan_t execute_time() const override
+      {
+        // Unhasted, and they seem to afk about half a second between casts
+        return base_execute_time + rng().range( 400_ms, 600_ms );
+      }
     };
 
     proliferated_double_pet_t( const special_effect_t& e, action_t* parent = nullptr )
