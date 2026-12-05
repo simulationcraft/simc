@@ -5411,6 +5411,27 @@ void harbingers_eclipsing_onyx( special_effect_t& effect )
   cb->deactivate_with_buff( stacked_buff );
 }
 
+
+// 1319363 Effect Driver
+// 1312060 Use Driver & Debuff
+// 1318859 Stacking Stat Buff
+void flickering_azerite_corestone( special_effect_t& effect )
+{
+  unsigned equip_id = 1312057;
+  unsigned buff_id  = 1318859;
+  auto equip        = find_special_effect( effect.player, equip_id );
+  assert( equip && "Flickering Azerite Corestone missing equip effect" );
+
+  auto stats = equip->driver()->effectN( 1 ).average( effect );
+  auto stacking_buff_spell = effect.player->find_spell( buff_id );
+
+  auto stacking_buff = create_buff<stat_buff_t>( effect.player, stacking_buff_spell )
+                           ->set_stat_from_effect_type( A_MOD_STAT, stats )
+                           ->set_period( effect.driver()->effectN( 1 ).period() );
+
+  effect.custom_buff = stacking_buff;
+}
+
 }  // namespace trinkets
 
 namespace weapons
@@ -6994,7 +7015,9 @@ void register_special_effects()
   register_special_effect( 1319731, trinkets::scyphozoan_proliferator );
   register_special_effect( 1326533, DISABLED_EFFECT ); // Enigmatic Constellation Carver's Effect Driver
   register_special_effect( 1319385, trinkets::enigmatic_constellation_carver );
-  register_special_effect( 1319363, trinkets::harbingers_eclipsing_onyx );  
+  register_special_effect( 1319363, trinkets::harbingers_eclipsing_onyx );
+  register_special_effect( 1312057, DISABLED_EFFECT );  // Flickering Azerite Corestone's Effect Driver
+  register_special_effect( 1312060, trinkets::flickering_azerite_corestone );
   reset_version_check();
   // Weapons
   register_special_effect( { 1253357, 1253359 }, weapons::torments_duality );  // umbral sabre & radiant foil
