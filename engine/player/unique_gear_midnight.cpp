@@ -5392,7 +5392,7 @@ void harbingers_eclipsing_onyx( special_effect_t& effect )
   auto stacking_buff_spell = effect.player->find_spell( 1326770 );
   auto stacked_buff_spell  = effect.player->find_spell( 1326778 );
 
-  auto stacked_buff = create_buff<stat_buff_t>( effect.player, stacked_buff_spell )
+  auto stacked_buff = create_buff<stat_buff_t>( effect.player, "void_infusion_trinket", stacked_buff_spell )
                           ->set_stat_from_effect_type( A_MOD_STAT, procced_stats );
 
   auto stacking_buff = create_buff<stat_buff_t>( effect.player, stacking_buff_spell )
