@@ -1785,6 +1785,7 @@ struct evoker_t : public player_t
   // RPPMs
   struct rppms_t
   {
+    propagate_const<real_ppm_t*> void_infusion;
   } rppm;
 
   // Uptimes
@@ -1838,7 +1839,7 @@ struct evoker_t : public player_t
   role_e primary_role() const override;
   void init_gains() override;
   void init_procs() override;
-  // void init_rng() override;
+  void init_rng() override;
   // void init_uptimes() override;
   void init_items() override;
   void init_spells() override;
@@ -2013,7 +2014,7 @@ struct pet_spell_t : public pet_action_t<T_PET, spell_t>
 
   evoker_t* o()
   {
-    return debug_cast<evoker_t*>( ab::player->owner );
+    return debug_cast<evoker_t*>( p()->owner );
   }
 };
 
@@ -3934,6 +3935,11 @@ struct duplicate_t : evoker_pet_t
       // GCD is unhasted and lasts for the entire cast duration. Last Tested Feb 01 26
       gcd_type = gcd_haste_type::NONE;
       trigger_gcd = base_execute_time;
+
+      if ( p->evoker()->sets->has_set_bonus( EVOKER_AUGMENTATION, MID3, B2 ) )
+      {
+        base_multiplier *= 1.0 + p->evoker()->find_spell( 1323183 )->effectN( 1 ).percent();
+      }
     }
 
     double composite_da_multiplier( const action_state_t* s ) const override
@@ -3953,6 +3959,11 @@ struct duplicate_t : evoker_pet_t
     {
       pet_spell_t::execute();
       p()->schedule_ready( timespan_t::zero(), false );
+
+      if ( evoker()->sets->has_set_bonus( EVOKER_AUGMENTATION, MID3, B4 ) && evoker()->rppm.void_infusion->trigger() )
+      {
+        evoker()->buff.void_infusion->trigger();
+      }
     }
   };
 
@@ -3965,15 +3976,19 @@ struct duplicate_t : evoker_pet_t
       int max_afterimage_targets;
 
       fire_breath_damage_t( duplicate_t* p, std::string_view name )
-        : empowered_pet_release_t( p, name, p->evoker()->spec.fire_breath_damage ),
-          dot_dur_per_emp( 6_s )
+        : empowered_pet_release_t( p, name, p->evoker()->spec.fire_breath_damage ), dot_dur_per_emp( 6_s )
       {
         aoe                 = -1;  // TODO: actually a cone so we need to model it if possible
         reduced_aoe_targets = 5.0;
 
-        //dot_duration = 20_s;  // base * 10? or hardcoded to 20s?
-        //dot_duration += timespan_t::from_seconds( p->talent.blast_furnace->effectN( 1 ).base_value() );
+        // dot_duration = 20_s;  // base * 10? or hardcoded to 20s?
+        // dot_duration += timespan_t::from_seconds( p->talent.blast_furnace->effectN( 1 ).base_value() );
         dot_duration = 24_s;  // May not scale with blast furnace.
+
+        if ( p->evoker()->sets->has_set_bonus( EVOKER_AUGMENTATION, MID3, B2 ) )
+        {
+          base_multiplier *= 1.0 + p->evoker()->find_spell( 1323183 )->effectN( 1 ).percent();
+        }
       }
 
       timespan_t reduction_from_empower( const action_state_t* s ) const
@@ -4008,6 +4023,11 @@ struct duplicate_t : evoker_pet_t
       {
         empowered_pet_release_t::execute();
         p()->schedule_ready( timespan_t::zero(), false );
+
+        if ( evoker()->sets->has_set_bonus( EVOKER_AUGMENTATION, MID3, B4 ) && evoker()->rppm.void_infusion->trigger() )
+        {
+          evoker()->buff.void_infusion->trigger();
+        }
       }
     };
 
@@ -4049,12 +4069,22 @@ struct duplicate_t : evoker_pet_t
         : empowered_pet_release_t( p, name, p->evoker()->talent.duplicate_upheaval_spell )
       {
         aoe = -1;
+
+        if ( p->evoker()->sets->has_set_bonus( EVOKER_AUGMENTATION, MID3, B2 ) )
+        {
+          base_multiplier *= 1.0 + p->evoker()->find_spell( 1323183 )->effectN( 1 ).percent();
+        }
       }
 
       void execute() override
       {
         empowered_pet_release_t::execute();
         p()->schedule_ready( timespan_t::zero(), false );
+
+        if ( evoker()->sets->has_set_bonus( EVOKER_AUGMENTATION, MID3, B4 ) && evoker()->rppm.void_infusion->trigger() )
+        {
+          evoker()->buff.void_infusion->trigger();
+        }
       }
     };
 
@@ -5747,12 +5777,52 @@ struct azure_strike_t : public azure_strike_base_t
 
   bool action_ready() override
   {
-    if ( p()->buff.azure_sweep->check() )
+    if ( p()->buff.azure_sweep->check() || p()->buff.void_infusion->check() && p()->specialization() == EVOKER_AUGMENTATION )
       return false;
 
     return azure_strike_base_t::action_ready();
   }
 };
+
+struct void_strike_t : public azure_strike_base_t
+{
+  timespan_t duplicate_extension;
+  void_strike_t( evoker_t* p, std::string_view options_str )
+    : azure_strike_base_t( "void_strike", p,
+                           p->sets->has_set_bonus( EVOKER_AUGMENTATION, MID3, B4 )
+                               ? p->find_class_spell( "Azure Strike" )
+                               : spell_data_t::not_found(),
+                           options_str ),
+      duplicate_extension( p->sets->set( EVOKER_AUGMENTATION, MID3, B4 )->effectN( 2 ).time_value() )
+  {
+    aoe = as<int>( data().effectN( 1 ).base_value() );
+    base_multiplier *= 1.0 + p->sets->set( EVOKER_AUGMENTATION, MID3, B4 )->effectN( 1 ).percent();
+  }
+
+  bool action_ready() override
+  {
+    if ( !p()->buff.void_infusion->check() )
+      return false;
+
+    return azure_strike_base_t::action_ready();
+  }
+
+  void execute() override
+  {
+    azure_strike_base_t::execute();
+
+    if ( p()->sets->has_set_bonus( EVOKER_AUGMENTATION, MID3, B4 ) )
+    {
+      for ( auto& pet : p()->pets.duplicate_pet.active_pets() )
+      {
+        pet->adjust_duration( duplicate_extension );
+      }
+    }
+
+    p()->buff.void_infusion->decrement();
+  }
+};
+
 
 struct azure_sweep_t : public azure_strike_base_t
 {
@@ -10090,6 +10160,12 @@ void evoker_t::init_gains()
   gain.energizing_flame     = get_gain( "Energizing Flame" );
 }
 
+void evoker_t::init_rng()
+{
+  player_t::init_rng();
+  rppm.void_infusion = get_rppm( "Void Infusion", sets->set( EVOKER_AUGMENTATION, MID3, B4 ) );
+}
+
 void evoker_t::init_procs()
 {
   player_t::init_procs();
@@ -11184,6 +11260,8 @@ action_t* evoker_t::create_action( std::string_view name, std::string_view optio
 
   if ( name == "azure_strike" )
     return new azure_strike_t( this, options_str );
+  if ( name == "void_strike" )
+    return new void_strike_t( this, options_str );
   if ( name == "azure_sweep" )
     return new azure_sweep_t( this, options_str );
   if ( name == "deep_breath" )
