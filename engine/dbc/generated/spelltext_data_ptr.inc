@@ -1,5 +1,5 @@
 // Spell text, wow build 12.2.0.71269
-static constexpr std::array<spelltext_data_t, 30125> __ptr_spelltext_data { {
+static constexpr std::array<spelltext_data_t, 30129> __ptr_spelltext_data { {
   {      17, "Shields an ally for $d, absorbing $s1 damage.", "Absorbs $w1 damage.", 0 },
   {      53, "Stab the target, causing ${$s2*$<mult>} Physical damage. Damage increased by $s4% when you are behind your target$?s319949[, and critical strikes apply Find Weakness for $319949s1 sec][].\r\n\r\n|cFFFFFFFFAwards $s3 combo $lpoint:points;.|r", 0, 0 },
   {      56, "Stuns target for $d.", "Stunned.", 0 },
@@ -29767,6 +29767,7 @@ static constexpr std::array<spelltext_data_t, 30125> __ptr_spelltext_data { {
   { 1322802, "$@spelldesc1320944", "Haste increased by $w1%.", 0 },
   { 1322808, "$@spelldesc1320944", "Movement Speed increased by $w1%.", 0 },
   { 1322819, "$?a137033[$@spelldesc120644][$@spelldesc120517]", 0, 0 },
+  { 1322837, "Arcane Barrage damage increased by $s2%. Critical strike chance increased by $s1%. ", "Arcane Barrage damage increased by $w2%. Critical strike chance increased by $w1%.", 0 },
   { 1322970, "$@spelldesc1320941", "Stunned by the $@auracaster.", 0 },
   { 1322972, "$@spelldesc1320941", "Damage taken increased by $w1%.", 0 },
   { 1322973, "$@spelldesc1320941", "The Radiant Songstone slumbers.", 0 },
@@ -30029,6 +30030,8 @@ static constexpr std::array<spelltext_data_t, 30125> __ptr_spelltext_data { {
   { 1329415, "While you are channeling $@spellname1328661, prevent incoming damage by $1329418s2% of your $@spellname1253255 value, and inflict $1329418s3% of that damage against your attackers.", 0, 0 },
   { 1329418, "$@spelldesc1329415", 0, 0 },
   { 1329430, "$@spelldesc1329415", 0, 0 },
+  { 1329439, "Accumulates $1322233s1% of Ignite damage.", "Accumulates $1322233s1% of Ignite damage. When dealt Meteor damage, explodes for $w1 Shadow damage.", 0 },
+  { 1329454, "Deals $s1 Shadow damage.", 0, 0 },
   { 1329461, "$@spellname1283542 binds enemies together for $1329466d, causing $s1% of damage you inflict to one to be inflicted on the others.", 0, 0 },
   { 1329466, "$@spelldesc1329461", "A portion of damage taken is also inflicted on Bonded targets.", 0 },
   { 1329490, "$@spelldesc1329461", 0, 0 },
@@ -30053,6 +30056,7 @@ static constexpr std::array<spelltext_data_t, 30125> __ptr_spelltext_data { {
   { 1329983, "$@spelldesc153561", 0, 0 },
   { 1329984, "$@spelldesc153561", 0, 0 },
   { 1329991, "Open to collect 1000 of each Prismcrest.", 0, 0 },
+  { 1330222, 0, "Mastery increased by $w1%.", 0 },
   { 1330350, "While outdoors or inside a delve, your spells and abilities have a chance to Kindle the Radiant Boon, blasting a nearby enemy for ${$s1+($s1*0.005*$@adataelem604)} Fire damage.", "While outdoors or inside a delve, your spells and abilities have a chance to Kindle the Radiant Boon, blasting a nearby enemy for ${$w1+($w1*0.005*$@adataelem604)} Fire damage.", 0 },
   { 1330530, "Increases $pri by $s1 for $d.  Augment Rune.", "$pri increased by $w1.", 0 },
   { 1330568, "Taking Cosmic damage has a chance to unleash the latent powers of the graft, granting you $s1 Leech for $1330573d.", 0, 0 },
