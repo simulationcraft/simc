@@ -5468,6 +5468,80 @@ void worldsong_emitter( special_effect_t& effect )
   new worldsong_emitter_t( effect, buff );
 }
 
+// Overloaded Titancore
+// 1319654 Driver
+// 1327463 ???
+// 1327217 Damage
+// 1327171 Buff & crit driver
+void overloaded_titancore( special_effect_t& effect )
+{
+  struct overheat_buff_t : public stat_buff_t
+  {
+    action_t* titanic_strike;
+    int titanic_strike_stacks;
+    int titanic_strikes_cast;
+
+    overheat_buff_t( const special_effect_t& e )
+      : stat_buff_t( e.player, "overheat", e.player->find_spell( 1327171 ) ),
+        titanic_strike( nullptr ),
+        titanic_strike_stacks( 0 ),
+        titanic_strikes_cast( 0 )
+    {
+      set_stat_from_effect_type( A_MOD_RATING, e.driver()->effectN( 1 ).average( e ) );
+      set_refresh_behavior( buff_refresh_behavior::DISABLED );
+      set_cooldown( 0_ms );  // Handled by the special effect 
+
+      titanic_strike = create_proc_action<generic_proc_t>( "titanic_strike", e, e.player->find_spell( 1327217 ) );
+      titanic_strike->base_dd_min = titanic_strike->base_dd_max = e.driver()->effectN( 2 ).average( e );
+
+      titanic_strike_stacks = as<int>( e.driver()->effectN( 3 ).base_value() );
+    }
+
+    void bump( int s, double v ) override
+    {
+      // First proc isnt til the 11th stack. then it seems to increase.
+      if( check() <= titanic_strike_stacks )
+        stat_buff_t::bump( s, v );
+
+      else
+      {
+        // Resets back to 1 stack after the proc.
+        stat_buff_t::bump( check() - 1, v );
+
+        titanic_strikes_cast++;
+        titanic_strike_stacks++; // Oddly increases the stacks required by 1 every time.
+        titanic_strike->execute_on_target( player->target );
+      }
+    }
+
+    void expire_override( int s, timespan_t r ) override
+    {
+      stat_buff_t::expire_override( s, r );
+      if ( titanic_strikes_cast > 0 )
+      {
+        titanic_strike_stacks -= titanic_strikes_cast;
+        titanic_strikes_cast = 0;
+      }
+    }
+  };
+
+  auto buff = make_buff<overheat_buff_t>( effect );
+
+  auto crit_effect = new special_effect_t( effect.player );
+  crit_effect->name_str = "overheat_crit";
+  crit_effect->spell_id = 1327171;
+  crit_effect->custom_buff  = buff;
+  crit_effect->proc_flags_  = PF2_ALL_HIT;
+  crit_effect->proc_flags2_ = PF2_CRIT;
+
+  effect.player->special_effects.push_back( crit_effect );
+  auto overheat_cb = new dbc_proc_callback_t( effect.player, *crit_effect );
+  overheat_cb->activate_with_buff( buff );
+
+  effect.custom_buff = buff;
+  new dbc_proc_callback_t( effect.player, effect );
+}
+
 }  // namespace trinkets
 
 namespace weapons
@@ -7054,7 +7128,8 @@ void register_special_effects()
   register_special_effect( 1319363, trinkets::harbingers_eclipsing_onyx );
   register_special_effect( 1312057, DISABLED_EFFECT );  // Flickering Azerite Corestone's Effect Driver
   register_special_effect( 1312060, trinkets::flickering_azerite_corestone );
-  register_special_effect( 1319600, trinkets::worldsong_emitter );  
+  register_special_effect( 1319600, trinkets::worldsong_emitter );
+  register_special_effect( 1319654, trinkets::overloaded_titancore );
   reset_version_check();
   // Weapons
   register_special_effect( { 1253357, 1253359 }, weapons::torments_duality );  // umbral sabre & radiant foil
