@@ -5172,7 +5172,7 @@ public:
     if ( !s->result_amount )
       return;
 
-    p_->buff.ursocs_fury->trigger( 1, s->result_amount * ( 1.0 + mul ) );
+    p_->buff.ursocs_fury->trigger( 1, s->result_amount * mul );
     p_->buff.ursocs_fury->current_value =
       std::min( p_->buff.ursocs_fury->current_value, GUARDIAN_SHIELD_CAP_HP_PCT * p_->max_health() );
   }
