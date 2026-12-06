@@ -1,6 +1,9 @@
 #include "simulationcraft.hpp"
 
+#include "buff/buff.hpp"
+#include "sc_enums.hpp"
 #include "sc_warlock.hpp"
+#include "sim/proc_rng.hpp"
 
 namespace warlock
 {
@@ -177,6 +180,16 @@ namespace warlock
     talents.sudden_onset = find_talent_spell( talent_tree::SPECIALIZATION, "Sudden Onset" ); // Should be ID 1260209
 
     talents.eye_contract = find_talent_spell( talent_tree::SPECIALIZATION, "Eye Contract" ); // Should be ID 1279521
+
+    // 12.2 stuff
+    talents.pure_agony = find_talent_spell(talent_tree::SPECIALIZATION, "Pure Agony");
+    talents.mystic_vulnerability = find_talent_spell(talent_tree::SPECIALIZATION, "Mystic Vulnerability");
+    talents.shared_suffering = find_talent_spell(talent_tree::SPECIALIZATION, "Shared Suffering");
+    talents.soul_mastery = find_talent_spell(talent_tree::SPECIALIZATION, "Soul Mastery");
+    talents.soul_mastery_buff = conditional_spell_lookup( warlock_base.affliction_warlock->ok(), 1331087 );
+    talents.shatter_soul = find_talent_spell(talent_tree::SPECIALIZATION, "Shatter Soul");
+    talents.compounding_horror = find_talent_spell(talent_tree::SPECIALIZATION, "Compounding Horror");
+    talents.compounding_horror_buff = conditional_spell_lookup( warlock_base.affliction_warlock->ok(), 1329946 );
 
     talents.malefic_grasp = find_talent_spell( talent_tree::SPECIALIZATION, "Malefic Grasp" ); // Should be ID 1261149
     talents.malefic_grasp_2 = conditional_spell_lookup( talents.malefic_grasp.ok(), 1261153 );
@@ -755,6 +768,13 @@ namespace warlock
 
     buffs.unstable_empowerment = make_buff( this, "unstable_empowerment", tier.unstable_empowerment_buff )
                                      ->set_default_value_from_effect( 1 );
+
+    buffs.soul_mastery = make_buff(this, "soul_mastery", talents.soul_mastery_buff)
+                            ->set_cooldown( 0_ms )
+                            ->set_max_stack( 1 )
+                            ->set_pct_buff_type( STAT_PCT_BUFF_MASTERY )
+                            ->set_default_value_from_effect( 1 );
+    buffs.compounding_horror = make_buff(this, "compounding_horror", talents.compounding_horror_buff);
   }
 
   void warlock_t::create_buffs_demonology()
@@ -1245,12 +1265,22 @@ namespace warlock
       prd_rng.shard_instability_sb = get_accumulated_rng( "shard_instability_sb", c_sb );
     }
 
+    if(talents.pure_agony->ok())
+    {
+      double chance = prd::find_constant(talents.pure_agony->effectN(2).percent());
+      prd_rng.pure_agony = get_accumulated_rng("pure_agony", chance);
+    }
+
     // Modeling Fatal Echoes as a pseudo-random distribution (PRD) with a nominal
     // rate of 10%, which corresponds to PRD constant C = 0.014745844781072676.
     if ( talents.fatal_echoes.ok() )
     {
       double c_fe = prd::find_constant( talents.fatal_echoes->effectN( 1 ).percent() );
       prd_rng.fatal_echoes = get_accumulated_rng( "fatal_echoes", c_fe );
+    }
+    if( talents.compounding_horror->ok() )
+    {
+      flat_rng.compounding_horror = get_simple_proc_rng("compounding_horror", talents.compounding_horror->effectN(1).percent());
     }
   }
 

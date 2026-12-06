@@ -1,8 +1,10 @@
 #include "simulationcraft.hpp"
 
+#include "action/action_state.hpp"
 #include "sc_warlock.hpp"
 
 #include "sc_warlock_pets.hpp"
+#include "util/timespan.hpp"
 #include "util/util.hpp"
 
 namespace warlock
@@ -488,6 +490,10 @@ using namespace helpers;
 
         m *= 1.0 + chaotic_energies_rng * p()->cache.mastery_value();
       }
+      if( affliction() && p()->talents.mystic_vulnerability->ok())
+      {
+        // currently this is bugged & adding 1% per stack of dot, meaning 1% per stack of agony & per ua.  This sounds incorrect.
+      }
 
       return m;
     }
@@ -775,6 +781,11 @@ using namespace helpers;
         {
           p()->procs.nightfall->occur();
           p()->buffs.nightfall->trigger();
+
+          if( p()->talents.compounding_horror->ok() && p()->flat_rng.compounding_horror->trigger() )
+          {
+            p()->buffs.compounding_horror->trigger();
+          }
         }
       }
     };
@@ -1101,6 +1112,10 @@ using namespace helpers;
               // Affliction Wither DoT ticks also trigger procs when attempting to start a collapse via Seeds of Their Demise
               p()->trigger_aura_applied_callbacks( proc_data, p() );
             }
+            if( p()->talents.compounding_horror->ok() && p()->flat_rng.compounding_horror->trigger() )
+            {
+              p()->buffs.compounding_horror->trigger();
+            }
           }
         }
 
@@ -1416,6 +1431,11 @@ using namespace helpers;
 
       affected_by.deaths_embrace = p->talents.deaths_embrace.ok();
 
+      if(p->talents.pure_agony->ok())
+      {
+        dot_max_stack += p->talents.pure_agony->effectN(1).base_value();
+      }
+
       if ( !is_twin )
       {
         if ( p->talents.shared_agony.ok() )
@@ -1485,16 +1505,80 @@ using namespace helpers;
           // Agony energize spell triggers procs
           p()->trigger_aura_applied_callbacks( p()->proc_data_entries.agony_energize, p() );
         }
-
-        d->increment( 1 );
+        if( p()->talents.compounding_horror->ok() && p()->flat_rng.compounding_horror->trigger() )
+        {
+          p()->buffs.compounding_horror->trigger();
+        }
+        
+        int inc_ammount = 1;
+        if(p()->talents.pure_agony->ok() && p()->prd_rng.pure_agony->trigger() )
+        {
+          inc_ammount += 1;
+        }
+        d->increment(inc_ammount);
       }
     }
+  };
+
+
+  
+  struct compounding_horror_t: public warlock_spell_t
+  {
+    compounding_horror_t(warlock_t* p)
+      : warlock_spell_t( "Compounding Horror", p, p->talents.compounding_horror_buff )
+      {
+        trigger_gcd = 0_ms;
+        time_to_execute = 0_ms;
+      }
+
+
+
+      void execute_compounding_horror(double ua_dam)
+      {
+        int stacks = p()->buffs.compounding_horror->check();
+        p()->buffs.compounding_horror->expire();
+
+        base_dd_min = base_dd_max = (stacks * p()->talents.compounding_horror_buff->effectN(1).percent()) * ua_dam;
+        
+        warlock_spell_t::execute();
+      }
   };
 
   struct unstable_affliction_t : public warlock_spell_t
   {
     bool is_fatal_echoes_execute = false;
     bool is_seed_applied = false;
+    compounding_horror_t* compounding_horror;
+
+    struct unstable_affliction_state_t : public action_state_t
+    {
+      double effectiveness;
+
+      unstable_affliction_state_t( action_t* action, player_t* target )
+        : action_state_t( action, target ),
+        effectiveness( 1.0 )
+      { }
+
+      void initialize() override
+      {
+        action_state_t::initialize();
+        effectiveness = 1.0;
+      }
+
+      std::ostringstream& debug_str( std::ostringstream& s ) override
+      {
+        action_state_t::debug_str( s );
+        s << " effectiveness=" << effectiveness;
+        return s;
+      }
+
+      void copy_state( const action_state_t* s ) override
+      {
+        action_state_t::copy_state( s );
+        effectiveness = debug_cast<const unstable_affliction_state_t*>( s )->effectiveness;
+      }
+    };
+
 
     unstable_affliction_t( warlock_t* p )
       : warlock_spell_t( "Unstable Affliction", p, p->talents.unstable_affliction )
@@ -1502,11 +1586,34 @@ using namespace helpers;
       triggers.ravenous_afflictions = p->talents.ravenous_afflictions.ok();
 
       affected_by.deaths_embrace = p->talents.deaths_embrace.ok();
+
+      aoe = 1 + as<int>(p->talents.shared_suffering->effectN(1).base_value());  // multi targets for shared_suffering
+      
+      if(p->talents.compounding_horror->ok())
+      {
+        compounding_horror = new compounding_horror_t(p);
+      }
     }
 
     unstable_affliction_t( warlock_t* p, util::string_view options_str )
       : unstable_affliction_t( p )
     { parse_options( options_str ); }
+
+    action_state_t* new_state() override
+    { return new unstable_affliction_state_t( this, target ); }
+
+    
+    void snapshot_state( action_state_t* s, result_amount_type rt ) override
+    {
+      if ( s->chain_target == 0 )
+        debug_cast<unstable_affliction_state_t*>( s )->effectiveness = 1.0;
+      else if(p()->talents.shared_suffering->ok())
+      {
+        debug_cast<unstable_affliction_state_t*>( s )->effectiveness = p()->talents.shared_suffering->effectN(2).percent();
+      }
+
+      warlock_spell_t::snapshot_state( s, rt );
+    }
 
     void execute() override
     {
@@ -1539,6 +1646,7 @@ using namespace helpers;
         if ( !is_seed_applied )
           helpers::consume_succulent_soul( p(), ua_target );
       }
+
     }
 
     void impact( action_state_t* s ) override
@@ -1574,6 +1682,24 @@ using namespace helpers;
 
         auto ev = make_event<ua_stack_drop_event_t>( *sim, p(), dot, dot_new_last_duration, is_seed_applied );
         tdata->ua_stack_drop_events.push_back( ev );
+
+        if(p()->talents.shatter_soul->ok() && p()->haunt_target)
+        {
+          td(p()->haunt_target)->debuffs.haunt->extend_duration(-p()->talents.shatter_soul->effectN(2).time_value());
+        }
+
+        if( p()->talents.compounding_horror->ok() && p()->buffs.compounding_horror->check() > 0 && s->chain_target == 0 )
+        {
+          compounding_horror->set_target(s->target);
+
+          action_state_t* st = get_state(s);
+          warlock_spell_t::calculate_tick_amount(st, 1.0);
+          auto single_tick = st->result_raw;
+          auto ticks = dot_new_last_duration / tick_time(st);
+          action_state_t::release(st);
+
+          compounding_horror->execute_compounding_horror(single_tick * ticks);
+        }
       }
     }
 
@@ -1752,6 +1878,10 @@ using namespace helpers;
 
         if ( p()->talents.sow_the_seeds.ok() )
           m *= effectiveness;
+        if(p()->talents.shared_suffering->ok())
+        {
+          m *= effectiveness;
+        }
 
         return m;
       }
@@ -1771,6 +1901,8 @@ using namespace helpers;
           }
 
           applied_dot->execute_on_target( s->target );
+          
+
         }
       }
     };
@@ -1792,6 +1924,7 @@ using namespace helpers;
 
       // Set aoe = 1 even without Sow the Seeds so the special target selection logic is used
       aoe = 1 + as<int>( p->talents.sow_the_seeds->effectN( 1 ).base_value() );
+      aoe = 1 + as<int>( p->talents.shared_suffering->effectN(3).base_value() );
 
       add_child( explosion );
 
@@ -1812,10 +1945,16 @@ using namespace helpers;
 
     void snapshot_state( action_state_t* s, result_amount_type rt ) override
     {
-      if ( s->chain_target == 0 || !p()->talents.sow_the_seeds.ok() )
+      if ( s->chain_target == 0 )
         debug_cast<seed_of_corruption_state_t*>( s )->effectiveness = 1.0;
-      else
+      else if(p()->talents.sow_the_seeds->ok())
+      {
         debug_cast<seed_of_corruption_state_t*>( s )->effectiveness = p()->talents.sow_the_seeds->effectN( 2 ).percent();
+      }
+      else if(p()->talents.shared_suffering->ok())
+      {
+        debug_cast<seed_of_corruption_state_t*>( s )->effectiveness = p()->talents.shared_suffering->effectN(4).percent();
+      }
 
       warlock_spell_t::snapshot_state( s, rt );
     }
@@ -1922,6 +2061,9 @@ using namespace helpers;
 
       if ( p()->talents.cull_the_weak.ok() )
         p()->cooldowns.dark_harvest->adjust( -p()->talents.cull_the_weak->effectN( 1 ).time_value() );
+
+        
+
     }
 
     void impact( action_state_t* s ) override
@@ -1929,6 +2071,11 @@ using namespace helpers;
       if ( result_is_hit( s->result ) )
       {
         td( s->target )->soc_threshold = s->composite_spell_power() * p()->talents.seed_of_corruption->effectN( 1 ).percent();
+        
+        if(p()->talents.shatter_soul->ok() && p()->haunt_target)
+        {
+          td(p()->haunt_target)->debuffs.haunt->extend_duration(-p()->talents.shatter_soul->effectN(2).time_value());
+        }
       }
 
       warlock_spell_t::impact( s );
@@ -2396,6 +2543,11 @@ using namespace helpers;
 
       if ( soul_harvester() && p()->hero.sataiels_volition.ok() )
         p()->buffs.nightfall->trigger();
+
+      if( p()->talents.shared_suffering->ok())
+      {
+        p()->buffs.soul_mastery->trigger();
+      }
     }
 
     void impact( action_state_t* s ) override
