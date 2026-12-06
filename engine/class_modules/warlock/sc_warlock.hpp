@@ -403,7 +403,7 @@ public:
     player_talent_t dark_harvest; // Buffs from hitting targets with Soul Rot
     const spell_data_t* dark_harvest_dmg;
 
-    player_talent_t practiced_pestilence;
+    // player_talent_t practiced_pestilence;
     player_talent_t summon_darkglare;
     const spell_data_t* eye_beam; // Darkglare pet ability
     const spell_data_t* darkglare_presence_buff; // DoT +% dmg buff
@@ -415,6 +415,7 @@ public:
     player_talent_t sudden_onset;
     player_talent_t eye_contract;
     player_talent_t malefic_grasp;
+    const spell_data_t* malefic_grasp_buff;
 
     //12.2 talents
     player_talent_t pure_agony;
@@ -432,7 +433,7 @@ public:
     const spell_data_t* unstable_affliction_mg;
     const spell_data_t* corruption_mg;
     const spell_data_t* wither_mg;
-    player_talent_t nether_plating;
+    // player_talent_t nether_plating;
     player_talent_t sacrolashs_dark_strike; // Increased Corruption ticking damage, and ticks extend Curses (not implemented)
     player_talent_t contagion;
 
@@ -444,14 +445,14 @@ public:
 
     player_talent_t xavius_gambit; // Unstable Affliction Damage Multiplier
     player_talent_t ravenous_afflictions;
-    player_talent_t seeds_of_destruction;
+    // player_talent_t seeds_of_destruction;
 
     player_talent_t fatal_echoes;
-    player_talent_t cascading_calamity;
-    const spell_data_t* cascading_calamity_buff;
+    // player_talent_t cascading_calamity;
+    // const spell_data_t* cascading_calamity_buff;
     player_talent_t deaths_embrace;
     player_talent_t hedonic_gorging;
-    player_talent_t sow_the_seeds;
+    // player_talent_t sow_the_seeds;
 
     // Affliction Apex
     player_talent_t shadow_of_nathreza_1;
@@ -841,6 +842,12 @@ public:
     const spell_data_t* wl_destruction_12_1_class_set_2pc;
     const spell_data_t* wl_destruction_12_1_class_set_4pc;
     const spell_data_t* dark_titans_mark_debuff;
+    const spell_data_t* wl_affliction_12_2_class_set_2pc;
+    const spell_data_t* wl_affliction_12_2_class_set_4pc;
+    const spell_data_t* wl_demonology_12_2_class_set_2pc;
+    const spell_data_t* wl_demonology_12_2_class_set_4pc;
+    const spell_data_t* wl_destruction_12_2_class_set_2pc;
+    const spell_data_t* wl_destruction_12_2_class_set_4pc;
   } tier;
 
   // Cooldowns - Used for accessing cooldowns outside of their respective actions, such as reductions/resets
@@ -873,6 +880,7 @@ public:
     //12.2
     propagate_const<buff_t*> soul_mastery;
     propagate_const<buff_t*> compounding_horror;
+    propagate_const<buff_t*> malefic_grasp;
 
     // Demonology Buffs
     propagate_const<buff_t*> demonic_core;
@@ -931,6 +939,7 @@ public:
     gain_t* agony;
     gain_t* drain_soul;
     gain_t* unstable_affliction_refund;
+    gain_t* blackened_soul;
 
     // Demonology
     gain_t* soul_strike; // Only with Fel Invocation talent

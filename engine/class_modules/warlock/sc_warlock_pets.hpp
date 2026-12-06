@@ -632,10 +632,12 @@ namespace affliction
 {
 struct darkglare_t : public warlock_pet_t
 {
+  bool tier_12_2_summon{false};
   darkglare_t( warlock_t*, util::string_view = "darkglare" );
   void arise() override;
   void demise() override;
   action_t* create_action( util::string_view, util::string_view ) override;
+  double composite_player_multiplier( school_e ) const override;
 };
 
 struct desperate_soul_t : public warlock_pet_t

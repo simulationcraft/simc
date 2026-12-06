@@ -858,8 +858,10 @@ using namespace helpers;
       if ( diabolist() && p()->executing != this && p()->buffs.infernal_bolt->check() )
         return false;
 
-      if ( affliction() && p()->executing != this && p()->talents.malefic_grasp.ok() && p()->warlock_pet_list.darkglares.n_active_pets() > 0 )
-        return false;
+      // if ( affliction() && p()->executing != this && p()->talents.malefic_grasp.ok() && p()->warlock_pet_list.darkglares.n_active_pets() > 0 )
+      // if ( affliction() && p()->executing != this )
+
+      //   return false;
 
       return warlock_spell_t::ready();
     }
@@ -1288,7 +1290,8 @@ using namespace helpers;
 
       if ( affliction() && p()->hero.seeds_of_their_demise.ok() && p()->progress_rng.seeds_of_their_demise->trigger( s ) )
       {
-        p()->buffs.shard_instability->trigger();
+        // p()->buffs.shard_instability->trigger(); // TODO: SOULSHARD
+        p()->resource_gain( RESOURCE_SOUL_SHARD, 1.0, p()->gains.blackened_soul );
         p()->procs.seeds_of_their_demise->occur();
       }
 
@@ -1654,8 +1657,8 @@ using namespace helpers;
       auto tdata = td( s->target );
       auto dot = tdata->dots.unstable_affliction;
 
-      if ( p()->talents.cascading_calamity.ok() && dot->is_ticking() )
-        p()->buffs.cascading_calamity->trigger();
+      // if ( p()->talents.cascading_calamity.ok() && dot->is_ticking() )
+      //   p()->buffs.cascading_calamity->trigger();
 
       timespan_t dot_new_last_duration = composite_dot_duration( s );
       // NOTE: If Blizzard change the UA DoT Behavior, this need to be redesigned
@@ -1728,8 +1731,8 @@ using namespace helpers;
               this->is_seed_applied = prev_is_seed_applied;
               this->is_fatal_echoes_execute = false;
               // When UA is applied by Fatal Echoes, Cascading Calamity is also triggered
-              if ( p()->talents.cascading_calamity.ok() && !prev_ua_ticking )
-                p()->buffs.cascading_calamity->trigger();
+              // if ( p()->talents.cascading_calamity.ok() && !prev_ua_ticking )
+              //   p()->buffs.cascading_calamity->trigger();
             } );
           }
         }
@@ -1876,8 +1879,8 @@ using namespace helpers;
       {
         double m = warlock_spell_t::composite_target_da_multiplier( t );
 
-        if ( p()->talents.sow_the_seeds.ok() )
-          m *= effectiveness;
+        // if ( p()->talents.sow_the_seeds.ok() )
+        //   m *= effectiveness;
         if(p()->talents.shared_suffering->ok())
         {
           m *= effectiveness;
@@ -1923,7 +1926,7 @@ using namespace helpers;
       affected_by.deaths_embrace = p->talents.deaths_embrace.ok();
 
       // Set aoe = 1 even without Sow the Seeds so the special target selection logic is used
-      aoe = 1 + as<int>( p->talents.sow_the_seeds->effectN( 1 ).base_value() );
+      // aoe = 1 + as<int>( p->talents.sow_the_seeds->effectN( 1 ).base_value() );
       aoe = 1 + as<int>( p->talents.shared_suffering->effectN(3).base_value() );
 
       add_child( explosion );
@@ -1947,10 +1950,10 @@ using namespace helpers;
     {
       if ( s->chain_target == 0 )
         debug_cast<seed_of_corruption_state_t*>( s )->effectiveness = 1.0;
-      else if(p()->talents.sow_the_seeds->ok())
-      {
-        debug_cast<seed_of_corruption_state_t*>( s )->effectiveness = p()->talents.sow_the_seeds->effectN( 2 ).percent();
-      }
+      // else if(p()->talents.sow_the_seeds->ok())
+      // {
+      //   debug_cast<seed_of_corruption_state_t*>( s )->effectiveness = p()->talents.sow_the_seeds->effectN( 2 ).percent();
+      // }
       else if(p()->talents.shared_suffering->ok())
       {
         debug_cast<seed_of_corruption_state_t*>( s )->effectiveness = p()->talents.shared_suffering->effectN(4).percent();
@@ -2284,7 +2287,8 @@ using namespace helpers;
 
     bool ready() override
     {
-      if ( !p()->talents.malefic_grasp.ok() || p()->warlock_pet_list.darkglares.n_active_pets() <= 0 )
+      // if ( !p()->talents.malefic_grasp.ok() || p()->warlock_pet_list.darkglares.n_active_pets() <= 0 )
+      if ( !p()->buffs.malefic_grasp->check() )
         return false;
 
       return warlock_spell_t::ready();
@@ -2327,6 +2331,7 @@ using namespace helpers;
           p()->feast_of_souls_gain();
       }
       p()->buffs.nightfall->decrement();
+      p()->buffs.malefic_grasp->decrement();
     }
 
     void tick( dot_t* d ) override
@@ -2459,8 +2464,8 @@ using namespace helpers;
 
     bool ready() override
     {
-      if ( p()->talents.malefic_grasp.ok() && p()->warlock_pet_list.darkglares.n_active_pets() > 0 )
-        return false;
+      // if ( p()->talents.malefic_grasp.ok() && p()->warlock_pet_list.darkglares.n_active_pets() > 0 )
+      //   return false;
 
       return warlock_spell_t::ready();
     }
@@ -2587,6 +2592,8 @@ using namespace helpers;
     }
   };
 
+  // 12.2 BUG: The 2pc's short last tick does full damage. About 5% high per Dark Harvest cast; needs confirming in game. malefic_grasp_t is the pattern to follow.
+  // NYI
   struct dark_harvest_t : public warlock_spell_t
   {
     struct dark_harvest_dmg_t : public warlock_spell_t
@@ -2659,8 +2666,19 @@ using namespace helpers;
     void execute() override
     {
       target_cache.is_valid = false;
+      player_t* currentT = target;
 
       warlock_spell_t::execute();
+
+      if(p()->active_4pc<MID3>())
+      {
+        // set the target
+        auto duration = p()->tier.wl_affliction_12_2_class_set_4pc->effectN(2).time_value();
+        for(auto* dg : p()->warlock_pet_list.darkglares.spawn(duration))
+        {
+          dg->tier_12_2_summon = true;
+        }
+      }
     }
   };
 
