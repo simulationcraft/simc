@@ -1375,7 +1375,7 @@ Velocity         : 24 yards/sec
 Labels           : 16: Class Spells
                  : 17: Mage Spells
                  : 292
-Affecting Spells : Arcane Charge (36032 effects: #2, #3), Mage (137018 effect#1), Fire Mage (137019 effects: #1, #2), Frost Mage (137020 effects: #1, #2), Arcane Mage (137021 effects: #1, #2), Combustion (190319 effects: #1, #3, #4), Lonely Winter (205024 effects: #1, #2), Norgannon's Foresight (236380 effect#1), Radiant Spark Vulnerability (307454 effect#1), Deathborne (324220 effects: #2, #7), Arcane Harmony (332777 effect#1), Siphoned Malice (337090 effects: #1, #2), Arcane Surge (365362 effects: #1, #2), Nether Precision (383783 effect#1), Arcane Harmony (384455 effect#1), Overflowing Energy (394195 effect#3), Touch of Ice (394994 effects: #1, #2), Bursting Energy (395006 effect#1), Charring Embers (408665 effect#1), Arcane Overload (409022 effect#1), Numbing Blast (417490 effect#1), Searing Rage (424285 effect#1), Forethought (424293 effects: #1, #2), Spellfire Sphere (448604 effects: #1, #2), Fire's Ire (450831 effect#2), Charring Embers (453122 effect#1), Arcane Debilitation (453599 effect#2), Mage Arcane 11.0 Class Set 2pc (453723 effect#1), Blessing of the Phoenix (455134 effect#1), Intuition (455681 effect#1), Molten Fury (458910 effect#1), Clarity (1216178 effects: #1, #2), Rollin' Hot (1219035 effects: #1, #2), Arcane Soul (1223522 effect#1), Intuition (1223797 effect#1), Nether Flux (1233452 effect#1), Arcane Salvo (1242974 effect#1), Charm of Aegwynn (1244105 effect#1), Arcane Mage (1256909 effects: #1, #2), Fire Mage (1256911 effects: #1, #2), Frost Mage (1256913 effects: #1, #2), Polished Focus (1261082 effect#4), Hand of Frost (1263263 effects: #1, #2), Mage - Midnight PrePatch - 11.2 Class Set 2pc (1283634 effects: #1, #2), Mage - Midnight PrePatch - 11.2 Class Set 4pc (1283635 effects: #1, #2), Prismatic Bolt (1295946 effect#1)
+Affecting Spells : Arcane Charge (36032 effects: #2, #3), Mage (137018 effect#1), Fire Mage (137019 effects: #1, #2), Frost Mage (137020 effects: #1, #2), Arcane Mage (137021 effects: #1, #2), Combustion (190319 effects: #1, #3, #4), Lonely Winter (205024 effects: #1, #2), Norgannon's Foresight (236380 effect#1), Radiant Spark Vulnerability (307454 effect#1), Deathborne (324220 effects: #2, #7), Arcane Harmony (332777 effect#1), Siphoned Malice (337090 effects: #1, #2), Arcane Surge (365362 effects: #1, #2), Nether Precision (383783 effect#1), Arcane Harmony (384455 effect#1), Overflowing Energy (394195 effect#3), Touch of Ice (394994 effects: #1, #2), Bursting Energy (395006 effect#1), Charring Embers (408665 effect#1), Arcane Overload (409022 effect#1), Numbing Blast (417490 effect#1), Searing Rage (424285 effect#1), Forethought (424293 effects: #1, #2), Spellfire Sphere (448604 effects: #1, #2), Fire's Ire (450831 effect#2), Charring Embers (453122 effect#1), Arcane Debilitation (453599 effect#2), Mage Arcane 11.0 Class Set 2pc (453723 effect#1), Blessing of the Phoenix (455134 effect#1), Intuition (455681 effect#1), Molten Fury (458910 effect#1), Clarity (1216178 effects: #1, #2), Rollin' Hot (1219035 effects: #1, #2), Arcane Soul (1223522 effect#1), Intuition (1223797 effect#1), Nether Flux (1233452 effect#1), Arcane Salvo (1242974 effect#1), Charm of Aegwynn (1244105 effect#1), Arcane Mage (1256909 effects: #1, #2), Fire Mage (1256911 effects: #1, #2), Frost Mage (1256913 effects: #1, #2), Polished Focus (1261082 effect#4), Hand of Frost (1263263 effects: #1, #2), Mage - Midnight PrePatch - 11.2 Class Set 2pc (1283634 effects: #1, #2), Mage - Midnight PrePatch - 11.2 Class Set 4pc (1283635 effects: #1, #2), Prismatic Bolt (1295946 effect#1), Void Focus (1322837 effect#2)
 Triggered By     : Arcane Salvo (1242974)
 Family Flags     : 3, 47
 Attributes       : Not Shapeshifted (16), Do Not Chain To Crowd-Controlled Targets (200), Allow Class Ability Procs (416)
@@ -18263,6 +18263,64 @@ Effects          :
                    Base Value: 1 | Scaled Value: 1 | PvP Coefficient: 0.5 | Target: Self (1)
 Description      : Frozen Orb's cooldown is reduced by ${$s1/-1000} sec. When Void Bolts deal damage, they have a high chance to call down an icy comet on the target, dealing $s2 Frost damage and Shattering $s3 stack of Freezing.
 
+Name             : Void Focus (id=1322837) [Spell Family (3)] 
+Class            : Mage
+School           : Shadow
+Spell Type       : None
+Duration         : Aura (infinite)
+Labels           : 16: Class Spells
+                 : 17: Mage Spells
+                 : 292
+                 : 7284
+Stacks           : 5 maximum
+Proc Chance      : 101%
+Attributes       : Aura Points On Client (268), Asynchronous Aura (490)
+Effects          :
+#1 (id=1358826)  : Apply Aura (6) | Modify Critical Strike% (290)
+                   Base Value: 1.5 | Scaled Value: 1.5 | PvP Coefficient: 0.5 | Target: Self (1)
+#2 (id=1367064)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
+                   Base Value: 2 | Scaled Value: 2 | Target: Self (1)
+                   Affected Spells: Arcane Barrage (44425)
+                   Family Flags: 47
+#3 (id=1367106)  : Apply Aura (6) | Periodic Dummy (226): every 5 seconds
+                   Base Value: 0 | Scaled Value: 0 | Target: Self (1)
+Description      : Arcane Barrage damage increased by $s2%. Critical strike chance increased by $s1%. 
+Tooltip          : Arcane Barrage damage increased by $w2%. Critical strike chance increased by $w1%.
+
+Name             : Void Corrosion (id=1329439) [Spell Family (3)] 
+Class            : Mage
+School           : Shadow
+Spell Type       : None
+Range            : 100 yards
+Duration         : Aura (infinite)
+Labels           : 16: Class Spells
+                 : 17: Mage Spells
+                 : 292
+                 : 7284
+Proc Chance      : 100%
+Proc Flags       : Magic Hostile Spell Taken, Periodic Taken
+Attributes       : Aura Is Debuff (26), DoT Stacking Rule (103), Can Proc From Procs (122), Aura Icon Only For Caster (Limit 10) (212), Aura Points On Client (268), Can Proc from Suppressed Caster Procs (385), Only Proc From Class Abilities (415)
+Effects          :
+#1 (id=1368951)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 6 | Scaled Value: 6 | PvP Coefficient: 0.5 | Target: Targeted Enemy (6)
+Description      : Accumulates $1322233s1% of Ignite damage.
+Tooltip          : Accumulates $1322233s1% of Ignite damage. When dealt Meteor damage, explodes for $w1 Shadow damage.
+
+Name             : Void Corrosion (id=1329454) [Spell Family (3)] 
+Class            : Mage
+School           : Shadow
+Spell Type       : Magic
+Range            : 100 yards
+Labels           : 16: Class Spells
+                 : 17: Mage Spells
+                 : 292
+                 : 7284
+Attributes       : Aura Is Debuff (26), DoT Stacking Rule (103), Aura Icon Only For Caster (Limit 10) (212)
+Effects          :
+#1 (id=1368976)  : School Damage (2): shadow
+                   Base Value: 0 | Scaled Value: 0 | PvP Coefficient: 0.5 | Target: Targeted Enemy (6)
+Description      : Deals $s1 Shadow damage.
+
 Name             : Void Bolt (id=1329980) [Spell Family (3)] 
 Class            : Mage
 School           : Shadow
@@ -18320,4 +18378,17 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | Trigger Spell: 1329983 | Radius: 0 - 8 yards | Target: at Area (87) -> at Enemy in Area (16)
                    Modified By: Rollin' Hot (1219035 effect#2)
 Description      : $@spelldesc153561
+
+Name             : Void Empowerment (id=1330222) 
+Class            : Mage
+School           : Shadow
+Spell Type       : None
+Duration         : 6 seconds
+Stacks           : 10 maximum
+Proc Chance      : 101%
+Attributes       : Aura Points On Client (268)
+Effects          :
+#1 (id=1370219)  : Apply Aura (6) | Modify Mastery% (318)
+                   Base Value: 1 | Scaled Value: 1 | Target: Self (1)
+Tooltip          : Mastery increased by $w1%.
 
