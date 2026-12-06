@@ -11331,9 +11331,9 @@ Mage
 1322234  Mage Fire 12.2 Class Set 4pc
 1322235  Mage Frost 12.2 Class Set 2pc
 1322236  Mage Frost 12.2 Class Set 4pc
-1322837 *Void Focus
-1329439 *Void Corrosion
-1329454 *Void Corrosion
+1322837  Void Focus
+1329439  Void Corrosion
+1329454  Void Corrosion
 1329980  Void Bolt
 1329983  Comet
 1329984  Comet
