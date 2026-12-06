@@ -2,6 +2,7 @@
 #include "simulationcraft.hpp"
 
 #include "player/pet_spawner.hpp"
+#include "player/talent.hpp"
 #include "sc_warlock_pets.hpp"
 #include "action/parse_effects.hpp"
 #include "class_modules/apl/warlock.hpp"
@@ -414,6 +415,17 @@ public:
     player_talent_t sudden_onset;
     player_talent_t eye_contract;
     player_talent_t malefic_grasp;
+
+    //12.2 talents
+    player_talent_t pure_agony;
+    player_talent_t mystic_vulnerability;
+    player_talent_t shared_suffering;
+    player_talent_t soul_mastery;
+    const spell_data_t* soul_mastery_buff;
+    player_talent_t shatter_soul;
+    player_talent_t compounding_horror;
+    const spell_data_t* compounding_horror_buff;
+
     const spell_data_t* malefic_grasp_2;
     const spell_data_t* malefic_grasp_3;
     const spell_data_t* agony_mg;
@@ -858,6 +870,10 @@ public:
     propagate_const<buff_t*> seed_of_corruption_is_out_dnt;
     propagate_const<buff_t*> unstable_empowerment;
 
+    //12.2
+    propagate_const<buff_t*> soul_mastery;
+    propagate_const<buff_t*> compounding_horror;
+
     // Demonology Buffs
     propagate_const<buff_t*> demonic_core;
     propagate_const<buff_t*> power_siphon; // Hidden buff from Power Siphon that increases damage of successive Demonbolts
@@ -1024,6 +1040,7 @@ public:
     accumulated_rng_t* cunning_cruelty;
     accumulated_rng_t* shard_instability_ds;
     accumulated_rng_t* shard_instability_sb;
+    accumulated_rng_t* pure_agony;
     accumulated_rng_t* fatal_echoes;
     accumulated_rng_t* fiendish_cruelty;
     accumulated_rng_t* chaotic_inferno;
@@ -1047,6 +1064,7 @@ public:
     simple_proc_t* alythesss_ire_shift;
     simple_proc_t* wither_crit_energize;   // TODO: Need to check the type of rng
     simple_proc_t* blackened_soul;
+    simple_proc_t* compounding_horror;
   } flat_rng;
 
   struct rng_settings_t
