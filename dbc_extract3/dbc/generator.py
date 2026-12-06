@@ -2205,6 +2205,9 @@ class SpellDataGenerator(DataGenerator):
           ( 1217750, 0 ),                           # Master of Flame hidden buff
           ( 1236209, 0 ),                           # Frostfire 4pc Glacial Spike
           ( 1243460, 0 ),                           # Arcane Pulse Echo
+          ( 1322837, 0 ),                           # Void Focus (Arcane 12.2 4pc buff)
+          ( 1329439, 0 ), ( 1329454, 0 ),           # Void Corrosion (Fire 12.2 2pc)
+          ( 1330222, 0 ),                           # Void Empowerment (Fire 12.2 4pc buff)
         ),
 
         # Warlock:
