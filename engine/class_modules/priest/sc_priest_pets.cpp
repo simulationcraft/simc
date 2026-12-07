@@ -465,14 +465,6 @@ struct base_fiend_pet_t : public priest_pet_t
     }
   }
 
-  void demise() override
-  {
-    priest_pet_t::demise();
-
-    // Always check expire, even without the talent, in case of void apparitions
-    o().idol_of_yshaarj_check_and_expire();
-  }
-
   action_t* create_action( util::string_view name, util::string_view options_str ) override;
 };
 
@@ -1196,26 +1188,6 @@ void priest_t::trigger_inescapable_torment( player_t* target, bool echo, double 
       auto pet = debug_cast<fiend::base_fiend_pet_t*>( a_pet );
       assert( pet->inescapable_torment );
       pet->inescapable_torment->trigger( target, echo, mod );
-    }
-  }
-}
-
-// Before we remove the haste buff ensure no other pets are active
-void priest_t::idol_of_yshaarj_check_and_expire()
-{
-  // Don't condition this on the talent in case it is triggered from tentacle slam
-  if ( buffs.idol_of_yshaarj->check() )
-  {
-    auto shadowfiend_pets = pets.shadowfiend.n_active_pets();
-    auto mindbender_pets  = pets.mindbender.n_active_pets();
-    auto voidwraith_pets  = pets.voidwraith.n_active_pets();
-
-    sim->print_debug( "checking idol_of_yshaarj status, shadowfiend: {}, mindbender: {}, voidwraith: {}",
-                      shadowfiend_pets, mindbender_pets, voidwraith_pets );
-
-    if ( shadowfiend_pets + mindbender_pets + voidwraith_pets == 0 )
-    {
-      buffs.idol_of_yshaarj->expire();
     }
   }
 }
