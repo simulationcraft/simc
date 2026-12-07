@@ -6441,6 +6441,8 @@ void mage_t::create_buffs()
                                       ->set_pct_buff_type_from_effect( 1 )
                                       ->set_default_value( 0.02 ) // Spell data says 1.5%, but the buff gives 2%
                                       ->set_freeze_stacks( true )
+                                      // Refreshing the buff doesn't restart the 5s decay timer
+                                      ->set_tick_behavior( buff_tick_behavior::REFRESH )
                                       ->set_tick_callback( [] ( buff_t* b, int, timespan_t )
                                         { b->decrement(); } )
                                       ->set_chance( sets->has_set_bonus( MAGE_ARCANE, MID3, B4 ) );
