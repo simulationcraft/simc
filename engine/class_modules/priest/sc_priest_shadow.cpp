@@ -2265,7 +2265,7 @@ void priest_t::create_buffs_shadow()
 
       if ( priest().talents.shadow.void_apparitions_1.enabled() )
       {
-        priest().trigger_shadowy_apparitions( priest().procs.shadowy_apparition_yshaarj, player, 1.0, false );
+        priest().trigger_shadowy_apparitions( priest().procs.shadowy_apparition_yshaarj, priest().target, 1.0, false );
       }
     }
   };
