@@ -6930,6 +6930,7 @@ void venomfang( special_effect_t& effect )
 namespace fabled
 {
 
+// 1328946 Driver
 void readiness( special_effect_t& effect )
 {
   for ( auto action : effect.player->action_list )
@@ -6969,10 +6970,33 @@ void readiness( special_effect_t& effect )
   }
 }
 
+// 1328806 Driver
+// 1328807 Buff
 void chronosurge( special_effect_t& effect )
 {
   effect.custom_buff = create_buff<stat_buff_t>( effect.player, effect.driver()->effectN( 1 ).trigger() )
                            ->add_stat_from_effect_type( A_MOD_RATING, effect.driver()->effectN( 1 ).average( effect ) );
+
+  new dbc_proc_callback_t( effect.player, effect );
+}
+
+// 1328805 Driver
+// 1329517 Damage/Heal
+void critical_overpower( special_effect_t& effect )
+{
+  effect.proc_flags2_ = PF2_CRIT;
+  auto dmg = create_proc_action<generic_proc_t>( "critical_overpower", effect, effect.player->find_spell( 1329517 ) );
+  auto heal =
+      create_proc_action<generic_heal_t>( "critical_overpower_heal", effect, effect.player->find_spell( 1329517 ) );
+
+  effect.player->callbacks.register_callback_execute_function(
+      effect.spell_id, [ dmg, heal ]( dbc_proc_callback_t* e, const spell_data_t*, player_t* t, action_state_t* s ) {
+        auto amount = s->result_amount * e->effect.driver()->effectN( 1 ).percent();
+        if ( t->is_enemy() )
+          dmg->execute_on_target( t, amount );
+        else
+          heal->execute_on_target( t, amount );
+      } );
 
   new dbc_proc_callback_t( effect.player, effect );
 }
@@ -7244,6 +7268,7 @@ void register_special_effects()
   set_min_version( "12.2.0" );
   register_special_effect( 1328946, fabled::readiness );
   register_special_effect( 1328806, fabled::chronosurge );
+  register_special_effect( 1328805, fabled::critical_overpower );  
   reset_version_check();
 
 }
