@@ -9880,7 +9880,6 @@ struct wait_until_ready_t : public wait_fixed_t
 
 struct use_item_t : public action_t
 {
-  item_t* item;
   std::string use_name;
   action_t* action;
   buff_t* buff;
@@ -9890,7 +9889,6 @@ struct use_item_t : public action_t
 
   use_item_t( player_t* player, util::string_view options_str ) :
     action_t( ACTION_OTHER, "use_item", player ),
-    item( nullptr ),
     action( nullptr ),
     buff( nullptr ),
     cooldown_group( nullptr ),

@@ -6927,6 +6927,48 @@ void venomfang( special_effect_t& effect )
   new dbc_proc_callback_t( effect.player, effect );
 }
 }  // namespace bite_of_zuljan
+namespace fabled
+{
+
+void readiness( special_effect_t& effect )
+{
+  for ( auto action : effect.player->action_list )
+  {
+    if ( action->item && action->cooldown && ( action->item->slot == slot_e::SLOT_TRINKET_1 || action->item->slot == slot_e::SLOT_TRINKET_2 ) )
+    {
+      effect.player->sim->print_debug( "{} {} item recharge rate modified by {}% by {}", effect.player->name(),
+                                       *action, effect.driver()->effectN( 1 ).base_value(), *effect.driver() );
+
+      action->base_recharge_rate_multiplier /= 1.0 + effect.driver()->effectN( 1 ).percent();
+      action->cooldown->adjust_recharge_multiplier();
+      continue;
+    }
+
+    for ( size_t i = 1; i <= effect.driver()->effect_count(); i++ )
+    {
+      const auto& eff = effect.driver()->effectN( i );
+
+      if ( eff.type() != E_APPLY_AURA )
+        continue;
+
+      bool is_cdr = ( eff.subtype() == A_MOD_CHARGE_RECHARGE_RATE || eff.subtype() == A_MOD_RECHARGE_RATE ||
+                      eff.subtype() == A_MOD_RECHARGE_RATE_LABEL );
+
+      if ( !is_cdr )
+        continue;
+
+      if ( action->data().affected_by_all( eff ) && action->cooldown )
+      {
+        effect.player->sim->print_debug( "{} {} recharge rate modified by {}% by {}", effect.player->name(), *action,
+                                         eff.base_value(), eff );
+        action->base_recharge_rate_multiplier /= 1.0 + eff.percent();
+        action->cooldown->adjust_recharge_multiplier();
+      }
+    }
+  }
+}
+
+}  // namespace fabled
 
 void register_special_effects()
 {
@@ -7189,6 +7231,11 @@ void register_special_effects()
   register_special_effect( 1324888, DISABLED_EFFECT );  // Rune of Empowerment
   register_special_effect( 1324904, omnium::rune_of_critical_mass );
   reset_version_check();
+  // Fabled
+  set_min_version( "12.2.0" );
+  register_special_effect( 1328946, fabled::readiness );
+  reset_version_check();
+
 }
 
 void register_target_data_initializers( sim_t& )
