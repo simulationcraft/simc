@@ -2535,16 +2535,6 @@ struct void_corrosion_t final : public spell_t
   {
     background = proc = true;
   }
-
-  void init() override
-  {
-    spell_t::init();
-
-    // The stored amount already includes every other multiplier. Versatility (temporary buffs included) and Molten Fury
-    // apply on top. Combustion adds no crit chance because this isn't a mage_spell_t.
-    snapshot_flags &= STATE_NO_MULTIPLIER;
-    snapshot_flags |= STATE_VERSATILITY | STATE_MUL_VERSUS;
-  }
 };
 
 // TODO: This spell hasn't yet been hotfixed on beta.
