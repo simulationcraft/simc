@@ -1586,6 +1586,9 @@ class SpellDataGenerator(DataGenerator):
          1326645, # Enigmatic Constellation Carver
          1326770, 1326778, # Harbinger's Eclipsing Onyx
          1327217, 1327171, # Overloaded Titancore
+         1329517, # Critical Overpower
+         1329513, # Warding
+         1329460, # Reaping
         ),
 
         # Warrior:

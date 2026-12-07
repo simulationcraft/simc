@@ -1,5 +1,5 @@
 // Spell text, wow build 12.2.0.71269
-static constexpr std::array<spelltext_data_t, 30129> __ptr_spelltext_data { {
+static constexpr std::array<spelltext_data_t, 30132> __ptr_spelltext_data { {
   {      17, "Shields an ally for $d, absorbing $s1 damage.", "Absorbs $w1 damage.", 0 },
   {      53, "Stab the target, causing ${$s2*$<mult>} Physical damage. Damage increased by $s4% when you are behind your target$?s319949[, and critical strikes apply Find Weakness for $319949s1 sec][].\r\n\r\n|cFFFFFFFFAwards $s3 combo $lpoint:points;.|r", 0, 0 },
   {      56, "Stuns target for $d.", "Stunned.", 0 },
@@ -30032,10 +30032,13 @@ static constexpr std::array<spelltext_data_t, 30129> __ptr_spelltext_data { {
   { 1329430, "$@spelldesc1329415", 0, 0 },
   { 1329439, "Accumulates $1322233s1% of Ignite damage.", "Accumulates $1322233s1% of Ignite damage. When dealt Meteor damage, explodes for $w1 Shadow damage.", 0 },
   { 1329454, "Deals $s1 Shadow damage.", 0, 0 },
+  { 1329460, "Damage and healing to targets below $1328804s1% triggers a reaping echo for $1328804s2% of the damage or $1328804s3% of the healing dealt.", 0, 0 },
   { 1329461, "$@spellname1283542 binds enemies together for $1329466d, causing $s1% of damage you inflict to one to be inflicted on the others.", 0, 0 },
   { 1329466, "$@spelldesc1329461", "A portion of damage taken is also inflicted on Bonded targets.", 0 },
   { 1329490, "$@spelldesc1329461", 0, 0 },
   { 1329491, "$@spelldesc1329461", 0, 0 },
+  { 1329513, "Your critical damage and healing grants you an absorb shield equal to $1329506s1% of the damage or healing dealt for $d.", "Absorbing up to $w1 damage.", 0 },
+  { 1329517, "Critical damage and healing has a $1328805h% chance to echo for an additional $1328805s1% of the damage or healing dealt as Fire.", 0, 0 },
   { 1329560, 0, "Take $1329561s1% reduced damage while below $w1% health.", 0 },
   { 1329561, "Your damage taken is reduced by $1329560s1% while you are below $1329560s2% health.", "Damage taken reduced by $w1% while below $w2% health.", 0 },
   { 1329563, "$@spelldesc1329561", 0, 0 },
