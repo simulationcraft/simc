@@ -2251,9 +2251,26 @@ void priest_t::create_buffs_shadow()
             }
           } ) );
 
-  buffs.idol_of_yshaarj = make_buff( this, "idol_of_yshaarj", talents.shadow.idol_of_yshaarj_buff )
-                              ->set_default_value_from_effect( 1, 0.01 )
-                              ->set_pct_buff_type( STAT_PCT_BUFF_HASTE );
+  struct idol_of_yshaarj_t final : public buffs::priest_buff_t<buff_t>
+  {
+    idol_of_yshaarj_t( priest_t& p ) : base_t( p, "idol_of_yshaarj", p.talents.shadow.idol_of_yshaarj_buff )
+    {
+      set_pct_buff_type( STAT_PCT_BUFF_HASTE );
+      set_default_value_from_effect( 1, 0.01 );
+    }
+
+    bool trigger( int stacks, double value, double chance, timespan_t duration ) override
+    {
+      base_t::trigger( stacks, value, chance, duration );
+
+      if ( priest().talents.shadow.void_apparitions_1.enabled() )
+      {
+        priest().trigger_shadowy_apparitions( priest().procs.shadowy_apparition_yshaarj, player, 1.0, false );
+      }
+    }
+  };
+
+  buffs.idol_of_yshaarj = make_buff<idol_of_yshaarj_t>( *this );
 
   buffs.shattered_psyche =
       make_buff( this, "shattered_psyche", talents.shadow.shattered_psyche->effectN( 2 ).trigger() )
@@ -2941,11 +2958,6 @@ void priest_t::trigger_idol_of_yshaarj( player_t* target )
   if ( !talents.shadow.idol_of_yshaarj.enabled() )
   {
     buffs.idol_of_yshaarj->trigger();
-  }
-
-  if ( talents.shadow.void_apparitions_1.enabled() )
-  {
-    trigger_shadowy_apparitions( procs.shadowy_apparition_yshaarj, target, 1.0, false );
   }
 }
 
