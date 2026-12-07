@@ -6974,6 +6974,11 @@ void readiness( special_effect_t& effect )
 // 1328807 Buff
 void chronosurge( special_effect_t& effect )
 {
+  effect.player->sim->error( UNVERIFIED_IMPLEMENTATION,
+      "Chronosurge: Exact proc behaviour for Chronosurge is currently unverified. Current implementation overrides the default proc flags to only trigger from successful casts." );
+
+  effect.proc_flags_  = PF_CAST_SUCCESSFUL;
+  effect.proc_flags2_ = PF2_ALL_CAST;
   effect.custom_buff = create_buff<stat_buff_t>( effect.player, effect.driver()->effectN( 1 ).trigger() )
                            ->add_stat_from_effect_type( A_MOD_RATING, effect.driver()->effectN( 1 ).average( effect ) );
 
