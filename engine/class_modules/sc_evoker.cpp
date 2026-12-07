@@ -7196,7 +7196,7 @@ struct living_flame_t : public evoker_spell_t
       debug_cast<living_flame_heal_t*>( heal )->prepull_timespent     = timespan_t::zero();
     }
 
-    if ( p()->buff.void_infusion->check() )
+    if ( p()->sets->has_set_bonus( EVOKER_DEVASTATION, MID3, B2 ) && p()->buff.void_infusion->check() )
     {
       p()->buff.void_infusion->decrement();
 
