@@ -6934,10 +6934,11 @@ void readiness( special_effect_t& effect )
 {
   for ( auto action : effect.player->action_list )
   {
-    if ( action->item && action->cooldown && ( action->item->slot == slot_e::SLOT_TRINKET_1 || action->item->slot == slot_e::SLOT_TRINKET_2 ) )
+    if ( action->item && action->cooldown &&
+         ( action->item->slot == slot_e::SLOT_TRINKET_1 || action->item->slot == slot_e::SLOT_TRINKET_2 ) )
     {
-      effect.player->sim->print_debug( "{} {} item recharge rate modified by {}% by {}", effect.player->name(),
-                                       *action, effect.driver()->effectN( 1 ).base_value(), *effect.driver() );
+      effect.player->sim->print_debug( "{} {} item recharge rate modified by {}% by {}", effect.player->name(), *action,
+                                       effect.driver()->effectN( 1 ).base_value(), *effect.driver() );
 
       action->base_recharge_rate_multiplier /= 1.0 + effect.driver()->effectN( 1 ).percent();
       action->cooldown->adjust_recharge_multiplier();
@@ -6966,6 +6967,14 @@ void readiness( special_effect_t& effect )
       }
     }
   }
+}
+
+void chronosurge( special_effect_t& effect )
+{
+  effect.custom_buff = create_buff<stat_buff_t>( effect.player, effect.driver()->effectN( 1 ).trigger() )
+                           ->add_stat_from_effect_type( A_MOD_RATING, effect.driver()->effectN( 1 ).average( effect ) );
+
+  new dbc_proc_callback_t( effect.player, effect );
 }
 
 }  // namespace fabled
@@ -7234,6 +7243,7 @@ void register_special_effects()
   // Fabled
   set_min_version( "12.2.0" );
   register_special_effect( 1328946, fabled::readiness );
+  register_special_effect( 1328806, fabled::chronosurge );
   reset_version_check();
 
 }
