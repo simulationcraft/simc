@@ -6985,14 +6985,43 @@ void chronosurge( special_effect_t& effect )
 void critical_overpower( special_effect_t& effect )
 {
   effect.proc_flags2_ = PF2_CRIT;
-  auto dmg = create_proc_action<generic_proc_t>( "critical_overpower", effect, effect.player->find_spell( 1329517 ) );
-  auto heal =
-      create_proc_action<generic_heal_t>( "critical_overpower_heal", effect, effect.player->find_spell( 1329517 ) );
+  auto dmg  = create_proc_action<generic_proc_t>( "critical_overpower",      effect, effect.player->find_spell( 1329517 ) );
+  auto heal = create_proc_action<generic_heal_t>( "critical_overpower_heal", effect, effect.player->find_spell( 1329517 ) );
 
   effect.player->callbacks.register_callback_execute_function(
       effect.spell_id, [ dmg, heal ]( dbc_proc_callback_t* e, const spell_data_t*, player_t* t, action_state_t* s ) {
         auto amount = s->result_amount * e->effect.driver()->effectN( 1 ).percent();
         if ( t->is_enemy() )
+          dmg->execute_on_target( t, amount );
+        else
+          heal->execute_on_target( t, amount );
+      } );
+
+  new dbc_proc_callback_t( effect.player, effect );
+}
+
+// 1328804 Driver
+// 1329460 Damage/Heal
+void reaping( special_effect_t& effect )
+{
+  auto dmg  = create_proc_action<generic_proc_t>( "reaping",      effect, effect.player->find_spell( 1329460 ) );
+  auto heal = create_proc_action<generic_heal_t>( "reaping_heal", effect, effect.player->find_spell( 1329460 ) );
+
+  effect.proc_flags2_ = PF2_ALL_HIT;
+
+  effect.player->callbacks.register_callback_trigger_function(
+      effect.spell_id, dbc_proc_callback_t::trigger_fn_type::CONDITION,
+      []( dbc_proc_callback_t* e, const proc_data_t&, player_t* t, action_state_t*, proc_trigger_type_e ) {
+        return t->health_percentage() <= e->effect.driver()->effectN( 1 ).base_value();
+      } );
+
+  effect.player->callbacks.register_callback_execute_function(
+      effect.spell_id, [ dmg, heal ]( dbc_proc_callback_t* e, const spell_data_t*, player_t* t, action_state_t* s ) {
+        auto is_dmg = t->is_enemy();
+        auto hit_fraction = e->effect.driver()->effectN( is_dmg ? 2 : 3 ).percent();
+        auto amount = s->result_amount * hit_fraction;
+
+        if ( is_dmg )
           dmg->execute_on_target( t, amount );
         else
           heal->execute_on_target( t, amount );
@@ -7266,9 +7295,10 @@ void register_special_effects()
   reset_version_check();
   // Fabled
   set_min_version( "12.2.0" );
-  register_special_effect( 1328946, fabled::readiness );
+  register_special_effect( 1328804, fabled::reaping );
+  register_special_effect( 1328805, fabled::critical_overpower );
   register_special_effect( 1328806, fabled::chronosurge );
-  register_special_effect( 1328805, fabled::critical_overpower );  
+  register_special_effect( 1328946, fabled::readiness );
   reset_version_check();
 
 }
