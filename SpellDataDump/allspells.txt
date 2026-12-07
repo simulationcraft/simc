@@ -522286,11 +522286,12 @@ Once your party has exhausted your shared Soul Wards, you will be able to resurr
 
 Standing near a fallen ally will begin the resurrection process. You can still move and attack while staying within the area.
 
-Name             : Experience and Leveling (id=1320502) [Passive] 
+Name             : Experience and Leveling (id=1320502) [Passive, Hidden] 
+Hotfixed         : Attributes
 Class            : 
 School           : Physical
 Spell Type       : None
-Attributes       : Passive (6), Do Not Display Range (126), Hide Passive From Tooltip (451)
+Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Do Not Display Range (126), Hide Passive From Tooltip (451)
 Effects          :
 #1 (id=1355162)  : Dummy (3)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
