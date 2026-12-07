@@ -2259,9 +2259,10 @@ void priest_t::create_buffs_shadow()
       set_default_value_from_effect( 1, 0.01 );
     }
 
-    bool trigger( int stacks, double value, double chance, timespan_t duration ) override
+    
+    void execute( int stacks, double value, timespan_t duration ) override
     {
-      base_t::trigger( stacks, value, chance, duration );
+      base_t::execute( stacks, value, duration );
 
       if ( priest().talents.shadow.void_apparitions_1.enabled() )
       {
