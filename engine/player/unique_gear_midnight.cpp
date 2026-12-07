@@ -5349,7 +5349,7 @@ void enigmatic_constellation_carver( special_effect_t& effect )
       auto proc          = new special_effect_t( t );
       proc->name_str     = "enigmatic_constellation_carver_debuff";
       proc->spell_id     = data().id();
-      proc->proc_flags2_ = PF2_ALL_HIT | PF2_PERIODIC_DAMAGE;
+      proc->proc_flags2_ = PF2_ALL_HIT;
       proc->custom_buff  = buff;
       proc->cooldown_    = 0_ms;
       t->special_effects.push_back( proc );
