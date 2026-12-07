@@ -864,6 +864,7 @@ void priest_t::create_buffs_discipline()
 
 void priest_t::init_rng_discipline()
 {
+  rppm.power_of_the_dark_side = get_rppm( "power_of_the_dark_side", talents.discipline.power_of_the_dark_side );
   deck_rng.master_of_darkness = get_shuffled_rng( "master_of_darkness", 1, 4 );
 }
 

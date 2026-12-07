@@ -724,6 +724,7 @@ public:
   {
     propagate_const<real_ppm_t*> idol_of_cthun;
     propagate_const<real_ppm_t*> power_of_the_dark_side;
+    propagate_const<real_ppm_t*> idol_of_yshaarj;
   } rppm;
 
   struct threshold_rngs_t
@@ -1582,6 +1583,11 @@ struct priest_spell_t : public priest_action_t<spell_t>
     if ( priest().talents.shadow.idol_of_nzoth.enabled() && idol_of_nzoth_execute_stacks > 0 )
     {
       priest().trigger_idol_of_nzoth( target, idol_of_nzoth_execute_stacks );
+    }
+
+    if ( priest().talents.shadow.idol_of_yshaarj.enabled() && priest().rppm.idol_of_yshaarj->trigger() )
+    {
+      priest().buffs.idol_of_yshaarj->trigger();
     }
   }
 

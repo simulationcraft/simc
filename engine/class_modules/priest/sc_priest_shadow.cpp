@@ -2347,8 +2347,8 @@ void priest_t::create_buffs_shadow()
 
 void priest_t::init_rng_shadow()
 {
-  rppm.idol_of_cthun          = get_rppm( "idol_of_cthun", talents.shadow.idol_of_cthun );
-  rppm.power_of_the_dark_side = get_rppm( "power_of_the_dark_side", talents.discipline.power_of_the_dark_side );
+  rppm.idol_of_yshaarj = get_rppm( "idol_of_yshaarj", talents.shadow.idol_of_yshaarj );
+  rppm.idol_of_cthun   = get_rppm( "idol_of_cthun", talents.shadow.idol_of_cthun );
 
   // Deck of cards model for void_apparitions_3 random idol selection: 3/4/1/2/7 out of 17.
   deck_rng.random_idol = get_shuffled_rng( "void_apparitions_3_random_idol",
@@ -2518,6 +2518,19 @@ void priest_t::init_spells_shadow()
 
 void priest_t::init_special_effects_shadow()
 {
+  if ( talents.shadow.idol_of_yshaarj.enabled() )
+  {
+    sim->register_heartbeat_event_callback( [ this ]( sim_t* ) {
+      if ( buffs.idol_of_yshaarj->check() )
+      {
+        if ( ( pets.mindbender.n_active_pets() == 0 && pets.shadowfiend.n_active_pets() == 0 &&
+               pets.voidwraith.n_active_pets() == 0 ) )
+        {
+          buffs.idol_of_yshaarj->expire();
+        }
+      }
+    } );
+  }
 }
 
 action_t* priest_t::create_action_shadow( util::string_view name, util::string_view options_str )
