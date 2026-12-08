@@ -8588,7 +8588,9 @@ struct reapers_mark_t final : public death_knight_spell_t
       add_child( p->background_actions.exterminate );
     }
     if ( p->talent.deathbringer.echoing_fury.ok() )
-      exterm_stacks = as<int>( p->talent.deathbringer.echoing_fury->effectN( 1 ).base_value() );
+      exterm_stacks =
+          as<int>( p->talent.deathbringer.echoing_fury->effectN( p->specialization() == DEATH_KNIGHT_BLOOD ? 4 : 1 )
+                       .base_value() );
   }
 
   void impact( action_state_t* state ) override
@@ -8643,7 +8645,9 @@ struct reapers_mark_t final : public death_knight_spell_t
       p()->buffs.bonegrinder_crit->trigger(
           ( as<int>( p()->talent.deathbringer.deathly_blows->effectN( 4 ).base_value() ) ) );
 
-    if ( p()->specialization() == DEATH_KNIGHT_FROST && p()->talent.deathbringer.echoing_fury.ok() )
+    if ( p()->talent.deathbringer.echoing_fury.ok() &&
+         ( p()->specialization() == DEATH_KNIGHT_FROST ||
+           ( p()->specialization() == DEATH_KNIGHT_BLOOD && p()->sim->dbc->wowv() >= "12.2.0" ) ) )
     {
       p()->buffs.exterminate->trigger( exterm_stacks );
       debug_cast<exterminate_t*>( p()->background_actions.exterminate )->empowered         = exterm_stacks;
@@ -9553,7 +9557,9 @@ struct consumption_t final : public death_knight_empowered_charge_spell_t
 struct dancing_rune_weapon_t final : public death_knight_spell_t
 {
   dancing_rune_weapon_t( death_knight_t* p, std::string_view options_str )
-    : death_knight_spell_t( "dancing_rune_weapon", p, p->talent.blood.dancing_rune_weapon ), bone_shield_stack_gain( 0 )
+    : death_knight_spell_t( "dancing_rune_weapon", p, p->talent.blood.dancing_rune_weapon ),
+      bone_shield_stack_gain( 0 ),
+      exterm_stacks( 0 )
   {
     may_miss = may_crit = may_dodge = may_parry = harmful = false;
     target                                                = p;
@@ -9563,7 +9569,7 @@ struct dancing_rune_weapon_t final : public death_knight_spell_t
 
     p->pets.dancing_rune_weapon_pet.set_creation_event_callback( pets::parent_pet_action_fn( this ) );
 
-    if ( p->talent.deathbringer.echoing_fury.ok() )
+    if ( p->talent.deathbringer.echoing_fury.ok() && p->sim->dbc->wowv() < "12.2.0" )
       exterm_stacks = as<int>( p->talent.deathbringer.echoing_fury->effectN( 4 ).base_value() );
   }
 
@@ -9590,7 +9596,7 @@ struct dancing_rune_weapon_t final : public death_knight_spell_t
     if ( p()->talent.sanlayn.gift_of_the_sanlayn.ok() )
       p()->buffs.gift_of_the_sanlayn->trigger( p()->talent.blood.dancing_rune_weapon->duration() );
 
-    if ( p()->talent.deathbringer.echoing_fury.ok() )
+    if ( p()->talent.deathbringer.echoing_fury.ok() && p()->sim->dbc->wowv() < "12.2.0" )
     {
       p()->buffs.exterminate->trigger();
       debug_cast<exterminate_t*>( p()->background_actions.exterminate )->empowered         = exterm_stacks;
@@ -9600,7 +9606,7 @@ struct dancing_rune_weapon_t final : public death_knight_spell_t
 
 private:
   int bone_shield_stack_gain;
-  int exterm_stacks;
+  int exterm_stacks;  // TODO: remove this variable after 12.2 launches
 };
 
 // Dark Command =============================================================
