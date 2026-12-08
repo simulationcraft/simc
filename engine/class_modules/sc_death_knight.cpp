@@ -12808,9 +12808,9 @@ struct soul_reaper_t final : public death_knight_spell_t
   }
 };
 
-struct soul_reaper_pulse_t final : public death_knight_spell_t
+struct soul_reapers_scar_t final : public death_knight_spell_t
 {
-  soul_reaper_pulse_t( std::string_view n, death_knight_t* p )
+  soul_reapers_scar_t( std::string_view n, death_knight_t* p )
     : death_knight_spell_t( n, p, p->spell.soul_reaper_pulse )
   {
     background = true;
@@ -14401,7 +14401,7 @@ void death_knight_t::create_actions()
       pet_summon.sr_ghoul = get_action<summon_lesser_ghoul_t>( "sr_ghoul", this, spell.summon_putrefy_ghoul,
                                                                          lesser_ghoul_e::LESSER_SOUL_REAPER );
       if( sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B4 ) )
-        background_actions.soul_reaper_pulse = get_action<soul_reaper_pulse_t>( "soul_reaper_pulse", this );
+        background_actions.soul_reaper_pulse = get_action<soul_reapers_scar_t>( "soul_reapers_scar", this );
     }
   }
 
