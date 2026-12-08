@@ -958,6 +958,7 @@ public:
     action_t* bloody_reflection;
     action_t* blood_mist_tick;
     action_t* sanguinary_burst;
+    action_t* void_expulsion;  // MID3 4pc
 
     // Deathbringer
     action_t* reapers_mark_explosion;
@@ -1491,7 +1492,8 @@ public:
     const spell_data_t* blood_debt_buff; // MID2 2pc
     const spell_data_t* relentless_riders_strength_buff;  // MID2 2pc
     const spell_data_t* bloody_demise; // MID2 4pc
-    const spell_data_t* void_erosion;  // MID3 2pc
+    const spell_data_t* void_erosion; // MID3 2pc
+    const spell_data_t* void_expulsion; // MID3 4pc
 
     // Frost
     const spell_data_t* runic_empowerment_gain;
@@ -10106,7 +10108,8 @@ struct death_strike_t final : public death_knight_melee_attack_t
       heal( get_action<death_strike_heal_t>( "death_strike_heal", p ) ),
       oh_attack( nullptr ),
       improved_death_strike_reduction( 0 ),
-      sanguination_pct( 0.0 )
+      sanguination_pct( 0.0 ),
+      void_erosion_hit( false )
   {
     parse_options( options_str );
     may_parry = false;
@@ -10128,6 +10131,9 @@ struct death_strike_t final : public death_knight_melee_attack_t
     {
       improved_death_strike_reduction += p->talent.improved_death_strike->effectN( 5 ).resource( RESOURCE_RUNIC_POWER );
     }
+
+    if ( p->sets->has_set_bonus( DEATH_KNIGHT_BLOOD, MID3, B4 ) )
+      add_child( p->background_actions.void_expulsion );
   }
 
   void init_finished() override
@@ -10174,10 +10180,16 @@ struct death_strike_t final : public death_knight_melee_attack_t
     death_knight_melee_attack_t::impact( state );
 
     p()->buffs.coagulopathy->trigger();
+
+    if ( result_is_hit( state->result ) && p()->sets->has_set_bonus( DEATH_KNIGHT_BLOOD, MID3, B4 ) &&
+         get_td( state->target )->debuff.void_erosion->check() )
+      void_erosion_hit = true;
   }
 
   void execute() override
   {
+    void_erosion_hit = false;
+
     death_knight_melee_attack_t::execute();
 
     if ( oh_attack )
@@ -10208,6 +10220,17 @@ struct death_strike_t final : public death_knight_melee_attack_t
       p()->cooldown.mid2_2pc->start();
     }
 
+    if ( void_erosion_hit )
+    {
+      p()->cooldown.dancing_rune_weapon->adjust(
+          -p()->sets->set( DEATH_KNIGHT_BLOOD, MID3, B4 )->effectN( 1 ).time_value() );
+
+      for ( auto* t : p()->sim->target_non_sleeping_list )
+      {
+        if ( p()->get_target_data( t )->debuff.void_erosion->check() )
+          p()->background_actions.void_expulsion->execute_on_target( t );
+      }
+    }
   }
 
 private:
@@ -10215,6 +10238,7 @@ private:
   propagate_const<action_t*> oh_attack;
   double improved_death_strike_reduction;
   double sanguination_pct;
+  bool void_erosion_hit;
 };
 
 // Empower Rune Weapon ======================================================
@@ -11768,6 +11792,14 @@ struct bloody_demise_aoe_t final : public death_knight_spell_t
    }
 };
 
+struct void_expulsion_t final : public death_knight_spell_t
+{
+  void_expulsion_t( std::string_view name, death_knight_t* p )
+    : death_knight_spell_t( name, p, p->spell.void_expulsion )
+  {
+    background = true;
+  }
+};
 
 struct marrowrend_t final : public death_knight_melee_attack_t
 {
@@ -14308,6 +14340,8 @@ void death_knight_t::create_actions()
       background_actions.bloody_reflection = get_action<bloody_reflection_t>( "bloody_reflection", this );
     if ( talent.blood.sanguinary_burst.ok() )
       background_actions.sanguinary_burst = get_action<sanguinary_burst_t>( "sanguinary_burst", this );
+    if ( sets->has_set_bonus( DEATH_KNIGHT_BLOOD, MID3, B4 ) )
+      background_actions.void_expulsion = get_action<void_expulsion_t>( "void_expulsion", this );
   }
 
   // Unholy
@@ -15435,6 +15469,7 @@ void death_knight_t::spell_lookups()
   spell.relentless_riders_strength_buff = conditional_spell_lookup( sets->has_set_bonus( DEATH_KNIGHT_BLOOD, MID2, B2 ), 1300369 );
   spell.bloody_demise            = conditional_spell_lookup( sets->has_set_bonus( DEATH_KNIGHT_BLOOD, MID2, B4 ), 1310571 );
   spell.void_erosion             = conditional_spell_lookup( sets->has_set_bonus( DEATH_KNIGHT_BLOOD, MID3, B2 ), 1326609 );
+  spell.void_expulsion           = conditional_spell_lookup( sets->has_set_bonus( DEATH_KNIGHT_BLOOD, MID3, B4 ), 1326796 );
 
   // Frost
   spell.murderous_efficiency_gain   = conditional_spell_lookup( talent.frost.murderous_efficiency.ok(), 207062 );
