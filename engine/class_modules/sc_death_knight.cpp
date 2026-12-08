@@ -12814,6 +12814,7 @@ struct soul_reaper_pulse_t final : public death_knight_spell_t
     : death_knight_spell_t( n, p, p->spell.soul_reaper_pulse )
   {
     background = true;
+    reduced_aoe_targets = 8;
   }
 
   double composite_da_multiplier( const action_state_t* state ) const override
