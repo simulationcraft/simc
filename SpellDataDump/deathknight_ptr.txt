@@ -140,7 +140,8 @@ Effects          :
 #1 (id=34355)    : Dummy (3)
                    Base Value: 0 | Scaled Value: 0 | Radius: 15 yards | Target: at Random (72)
 #2 (id=34356)    : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 24207 | Misc Value 2: 687 | Target: Random in Area (86)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 24207 | Summon Properties ID: 687 | Control Type: Guardian (1) | Slot: None (0) | Target: Random in Area (86)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Guardian Acts Like Pet (19), Unit Clutter (22)
 Description      : $@spelldesc42650
 
 Name             : Death and Decay (id=43265) [Spell Family (15)] 
@@ -270,7 +271,8 @@ Family Flags     : 12
 Attributes       : Not Shapeshifted (16), No Threat (42), No Aura Icon (60), Allow Dead Target (64), Allow While Not Shapeshifted (caster form) (83), Suppress Target Procs (113), Spellcast Override In Spellbook (310), Reset cooldown upon ending an encounter (333), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=38713)    : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 26125 | Misc Value 2: 4973 | Radius: 0 - 5 yards | Target: at Self (18) -> at Radius in Area (91)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 26125 | Summon Properties ID: 4973 | Control Type: Guardian (1) | Slot: Totem 1 (1) | Radius: 0 - 5 yards | Target: at Self (18) -> at Radius in Area (91)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Do Not Toggle (10)
 Description      : Raises a $?s58640[geist][ghoul] to fight by your side.  You can have a maximum of one $?s58640[geist][ghoul] at a time. Lasts $46585d.
 
 Name             : Risen Ghoul Self Stun (id=47466) [Hidden] 
@@ -726,7 +728,8 @@ Attributes       : Not Shapeshifted (16), Initiates Combat (Enables Auto-Attack)
 Aura Interrupt   : Raid Encounter End or M+ Start (41)
 Effects          :
 #1 (id=41134)    : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 27893 | Misc Value 2: 3242 | Radius: 2 yards | Target: Enemy in Area around Caster (151)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 27893 | Summon Properties ID: 3242 | Control Type: Guardian (1) | Slot: None (0) | Radius: 2 yards | Target: Enemy in Area around Caster (151)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Unit Clutter (22)
                    Modified By: Everlasting Bond (377668 effect#1)
 #2 (id=41135)    : Apply Aura (6) | Dummy (4)
                    Base Value: 50707 | Scaled Value: 50707 | Trigger Spell: 1206 | Target: Self (1)
@@ -862,7 +865,8 @@ Effects          :
 #1 (id=41319)    : Dummy (3) | Attributes: Don't Fail Spell On Targeting Failure (20)
                    Base Value: 30 | Scaled Value: 30 | Target: Targeted Enemy (6)
 #2 (id=41320)    : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 27829 | Misc Value 2: 3238 | Radius: 3 yards | Target: Front Left of Self (44)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 27829 | Summon Properties ID: 3238 | Control Type: Guardian (1) | Slot: Totem 3 (3) | Radius: 3 yards | Target: Front Left of Self (44)
+                   Summon Flags: Help When Summoned (1), Despawn On Summoner Death (3), Join Summoners Spawn Group (9), Despawn When Expired (11), Unit Clutter (22)
 #3 (id=41321)    : Trigger Spell (64): Summon Gargoyle
                    Base Value: 3 | Scaled Value: 3 | Trigger Spell: 61777 | Target: Self (1)
 #4 (id=728503)   : Dummy (3)
@@ -2576,7 +2580,8 @@ Cooldown         : 10 seconds
 Attributes       : Not Shapeshifted (16), Is Channelled (34), Toggle Far Sight (45), No AutoCast (AI) (49), Ignore Line of Sight (66), Not In Arena or Rated Battleground (144), No Summon Log (326), Visible only to caster (conversations only) (343)
 Effects          :
 #1 (id=100364)   : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 51347 | Misc Value 2: 1362 | Radius: 100 yards | Target: at Area (87)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 51347 | Summon Properties ID: 1362 | Control Type: None (0) | Slot: None (0) | Radius: 100 yards | Target: at Area (87)
+                   Summon Flags: Despawn When Expired (11)
 Description      : Allows you to see far into the distance.
 Tooltip          : Allows you to see far into the distance.  Right-Click on the buff icon to switch back and forth between Sight Beyond Sight and normal vision.
 
@@ -3321,7 +3326,8 @@ Family Flags     : 5
 Attributes       : Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=239495)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 82521 | Misc Value 2: 61 | Target: at Area (87)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 82521 | Summon Properties ID: 61 | Control Type: Guardian (1) | Slot: None (0) | Target: at Area (87)
+                   Summon Flags: Help When Summoned (1)
 Description      : $@spelldesc152280
 
 Name             : PvP Rules Enabled for Dummy (id=178806) 
@@ -4024,7 +4030,8 @@ Triggered By     : Bloodworms (195679)
 Attributes       : No Threat (42), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=288211)   : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 99773 | Misc Value 2: 3715 | Radius: 2 yards | Target: Back Left of Self (43)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 99773 | Summon Properties ID: 3715 | Control Type: Guardian (1) | Slot: None (0) | Radius: 2 yards | Target: Back Left of Self (43)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Use Summoner Faction (12), Unit Clutter (22)
 Description      : $@spelldesc195679
 
 Name             : Bonestorm (id=196528) [Spell Family (15)] 
@@ -4160,7 +4167,8 @@ Family Flags     : 12
 Attributes       : No Threat (42), No Aura Icon (60), Allow Dead Target (64), Allow While Not Shapeshifted (caster form) (83), Suppress Target Procs (113), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=289126)   : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 99541 | Misc Value 2: 3721 | Radius: 0 - 5 yards | Target: at Self (18) -> Back Left in Area (84)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 99541 | Summon Properties ID: 3721 | Control Type: Guardian (1) | Slot: Totem 4 (4) | Radius: 0 - 5 yards | Target: at Self (18) -> Back Left in Area (84)
+                   Summon Flags: Help When Summoned (1), Despawn On Summoner Death (3), Join Summoners Spawn Group (9), Despawn When Expired (11), Use Summoner Faction (12), Despawn On Summoner Logout (17), Guardian Acts Like Pet (19), Unit Clutter (22), Despawn When Replaced (25), Summoned At Group Formation Position (27)
 
 Name             : Festering Wound (id=197147) [Spell Family (15), Passive] 
 Class            : Death Knight
@@ -4258,7 +4266,8 @@ Labels           : 16: Class Spells
 Attributes       : No Threat (42), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=295910)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 24207 | Misc Value 2: 687 | Target: At Enemy (53)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 24207 | Summon Properties ID: 687 | Control Type: Guardian (1) | Slot: None (0) | Target: At Enemy (53)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Guardian Acts Like Pet (19), Unit Clutter (22)
 #2 (id=296441)   : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Targeted Enemy (6)
 Description      : $@spelldesc42650
@@ -4476,7 +4485,8 @@ Effects          :
 #1 (id=303455)   : Dummy (3)
                    Base Value: 0 | Scaled Value: 0 | Radius: 8.5 yards | Target: at Random (72)
 #2 (id=303456)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 24207 | Misc Value 2: 3772 | Target: Random in Area (86)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 24207 | Summon Properties ID: 3772 | Control Type: Guardian (1) | Slot: None (0) | Target: Random in Area (86)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Guardian Acts Like Pet (19), Unit Clutter (22)
 Description      : $@spelldesc42650
 
 Name             : Toravon's Whiteout Bindings (id=205658) [Spell Family (15), Passive] 
@@ -5098,7 +5108,8 @@ Family Flags     : 52
 Attributes       : Not Shapeshifted (16), Initiates Combat (Enables Auto-Attack) (41), No AutoCast (AI) (49), Allow While Not Shapeshifted (caster form) (83), Do Not Display Duration (170), Allow Class Ability Procs (416), Do Not Fail if No Target (431), Periodic Refresh Extends Duration (436)
 Effects          :
 #1 (id=306658)   : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 100876 | Misc Value 2: 3238 | Radius: 4 yards | Target: Front Left of Self (44)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 100876 | Summon Properties ID: 3238 | Control Type: Guardian (1) | Slot: Totem 3 (3) | Radius: 4 yards | Target: Front Left of Self (44)
+                   Summon Flags: Help When Summoned (1), Despawn On Summoner Death (3), Join Summoners Spawn Group (9), Despawn When Expired (11), Unit Clutter (22)
 #2 (id=313813)   : Dummy (3) | Attributes: Don't Fail Spell On Targeting Failure (20)
                    Base Value: 25 | Scaled Value: 25 | Target: Targeted Enemy (6)
 #3 (id=313814)   : Trigger Spell (64): Summon Gargoyle
@@ -5738,7 +5749,8 @@ Effects          :
 #1 (id=329925)   : Dummy (3)
                    Base Value: 0 | Scaled Value: 0 | Radius: 8.5 yards | Target: at Random (72)
 #2 (id=329926)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 111101 | Misc Value 2: 3772 | Target: Random in Area (86)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 111101 | Summon Properties ID: 3772 | Control Type: Guardian (1) | Slot: None (0) | Target: Random in Area (86)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Guardian Acts Like Pet (19), Unit Clutter (22)
 Description      : $@spelldesc42650
 
 Name             : Runic Attenuation (id=221322) [Spell Family (15)] 
@@ -6892,7 +6904,8 @@ Effects          :
 #1 (id=728456)   : Dummy (3)
                    Base Value: 0 | Scaled Value: 0 | Radius: 8.5 yards | Target: at Random (72)
 #2 (id=728457)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 237409 | Misc Value 2: 3772 | Target: Random in Area (86)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 237409 | Summon Properties ID: 3772 | Control Type: Guardian (1) | Slot: None (0) | Target: Random in Area (86)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Guardian Acts Like Pet (19), Unit Clutter (22)
 Description      : A mindless servant of the Scourge, raised to obey its master's commands for $d.
 
 Name             : Apocalypse (id=275699) [Spell Family (15)] 
@@ -7263,7 +7276,8 @@ Effects          :
 #1 (id=737998)   : Dummy (3)
                    Base Value: 0 | Scaled Value: 0 | Radius: 15 yards | Target: at Random (72)
 #2 (id=737999)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 145897 | Misc Value 2: 687 | Target: Random in Area (86)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 145897 | Summon Properties ID: 687 | Control Type: Guardian (1) | Slot: None (0) | Target: Random in Area (86)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Guardian Acts Like Pet (19), Unit Clutter (22)
 Description      : $@spelldesc42650
 
 Name             : Pillar of Frost (id=281214) [Spell Family (15), Hidden] 
@@ -7619,7 +7633,8 @@ Effects          :
 #1 (id=752223)   : Dummy (3)
                    Base Value: 0 | Scaled Value: 0 | Radius: 8.5 yards | Target: Back of Self (48)
 #2 (id=752224)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 148797 | Misc Value 2: 3772 | Target: Random in Area (86)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 148797 | Summon Properties ID: 3772 | Control Type: Guardian (1) | Slot: None (0) | Target: Random in Area (86)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Guardian Acts Like Pet (19), Unit Clutter (22)
 Description      : $@spelldesc288417
 
 Name             : Shadow Bolt (id=288546) [Spell Family (15)] 
@@ -7698,7 +7713,8 @@ Attributes       : Not Shapeshifted (16), Allow While Not Shapeshifted (caster f
 Aura Interrupt   : Change Specialization (38), Change Talent (46)
 Effects          :
 #1 (id=752829)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 149555 | Misc Value 2: 4567 | Radius: 3 yards | Target: Front Left of Self (44)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 149555 | Summon Properties ID: 4567 | Control Type: Guardian (1) | Slot: Unknown(-1) | Radius: 3 yards | Target: Front Left of Self (44)
+                   Summon Flags: Help When Summoned (1), Despawn On Summoner Death (3), Join Summoners Spawn Group (9), Do Not Toggle (10), Despawn When Expired (11), Use Summoner Faction (12), Guardian Acts Like Pet (19), Unit Clutter (22)
 Description      : $@spelldesc1242608
 
 Name             : Bloody Runeblade (id=289347) [Spell Family (15), Hidden] 
@@ -8349,7 +8365,8 @@ Effects          :
 #1 (id=803145)   : Dummy (3)
                    Base Value: 0 | Scaled Value: 0 | Radius: 8.5 yards | Target: Back of Self (48)
 #2 (id=803146)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 163366 | Misc Value 2: 5763 | Target: Random in Area (86)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 163366 | Summon Properties ID: 5763 | Control Type: Guardian (1) | Slot: None (0) | Target: Random in Area (86)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Guardian Acts Like Pet (19), Unit Clutter (22)
 Description      : $@spelldesc276837
 
 Name             : Shadow Bolt (id=317791) [Spell Family (15)] 
@@ -10081,7 +10098,8 @@ Attributes       : Initiates Combat (Enables Auto-Attack) (41), No Threat (42), 
 Aura Interrupt   : Raid Encounter End or M+ Start (41)
 Effects          :
 #1 (id=904037)   : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Value Multiplier: 1 | Misc Value: 27893 | Misc Value 2: 3242 | Radius: 2 yards | Target: at Target Front Right (68)
+                   Base Value: 1 | Scaled Value: 1 | Value Multiplier: 1 | Summon NPC ID: 27893 | Summon Properties ID: 3242 | Control Type: Guardian (1) | Slot: None (0) | Radius: 2 yards | Target: at Target Front Right (68)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Unit Clutter (22)
 #2 (id=904038)   : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 Description      : $@spelldesc49028
@@ -11520,7 +11538,8 @@ Attributes       : Initiates Combat (Enables Auto-Attack) (41), No Threat (42), 
 Aura Interrupt   : Raid Encounter Start or M+ Start (40)
 Effects          :
 #1 (id=1005638)  : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Value Multiplier: 1 | Misc Value: 27893 | Misc Value 2: 3242 | Radius: 2 yards | Target: Enemy in Area around Caster (151)
+                   Base Value: 1 | Scaled Value: 1 | Value Multiplier: 1 | Summon NPC ID: 27893 | Summon Properties ID: 3242 | Control Type: Guardian (1) | Slot: None (0) | Radius: 2 yards | Target: Enemy in Area around Caster (151)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Unit Clutter (22)
 #2 (id=1005639)  : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 Description      : $@spelldesc377668
@@ -13585,7 +13604,8 @@ Stance Mask      : 0x01000000
 Attributes       : Not Shapeshifted (16), No Threat (42), No Aura Icon (60), Allow Dead Target (64), Allow While Not Shapeshifted (caster form) (83), Suppress Target Procs (113), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1124131)  : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 217228 | Misc Value 2: 6648 | Radius: 0 - 5 yards | Target: at Self (18) -> at Radius in Area (91)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 217228 | Summon Properties ID: 6648 | Control Type: Guardian (1) | Slot: None (0) | Radius: 0 - 5 yards | Target: at Self (18) -> at Radius in Area (91)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Guardian Acts Like Pet (19), Unit Clutter (22)
 Description      : Raises a Blood Beast to fight by your side. You can have a maximum of one Blood Beast at a time. Lasts $d.
 
 Name             : The Blood is Life (id=434246) [Spell Family (15)] 
@@ -15010,7 +15030,8 @@ Triggered By     : Summon Mograine (454393)
 Attributes       : No Aura Cancel (31), No Aura Icon (60), Not In Spellbook (143), No Aura Log (202), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1140570)  : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 221632 | Misc Value 2: 5955 | Target: Left of Self (50)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 221632 | Summon Properties ID: 5955 | Control Type: Guardian (1) | Slot: None (0) | Target: Left of Self (50)
+                   Summon Flags: Help When Summoned (1), Despawn On Summoner Death (3), Join Summoners Spawn Group (9), Despawn On Summoner Logout (17), Guardian Acts Like Pet (19)
 #2 (id=1140571)  : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 Description      : $@spelldesc444005
@@ -15028,7 +15049,8 @@ Triggered By     : Summon Whitemane (454389)
 Attributes       : No Aura Cancel (31), No Aura Icon (60), Not In Spellbook (143), No Aura Log (202), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1140578)  : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 221633 | Misc Value 2: 5955 | Target: Back Right of Self (42)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 221633 | Summon Properties ID: 5955 | Control Type: Guardian (1) | Slot: None (0) | Target: Back Right of Self (42)
+                   Summon Flags: Help When Summoned (1), Despawn On Summoner Death (3), Join Summoners Spawn Group (9), Despawn On Summoner Logout (17), Guardian Acts Like Pet (19)
 Description      : $@spelldesc444005
 
 Name             : Summon Nazgrim (id=444252) [Spell Family (15)] 
@@ -15044,7 +15066,8 @@ Triggered By     : Summon Nazgrim (454392)
 Attributes       : No Aura Cancel (31), No Aura Icon (60), Not In Spellbook (143), No Aura Log (202), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1140581)  : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 221634 | Misc Value 2: 5955 | Target: Back Left of Self (43)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 221634 | Summon Properties ID: 5955 | Control Type: Guardian (1) | Slot: None (0) | Target: Back Left of Self (43)
+                   Summon Flags: Help When Summoned (1), Despawn On Summoner Death (3), Join Summoners Spawn Group (9), Despawn On Summoner Logout (17), Guardian Acts Like Pet (19)
 #2 (id=1140582)  : Trigger Spell (64): Apocalyptic Conquest
                    Base Value: 0 | Scaled Value: 0 | Trigger Spell: 444763 | Target: Self (1)
 #3 (id=1156923)  : Apply Aura (6) | Dummy (4)
@@ -15064,7 +15087,8 @@ Triggered By     : Summon Trollbane (454390)
 Attributes       : No Aura Cancel (31), No Aura Icon (60), Not In Spellbook (143), No Aura Log (202), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1140584)  : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 221635 | Misc Value 2: 5955 | Target: Right of Self (49)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 221635 | Summon Properties ID: 5955 | Control Type: Guardian (1) | Slot: None (0) | Target: Right of Self (49)
+                   Summon Flags: Help When Summoned (1), Despawn On Summoner Death (3), Join Summoners Spawn Group (9), Despawn On Summoner Logout (17), Guardian Acts Like Pet (19)
 #2 (id=1156924)  : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 Description      : $@spelldesc444005
@@ -16821,7 +16845,8 @@ Triggered By     : Summon Hati (459738)
 Attributes       : No Aura Cancel (31), No Aura Icon (60), Not In Spellbook (143), No Aura Log (202), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1166772)  : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 228226 | Misc Value 2: 6019 | Target: Left of Self (50)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 228226 | Summon Properties ID: 6019 | Control Type: Guardian (1) | Slot: None (0) | Target: Left of Self (50)
+                   Summon Flags: Help When Summoned (1), Despawn On Summoner Death (3), Join Summoners Spawn Group (9), Despawn On Summoner Logout (17), Unit Clutter (22)
 #2 (id=1166773)  : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 Description      : $@spelldesc459730
@@ -18517,7 +18542,8 @@ Attributes       : Initiates Combat (Enables Auto-Attack) (41), No Threat (42), 
 Aura Interrupt   : Raid Encounter Start or M+ Start (40)
 Effects          :
 #1 (id=1233541)  : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Value Multiplier: 1 | Misc Value: 27893 | Misc Value 2: 3242 | Radius: 2 yards | Target: Enemy in Area around Caster (151)
+                   Base Value: 1 | Scaled Value: 1 | Value Multiplier: 1 | Summon NPC ID: 27893 | Summon Properties ID: 3242 | Control Type: Guardian (1) | Slot: None (0) | Radius: 2 yards | Target: Enemy in Area around Caster (151)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Unit Clutter (22)
 #2 (id=1233542)  : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 Description      : $@spelldesc377668
@@ -18540,7 +18566,8 @@ Attributes       : Initiates Combat (Enables Auto-Attack) (41), No Threat (42), 
 Aura Interrupt   : Raid Encounter Start or M+ Start (40)
 Effects          :
 #1 (id=1233718)  : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Value Multiplier: 1 | Misc Value: 27893 | Misc Value 2: 3242 | Radius: 2 yards | Target: Enemy in Area around Caster (151)
+                   Base Value: 1 | Scaled Value: 1 | Value Multiplier: 1 | Summon NPC ID: 27893 | Summon Properties ID: 3242 | Control Type: Guardian (1) | Slot: None (0) | Radius: 2 yards | Target: Enemy in Area around Caster (151)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Unit Clutter (22)
                    Modified By: Everlasting Bond (377668 effect#1)
 #2 (id=1233719)  : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
@@ -19281,7 +19308,8 @@ Family Flags     : 96
 Attributes       : No Threat (42), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1241761)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 163366 | Misc Value 2: 5763 | Target: at Area (87)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 163366 | Summon Properties ID: 5763 | Control Type: Guardian (1) | Slot: None (0) | Target: at Area (87)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Guardian Acts Like Pet (19), Unit Clutter (22)
 Description      : $@spelldesc276837
 
 Name             : Dread Plague (id=1242564) [Spell Family (15)] 
@@ -20246,7 +20274,8 @@ Attributes       : Initiates Combat (Enables Auto-Attack) (41), No Threat (42), 
 Aura Interrupt   : Raid Encounter Start or M+ Start (40)
 Effects          :
 #1 (id=1275661)  : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Value Multiplier: 1 | Misc Value: 27893 | Misc Value 2: 3242 | Radius: 2 yards | Target: Enemy in Area around Caster (151)
+                   Base Value: 1 | Scaled Value: 1 | Value Multiplier: 1 | Summon NPC ID: 27893 | Summon Properties ID: 3242 | Control Type: Guardian (1) | Slot: None (0) | Radius: 2 yards | Target: Enemy in Area around Caster (151)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Unit Clutter (22)
 #2 (id=1275662)  : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 Description      : $@spelldesc49028
@@ -21307,7 +21336,8 @@ Effects          :
 #1 (id=1289252)  : Dummy (3)
                    Base Value: 0 | Scaled Value: 0 | Radius: 8.5 yards | Target: at Random (72)
 #2 (id=1289253)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 258578 | Misc Value 2: 6686 | Target: Random in Area (86)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 258578 | Summon Properties ID: 6686 | Control Type: Guardian (1) | Slot: None (0) | Target: Random in Area (86)
+                   Summon Flags: Help When Summoned (1), Only Visible To Summoner (4), Join Summoners Spawn Group (9), Guardian Acts Like Pet (19), Unit Clutter (22)
 Description      : A mindless servant of the Scourge, raised to obey its master's commands for $d.
 
 Name             : Blood Bond (id=1277365) [Spell Family (15)] 
@@ -21568,7 +21598,8 @@ Family Flags     : 96
 Attributes       : No Threat (42), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1311876)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 264321 | Misc Value 2: 6683 | Target: at Area (87)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 264321 | Summon Properties ID: 6683 | Control Type: Guardian (1) | Slot: None (0) | Target: at Area (87)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Guardian Acts Like Pet (19), Unit Clutter (22)
 Description      : $@spelldesc1292040
 
 Name             : Frostbolt (id=1292107) [Spell Family (15)] 
@@ -21611,7 +21642,8 @@ Effects          :
 #1 (id=1315164)  : Dummy (3)
                    Base Value: 0 | Scaled Value: 0 | Radius: 8.5 yards | Target: at Random (72)
 #2 (id=1315165)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 237409 | Misc Value 2: 6706 | Target: Random in Area (86)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 237409 | Summon Properties ID: 6706 | Control Type: Guardian (1) | Slot: None (0) | Target: Random in Area (86)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Guardian Acts Like Pet (19), Unit Clutter (22)
 Description      : A mindless servant of the Scourge, raised to obey its master's commands for $d.
 
 Name             : Lesser Ghoul (id=1294180) [Spell Family (15)] 

@@ -2390,7 +2390,8 @@ Labels           : 16: Class Spells
 Attributes       : Allow Class Ability Procs (416)
 Effects          :
 #1 (id=912789)   : Summon Guardian (28)
-                   Base Value: 20 | Scaled Value: 20 | Misc Value: 185800 | Misc Value 2: 5308 | Target: at Area (87)
+                   Base Value: 20 | Scaled Value: 20 | Summon NPC ID: 185800 | Summon Properties ID: 5308 | Control Type: Guardian (1) | Slot: None (0) | Target: at Area (87)
+                   Summon Flags: Join Summoners Spawn Group (9), Despawn On Summoner Logout (17)
 Description      : $@spelldesc368412
 
 Name             : Time of Need (id=368435) [Spell Family (224)] 
@@ -3344,7 +3345,8 @@ Triggered By     : Recall (371838)
 Attributes       : Aura Points On Client (268), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=984810)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 189085 | Misc Value 2: 5338 | Target: at Self (18)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 189085 | Summon Properties ID: 5338 | Control Type: Guardian (1) | Slot: None (0) | Target: at Self (18)
+                   Summon Flags: Join Summoners Spawn Group (9), Don't Snap Sessile To Ground (20), Despawn When Teleporting Out Of Range (26)
 #2 (id=984811)   : Apply Aura (6) | Override Action Spell (Misc w/ Base) (332)
                    Base Value: 371838 | Scaled Value: 371838 | Misc Value 2: 1 | Target: Self (1)
                    Affected Spells: Deep Breath (357210), Deep Breath (433874), Deep Breath (1236943)
@@ -6037,7 +6039,8 @@ Triggered By     : Recall (371838)
 Attributes       : Aura Points On Client (268), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1022559)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 189085 | Misc Value 2: 5338 | Target: at Self (18)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 189085 | Summon Properties ID: 5338 | Control Type: Guardian (1) | Slot: None (0) | Target: at Self (18)
+                   Summon Flags: Join Summoners Spawn Group (9), Don't Snap Sessile To Ground (20), Despawn When Teleporting Out Of Range (26)
 #2 (id=1022560)  : Apply Aura (6) | Override Action Spell (Misc w/ Base) (332)
                    Base Value: 371838 | Scaled Value: 371838 | Misc Value 2: 1 | Target: Self (1)
                    Affected Spells: Dream Flight (359816)
@@ -7038,7 +7041,8 @@ Triggered By     : Recall (371838)
 Attributes       : Aura Points On Client (268), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1050909)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 189085 | Misc Value 2: 5338 | Target: at Self (18)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 189085 | Summon Properties ID: 5338 | Control Type: Guardian (1) | Slot: None (0) | Target: at Self (18)
+                   Summon Flags: Join Summoners Spawn Group (9), Don't Snap Sessile To Ground (20), Despawn When Teleporting Out Of Range (26)
 #2 (id=1050910)  : Apply Aura (6) | Override Action Spell (Misc w/ Base) (332)
                    Base Value: 371838 | Scaled Value: 371838 | Misc Value 2: 1 | Target: Self (1)
                    Affected Spells: Deep Breath (357210), Breath of Eons (403631), Deep Breath (433874), Breath of Eons (442204), Deep Breath (1236943)
@@ -7077,7 +7081,8 @@ Labels           : 16: Class Spells
 Attributes       : Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow While Mounted (24), Allow While Sitting (27), Allow While Stealthed (37), No Threat (42), Allow While Invisible (78), Not an Action (92), Allow Cast While Casting (135), Allow While Stunned (163), Allow While Fleeing (177), Allow While Confused (178), Not an Attack (194), Allow While Charmed (261), Allow While Banished Aura State (299), Allow Cast While Channeling (308), Allow While Stunned By Horror Mechanic (342), Allow While Stunned by Stun Mechanic (378), Allow Class Ability Procs (416), Allow While Feared By Fear Mechanic (417)
 Effects          :
 #1 (id=1051610)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 202849 | Misc Value 2: 5338 | Target: at Self (18)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 202849 | Summon Properties ID: 5338 | Control Type: Guardian (1) | Slot: None (0) | Target: at Self (18)
+                   Summon Flags: Join Summoners Spawn Group (9), Don't Snap Sessile To Ground (20), Despawn When Teleporting Out Of Range (26)
 Description      : $@spelldesc404195
 
 Name             : Empty Hourglass (id=404369) [Spell Family (224)] 
@@ -11898,7 +11903,8 @@ Labels           : 16: Class Spells
 Attributes       : Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Aura Points On Client (268), Allow Class Ability Procs (416), Unknown (467)
 Effects          :
 #1 (id=1187084)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 233557 | Misc Value 2: 5338 | Target: at Self (18)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 233557 | Summon Properties ID: 5338 | Control Type: Guardian (1) | Slot: None (0) | Target: at Self (18)
+                   Summon Flags: Join Summoners Spawn Group (9), Don't Snap Sessile To Ground (20), Despawn When Teleporting Out Of Range (26)
 #2 (id=1187089)  : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 Description      : $@spelldesc371806
@@ -12851,7 +12857,8 @@ Labels           : 16: Class Spells
 Attributes       : Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1268124)  : Summon Guardian (28)
-                   Base Value: 20 | Scaled Value: 20 | Misc Value: 253466 | Misc Value 2: 6515 | Radius: 3 yards | Target: Right in Area (80)
+                   Base Value: 20 | Scaled Value: 20 | Summon NPC ID: 253466 | Summon Properties ID: 6515 | Control Type: Guardian (1) | Slot: Unknown(-1) | Radius: 3 yards | Target: Right in Area (80)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Despawn On Summoner Logout (17), Guardian Acts Like Pet (19)
 #2 (id=1268128)  : Apply Aura (6) | Dummy (4)
                    Base Value: 75 | Scaled Value: 75 | Target: Self (1)
 #3 (id=1268131)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)

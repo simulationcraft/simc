@@ -8721,7 +8721,8 @@ Attributes       : No Redirection (35), No Reflection (39), No Threat (42), Not 
 Aura Interrupt   : Raid Encounter Start or M+ Start (40)
 Effects          :
 #1 (id=1002898)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 254386 | Misc Value 2: 6528 | Target: at Area (87)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 254386 | Summon Properties ID: 6528 | Control Type: Guardian (1) | Slot: None (0) | Target: at Area (87)
+                   Summon Flags: Despawn On Summoner Death (3), Join Summoners Spawn Group (9), Despawn When Expired (11), Use Summoner Faction (12), Despawn On Summoner Logout (17), Despawn When Teleporting Out Of Range (26)
 #2 (id=1002899)  : Create Area Trigger (179)
                    Base Value: 0 | Scaled Value: 0 | Misc Value: 25558 | Target: at Area (87)
 #3 (id=1271609)  : Create Area Trigger (179)

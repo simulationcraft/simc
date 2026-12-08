@@ -5768,7 +5768,8 @@ Triggered By     : Secret Technique (282438), Secret Technique (282439), Ancient
 Attributes       : Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Do Not Sheath (18), No Threat (42), Suppress Caster Procs (112), Suppress Target Procs (113), Do Not Display Range (126), Allow Cast While Casting (135), No Aura Log (202), No Attack Parry (248), Aura Points On Client (268), Allow Cast While Channeling (308), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=742067)   : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 144961 | Misc Value 2: 3726 | Target: at Area (87)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 144961 | Summon Properties ID: 3726 | Control Type: Guardian (1) | Slot: None (0) | Target: at Area (87)
+                   Summon Flags: Join Summoners Spawn Group (9), Despawn When Expired (11), Unit Clutter (22)
 Description      : $@spelldesc280719
 
 Name             : Secret Technique (id=282448) [Spell Family (8), Hidden] 
@@ -16930,7 +16931,8 @@ Triggered By     : Ancient Arts (1269584)
 Attributes       : Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Do Not Sheath (18), No Threat (42), Suppress Caster Procs (112), Suppress Target Procs (113), Do Not Display Range (126), Allow Cast While Casting (135), No Aura Log (202), No Attack Parry (248), Aura Points On Client (268), Allow Cast While Channeling (308), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1281512)  : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 144961 | Misc Value 2: 3726 | Target: at Area (87)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 144961 | Summon Properties ID: 3726 | Control Type: Guardian (1) | Slot: None (0) | Target: at Area (87)
+                   Summon Flags: Join Summoners Spawn Group (9), Despawn When Expired (11), Unit Clutter (22)
 Description      : $@spelldesc1268932
 
 Name             : Eviscerate (id=1269630) [Spell Family (8)] 
@@ -18100,7 +18102,8 @@ Triggered By     : Secret Technique (1331026)
 Attributes       : Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Do Not Sheath (18), No Threat (42), Suppress Caster Procs (112), Suppress Target Procs (113), Do Not Display Range (126), Allow Cast While Casting (135), No Aura Log (202), No Attack Parry (248), Aura Points On Client (268), Allow Cast While Channeling (308), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1371507)  : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 279897 | Misc Value 2: 3726 | Target: at Area (87)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 279897 | Summon Properties ID: 3726 | Control Type: Guardian (1) | Slot: None (0) | Target: at Area (87)
+                   Summon Flags: Join Summoners Spawn Group (9), Despawn When Expired (11), Unit Clutter (22)
 Description      : $@spelldesc280719
 
 Name             : Secret Technique (id=1331043) [Spell Family (8)] 

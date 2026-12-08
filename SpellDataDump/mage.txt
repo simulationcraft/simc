@@ -2140,7 +2140,8 @@ Family Flags     : 67
 Attributes       : Not Shapeshifted (16), Do Not Sheath (18), No Threat (42), Trigger Cooldown On Spell Start (407), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=120234)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 58542 | Misc Value 2: 3189 | Target: at Self (18) -> at Area (87)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 58542 | Summon Properties ID: 3189 | Control Type: Guardian (1) | Slot: None (0) | Target: at Self (18) -> at Area (87)
+                   Summon Flags: Help When Summoned (1), Don't Snap Sessile To Ground (20)
 #2 (id=123139)   : Trigger Spell (64): Alter Time
                    Base Value: 0 | Scaled Value: 0 | Trigger Spell: 110909 | Target: Self (1)
 #3 (id=809037)   : Dummy (3)
@@ -2260,7 +2261,8 @@ Attributes       : Not Shapeshifted (16), No Redirection (35), No Reflection (39
 Channel Interrupt: Damage (2), Action (3), Sheathing (10), Interacting (11), Looting (12), Attacking (13), Use Item (14)
 Effects          :
 #1 (id=126711)   : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 44199 | Misc Value 2: 3018 | Target: at Area (87)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 44199 | Summon Properties ID: 3018 | Control Type: Guardian (1) | Slot: None (0) | Target: at Area (87)
+                   Summon Flags: Help When Summoned (1), Use Creature Level (8), Join Summoners Spawn Group (9), Use Summoner Faction (12)
 #2 (id=126712)   : Trigger Spell (64): Ring of Frost
                    Base Value: 10 | Scaled Value: 10 | Trigger Spell: 136511 | Target: Self (1)
 #3 (id=131422)   : Dummy (3)
@@ -2741,7 +2743,8 @@ Attributes       : Not Shapeshifted (16), Allow Cast While Dead (23), Allow Whil
 Channel Interrupt: Damage (2), Action (3), Sheathing (10), Interacting (11), Looting (12), Attacking (13), Use Item (14)
 Effects          :
 #1 (id=185658)   : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 44199 | Misc Value 2: 3018 | Target: at Area (87)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 44199 | Summon Properties ID: 3018 | Control Type: Guardian (1) | Slot: None (0) | Target: at Area (87)
+                   Summon Flags: Help When Summoned (1), Use Creature Level (8), Join Summoners Spawn Group (9), Use Summoner Faction (12)
 #2 (id=185659)   : Trigger Spell (64): Ring of Frost
                    Base Value: 10 | Scaled Value: 10 | Trigger Spell: 136511 | Target: Self (1)
 #3 (id=185660)   : Dummy (3)
@@ -3384,7 +3387,8 @@ Labels           : 107
 Attributes       : Ignore Line of Sight (66), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=273302)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 94630 | Misc Value 2: 3656 | Radius: 3 yards | Target: at Random (72)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 94630 | Summon Properties ID: 3656 | Control Type: Guardian (1) | Slot: None (0) | Radius: 3 yards | Target: at Random (72)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9)
 Description      : $@spelldesc55342
 Variables        : $images=$?s63093[${$63093m1+$55342m2}][${$55342m2}]
 
@@ -8313,7 +8317,8 @@ Family Flags     : 67
 Attributes       : Not Shapeshifted (16), Do Not Sheath (18), No Threat (42), Trigger Cooldown On Spell Start (407), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=843168)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 58542 | Misc Value 2: 3189 | Target: at Self (18) -> at Area (87)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 58542 | Summon Properties ID: 3189 | Control Type: Guardian (1) | Slot: None (0) | Target: at Self (18) -> at Area (87)
+                   Summon Flags: Help When Summoned (1), Don't Snap Sessile To Ground (20)
 #2 (id=843169)   : Trigger Spell (64): Alter Time
                    Base Value: 0 | Scaled Value: 0 | Trigger Spell: 342246 | Target: Self (1)
 #3 (id=843170)   : Dummy (3)
@@ -8579,7 +8584,7 @@ Labels           : 16: Class Spells
 Attributes       : No Aura Icon (60), No 'Summon + Dest from Client' Targeting Pathing Requirement (277), Do Not Log on Learn (355), Cheap Missile AOI (374), Face Destination (395), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=883068)   : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 178819 | Misc Value 2: 5168 | Radius: 0.1 yards | Target: Front in Area (78)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 178819 | Summon Properties ID: 5168 | Control Type: Guardian (1) | Slot: None (0) | Radius: 0.1 yards | Target: Front in Area (78)
 #2 (id=884242)   : Transition through Door (50)
                    Base Value: 0 | Scaled Value: 0 | Misc Value: 368620 | Target: at Area (87)
 #3 (id=884244)   : Apply Aura (6) | Dummy (4)
@@ -12417,7 +12422,8 @@ Attributes       : Not Shapeshifted (16), No Aura Cancel (31), No Aura Icon (60)
 Aura Interrupt   : Change Specialization (38), Change Talent (46)
 Effects          :
 #1 (id=1147289)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 223453 | Misc Value 2: 5940 | Radius: 3 yards | Target: at Radius (73)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 223453 | Summon Properties ID: 5940 | Control Type: Guardian (1) | Slot: None (0) | Radius: 3 yards | Target: at Radius (73)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Guardian Acts Like Pet (19), Don't Snap Sessile To Ground (20)
 #2 (id=1147966)  : Apply Aura (6) | Periodic Dummy (226): every 1 seconds
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 #3 (id=1153377)  : Apply Aura (6) | Dummy (4)
@@ -14264,7 +14270,8 @@ Labels           : 16: Class Spells
 Attributes       : Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Aura Points On Client (268), Allow Class Ability Procs (416), Unknown (467)
 Effects          :
 #1 (id=1187084)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 233557 | Misc Value 2: 5338 | Target: at Self (18)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 233557 | Summon Properties ID: 5338 | Control Type: Guardian (1) | Slot: None (0) | Target: at Self (18)
+                   Summon Flags: Join Summoners Spawn Group (9), Don't Snap Sessile To Ground (20), Despawn When Teleporting Out Of Range (26)
 #2 (id=1187089)  : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 Description      : $@spelldesc371806

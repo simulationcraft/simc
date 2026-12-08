@@ -2633,7 +2633,8 @@ Family Flags     : 19
 Attributes       : Not Shapeshifted (16), Do Not Sheath (18), No Aura Icon (60), Allow While Not Shapeshifted (caster form) (83), Active Threat (94), Allow Proc While Sitting (147), Taps immediately (215), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=155077)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 62982 | Misc Value 2: 4449 | Target: Current Target (25)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 62982 | Summon Properties ID: 4449 | Control Type: Guardian (1) | Slot: Unknown(-1) | Target: Current Target (25)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Despawn When Expired (11), Unit Clutter (22)
 #2 (id=155078)   : Trigger Spell (64): (41967)
                    Base Value: 50 | Scaled Value: 50 | Trigger Spell: 41967 | Target: Self (1)
 #3 (id=1107468)  : Dummy (3)
@@ -3677,7 +3678,8 @@ Triggered By     : Light of T'uure (208065)
 Attributes       : Allow Class Ability Procs (416)
 Effects          :
 #1 (id=288760)   : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 99904 | Misc Value 2: 3687 | Radius: 3 yards | Target: Right of Self (49)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 99904 | Summon Properties ID: 3687 | Control Type: Guardian (1) | Slot: None (0) | Radius: 3 yards | Target: Right of Self (49)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Despawn When Expired (11), Guardian Acts Like Pet (19)
 #2 (id=289218)   : Trigger Spell (64): Divine Image
                    Base Value: 0 | Scaled Value: 0 | Trigger Spell: 196705 | Target: Self (1)
 Description      : $@spelldesc392988
@@ -4132,7 +4134,8 @@ Family Flags     : 19
 Attributes       : Not Shapeshifted (16), Do Not Sheath (18), No Aura Icon (60), Allow While Not Shapeshifted (caster form) (83), Active Threat (94), Allow Proc While Sitting (147), Taps immediately (215), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=294666)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 62982 | Misc Value 2: 3254 | Target: At Enemy (53)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 62982 | Summon Properties ID: 3254 | Control Type: Guardian (1) | Slot: Unknown(-1) | Target: At Enemy (53)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Despawn When Expired (11), Unit Clutter (22)
 #2 (id=294667)   : Trigger Spell (64): (41967)
                    Base Value: 75 | Scaled Value: 75 | Trigger Spell: 41967 | Target: Self (1)
 #3 (id=1034688)  : Dummy (3)
@@ -7759,7 +7762,8 @@ Labels           : 931
 Attributes       : Allow Cast While Casting (135), Allow Cast While Channeling (308), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=833323)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 98167 | Misc Value 2: 5099 | Radius: 3 yards | Target: at Radius (73)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 98167 | Summon Properties ID: 5099 | Control Type: Guardian (1) | Slot: None (0) | Radius: 3 yards | Target: at Radius (73)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Despawn When Expired (11), Guardian Acts Like Pet (19)
 Description      : $@spelldesc336214
 
 Name             : Flash Concentration (id=336266) [Spell Family (6), Passive] 
@@ -7851,7 +7855,8 @@ Triggered By     : Divine Image (336400)
 Attributes       : Allow Class Ability Procs (416)
 Effects          :
 #1 (id=833843)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 172309 | Misc Value 2: 5165 | Radius: 3 yards | Target: at Radius in Area (91)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 172309 | Summon Properties ID: 5165 | Control Type: Guardian (1) | Slot: None (0) | Radius: 3 yards | Target: at Radius in Area (91)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Despawn When Expired (11), Guardian Acts Like Pet (19)
 #2 (id=833844)   : Trigger Spell (64): Divine Image
                    Base Value: 0 | Scaled Value: 0 | Trigger Spell: 196705 | Target: Self (1)
 Description      : $@spelldesc336400
@@ -9568,7 +9573,8 @@ Attributes       : Allow Class Ability Procs (416)
 Aura Interrupt   : Leave World (19)
 Effects          :
 #1 (id=998384)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 189988 | Misc Value 2: 5349 | Target: at Random (72)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 189988 | Summon Properties ID: 5349 | Control Type: Guardian (1) | Slot: None (0) | Target: at Random (72)
+                   Summon Flags: Help When Summoned (1), Despawn On Summoner Death (3), Join Summoners Spawn Group (9), Despawn When Expired (11), Despawn On Summoner Logout (17), Unit Clutter (22), Summoned At Group Formation Position (27), Unknown(33)
 #2 (id=998385)   : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 Description      : $@spelldesc373273
@@ -10095,7 +10101,8 @@ Labels           : 16: Class Spells
 Attributes       : Allow Cast While Casting (135), Allow Cast While Channeling (308), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1005146)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 192337 | Misc Value 2: 5395 | Radius: 3 yards | Target: at Radius (73)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 192337 | Summon Properties ID: 5395 | Control Type: Guardian (1) | Slot: None (0) | Radius: 3 yards | Target: at Radius (73)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Despawn When Expired (11), Guardian Acts Like Pet (19), Unit Clutter (22)
 Description      : $@spelldesc377349
 
 Name             : Idol of C'Thun (id=377357) [Spell Family (6)] 
@@ -10112,7 +10119,8 @@ Labels           : 16: Class Spells
 Attributes       : Allow Cast While Casting (135), Allow Cast While Channeling (308), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1005148)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 198757 | Misc Value 2: 5510 | Radius: 3 yards | Target: at Radius (73)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 198757 | Summon Properties ID: 5510 | Control Type: Guardian (1) | Slot: None (0) | Radius: 3 yards | Target: at Radius (73)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Despawn When Expired (11), Guardian Acts Like Pet (19), Unit Clutter (22), Unknown(33)
 Description      : $@spelldesc377349
 
 Name             : Idol of C'Thun (id=377358) [Spell Family (6)] 
@@ -11181,7 +11189,8 @@ Labels           : 16: Class Spells
 Attributes       : No Aura Icon (60), Include In Advanced Combat Log (72), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1031612)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 198236 | Misc Value 2: 5504 | Radius: 3 yards | Target: at Radius in Area (91)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 198236 | Summon Properties ID: 5504 | Control Type: Guardian (1) | Slot: None (0) | Radius: 3 yards | Target: at Radius in Area (91)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Guardian Acts Like Pet (19), Unit Clutter (22)
 #2 (id=1031613)  : Trigger Spell (64): Divine Image
                    Base Value: 0 | Scaled Value: 0 | Trigger Spell: 405216 | Target: Self (1)
 Description      : $@spelldesc392988
@@ -13214,7 +13223,8 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
                    Modified By: Dark Energy (451018 effect#2)
 #2 (id=1150023)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 223273 | Misc Value 2: 6312 | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 223273 | Summon Properties ID: 6312 | Control Type: Guardian (1) | Slot: Totem 4 (4) | Target: Self (1)
+                   Summon Flags: Help When Summoned (1), Don't Snap Sessile To Ground (20), Unit Clutter (22)
 Description      : $@spelldesc447444
 Tooltip          : Your Entropic Rift is damaging nearby enemies.
 
@@ -13440,7 +13450,8 @@ Family Flags     : 113
 Attributes       : Reset cooldown upon ending an encounter (333)
 Effects          :
 #1 (id=1151696)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 224466 | Misc Value 2: 5123 | Target: at Area (87)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 224466 | Summon Properties ID: 5123 | Control Type: Guardian (1) | Slot: Unknown(-1) | Target: at Area (87)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Use Summoner Faction (12), Unit Clutter (22)
 Description      : Summon a Voidwraith that casts Void Flay from afar. Void Flay deals bonus damage to high health enemies, up to a maximum of $451435s2% if they are full health.$?s137033[
 
 |cFFFFFFFFGenerates ${$262485s1/100} Insanity each time the Voidwraith attacks.|r][]
@@ -14116,7 +14127,8 @@ Labels           : 16: Class Spells
 Attributes       : Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1156104)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 225672 | Misc Value 2: 5971 | Target: at Self (18)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 225672 | Summon Properties ID: 5971 | Control Type: Guardian (1) | Slot: None (0) | Target: at Self (18)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Despawn When Expired (11), Unit Clutter (22)
 Description      : $@spelldesc453918
 
 Name             : Incessant Screams (id=453943) [Spell Family (6), Hidden] 
@@ -15885,7 +15897,8 @@ Triggered By     : Spectral Illusion (1250378)
 Attributes       : Is Ability (4), Do Not Sheath (18), Cancels Auto Attack Combat (20), No Threat (42), No AutoCast (AI) (49), Always Cast Log (255), Allow during spell override (404), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1254462)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 0.25 | Misc Value: 250373 | Misc Value 2: 6484 | Target: at Self (18)
+                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 0.25 | Summon NPC ID: 250373 | Summon Properties ID: 6484 | Control Type: Guardian (1) | Slot: None (0) | Target: at Self (18)
+                   Summon Flags: Join Summoners Spawn Group (9), Despawn When Expired (11)
 #2 (id=1254463)  : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 Description      : $@spelldesc1250378
@@ -17167,7 +17180,8 @@ Family Flags     : 40
 Attributes       : Not Shapeshifted (16), Do Not Sheath (18), No Aura Icon (60), Allow While Not Shapeshifted (caster form) (83), Active Threat (94), Allow Proc While Sitting (147), Taps immediately (215), Reset cooldown upon ending an encounter (333), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1292999)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 19668 | Misc Value 2: 3255 | Target: At Enemy (53)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 19668 | Summon Properties ID: 3255 | Control Type: Guardian (1) | Slot: Unknown(-1) | Target: At Enemy (53)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Despawn When Expired (11), Unit Clutter (22)
 #2 (id=1293000)  : Dummy (3)
                    Base Value: 0 | Scaled Value: 0 | Target: Targeted Enemy (6)
 #3 (id=1293001)  : Trigger Spell (64): (41967)

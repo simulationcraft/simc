@@ -1702,7 +1702,8 @@ Triggered By     : Unyielding Knights (38164)
 Attributes       : Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Do Not Log (8), No Threat (42), Allow While Not Shapeshifted (caster form) (83), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=28876)    : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 20117 | Misc Value 2: 2141 | Target: at Self (18)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 20117 | Summon Properties ID: 2141 | Control Type: Guardian (1) | Slot: None (0) | Target: at Self (18)
+                   Summon Flags: Help When Summoned (1), Unit Clutter (22)
 
 Name             : Cheaper Druid Shapeshifting (id=38314) [Spell Family (7), Passive, Hidden] 
 School           : Physical
@@ -3345,7 +3346,8 @@ Effects          :
 #1 (id=111575)   : Dummy (3)
                    Base Value: 0 | Scaled Value: 0 | Target: Targeted Ally (21)
 #2 (id=111576)   : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 54983 | Misc Value 2: 5734 | Radius: 3 yards | Target: at Radius (73)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 54983 | Summon Properties ID: 5734 | Control Type: Guardian (1) | Slot: Unknown(-1) | Radius: 3 yards | Target: at Radius (73)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Despawn When Expired (11), Save Pet Autocasts (14), Unit Clutter (22), Despawn When Replaced (25)
 Description      : $@spelldesc1226140
 
 Name             : Ursol's Vortex (id=102793) [Spell Family (7)] 
@@ -4577,7 +4579,8 @@ Effects          :
 #1 (id=195464)   : Dummy (3)
                    Base Value: 5 | Scaled Value: 5 | Radius: 10 yards | Target: at Area (87)
 #2 (id=195465)   : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 47649 | Misc Value 2: 3456 | Target: at Area (87)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 47649 | Summon Properties ID: 3456 | Control Type: Guardian (1) | Slot: None (0) | Target: at Area (87)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9)
 #3 (id=195466)   : Create Area Trigger (179)
                    Base Value: 6 | Scaled Value: 6 | Misc Value: 9049 | Target: at Area (87)
 #4 (id=1108291)  : Apply Aura (6) | Dummy (4)
@@ -5275,7 +5278,8 @@ Labels           : 115
                  : 295
 Effects          :
 #1 (id=274372)   : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 94852 | Misc Value 2: 3677 | Radius: 0 - 10 yards | Target: at Self (18) -> at Random (72)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 94852 | Summon Properties ID: 3677 | Control Type: Guardian (1) | Slot: None (0) | Radius: 0 - 10 yards | Target: at Self (18) -> at Random (72)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Despawn When Expired (11), Unit Clutter (22)
 Description      : $@spelldesc187875
 
 Name             : Lifebloom (id=188550) [Spell Family (7)] 
@@ -7942,7 +7946,8 @@ Family Flags     : 41
 Attributes       : No Aura Icon (60), Suppress Target Procs (113), No Aura Log (202), Not In Spellbook Until Learned (269), No 'Summon + Dest from Client' Targeting Pathing Requirement (277), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=465060)   : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 103822 | Misc Value 2: 3097 | Radius: 0 - 5 yards | Target: at Area (87) -> at Radius in Area (91)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 103822 | Summon Properties ID: 3097 | Control Type: Guardian (1) | Slot: None (0) | Radius: 0 - 5 yards | Target: at Area (87) -> at Radius in Area (91)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Despawn When Expired (11), Save Pet Autocasts (14), Unit Clutter (22)
 Description      : Summons a stand of $s2 Treants for $d which immediately taunt and attack enemies in the targeted area.
 
 Name             : Fury of Nature (id=248521) [Spell Family (7), Hidden] 
@@ -11184,7 +11189,8 @@ Labels           : 16: Class Spells
 Attributes       : Do Not Log (8), Allow Cast While Dead (23), Allow While Mounted (24), Allow While Sitting (27), Allow While Stealthed (37), Allow While Invisible (78), Allow While Not Shapeshifted (caster form) (83), Allow Cast While Casting (135), Allow Proc While Sitting (147), Allow Actions During Channel (160), Allow While Stunned (163), Allow While Fleeing (177), Allow While Confused (178), Allow While Riding Vehicle (204), Allow While Charmed (261), Missile Speed is Delay (in sec) (292), Allow While Banished Aura State (299), Allow Cast While Channeling (308), Allow While Stunned By Horror Mechanic (342), Allow While Stunned by Stun Mechanic (378), Allow Class Ability Procs (416), Allow While Feared By Fear Mechanic (417)
 Effects          :
 #1 (id=890449)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 180178 | Misc Value 2: 61 | Target: at Area (87)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 180178 | Summon Properties ID: 61 | Control Type: Guardian (1) | Slot: None (0) | Target: at Area (87)
+                   Summon Flags: Help When Summoned (1)
 Description      : $@spelldesc356517
 
 
@@ -14188,7 +14194,8 @@ Labels           : 16: Class Spells
 Attributes       : Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1033432)  : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 198489 | Misc Value 2: 5509 | Radius: 0 - 5 yards | Target: at Self (18) -> at Random (72)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 198489 | Summon Properties ID: 5509 | Control Type: Guardian (1) | Slot: None (0) | Radius: 0 - 5 yards | Target: at Self (18) -> at Random (72)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Despawn When Expired (11), Unit Clutter (22), Unknown(33)
 Description      : $@spelldesc394065
 
 Name             : Sundered Firmament (id=394094) [Spell Family (7), Passive] 
@@ -19841,7 +19848,8 @@ Effects          :
 #1 (id=1224806)  : Dummy (3)
                    Base Value: 5 | Scaled Value: 5 | Radius: 10 yards | Target: at Area (87)
 #2 (id=1224807)  : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 47649 | Misc Value 2: 3456 | Target: at Area (87)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 47649 | Summon Properties ID: 3456 | Control Type: Guardian (1) | Slot: None (0) | Target: at Area (87)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9)
 #3 (id=1270679)  : Create Area Trigger (179)
                    Base Value: 6 | Scaled Value: 6 | Misc Value: 9049 | Target: at Area (87)
 #4 (id=1270680)  : Apply Aura (6) | Dummy (4)
@@ -20194,7 +20202,8 @@ Labels           : 16: Class Spells
 Attributes       : Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Do Not Sheath (18), No Threat (42), Suppress Caster Procs (112), Suppress Target Procs (113), Do Not Display Range (126), Allow Cast While Casting (135), No Aura Log (202), No Attack Parry (248), Aura Points On Client (268), Allow Cast While Channeling (308), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1244516)  : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 247760 | Misc Value 2: 6405 | Radius: 0 - 8 yards | Target: At Enemy (53) -> Random in Area (86)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 247760 | Summon Properties ID: 6405 | Control Type: Guardian (1) | Slot: None (0) | Radius: 0 - 8 yards | Target: At Enemy (53) -> Random in Area (86)
+                   Summon Flags: Despawn When Expired (11), Unit Clutter (22)
 Description      : $@spelldesc1243807
 
 Name             : Frantic Frenzy (id=1243996) [Spell Family (7), Hidden] 
@@ -20997,7 +21006,8 @@ Triggered By     : Waking Nightmare (1253461)
 Attributes       : Not In Spellbook (143), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1260471)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 251422 | Misc Value 2: 6501 | Target: at Self (18)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 251422 | Summon Properties ID: 6501 | Control Type: Guardian (1) | Slot: None (0) | Target: at Self (18)
+                   Summon Flags: Despawn On Summoner Death (3), Despawn When Expired (11), Despawn On Summoner Logout (17), Unit Clutter (22), Despawn When Teleporting Out Of Range (26), Unknown(36)
 Description      : $@spelldesc1253461
 
 Name             : Feral Druid (id=1256992) [Spell Family (7), Passive, Hidden] 
@@ -21529,7 +21539,8 @@ Labels           : 16: Class Spells
 Attributes       : Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Do Not Sheath (18), No Threat (42), Suppress Caster Procs (112), Suppress Target Procs (113), Do Not Display Range (126), Allow Cast While Casting (135), No Aura Log (202), No Attack Parry (248), Aura Points On Client (268), Allow Cast While Channeling (308), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1274745)  : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 254954 | Misc Value 2: 6405 | Radius: 0 - 8 yards | Target: At Enemy (53) -> Random in Area (86)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 254954 | Summon Properties ID: 6405 | Control Type: Guardian (1) | Slot: None (0) | Radius: 0 - 8 yards | Target: At Enemy (53) -> Random in Area (86)
+                   Summon Flags: Despawn When Expired (11), Unit Clutter (22)
 Description      : Slash the target, dealing $1263890s1 Physical damage and an additional ${$1271863s2*$1271863d/$1271863t2} Bleed damage over $1271863d. If this effect is reapplied, any remaining damage is added to the new Bleed.
 
 Name             : Unseen Slash (id=1263840) [Spell Family (7), Hidden] 
@@ -21623,7 +21634,8 @@ Labels           : 16: Class Spells
 Attributes       : Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Do Not Sheath (18), No Threat (42), Suppress Caster Procs (112), Suppress Target Procs (113), Do Not Display Range (126), Allow Cast While Casting (135), No Aura Log (202), No Attack Parry (248), Aura Points On Client (268), Allow Cast While Channeling (308), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1274852)  : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 254980 | Misc Value 2: 6405 | Radius: 0 - 8 yards | Target: At Enemy (53) -> Random in Area (86)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 254980 | Summon Properties ID: 6405 | Control Type: Guardian (1) | Slot: None (0) | Radius: 0 - 8 yards | Target: At Enemy (53) -> Random in Area (86)
+                   Summon Flags: Despawn When Expired (11), Unit Clutter (22)
 Description      : Swipe nearby targets, dealing $1263908s1 Physical damage. Damage reduced beyond 5 targets.
 
 Name             : Unseen Swipe (id=1263903) [Spell Family (7), Hidden] 
@@ -21783,7 +21795,8 @@ Effects          :
 #1 (id=1276084)  : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 #2 (id=1276085)  : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 255261 | Misc Value 2: 6334 | Radius: 3 yards | Target: at Radius (73)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 255261 | Summon Properties ID: 6334 | Control Type: Guardian (1) | Slot: None (0) | Radius: 3 yards | Target: at Radius (73)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Despawn When Expired (11), Save Pet Autocasts (14), Unit Clutter (22), Despawn When Replaced (25)
 #3 (id=1276361)  : Apply Aura (6) | Modify Recharge Time% (Category) (454)
                    Base Value: -25 | Scaled Value: -25 | Misc Value: 1576 (Category) | Target: Self (1)
                    Affected Spells (Category): Swiftmend (18562), Dreamsurge (1320131)
@@ -22170,7 +22183,8 @@ Effects          :
 #1 (id=1276523)  : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 #2 (id=1276524)  : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 255363 | Misc Value 2: 6334 | Radius: 3 yards | Target: at Radius (73)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 255363 | Summon Properties ID: 6334 | Control Type: Guardian (1) | Slot: None (0) | Radius: 3 yards | Target: at Radius (73)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Despawn When Expired (11), Save Pet Autocasts (14), Unit Clutter (22), Despawn When Replaced (25)
 #3 (id=1276525)  : Apply Aura (6) | Modify Recharge Time% (Category) (454)
                    Base Value: -25 | Scaled Value: -25 | Misc Value: 1576 (Category) | Target: Self (1)
                    Affected Spells (Category): Swiftmend (18562), Dreamsurge (1320131)
@@ -23517,7 +23531,8 @@ Triggered By     : Wild Guardian (1269614)
 Attributes       : Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Do Not Sheath (18), No Threat (42), Suppress Caster Procs (112), Suppress Target Procs (113), Do Not Display Range (126), Allow Cast While Casting (135), No Attack Parry (248), Allow Cast While Channeling (308)
 Effects          :
 #1 (id=1336889)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | AP Coefficient: 1 | Misc Value: 271402 | Misc Value 2: 6806 | Radius: 0 - 12 yards | Target: at Self (18) -> Random in Area (86)
+                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | AP Coefficient: 1 | Summon NPC ID: 271402 | Summon Properties ID: 6806 | Control Type: Guardian (1) | Slot: None (0) | Radius: 0 - 12 yards | Target: at Self (18) -> Random in Area (86)
+                   Summon Flags: Despawn When Expired (11), Unit Clutter (22)
 Description      : $@spelldesc1269614
 Tooltip          : Accompanied by a guardian spirit.
 
@@ -23889,7 +23904,8 @@ Labels           : 16: Class Spells
 Attributes       : Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1357239)  : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 276722 | Misc Value 2: 6892 | Radius: 0 - 5 yards | Target: at Self (18) -> at Random (72)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 276722 | Summon Properties ID: 6892 | Control Type: Guardian (1) | Slot: None (0) | Radius: 0 - 5 yards | Target: at Self (18) -> at Random (72)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Despawn When Expired (11), Unit Clutter (22), Unknown(33)
 Description      : $@spelldesc1321775
 
 Name             : Early Blooming (id=1321851) [Spell Family (7), Passive] 

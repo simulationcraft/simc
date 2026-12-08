@@ -5397,6 +5397,26 @@ class ContentTuningGenerator(DataGenerator):
 
         self.output_footer()
 
+class SummonPropertiesGenerator(DataGenerator):
+    def generate(self, data = None):
+        data = sorted(self.db('SummonProperties').values(), key = lambda e: e.id)
+
+        self.output_header(
+            header = 'Summon Properties data',
+            type = 'summon_properties_data_t',
+            array = 'summon_properties',
+            length = len(data) if data else 1)
+
+        for entry in data:
+            fields = entry.field('id', 'control', 'id_faction', 'title', 'slot')
+            fields.append(f'{(entry.flags_1 | entry.flags_2 << 32):#018x}ULL')
+            self.output_record(fields)
+
+        if not data:
+            self.output_record('')
+
+        self.output_footer()
+
 class PassiveClassSpellGenerator(DataGenerator):
     def filter(self):
         _data = []
