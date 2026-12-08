@@ -679,6 +679,7 @@ struct death_knight_td_t : public actor_target_data_t
     // Blood
     propagate_const<buff_t*> abomination_limb;
     propagate_const<buff_t*> tightening_grasp;
+    propagate_const<buff_t*> void_erosion;  // MID3 2pc
 
     // Frost
     propagate_const<buff_t*> everfrost;
@@ -1490,6 +1491,7 @@ public:
     const spell_data_t* blood_debt_buff; // MID2 2pc
     const spell_data_t* relentless_riders_strength_buff;  // MID2 2pc
     const spell_data_t* bloody_demise; // MID2 4pc
+    const spell_data_t* void_erosion;  // MID3 2pc
 
     // Frost
     const spell_data_t* runic_empowerment_gain;
@@ -11364,6 +11366,10 @@ struct heart_strike_base_t : public death_knight_melee_attack_t
     {
       p()->trigger_infliction_of_sorrow( state->target, this->data().id() == p()->spell.vampiric_strike->id() );
     }
+
+    if ( result_is_hit( state->result ) && p()->sets->has_set_bonus( DEATH_KNIGHT_BLOOD, MID3, B2 ) &&
+         p()->buffs.dancing_rune_weapon->up() )
+      get_td( state->target )->debuff.void_erosion->trigger();
   }
 
   void reset() override
@@ -11504,6 +11510,15 @@ struct heart_strike_bloodied_blade_t : public death_knight_melee_attack_t
     }
     death_knight_melee_attack_t::execute();
     p()->trigger_sanlayn_execute_talents( false );
+  }
+
+  void impact( action_state_t* state ) override
+  {
+    death_knight_melee_attack_t::impact( state );
+
+    if ( result_is_hit( state->result ) && p()->sets->has_set_bonus( DEATH_KNIGHT_BLOOD, MID3, B2 ) &&
+         p()->buffs.dancing_rune_weapon->up() )
+      get_td( state->target )->debuff.void_erosion->trigger();
   }
 
 private:
@@ -15419,6 +15434,7 @@ void death_knight_t::spell_lookups()
   spell.blood_debt_buff          = conditional_spell_lookup( sets->has_set_bonus( DEATH_KNIGHT_BLOOD, MID2, B2 ), 1310372 );
   spell.relentless_riders_strength_buff = conditional_spell_lookup( sets->has_set_bonus( DEATH_KNIGHT_BLOOD, MID2, B2 ), 1300369 );
   spell.bloody_demise            = conditional_spell_lookup( sets->has_set_bonus( DEATH_KNIGHT_BLOOD, MID2, B4 ), 1310571 );
+  spell.void_erosion             = conditional_spell_lookup( sets->has_set_bonus( DEATH_KNIGHT_BLOOD, MID3, B2 ), 1326609 );
 
   // Frost
   spell.murderous_efficiency_gain   = conditional_spell_lookup( talent.frost.murderous_efficiency.ok(), 207062 );
@@ -15866,6 +15882,9 @@ inline death_knight_td_t::death_knight_td_t( player_t& target, death_knight_t& p
   // Blood
   debuff.abomination_limb = make_debuff( p.talent.blood.abomination_limb.ok(), *this, "abomination_limb", p.spell.abomination_limb_debuff );
   debuff.tightening_grasp = make_debuff( p.talent.blood.gorefiends_grasp.ok(), *this, "tightening_grasp", p.spell.tightening_grasp_debuff );
+  debuff.void_erosion =
+      make_debuff( p.sets->has_set_bonus( DEATH_KNIGHT_BLOOD, MID3, B2 ), *this, "void_erosion", p.spell.void_erosion )
+          ->set_default_value_from_effect_type( A_MOD_DAMAGE_FROM_CASTER_SPELLS );
 
   // Frost
   debuff.everfrost =
@@ -17164,6 +17183,7 @@ void death_knight_t::apply_target_action_effects( action_t* a, bool pet )
     {
       case DEATH_KNIGHT_BLOOD:
         action->parse_target_effects( d_fn( &death_knight_td_t::dots_t::blood_plague ), spell.blood_plague );
+        action->parse_target_effects( d_fn( &death_knight_td_t::debuffs_t::void_erosion ), spell.void_erosion );
         break;
       case DEATH_KNIGHT_FROST:
         action->parse_target_effects( d_fn( &death_knight_td_t::dots_t::frost_fever ), spell.frost_fever );
@@ -17239,6 +17259,7 @@ void death_knight_t::parse_player_effects()
         return v;
       } );
       parse_effects( buffs.relentless_riders_strength );
+      parse_target_effects( d_fn( &death_knight_td_t::debuffs_t::void_erosion ), spell.void_erosion );
       break;
     case DEATH_KNIGHT_FROST:
       parse_effects( buffs.bonegrinder_frost );
