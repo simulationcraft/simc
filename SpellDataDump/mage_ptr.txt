@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.2.0.71269 PTR
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71330 PTR
 Name             : Invisibility (id=66) [Spell Family (3)] 
 Class            : Mage
 School           : Arcane
@@ -12096,7 +12096,7 @@ Effects          :
                    Base Value: 60 | Scaled Value: 60 | Target: Self (1)
 #5 (id=1141732)  : Dummy (3)
                    Base Value: 5 | Scaled Value: 5 | Target: Self (1)
-Description      : $?c1[$s1%][$s4%] of the direct damage dealt by $?c1[an Arcane Splinter][a Frost Splinter] is also dealt to nearby enemies. Damage reduced beyond $s5 targets.
+Description      : $?c1[$s1%][$s4%] of the direct damage dealt by $?c1[an Arcane Splinter][a Frost Splinter] is also dealt to $s5 nearby enemies.
 
 Name             : Controlled Instincts (id=444487) [Spell Family (3)] 
 Class            : Mage
@@ -15695,7 +15695,7 @@ Labels           : 16: Class Spells
 Stacks           : 1 initial, 1 maximum
 Proc Chance      : 100%
 Proc Flags       : Magic Hostile Spell
-Triggered By     : Thermal Void (1247729), Mage Frost 12.2 Class Set 2pc (1322235)
+Triggered By     : Thermal Void (1247729)
 Attributes       : Can Proc From Procs (122), Allow Class Ability Procs (416)
 Aura Interrupt   : Change Specialization (38), Raid Encounter Start or M+ Start (40), Change Talent (46)
 Effects          :
@@ -18242,12 +18242,9 @@ Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log
 Effects          :
 #1 (id=1357927)  : Apply Aura (6) | Dummy (4)
                    Base Value: 10 | Scaled Value: 10 | PvP Coefficient: 0.5 | Target: Self (1)
-#2 (id=1369387)  : Apply Aura (6) | Proc Trigger Spell (42): Thermal Void
-                   Base Value: 0 | Scaled Value: 0 | Trigger Spell: 1247730 | Target: Self (1)
 Description      : Frozen Orb periodically fires Void Bolts at nearby enemies dealing $1329980s1 Shadow damage. Casting Frozen Orb grants you a Thermal Void.
 
 Name             : Mage Frost 12.2 Class Set 4pc (id=1322236) [Spell Family (3), Passive, Hidden] 
-Hotfixed         : Proc Chance (50 -> 35), Internal Cooldown (0 -> 1000)
 Class            : Mage
 School           : Physical
 Spell Type       : None
@@ -18344,7 +18341,6 @@ Effects          :
 Description      : Deals $s1 Shadow damage.
 
 Name             : Comet (id=1329983) [Spell Family (3)] 
-Hotfixed         : School (4 -> 32), Affecting Spells
 Class            : Mage
 School           : Shadow
 Spell Type       : Magic
@@ -18359,7 +18355,6 @@ Attributes       : Spell Haste Affects Periodic (173), Always AOE Line of Sight 
 Effects          :
 #1 (id=1369870)  : School Damage (2): shadow
                    Base Value: 0 | Scaled Value: 0 (delta=0.05) | SP Coefficient: 3 | PvP Coefficient: 0.8 | Radius: 0 - 8 yards | Target: at Area (87) -> at Enemy in Area (16)
-Hotfixed         : SP Coefficient (6.25 -> 3)
                    Modified By: Rollin' Hot (1219035 effect#2)
 Description      : $@spelldesc153561
 

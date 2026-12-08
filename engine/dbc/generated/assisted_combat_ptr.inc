@@ -1,4 +1,4 @@
-// Assisted Combat Step data, wow build 12.2.0.71269
+// Assisted Combat Step data, wow build 12.2.0.71330
 static constexpr std::array<assisted_combat_step_data_t, 695> __ptr_assisted_combat_step_data { {
   { 18862, 62, 0, 1459 },
   {  3037, 62, 1, 44425 },
@@ -697,8 +697,8 @@ static constexpr std::array<assisted_combat_step_data_t, 695> __ptr_assisted_com
   { 11586, 1480, 10, 473662 },
 } };
 
-// Assisted Combat Rule data, wow build 12.2.0.71269
-static constexpr std::array<assisted_combat_rule_data_t, 3124> __ptr_assisted_combat_rule_data { {
+// Assisted Combat Rule data, wow build 12.2.0.71330
+static constexpr std::array<assisted_combat_rule_data_t, 3125> __ptr_assisted_combat_rule_data { {
   {    32,     9, 0, 15, 703, 0, 0 },
   {  1480,     9, 1, 0, 0, 0, 0 },
   {  1481,     9, 2, 14, 0, 0, 0 },
@@ -1072,6 +1072,7 @@ static constexpr std::array<assisted_combat_rule_data_t, 3124> __ptr_assisted_co
   {  2198,   552, 1, 14, 0, 0, 0 },
   {  2199,   552, 2, 2, 0, 0, 0 },
   {  2200,   552, 3, 12, 8, 10, 0 },
+  { 95112,   552, 4, 16, 414113, 0, 0 },
   {  2201,   553, 0, 0, 0, 0, 0 },
   {  2202,   553, 1, 14, 0, 0, 0 },
   {  2203,   553, 2, 2, 0, 0, 0 },

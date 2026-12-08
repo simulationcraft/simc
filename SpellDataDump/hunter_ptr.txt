@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.2.0.71269 PTR
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71330 PTR
 Name             : Auto Shot (id=75) [Spell Family (9)] 
 Class            : Hunter
 School           : Physical
@@ -21215,7 +21215,6 @@ Effects          :
 Description      : $@spelldesc1322226
 
 Name             : Void Claws (id=1326577) [Spell Family (9)] 
-Hotfixed         : Tooltip
 Class            : Hunter
 School           : Physical
 Spell Type       : None
@@ -21252,9 +21251,9 @@ Labels           : 16: Class Spells
                  : 7284
 Effects          :
 #1 (id=1364500)  : School Damage (2): shadow
-                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 3 | Target: Targeted Enemy (6)
+                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 2 | Target: Targeted Enemy (6)
 #2 (id=1364501)  : School Damage (2): shadow
-                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | AP Coefficient: 3 | PvP Coefficient: 0.5 | Radius: 0 - 8 yards | Target: At Enemy (53) -> at Enemy in Area (16)
+                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | AP Coefficient: 2 | PvP Coefficient: 0.5 | Radius: 0 - 8 yards | Target: At Enemy (53) -> at Enemy in Area (16)
 Description      : $@spelldesc1322223
 
 Name             : Twilight Nova (id=1327047) [Spell Family (9)] 
