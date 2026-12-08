@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.2.0.71269 PTR
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71330 PTR
 Name             : Power Word: Shield (id=17) [Spell Family (6)] 
 Class            : Priest
 School           : Holy
@@ -13450,7 +13450,7 @@ Family Flags     : 113
 Attributes       : Reset cooldown upon ending an encounter (333)
 Effects          :
 #1 (id=1151696)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 224466 | Summon Properties ID: 5123 | Control Type: Guardian (1) | Slot: Unknown(-1) | Target: at Area (87)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 224466 | Summon Properties ID: 5123 | Control Type: Guardian (1) | Slot: None (0) | Target: at Area (87)
                    Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Use Summoner Faction (12), Unit Clutter (22)
 Description      : Summon a Voidwraith that casts Void Flay from afar. Void Flay deals bonus damage to high health enemies, up to a maximum of $451435s2% if they are full health.$?s137033[
 

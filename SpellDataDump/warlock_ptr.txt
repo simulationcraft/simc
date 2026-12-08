@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.2.0.71269 PTR
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71330 PTR
 Name             : Eye of Kilrogg (id=126) [Spell Family (5)] 
 Class            : Warlock
 School           : Shadow
@@ -943,6 +943,7 @@ Category         : 88 (Type 0x0): Quick Witted (382297 effect#1)
 Labels           : 16: Class Spells
                  : 19: Warlock Spells
                  : 292
+                 : 7641
 Family Flags     : 30
 Attributes       : Do Not Sheath (18), No AutoCast (AI) (49), Always Hit (114), Always Line of Sight (185), Allow Class Ability Procs (416), Interrupts Current Cast (419)
 Effects          :
@@ -1897,6 +1898,7 @@ Cooldown         : 30 seconds
 Labels           : 16: Class Spells
                  : 19: Warlock Spells
                  : 292
+                 : 7641
 Affecting Spells : Felstorm (89751 effect#3), Wrathstorm (115831 effect#3)
 Family Flags     : 34
 Attributes       : Not Shapeshifted (16), Do Not Sheath (18), No AutoCast (AI) (49), Display Large Aura Icon On Unit Frames (Boss Aura) (286), Allow Class Ability Procs (416), Nameplate Enemy Debuffs (426)
@@ -3510,7 +3512,6 @@ Effects          :
 #12 (id=261083)  : Apply Aura (6) | Apply Percent Modifier w/ Label (218): Spell Direct Amount (0)
                    Base Value: 21 | Scaled Value: 21 | Misc Value 2: 3456 (Label) | Target: Self (1)
                    Affected Spells (Label): Blackened Soul (445736)
-Hotfixed         : Base Value (86 -> 21)
 #13 (id=261084)  : Apply Aura (6) | Apply Percent Modifier w/ Label (218): Spell Direct Amount (0)
                    Base Value: 75 | Scaled Value: 75 | Misc Value 2: 5185 (Label) | Target: Self (1)
                    Affected Spells (Label): Wicked Reaping (449826)
@@ -16804,7 +16805,6 @@ Attributes       : Missile Speed is Delay (in sec) (292), Allow Class Ability Pr
 Effects          :
 #1 (id=1264823)  : Health Leech (9)
                    Base Value: 0 | Scaled Value: 0 | Value Multiplier: 0.5 | SP Coefficient: 5.03731 | PvP Coefficient: 0.7 | Radius: 0 - 100 yards | Target: at Self (18) -> at Enemy in Area (16)
-Hotfixed         : SP Coefficient (8.39552 -> 5.03731)
 Description      : $@spelldesc1257052
 
 Name             : Unstable Affliction (id=1259790) [Spell Family (5)] 
@@ -16832,7 +16832,6 @@ Effects          :
                    Base Value: 6204 | Scaled Value: 6204 | Target: Targeted Enemy (6)
 #2 (id=1269008)  : Apply Aura (6) | Periodic Damage (3): shadow every 2 seconds
                    Base Value: 0 | Scaled Value: 0 | SP Coefficient: 0.782355 | PvP Coefficient: 0.916668 | Target: Targeted Enemy (6)
-Hotfixed         : SP Coefficient (1.04314 -> 0.782355)
 #3 (id=1305431)  : Apply Aura (6) | Dummy (4)
                    Base Value: 15 | Scaled Value: 15 | Target: Targeted Enemy (6)
 #4 (id=1305448)  : Apply Aura (6) | Dummy (4) | Attributes: Suppress Points Stacking (6)
@@ -16900,6 +16899,7 @@ Spell Type       : None
 Labels           : 16: Class Spells
                  : 19: Warlock Spells
                  : 292
+Internal Cooldown: 0.5 seconds
 Proc Chance      : 101%
 Proc Flags       : Cast Successful
 Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Do Not Log on Learn (355)

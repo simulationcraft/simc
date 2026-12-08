@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.2.0.71269 PTR
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71330 PTR
 Name             : Dual Wield (desc=Passive) (id=674) [Passive] 
 Class            : Frost Death Knight, Warrior, Hunter, Rogue, Monk, Demon Hunter
 School           : Physical
@@ -13681,14 +13681,14 @@ Labels           : 16: Class Spells
 Stacks           : 1 initial, 1 maximum
 Proc Chance      : 100%
 Proc Flags       : Yellow Melee, Magic Heal
-Attributes       : Allow Class Ability Procs (416)
+Attributes       : Aura Points On Client (268), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1138786)  : Apply Aura (6) | Add Percent Modifier (108): Spell Cast Time (10)
                    Base Value: -50 | Scaled Value: -50 | Misc Value: 10 | Target: Self (1)
                    Affected Spells: Enveloping Mist (124682), Enveloping Breath (325209), Enveloping Breath (358560)
                    Family Flags: 79
 Description      : $@spelldesc443110
-Tooltip          : $?c2[Your next Enveloping Mist's cast time is reduced by $s1% and causes Niuzao to grant an absorb shield to $443113s3 nearby allies for $443113s2% of your maximum health.]?c3[Your next Blackout Kick refunds $443110s3 stacks of Teachings of the Monastery and causes Niuzao to stomp at your target's location, dealing $443127s1 damage to nearby enemies, reduced beyond $443110s2 targets.][]
+Tooltip          : $?c2[Your next Enveloping Mist's cast time is reduced by $s1% and causes Niuzao to grant an absorb shield to $443113s3 nearby allies for $443113s1.]?c3[Your next Blackout Kick refunds $443110s3 stacks of Teachings of the Monastery and causes Niuzao to stomp at your target's location, dealing $443127s1 damage to nearby enemies, reduced beyond $443110s2 targets.][]
 
 Name             : Strength of the Black Ox (id=443113) [Spell Family (53)] 
 Class            : Monk
@@ -21667,9 +21667,10 @@ Labels           : 16: Class Spells
 Affecting Spells : Renewing Mist (119611 effect#2), Enveloping Mist (124682 effect#2), Mistweaver Monk (137024 effects: #1, #2), Dome of Mist (205655 effect#2), Invoke Yu'lon, the Jade Serpent (322118 effects: #8, #9), Invoke Chi-Ji, the Red Crane (325197 effects: #7, #8), Enveloping Breath (325209 effect#3), Enveloping Breath (358560 effect#3), Primordial Mending (364266 effects: #1, #2), Save Them All (389579 effect#1), Jadefire Brand (395413 effect#1), Chi Harmony (423439 effect#1), Mistweaver Monk (428200 effects: #1, #2), Renewing Mist (448430 effect#2), Lighter Than Air (449609 effect#3), Chi Proficiency (450426 effects: #2, #3), Aspect of Harmony (450769 effect#2), Mantra of Purity (451036 effect#2), Chi Harmony (457013 effect#1), Luck of the Draw! (1217990 effects: #1, #2), Renewing Mist (1238851 effect#2), Monk - Midnight PrePatch - 11.2 Class Set 2pc - Healing (1283666 effects: #1, #2), Monk - Midnight PrePatch - 11.2 Class Set 4pc - Healing (1283667 effects: #1, #2)
 Family Flags     : 48
 Attributes       : Aura Points On Client (268)
+Aura Interrupt   : Change Specialization (38), Change Talent (46), Change Glyph (47)
 Effects          :
 #1 (id=1362316)  : Apply Aura (6) | Absorb Damage (69)
-                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 70 | PvP Coefficient: 0.5 | Misc Value: 0x7f | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 40 | PvP Coefficient: 0.5 | Misc Value: 0x7f | Target: Targeted Ally (21)
                    Affected School(s): All
 Description      : $@spelldesc1322239
 Tooltip          : Absorbs the next $w1 damage.

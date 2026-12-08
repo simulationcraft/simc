@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.2.0.71269 PTR
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71330 PTR
 Name             : Block (desc=Passive) (id=107) [Passive] 
 Class            : Warrior, Paladin, Shaman
 School           : Physical
@@ -99,7 +99,7 @@ Talent Entry     : Generic [free=(Restoration), tree=class, row=1, col=2, max_ra
 Class            : Shaman
 School           : Nature
 Spell Type       : Magic
-Resource         : 3.85% Base Mana (0) (id=111) w/ Restoration Shaman (id=137039)
+Resource         : 3.849% Base Mana (0) (id=111) w/ Restoration Shaman (id=137039)
 Resource         : 15% Base Mana (0) (id=305239) w/ Elemental Shaman (id=137040)
 Resource         : 15% Base Mana (0) (id=305240) w/ Enhancement Shaman (id=137041)
 Resource         : 15% Base Mana (0) (id=305241) w/ Initial Shaman (id=417374)
@@ -1389,7 +1389,7 @@ Effects          :
                    Modified By: Molten Assault (334033 effect#2)
 Description      : Charges your off-hand weapon with lava and burns your target, dealing $s1 Fire damage.
 
-Damage is increased by $s2% if your offhand weapon is imbued with Flametongue Weapon. $?s334033[Lava Lash will spread Flame Shock from your target to $s3 nearby targets.][]$?s334046[
+Damage is increased by $s2% if your offhand weapon is imbued with $?a1322265[Shadowflame][Flametongue] Weapon. $?s334033[Lava Lash will spread Flame Shock from your target to $s3 nearby targets.][]$?s334046[
 
 Lava Lash increases the damage of Flame Shock on its target by $334168s1% for $334168d.][]
 
@@ -1449,7 +1449,7 @@ Talent Entry     : Restoration [tree=spec, row=1, col=4, max_rank=1, req_points=
 Class            : Shaman
 School           : Nature
 Spell Type       : Magic
-Resource         : 1.365% Base Mana (0) (id=2767)
+Resource         : 1.364% Base Mana (0) (id=2767)
 Spell Level      : 10
 Range            : 40 yards
 GCD              : 1.5 seconds
@@ -1784,7 +1784,7 @@ Replaces         : Healing Surge (id=8004)
 Class            : Restoration Shaman
 School           : Nature
 Spell Type       : Magic
-Resource         : 2.14% Base Mana (0) (id=3361)
+Resource         : 2.141% Base Mana (0) (id=3361)
 Spell Level      : 10
 Range            : 40 yards
 Cast Time        : 2 seconds
@@ -2255,7 +2255,7 @@ Effects          :
                    Base Value: 1 | Scaled Value: 1 | Misc Value: 10 | Target: Self (1)
 Description      : Transform into an Air Ascendant for $114051d and unleash Doom Winds, reducing the cooldown and cost of Stormstrike by $114051s9%, and transforming your auto attack and Stormstrike into Wind attacks which bypass armor and have a $114089r yd range.
 
-Maelstrom Weapon spenders have a ${$1252197s1/10}.1% chance to unleash Doom Winds per Maelstrom Weapon spent while Ascendance is not active.
+Maelstrom Weapon spenders have chance per stack consumed to unleash Doom Winds for ${$1252197s2/1000}.1 sec while Ascendance is not active.
 Tooltip          : Transformed into a powerful Air Ascendant. Auto attacks have a $114089r yard range, Stormstrike is empowered and has a $114089r yard range.$?s384411[
 
 Generating $w17 $lstack:stacks; of Maelstrom Weapon every $384437t1 sec.][]
@@ -17718,6 +17718,8 @@ Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log
 Effects          :
 #1 (id=1257261)  : Apply Aura (6) | Dummy (4)
                    Base Value: 5 | Scaled Value: 5 | Target: Self (1)
+#2 (id=1377467)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 4000 | Scaled Value: 4000 | Target: Self (1)
 
 Name             : Storm Unleashed (id=1252373) [Spell Family (11), Passive] 
 Talent Entry     : Enhancement [tree=spec, row=11, col=4, max_rank=1, req_points=20, select_idx=300]
@@ -19551,7 +19553,7 @@ Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log
 Effects          :
 #1 (id=1357958)  : Apply Aura (6) | Proc Trigger Spell (42): Elemental Void
                    Base Value: 0 | Scaled Value: 0 | PvP Coefficient: 0.5 | Trigger Spell: 1326788 | Target: Self (1)
-Description      : Stormkeeper empowered spells also call down a Void Meteor on your target. Void Meteors increase all damage you deal with your spells and abilites by $s1%. Multiple applications may overlap. 
+Description      : Stormkeeper empowered spells also call down a Void Meteor on your target. Void Meteors increase all damage you deal with your spells and abilites by $1326788s1% for $1326788d. Multiple applications may overlap. 
 
 Name             : Shaman Enhancement 12.2 Class Set 2pc (id=1322265) [Spell Family (11), Passive, Hidden] 
 Class            : Shaman
@@ -19669,9 +19671,12 @@ Labels           : 16: Class Spells
 Triggered By     : Shaman Restoration 12.2 Class Set 2pc (1322268)
 Effects          :
 #1 (id=1362235)  : Summon Guardian (28)
-                   Base Value: 5 | Scaled Value: 5 | PvP Coefficient: 0.5 | Summon NPC ID: 277972 | Summon Properties ID: 6944 | Control Type: Guardian (1) | Slot: Unknown(-1) | Target: Front Left of Self (44)
+                   Base Value: 5 | Scaled Value: 5 | PvP Coefficient: 0.5 | Summon NPC ID: 277972 | Summon Properties ID: 6944 | Control Type: Guardian (1) | Slot: None (0) | Target: Front Left of Self (44)
                    Summon Flags: Help When Summoned (1), Despawn When Expired (11), Don't Snap Sessile To Ground (20)
+#2 (id=1376856)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 Description      : $@spelldesc1322268
+Tooltip          : Shadow Conduit Totem is active.
 
 Name             : Shadow Conduit Totem (id=1325154) [Spell Family (11), Hidden] 
 Class            : Shaman
