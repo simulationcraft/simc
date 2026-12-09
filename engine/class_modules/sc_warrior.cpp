@@ -4317,7 +4317,7 @@ struct execute_arms_t : public warrior_attack_t
     {
       execute_pct = p->talents.arms.massacre->effectN( 2 )._base_value;
     }
-    if ( p->talents.protection.massacre->ok() )
+    if ( p->sim->dbc->wowv() < "12.2.0" && p->talents.protection.massacre->ok() )
     {
       execute_pct = p->talents.protection.massacre->effectN( 2 ).base_value();
     }
@@ -7799,7 +7799,8 @@ void warrior_t::init_spells()
   talents.protection.enduring_alacrity      = find_talent_spell( talent_tree::SPECIALIZATION, "Enduring Alacrity" );
   talents.protection.avatar                 = find_talent_spell( talent_tree::SPECIALIZATION, "Avatar", WARRIOR_PROTECTION );
   // Row 9
-  talents.protection.massacre               = find_talent_spell( talent_tree::SPECIALIZATION, "Massacre", WARRIOR_PROTECTION );
+  if ( sim->dbc->wowv() < "12.2.0" )
+    talents.protection.massacre             = find_talent_spell( talent_tree::SPECIALIZATION, "Massacre", WARRIOR_PROTECTION );
   talents.protection.booming_voice          = find_talent_spell( talent_tree::SPECIALIZATION, "Booming Voice" );
   talents.protection.indomitable            = find_talent_spell( talent_tree::SPECIALIZATION, "Indomitable" );
   talents.protection.violent_outburst       = find_talent_spell( talent_tree::SPECIALIZATION, "Violent Outburst" );
