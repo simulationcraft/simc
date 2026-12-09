@@ -545,6 +545,7 @@ struct druid_t final : public parse_player_effects_t
   // Guardian
   player_t* red_moon_target;  // lunar wrath hits most recent rm target
   timespan_t rampant_thorn_berserk_extension;  // mid2 4pc
+  double dark_shard_rage = 0.0;  // mid3 4pc
 
   struct dot_list_t
   {
@@ -628,6 +629,7 @@ struct druid_t final : public parse_player_effects_t
     action_t* after_the_wildfire_heal;
     action_t* blazing_thorns;
     action_t* brambles_reflect;
+    action_t* dark_shard;
     action_t* elunes_favored_heal;
     action_t* galactic_guardian;
     action_t* lunar_wrath;
@@ -787,6 +789,7 @@ struct druid_t final : public parse_player_effects_t
     buff_t* gift_of_maul;
     buff_t* gore;
     buff_t* gorestained_claws; // mid2 2pc
+    buff_t* dark_shard;  // mid3 4pc
     buff_t* gory_fur_ironfur;
     buff_t* gory_fur_maul;
     buff_t* guardian_of_elune;
@@ -5011,6 +5014,7 @@ private:
   double moy_hp_pct_per_rage;
   double ug_rage_per_cdr;
   double wg_pct;
+  double rage_per_dark_shard;
 
 protected:
   using base_t = rage_spender_t<BASE>;
@@ -5028,7 +5032,8 @@ public:
         ? p->talent.memory_of_ysera->effectN( 1 ).percent() * 0.01 / p->talent.memory_of_ysera->effectN( 2 ).base_value()
         : 0.0 ),
       ug_rage_per_cdr( p->talent.ursocs_guidance->effectN( 5 ).base_value() ),
-      wg_pct( p->talent.wild_guardian_1->effectN( 2 ).percent() )
+      wg_pct( p->talent.wild_guardian_1->effectN( 2 ).percent() ),
+      rage_per_dark_shard( p->sets->set( DRUID_GUARDIAN, MID3, B4 )->effectN( 1 ).base_value() )
   {}
 
   void consume_rage_after_the_wildfire( double amount )
@@ -5098,6 +5103,20 @@ public:
       p_->cooldown.berserk_bear->adjust( dur );
   }
 
+  void accumulate_dark_shards( double rage )
+  {
+    if ( rage_per_dark_shard <= 0.0 )
+      return;
+
+    p_->dark_shard_rage += rage;
+    auto shards = static_cast<int>( p_->dark_shard_rage / rage_per_dark_shard );
+    if ( shards > 0 )
+    {
+      p_->dark_shard_rage -= shards * rage_per_dark_shard;
+      p_->buff.dark_shard->trigger( shards );
+    }
+  }
+
   void consume_rage_wild_guardian( double chance )
   {
     if ( !chance || p_->buff.answered_calling_summon->check() || !p_->rng().roll( chance ) )
@@ -5129,6 +5148,7 @@ public:
     consume_rage_memory_of_ysera( BASE::last_resource_cost );
     consume_rage_ursocs_guidance( BASE::last_resource_cost );
     consume_rage_wild_guardian( wg_pct );
+    accumulate_dark_shards( BASE::last_resource_cost );
   }
 };
 
@@ -5624,6 +5644,7 @@ struct maul_base_t : public trigger_vicious_brambles_t<
                             trigger_gore_t<
                             rage_spender_t<bear_attack_t>>>>>
 {
+  int dark_shards_to_release;
   double hr_rage_threshold;
   double hr_gore_chance_pct;
   double kb_excess_rage = 0.0;
@@ -5633,6 +5654,7 @@ struct maul_base_t : public trigger_vicious_brambles_t<
 
   maul_base_t( std::string_view n, druid_t* p, const spell_data_t* s, flag_e f )
     : base_t( n, p, s, f ),
+      dark_shards_to_release( as<int>( p->sets->set( DRUID_GUARDIAN, MID3, B4 )->effectN( 2 ).base_value() ) ),
       hr_rage_threshold( p->talent.harnessed_rage->effectN( 1 ).base_value() ),
       hr_gore_chance_pct( p->talent.harnessed_rage->effectN( 2 ).percent() )
   {
@@ -5691,7 +5713,25 @@ struct maul_base_t : public trigger_vicious_brambles_t<
 
     p()->buff.gory_fur_ironfur->trigger( this );
 
+    // Check before spending Rage. This cast can earn the last shard for the next cast.
+    const bool release_shards = !background && dark_shards_to_release > 0 &&
+                                p()->buff.dark_shard->check() >= dark_shards_to_release;
+    if ( release_shards )
+      p()->buff.dark_shard->decrement( dark_shards_to_release );
+
     base_t::execute();
+
+    if ( release_shards )
+    {
+      // PTR combat logs show one projectile per consumed shard, launched about 200 ms apart.
+      for ( int shard = 0; shard < dark_shards_to_release; ++shard )
+      {
+        make_event( *sim, 200_ms * shard, [ action = p()->active.dark_shard, shard_target = target ] {
+          if ( !shard_target->is_sleeping() )
+            action->execute_on_target( shard_target );
+        } );
+      }
+    }
 
     if ( p()->buff.dream_conduit->consume( this ) )
       consume_rage_wild_guardian( 1.0 );
@@ -5703,7 +5743,8 @@ struct maul_base_t : public trigger_vicious_brambles_t<
 
     if ( kb_excess_rage && hit_any_target )
     {
-      p()->resource_loss( RESOURCE_RAGE, kb_excess_rage );
+      const double spent = p()->resource_loss( RESOURCE_RAGE, kb_excess_rage );
+      accumulate_dark_shards( spent );
       stats->consume_resource( RESOURCE_RAGE, kb_excess_rage );
       last_resource_cost += kb_excess_rage;
       sim->print_log( "{} consumes {} rage for Killing Blow ({})", *p(), kb_excess_rage,
@@ -5844,6 +5885,27 @@ struct maul_t final : public maul_ravage_base_t<maul_base_t>
       return kb_excess_rage_mul;  // convoke maul always gets full multiplier
     else
       return base_t::rage_modifier();
+  }
+};
+
+struct dark_shard_t final : public druid_spell_t
+{
+  double aoe_coeff;
+
+  dark_shard_t( druid_t* p ) : druid_spell_t( "dark_shard", p, p->find_spell( 1324581 ) )
+  {
+    background = true;
+    aoe = -1;
+    aoe_coeff = attack_power_mod.direct;
+    parse_effect_direct_mods( data().effectN( 1 ), false );
+    radius = data().effectN( 2 ).radius_max();
+    full_amount_targets = 1;
+    reduced_aoe_targets = p->sets->set( DRUID_GUARDIAN, MID3, B4 )->effectN( 3 ).base_value();
+  }
+
+  double attack_direct_power_coefficient( const action_state_t* s ) const override
+  {
+    return s->chain_target == 0 ? druid_spell_t::attack_direct_power_coefficient( s ) : aoe_coeff;
   }
 };
 
@@ -11510,6 +11572,9 @@ void druid_t::create_buffs()
   buff.persistence = make_fallback( talent.persistence.ok(), this, "persistence", find_spell( 1251407 ) )
     ->set_reverse( true );
 
+  buff.dark_shard = make_fallback( sets->has_set_bonus( DRUID_GUARDIAN, MID3, B4 ),
+    this, "dark_shard", find_spell( 1324583 ) );
+
   buff.rampant_thorn =
     make_fallback( sets->has_set_bonus( DRUID_GUARDIAN, MID2, B4 ), this, "rampant_thorn", find_spell( 1310213 ) )
       ->set_refresh_behavior( buff_refresh_behavior::EXTEND )
@@ -11971,6 +12036,9 @@ void druid_t::create_actions()
 
   if ( sets->has_set_bonus( DRUID_GUARDIAN, MID2, B4 ) )
     active.rampant_thorn = get_secondary_action<rampant_thorn_t>( "rampant_thorn", this );
+
+  if ( sets->has_set_bonus( DRUID_GUARDIAN, MID3, B4 ) )
+    active.dark_shard = get_secondary_action<dark_shard_t>( "dark_shard", this );
 
   if ( talent.waking_nightmare.ok() )
   {
@@ -13118,6 +13186,7 @@ void druid_t::reset()
   moon_stage = static_cast<moon_stage_e>( options.initial_moon_stage );
   halazzis_fury_duration = 0_ms;
   red_moon_target = nullptr;
+  dark_shard_rage = 0.0;
   rampant_thorn_berserk_extension = 0_ms;
   dot_lists.moonfire.clear();
   dot_lists.sunfire.clear();
