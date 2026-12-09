@@ -2075,6 +2075,7 @@ class SpellDataGenerator(DataGenerator):
           ( 1282570, 0 ), # Forbidden Ritual
           ( 1292072, 0 ), # Lord of the Dead Summon
           ( 1294026, 0 ), # Summon Army Ghoul
+          ( 1325671, 0 ), # Frost S3 Howling Blast Echo
         ),
 
         # Shaman:
