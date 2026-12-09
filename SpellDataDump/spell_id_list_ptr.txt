@@ -1785,7 +1785,7 @@ Death Knight
 1322190  Death Knight Frost 12.2 Class Set 4pc
 1322191  Death Knight Unholy 12.2 Class Set 2pc
 1322192  Death Knight Unholy 12.2 Class Set 4pc
-1325671 *Howling Blast
+1325671  Howling Blast
 1325735 *Killing Machine
 1325736 *Killing Machine
 1326339  Soul Reaper's Scar

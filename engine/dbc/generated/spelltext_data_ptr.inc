@@ -1,5 +1,5 @@
 // Spell text, wow build 12.2.0.71330
-static constexpr std::array<spelltext_data_t, 30182> __ptr_spelltext_data { {
+static constexpr std::array<spelltext_data_t, 30183> __ptr_spelltext_data { {
   {      17, "Shields an ally for $d, absorbing $s1 damage.", "Absorbs $w1 damage.", 0 },
   {      53, "Stab the target, causing ${$s2*$<mult>} Physical damage. Damage increased by $s4% when you are behind your target$?s319949[, and critical strikes apply Find Weakness for $319949s1 sec][].\r\n\r\n|cFFFFFFFFAwards $s3 combo $lpoint:points;.|r", 0, 0 },
   {      56, "Stuns target for $d.", "Stunned.", 0 },
@@ -29894,6 +29894,7 @@ static constexpr std::array<spelltext_data_t, 30182> __ptr_spelltext_data { {
   { 1325659, "$@spelldesc1322276", "Your attacks cause targets to burn with infused Void energy.", 0 },
   { 1325669, "$@spelldesc1322267", "Stormstrike and Lava Lash damage increased by $s1%.", 0 },
   { 1325670, "$@spelldesc1322216", 0, 0 },
+  { 1325671, "Blast the target with a frigid wind, dealing ${$s1*$<CAP>/$AP} $?s204088[Frost damage and applying Frost Fever to the target.][Frost damage to that foe, and reduced damage to all other enemies within $237680A1 yards, infecting all targets with Frost Fever.]\r\n\r\n$@spellicon55095 |cFFFFFFFF$@spellname55095|r\r\n$@spelldesc55095", 0, 0 },
   { 1325676, "$@spelldesc1322276", "Burning for $w1 Void damage every $t1 sec.", 0 },
   { 1325677, "$@spelldesc1322259", 0, 0 },
   { 1325727, "$@spelldesc1322243", 0, 0 },
@@ -30189,7 +30190,7 @@ static constexpr std::array<hotfix::client_hotfix_entry_t, 0> __ptr_spelltext_ho
 } };
 
 // Spell description variables, wow build 12.2.0.71330
-static constexpr std::array<spelldesc_vars_data_t, 761> __ptr_spelldesc_vars_data { {
+static constexpr std::array<spelldesc_vars_data_t, 762> __ptr_spelldesc_vars_data { {
   {      53, "$mult=${($max(0,$min($pl-10,10))*11+260)/370}" },
   {     120, "$arctic1=$?s31674[${1.01}][${1}]\r\n$arctic2=$?s31675[${1.02}][${$<arctic1>}]\r\n$arctic3=$?s31676[${1.03}][${$<arctic2>}]\r\n$arctic4=$?s31677[${1.04}][${$<arctic3>}]\r\n$arctic5=$?s31678[${1.05}][${$<arctic4>}]\r\n$piercing1=$?s11151[${1.02}][${1}]\r\n$piercing2=$?s12952[${1.04}][${$<piercing1>}]\r\n$piercing3=$?s12953[${1.06}][${$<piercing2>}]\r\n$mult=${$<arctic5>*$<piercing3>}" },
   {     122, "$arctic1=$?s31674[${1.01}][${1}]\r\n$arctic2=$?s31675[${1.02}][${$<arctic1>}]\r\n$arctic3=$?s31676[${1.03}][${$<arctic2>}]\r\n$arctic4=$?s31677[${1.04}][${$<arctic3>}]\r\n$arctic5=$?s31678[${1.05}][${$<arctic4>}]\r\n$piercing1=$?s11151[${1.02}][${1}]\r\n$piercing2=$?s12952[${1.04}][${$<piercing1>}]\r\n$piercing3=$?s12953[${1.06}][${$<piercing2>}]\r\n$mult=${$<arctic5>*$<piercing3>}" },
@@ -30949,6 +30950,7 @@ static constexpr std::array<spelldesc_vars_data_t, 761> __ptr_spelldesc_vars_dat
   { 1325576, "$coeff=${0.0198}" },
   { 1325580, "$coeff=${0.0198}" },
   { 1325586, "$coeff=${0.0198}" },
+  { 1325671, "$CAP=$?$OWB==0[${$AP*0.98}][${($AP+$OAP)*2/3}]--2H, DW" },
   { 1327566, "$rolemult=$?a137048|a137028|a137023|a137010|a212613|a137008|a137039|a137031|a137032|a137029|a137024|a137024|a356810|a137012[${0.66}.2][${1}]" },
   { 1334151, "$havocFury=${$s2}\r\n$vengeFury=${$s3+($258922s3*$d)}\r\n$havocTalentFury=${$s2+($258922s2*$d)}" },
 } };

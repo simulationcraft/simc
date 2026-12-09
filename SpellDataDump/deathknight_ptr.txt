@@ -22078,6 +22078,31 @@ Effects          :
                    Base Value: 15 | Scaled Value: 15 | PvP Coefficient: 0.5 | Target: Self (1)
 Description      : Soul Reaper's scar pulses Void energy, dealing $1326339s1 Shadow damage to its target and ${$1326339s1*$1326339s2/100} damage to nearby enemies. This effect deals ${$s1}.1% increased damage for each second Soul Reaper was active.
 
+Name             : Howling Blast (id=1325671) [Spell Family (15)] 
+Class            : Death Knight
+School           : Shadow
+Spell Type       : Magic
+Spell Level      : 10
+Range            : 40 yards
+GCD              : 1.5 seconds
+Labels           : 16: Class Spells
+                 : 27: Death Knight Spells
+                 : 292
+                 : 881
+                 : 7397
+Stance Mask      : 0x01000000
+Attributes       : Not Shapeshifted (16), Do Not Sheath (18), No Redirection (35), No Reflection (39), Initiates Combat (Enables Auto-Attack) (41), Discount Power On Miss (59), Allow While Not Shapeshifted (caster form) (83), Can't Crit (93), Do Not Display Range (126), No Aura Log (202), Do Not Auto Select Target with Initiates Combat (220), Ignore Caster Damage Modifiers (221), Missile Speed is Delay (in sec) (292), Ignore Positive Damage Taken Modifiers (321), Use Spell Base Level For Scaling (332), Enforce Facing on Primary Target Only (351), Allow Class Ability Procs (416)
+Effects          :
+#1 (id=1363147)  : School Damage (2): shadow
+                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | Target: Targeted Enemy (6)
+#2 (id=1363148)  : Dummy (3)
+                   Base Value: 15 | Scaled Value: 15 | Target: Targeted Enemy (6)
+Description      : Blast the target with a frigid wind, dealing ${$s1*$<CAP>/$AP} $?s204088[Frost damage and applying Frost Fever to the target.][Frost damage to that foe, and reduced damage to all other enemies within $237680A1 yards, infecting all targets with Frost Fever.]
+
+$@spellicon55095 |cFFFFFFFF$@spellname55095|r
+$@spelldesc55095
+Variables        : $CAP=$?$OWB==0[${$AP*0.98}][${($AP+$OAP)*2/3}]--2H, DW
+
 Name             : Soul Reaper's Scar (id=1326339) [Spell Family (15)] 
 Class            : Death Knight
 School           : Shadow
