@@ -7402,7 +7402,11 @@ void mage_t::trigger_void_corrosion( player_t* target )
   if ( !action.void_corrosion )
     return;
 
-  auto debuff = get_target_data( target )->debuffs.void_corrosion;
+  auto td = find_target_data( target );
+  if ( !td )
+    return;
+
+  auto debuff = td->debuffs.void_corrosion;
   if ( !debuff->check() )
     return;
 
@@ -7435,7 +7439,7 @@ void mage_t::trigger_void_corrosion( player_t* target )
     if ( candidates.empty() )
       break;
 
-    last_target = candidates[ rng().range( candidates.size() ) ];
+    last_target = rng().range( candidates );
     action.void_corrosion->execute_on_target( last_target, amount );
     buffs.void_empowerment->trigger();
   }
