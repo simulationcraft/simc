@@ -219,6 +219,13 @@ public:
     action_t* slayers_strike;
     action_t* ravager_whirling_blade;
     action_t* bloody_rebuke;  // Protection MID2 4pc
+
+    // 12.2 Tier Sets
+    action_t* void_detonation;    // Arms
+    action_t* void_blast;         // Fury
+    action_t* void_blast_aoe;     // Fury
+    action_t* void_eruption;      // Protection
+    action_t* void_eruption_aoe;  // Protection
   } active;
 
   // Buffs
@@ -309,6 +316,9 @@ public:
     buff_t* winding_up;
     buff_t* fury_mid2_4pc_crit;
     buff_t* vengeful_shield;  // Protection 2pc
+
+    // 12.2 Tier Sets
+    buff_t* void_infusion;  // Arms 2pc
   } buff;
 
   struct rppm_t
@@ -464,6 +474,14 @@ public:
 
     // Mountain Thane
     const spell_data_t* lightning_strike;
+
+    // 12.2 Tier Sets
+    const spell_data_t* void_infusion;    // Arms 2pc
+    const spell_data_t* void_burn;        // Arms 2pc
+    const spell_data_t* void_detonation;  // Arms 2pc
+    const spell_data_t* void_blast;       // Fury 2pc
+    const spell_data_t* void_blast_aoe;   // Fury 2pc
+    const spell_data_t* void_eruption;    // Protection 2pc
   } spell;
 
   // Mastery
@@ -1116,7 +1134,9 @@ public:
 
       parse_effects( p()->buff.revenge );
 
-      parse_effects( p()->buff.best_served_cold );
+      // 12.2 removed the Revenge -> next Thunder Clap damage buff.
+      if ( p()->buff.best_served_cold )
+        parse_effects( p()->buff.best_served_cold );
 
       if ( ab::sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) )
         parse_effects( p()->buff.vengeful_shield );
@@ -4000,6 +4020,9 @@ struct thunder_blast_t : public warrior_attack_t
   {
     warrior_attack_t::execute();
 
+    if ( p()->buff.best_served_cold )
+      p()->buff.best_served_cold->expire();
+
     if ( rng().roll( shield_slam_reset ) )
     {
       p()->cooldown.shield_slam->reset( true );
@@ -4134,6 +4157,9 @@ struct thunder_clap_t : public warrior_attack_t
   void execute() override
   {
     warrior_attack_t::execute();
+
+    if ( p()->buff.best_served_cold )
+      p()->buff.best_served_cold->expire();
 
     if ( rng().roll( shield_slam_reset ) )
     {
@@ -5994,13 +6020,15 @@ struct revenge_t : public warrior_attack_t
   action_t* lightning_strike;
   double frothing_berserker_chance;
   double rage_from_frothing_berserker;
+  bool best_served_cold_triggered;
   revenge_t( warrior_t* p, util::string_view options_str )
     : warrior_attack_t( "revenge", p, p->talents.protection.revenge ),
       shield_slam_reset( p->talents.protection.strategist->effectN( 1 ).percent() ),
 
       lightning_strike( nullptr ),
       frothing_berserker_chance( p->talents.warrior.frothing_berserker->proc_chance() ),
-      rage_from_frothing_berserker( p->talents.warrior.frothing_berserker->effectN( 1 ).percent() )
+      rage_from_frothing_berserker( p->talents.warrior.frothing_berserker->effectN( 1 ).percent() ),
+      best_served_cold_triggered( false )
     {
       parse_options( options_str );
       aoe           = -1;
@@ -6023,6 +6051,7 @@ struct revenge_t : public warrior_attack_t
   void execute() override
   {
     bool free_revenge = p()->buff.revenge->up();
+    best_served_cold_triggered = false;
 
     warrior_attack_t::execute();
     p()->buff.revenge->expire();
@@ -6062,6 +6091,13 @@ struct revenge_t : public warrior_attack_t
   void impact( action_state_t* s ) override
   {
     warrior_attack_t::impact( s );
+
+    // 12.1 Best Served Cold: every Revenge that lands upgrades the next Thunder Clap, free or not.
+    if ( p()->buff.best_served_cold && !best_served_cold_triggered && result_is_hit( s->result ) )
+    {
+      p()->buff.best_served_cold->trigger();
+      best_served_cold_triggered = true;
+    }
 
     if ( p()->buff.revenge->up() && p()->sets->has_set_bonus( WARRIOR_PROTECTION, MID2, B4 ) )
       p()->active.bloody_rebuke->execute_on_target( s->target );
@@ -7525,6 +7561,21 @@ void warrior_t::init_spells()
   // Mountain Thane Spells
   spell.lightning_strike            = find_spell( 435791 );
 
+  // 12.2 Tier Sets
+  if ( sets->has_set_bonus( WARRIOR_ARMS, MID3, B2 ) )
+  {
+    spell.void_infusion   = find_spell( 1325659 );
+    spell.void_burn       = find_spell( 1325676 );
+    spell.void_detonation = find_spell( 1325806 );
+  }
+  if ( sets->has_set_bonus( WARRIOR_FURY, MID3, B2 ) )
+  {
+    spell.void_blast     = find_spell( 1325345 );
+    spell.void_blast_aoe = find_spell( 1325375 );
+  }
+  if ( sets->has_set_bonus( WARRIOR_PROTECTION, MID3, B2 ) )
+    spell.void_eruption = find_spell( 1323883 );
+
   // Class Talents
   // Arms Battle / Defensive
   // Fury Berserker / Defensive
@@ -7881,7 +7932,8 @@ void warrior_t::init_spells()
 
   // Armor Handled Manually for ATTT
   register_passive_effect_mask( talents.protection.armor_specialization, effect_mask_t( false ).enable( 1, 2 ) );
-  register_passive_effect_mask( talents.protection.focused_vigor, effect_mask_t( false ).enable( 2 ) );
+  if ( sim->dbc->wowv() < "12.2.0" )
+    register_passive_effect_mask( talents.protection.focused_vigor, effect_mask_t( false ).enable( 2 ) );
 
   // As of Midnight Beta  Nov 18 2025 Bounding Stride effect 2 makes the cooldown of leap go negative
   register_passive_affect_list ( talents.warrior.bounding_stride, affect_list_t( 2 ).remove_spell( 6544 ) );
@@ -7940,6 +7992,12 @@ void warrior_t::init_spells()
   active.fatality       = nullptr;
   active.slayers_strike = nullptr;
   active.bloody_rebuke  = nullptr;
+
+  active.void_detonation   = nullptr;
+  active.void_blast        = nullptr;
+  active.void_blast_aoe    = nullptr;
+  active.void_eruption     = nullptr;
+  active.void_eruption_aoe = nullptr;
 
   // Cooldowns
   cooldown.avatar         = get_cooldown( "avatar" );
@@ -8503,7 +8561,9 @@ void warrior_t::create_buffs()
                          -> set_default_value( talents.protection.brace_for_impact->effectN( 1 ).trigger()->effectN( 1 ).percent() )
                          -> set_initial_stack( 1 );
 
-  buff.best_served_cold = make_buff( this, "best_served_cold", find_spell( 1234772 ) );
+  // 12.2 removed the Revenge -> next Thunder Clap damage buff.
+  if ( talents.protection.best_served_cold->ok() && sim->dbc->wowv() < "12.2.0" )
+    buff.best_served_cold = make_buff( this, "best_served_cold", find_spell( 1234772 ) );
 
   // Colossus
   buff.colossal_might       = make_buff( this, "colossal_might", find_spell( 440989 ) )
@@ -8582,7 +8642,12 @@ void warrior_t::init_rng()
   parse_player_effects_t::init_rng();
   rppm.revenge          = get_rppm( "revenge_trigger", spec.revenge_trigger );
   if ( talents.protection.best_served_cold->ok() )
-    rppm.revenge->set_modifier( rppm.revenge->get_modifier() + talents.protection.best_served_cold->effectN( 3 ).percent() );
+  {
+    // 12.2 moved the RPPM modifier from effect 3 to effect 2.
+    const int effect_idx = sim->dbc->wowv() >= "12.2.0" ? 2 : 3;
+    rppm.revenge->set_modifier( rppm.revenge->get_modifier() +
+                                talents.protection.best_served_cold->effectN( effect_idx ).percent() );
+  }
 
   rppm.sudden_death     = get_rppm( "sudden death", talents.shared.sudden_death );
   rppm.whirling_blade    = get_rppm( "whirling_blade", talents.protection.whirling_blade );
@@ -9050,7 +9115,8 @@ void warrior_t::combat_begin()
     }
   }
   parse_player_effects_t::combat_begin();
-  buff.into_the_fray -> trigger( into_the_fray_friends < 0 ? buff.into_the_fray -> max_stack() : into_the_fray_friends + 1 );
+  if ( talents.protection.into_the_fray->ok() )
+    buff.into_the_fray->trigger( into_the_fray_friends < 0 ? buff.into_the_fray->max_stack() : into_the_fray_friends + 1 );
 
   if ( talents.shared.bloodsurge->ok() )
   {
