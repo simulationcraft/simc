@@ -109,6 +109,7 @@ struct mage_td_t final : public actor_target_data_t
     buff_t* freezing;
     buff_t* freezing_winds;
     buff_t* touch_of_the_magi;
+    buff_t* void_corrosion; // Fire 12.2 2pc
   } debuffs;
 
   mage_td_t( player_t* target, mage_t* mage );
@@ -242,6 +243,7 @@ public:
     action_t* pet_water_jet;
     action_t* splinter;
     action_t* touch_of_the_magi_explosion;
+    action_t* void_corrosion;
     action_t* winters_end;
 
     struct shatter_actions_t
@@ -292,6 +294,7 @@ public:
     buff_t* heating_up;
     buff_t* hot_streak;
     buff_t* pyroclasm;
+    buff_t* void_empowerment;
 
 
     // Frost
@@ -913,6 +916,7 @@ public:
   void trigger_cinderstorm( player_t* target );
   void trigger_merged_buff( buff_t* buff, bool trigger );
   void trigger_meteor_burn( action_t* action, player_t* target, timespan_t pulse_time, timespan_t duration );
+  void trigger_void_corrosion( player_t* target );
   void trigger_spellfire_sphere( specialization_e m_spec, bool background = false );
   void trigger_splinter( player_t* target, int count = -1 );
   void trigger_freezing( player_t* target, int stacks, proc_t* source, double chance = 1.0 );
@@ -2523,6 +2527,16 @@ struct intensifying_flame_t final : public spell_t
   }
 };
 
+// Fire 12.2 2pc: Void Corrosion explosion. Damage comes in through execute_on_target.
+struct void_corrosion_t final : public spell_t
+{
+  void_corrosion_t( std::string_view n, mage_t* p ) :
+    spell_t( n, p, p->find_spell( 1329454 ) )
+  {
+    background = proc = true;
+  }
+};
+
 // TODO: This spell hasn't yet been hotfixed on beta.
 //       Double check the behavior once this hotfix is in.
 struct burnout_t final : public spell_t
@@ -2560,6 +2574,16 @@ struct ignite_t final : public residual_action::residual_periodic_action_t<spell
     residual_action_t::tick( d );
 
     auto p = debug_cast<mage_t*>( player );
+
+    if ( p->sets->has_set_bonus( MAGE_FIRE, MID3, B2 ) )
+    {
+      auto debuff = p->get_target_data( d->target )->debuffs.void_corrosion;
+      if ( !debuff->check() )
+        debuff->trigger();
+
+      debuff->current_value += d->state->result_amount * p->sets->set( MAGE_FIRE, MID3, B2 )->effectN( 1 ).percent();
+    }
+
     if ( !p->executing || p->executing->id != 2948 ) // Heat Shimmer cannot trigger while Scorch is casting
       p->buffs.heat_shimmer->trigger();
 
@@ -4702,6 +4726,9 @@ struct meteor_impact_t final : public fire_mage_spell_t
 
     if ( result_is_hit( s->result ) && p()->action.shatter.meteor )
       p()->trigger_shatter( s->target, p()->action.shatter.meteor, freezing_consume, shatter_source );
+
+    if ( result_is_hit( s->result ) )
+      p()->trigger_void_corrosion( s->target );
   }
 };
 
@@ -4811,6 +4838,15 @@ struct meteorite_impact_t final : public mage_spell_t
     if ( p()->specialization() == MAGE_FIRE )
       // TODO: Double check apply_recharge_rate
       p()->cooldowns.fire_blast->adjust( -p()->talents.pyrocosm->effectN( 4 ).time_value(), true, false );
+  }
+
+  void impact( action_state_t* s ) override
+  {
+    mage_spell_t::impact( s );
+
+    // Bug: Meteorite also triggers Void Corrosion.
+    if ( p()->bugs && result_is_hit( s->result ) )
+      p()->trigger_void_corrosion( s->target );
   }
 };
 
@@ -5693,6 +5729,9 @@ mage_td_t::mage_td_t( player_t* target, mage_t* mage ) :
                                      ->set_chance( mage->talents.freezing_winds.ok() )
                                      ->set_quiet( true );
   debuffs.touch_of_the_magi      = make_buff<buffs::touch_of_the_magi_t>( this );
+  debuffs.void_corrosion         = make_buff( *this, "void_corrosion", mage->find_spell( 1329439 ) )
+                                     ->set_default_value( mage->sets->set( MAGE_FIRE, MID3, B2 )->effectN( 1 ).base_value() )
+                                     ->set_chance( mage->sets->has_set_bonus( MAGE_FIRE, MID3, B2 ) );
 }
 
 mage_t::mage_t( sim_t* sim, std::string_view name, race_e r ) :
@@ -5818,6 +5857,9 @@ void mage_t::create_actions()
 
   if ( spec.ignite->ok() )
     action.ignite = get_action<ignite_t>( "ignite", this );
+
+  if ( sets->has_set_bonus( MAGE_FIRE, MID3, B2 ) )
+    action.void_corrosion = get_action<void_corrosion_t>( "void_corrosion", this );
 
   if ( spec.winters_end->ok() )
     action.winters_end = get_action<winters_end_t>( "winters_end", this );
@@ -6477,6 +6519,9 @@ void mage_t::create_buffs()
   buffs.pyroclasm                = make_buff( this, "pyroclasm", find_spell( 269651 ) )
                                      ->set_default_value_from_effect( 1 )
                                      ->set_chance( talents.pyroclasm->effectN( 1 ).percent() ); // TODO: test proc chance
+  buffs.void_empowerment         = make_buff( this, "void_empowerment", find_spell( 1330222 ) )
+                                     ->set_pct_buff_type_from_effect( 1, true )
+                                     ->set_chance( sets->has_set_bonus( MAGE_FIRE, MID3, B4 ) );
 
 
   // Frost
@@ -7350,6 +7395,64 @@ void mage_t::trigger_meteor_burn( action_t* action, player_t* target, timespan_t
   e->target = target;
   e->pulse_time = pulse_time;
   e->expiration = expiration;
+}
+
+// Fire 12.2 2pc/4pc: Meteor damage makes Void Corrosion erupt. With the 4pc, each eruption grants a Void Empowerment
+// stack and can strike another enemy for the same amount, and a strike can repeat.
+void mage_t::trigger_void_corrosion( player_t* target )
+{
+  if ( !action.void_corrosion )
+    return;
+
+  auto td = find_target_data( target );
+  if ( !td )
+    return;
+
+  auto debuff = td->debuffs.void_corrosion;
+  if ( !debuff->check() )
+    return;
+
+  double amount = debuff->check_value();
+  debuff->expire();
+
+  // Logs show the debuff returning about 40 ms after each eruption with its base amount while the target has Ignite,
+  // so every hit of a Meteorite burst triggers it again.
+  if ( action.ignite->get_dot( target )->is_ticking() )
+    debuff->trigger();
+
+  action.void_corrosion->execute_on_target( target, amount );
+
+  if ( !sets->has_set_bonus( MAGE_FIRE, MID3, B4 ) )
+    return;
+
+  double strike_chance = sets->set( MAGE_FIRE, MID3, B4 )->effectN( 4 ).percent();
+  player_t* last_target = target;
+
+  buffs.void_empowerment->trigger();
+
+  const auto& targets = sim->target_non_sleeping_list;
+  size_t last_index = as<size_t>( std::find( targets.begin(), targets.end(), last_target ) - targets.begin() );
+
+  while ( rng().roll( strike_chance ) )
+  {
+    if ( last_index >= targets.size() || targets[ last_index ] != last_target )
+      last_index = as<size_t>( std::find( targets.begin(), targets.end(), last_target ) - targets.begin() );
+
+    size_t candidates = targets.size() - ( last_index < targets.size() );
+
+    // The strike does nothing without another enemy
+    if ( candidates == 0 )
+      break;
+
+    size_t index = rng().range( candidates );
+    if ( index >= last_index )
+      index++;
+
+    last_target = targets[ index ];
+    last_index = index;
+    action.void_corrosion->execute_on_target( last_target, amount );
+    buffs.void_empowerment->trigger();
+  }
 }
 
 void mage_t::trigger_spellfire_sphere( specialization_e m_spec, bool background )
