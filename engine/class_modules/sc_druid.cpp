@@ -5671,7 +5671,7 @@ struct maul_base_t : public trigger_vicious_brambles_t<
 
   virtual double rage_modifier() const
   {
-    return kb_max_excess_rage ? kb_excess_rage / kb_max_excess_rage : 0.0;
+    return kb_max_excess_rage ? kb_excess_rage_mul * ( kb_excess_rage / kb_max_excess_rage ) : 0.0;
   }
 
   void execute() override
