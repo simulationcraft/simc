@@ -250,6 +250,7 @@ public:
       action_t* glacial_spike;
       action_t* ice_lance;
       action_t* meteor;
+      action_t* void_comet;
     } shatter;
   } action;
 
@@ -347,6 +348,7 @@ public:
     cooldown_t* presence_of_mind;
     cooldown_t* pyromaniac;
     cooldown_t* ray_of_frost;
+    cooldown_t* void_comet;
   } cooldowns;
 
   // Gains
@@ -420,6 +422,7 @@ public:
     accumulated_rng_t* pyromaniac;
     accumulated_rng_t* rapid_refreezing;
     accumulated_rng_t* spellfire_spheres;
+    accumulated_rng_t* void_bolt;
   } accumulated_rng;
 
   // Sample data
@@ -4142,20 +4145,97 @@ struct frost_nova_t final : public mage_spell_t
   }
 };
 
+struct void_comet_t final : public frost_mage_spell_t
+{
+  int freezing_consume;
+  shatter_source_t* shatter_source;
+
+  void_comet_t( std::string_view n, mage_t* p ) :
+    frost_mage_spell_t( n, p, p->find_spell( 1329983 ) ),
+    freezing_consume( as<int>( p->sets->set( MAGE_FROST, MID3, B4 )->effectN( 3 ).base_value() ) ),
+    shatter_source( p->get_shatter_source( name_str, freezing_consume ) )
+  {
+    aoe = -1;
+    // Not in Spelldata: Comet's description points to Meteor (153561), which mentions
+    // reduced damage beyond 8 targets, but this comet is set to be reduced beyond 5.
+    reduced_aoe_targets = 5;
+    background = proc = true;
+    travel_delay = p->find_spell( 1329984 )->missile_speed();
+
+    if ( p->action.shatter.void_comet )
+      add_child( p->action.shatter.void_comet );
+  }
+
+  void impact( action_state_t* s ) override
+  {
+    frost_mage_spell_t::impact( s );
+    if ( result_is_hit( s->result ) && p()->action.shatter.void_comet )
+      p()->trigger_shatter( s->target, p()->action.shatter.void_comet, freezing_consume, shatter_source );
+  }
+};
+
+struct void_bolt_t final : public frost_mage_spell_t
+{
+  action_t* comet = nullptr;
+  double comet_chance = 0.0;
+  timespan_t comet_icd = 0_ms;
+
+  void_bolt_t( std::string_view n, mage_t* p ) :
+    frost_mage_spell_t( n, p, p->find_spell( 1329980 ) )
+  {
+    background = proc = true;
+
+    if ( p->sets->has_set_bonus( MAGE_FROST, MID3, B4 ) )
+    {
+      comet = get_action<void_comet_t>( "void_comet", p );
+      comet_chance = p->sets->set( MAGE_FROST, MID3, B4 )->proc_chance();
+      comet_icd = p->sets->set( MAGE_FROST, MID3, B4 )->internal_cooldown();
+      add_child( comet );
+    }
+  }
+
+  void impact( action_state_t* s ) override
+  {
+    frost_mage_spell_t::impact( s );
+
+    if ( comet && result_is_hit( s->result ) && p()->cooldowns.void_comet->up() && rng().roll( comet_chance ) )
+    {
+      p()->cooldowns.void_comet->start( comet_icd );
+      comet->execute_on_target( s->target );
+    }
+  }
+};
+
 struct frozen_orb_bolt_t final : public frost_mage_spell_t
 {
+  action_t* void_bolt = nullptr;
+
   frozen_orb_bolt_t( std::string_view n, mage_t* p ) :
     frost_mage_spell_t( n, p, p->find_spell( 84721 ) )
   {
     aoe = -1;
     reduced_aoe_targets = data().effectN( 2 ).base_value();
     background = proc = true;
+
+    if ( p->sets->has_set_bonus( MAGE_FROST, MID3, B2 ) )
+    {
+      void_bolt = get_action<void_bolt_t>( "void_bolt", p );
+    }
   }
 
   void init_finished() override
   {
     proc_fof = p()->get_proc( "Fingers of Frost from Frozen Orb Bolt" );
     frost_mage_spell_t::init_finished();
+  }
+
+  void impact( action_state_t* s ) override
+  {
+    frost_mage_spell_t::impact( s );
+
+    // One roll per target hit, all from the same PRD stream
+    if ( void_bolt && result_is_hit( s->result ) && p()->accumulated_rng.void_bolt->trigger() )
+      void_bolt->execute_on_target( s->target );
   }
 
   void execute() override
@@ -4209,6 +4289,8 @@ struct frozen_orb_t final : public frost_mage_spell_t
     p()->trigger_brain_freeze( p()->talents.wintertide->effectN( 1 ).percent(), proc_brain_freeze );
     if ( p()->talents.everlasting_frost.ok() )
       p()->trigger_fof( 1.0, proc_fof, as<int>( p()->talents.everlasting_frost->effectN( 1 ).base_value() ) );
+    if ( p()->sets->has_set_bonus( MAGE_FROST, MID3, B2 ) )
+      p()->buffs.thermal_void->trigger();
   }
 
   void impact( action_state_t* s ) override
@@ -5729,6 +5811,7 @@ mage_t::mage_t( sim_t* sim, std::string_view name, race_e r ) :
   cooldowns.presence_of_mind   = get_cooldown( "presence_of_mind"   );
   cooldowns.pyromaniac         = get_cooldown( "pyromaniac"         );
   cooldowns.ray_of_frost       = get_cooldown( "ray_of_frost"       );
+  cooldowns.void_comet         = get_cooldown( "void_comet_icd"     );
 
   // Options
   resource_regeneration = regen_type::DYNAMIC;
@@ -5814,6 +5897,9 @@ void mage_t::create_actions()
     action.shatter.glacial_spike = get_action<shatter_t>( "shatter_glacial_spike", this );
     action.shatter.ice_lance     = get_action<shatter_t>( "shatter_ice_lance",     this );
     action.shatter.meteor        = get_action<shatter_t>( "shatter_meteor",        this );
+
+    if ( sets->has_set_bonus( MAGE_FROST, MID3, B4 ) )
+      action.shatter.void_comet  = get_action<shatter_t>( "shatter_void_comet",  this );
   }
 
   if ( spec.ignite->ok() )
@@ -6682,6 +6768,11 @@ void mage_t::init_rng()
   // If Blizz uses this sort of RNG elsewhere, it might be worth adding to the core
   auto rr_chance = [] ( double c, unsigned i, action_state_t* ) { return 0.2 + ( i - 1 ) * c; };
   accumulated_rng.rapid_refreezing = get_accumulated_rng( "rapid_refreezing", 0.020116149192034555, 0, rr_chance );
+
+  // The 40% isn't in the game data. It comes from combatlogs, where one shared PRD stream, rolled once per target
+  // hit by a Frozen Orb pulse, matches the number of Void Bolts per pulse at different target counts.
+  accumulated_rng.void_bolt = get_accumulated_rng(
+    "void_bolt", sets->has_set_bonus( MAGE_FROST, MID3, B2 ) ? prd::find_constant( 0.4 ) : 0.0 );
 }
 
 void mage_t::init_finished()
