@@ -1,4 +1,4 @@
-// 32582 spells, wow build level 12.2.0.71330
+// 32582 spells, wow build level 12.2.0.71371
 static spell_data_t __ptr_spell_data[32582] = {
   { "Power Word: Shield",      17, 2, 0.000000, 0.000000, 0.000000, 0x0000000000000000, 0x00000010, 0, 0, 0, 4, 0, 0, 0.000000, 40.000000,    7500, 1500, 7500, 0, 0, 0, 0, 2493, 1, 0, 0.000000, 0.000000, 15000, 0, 0, 0, 0x0000000000000000, 0, 0.000000,  0, 0x00000000, 0x00000000, 0, { 327680, 0, 2621696, 0, 0, 0, 0, 0, 4096, 0, 0, 0, 0, 1, 0, 0, 0 }, { 1, 0, 0, 0 }, 6, { 0, 0 }, { 0, 0 }, 0x88000000, 19,   0,  0, 0, 0, 0, 0, 1, 4, 0, 4 }, /* 13 */
   { "Backstab",      53, 1, 0.000000, 0.000000, 0.000000, 0x0000000000000000, 0x00000008, 0, 0, 0, 12, 0, 0, 0.000000, 5.000000,       0, 1000, 0, 0, 0, 0, 0,    0, 2, 0, 0.000000, 0.000000, 0, 0, 0, 0, 0x0000000000000000, 0, 0.000000,  2, 0x00000000, 0x00008000, 0, { 327696, 201327104, 1048576, 1024, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0 }, { 4, 4194304, 0, 0 }, 8, { 0, 0 }, { 0, 0 }, 0x00000000, 0,   0,  0, 0, 0, 0, 0, 4, 1, 0, 3 }, /* 30, 31, 32, 297239 */
@@ -32584,7 +32584,7 @@ static spell_data_t __ptr_spell_data[32582] = {
   { "Azerite Beam", 1334994, 32, 0.000000, 0.000000, 0.000000, 0x0000000000000000, 0x00000800, 0, 0, 0, 0, 0, 0, 0.000000, 0.000000,       0, 0, 0, 0, 0, 0, 0,    0, 0, 0, 0.000000, 0.000000, 2000, 0, 0, 0, 0x0000000000000000, 0, 0.000000,  0, 0x00000000, 0x00000000, 0, { 0, 268435456, 0, 0, 128, 134479880, 0, 0, 32, 0, 4194304, 67108864, 1048576, 3, 0, 0, 0 }, { 0, 0, 0, 0 }, 107, { 0, 0 }, { 0, 0 }, 0x00000000, 0,   0,  0, 0, 0, 0, 0, 1, 0, 0, 5 }, /* 1377254 */
 };
 
-// 54948 effects, wow build level 12.2.0.71330
+// 54948 effects, wow build level 12.2.0.71371
 static spelleffect_data_t __ptr_spelleffect_data[54948] = {
   {      13,      17,  0,   6,  69, 0, 0x00000000, 0.000000, 0.050000, 0.000000, 4.638000, 0.000000, 0, 0.000000, 0.000000,      0.0000, 127, 0, { 0, 0, 0, 0 }, 0, 1.000000, 0.000000, 0.000000, 0,   0, 21, 0, 0.000000, 1.150000, 0, 0 },
   {      30,      53,  0,   3,   0, 0, 0x00000000, 0.000000, 0.000000, 0.000000, 0.000000, 0.000000, 0, 0.000000, 0.000000,      1.0000, 0, 0, { 0, 0, 0, 0 }, 0, 1.000000, 0.000000, 0.000000, 0,   0, 6, 0, 0.000000, 1.000000, 0, 0 },
@@ -94331,7 +94331,7 @@ static const std::array<uint16_t, 54329> __ptr_spelleffect_id_index { {
   48453,
 } };
 
-// Spell powers, wow build 12.2.0.71330
+// Spell powers, wow build 12.2.0.71371
 static constexpr std::array<spellpower_data_t, 903> __ptr_spellpower_data { {
   {      7,      17,  137032,   0,     0,    0, 0,   2.800,   0.000,   0.000 },
   { 265783,      17,  137031,   0,     0,    0, 0,   3.100,   0.000,   0.000 },
@@ -95354,7 +95354,7 @@ static const std::array<uint16_t, 903> __ptr_spellpower_id_index { {
     898,   810,   757,   899,   900,   901,   902,
 } };
 
-// Spell labels, wow build 12.2.0.71330
+// Spell labels, wow build 12.2.0.71371
 static constexpr std::array<spelllabel_data_t, 60930> __ptr_spelllabel_data { {
   {      17,   16 },
   {      17,   18 },
@@ -156288,15 +156288,15 @@ static constexpr std::array<spelllabel_data_t, 60930> __ptr_spelllabel_data { {
   { 1334994, 7325 },
 } };
 
-// spell hotfix entries, wow build 12.2.0.71330
+// spell hotfix entries, wow build 12.2.0.71371
 static constexpr std::array<hotfix::client_hotfix_entry_t, 0> __ptr_spell_hotfix_data { {
 } };
 
-// effect hotfix entries, wow build 12.2.0.71330
+// effect hotfix entries, wow build 12.2.0.71371
 static constexpr std::array<hotfix::client_hotfix_entry_t, 0> __ptr_effect_hotfix_data { {
 } };
 
-// power hotfix entries, wow build 12.2.0.71330
+// power hotfix entries, wow build 12.2.0.71371
 static constexpr std::array<hotfix::client_hotfix_entry_t, 0> __ptr_power_hotfix_data { {
 } };
 
