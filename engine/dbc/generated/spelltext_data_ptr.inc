@@ -1,5 +1,5 @@
 // Spell text, wow build 12.2.0.71371
-static constexpr std::array<spelltext_data_t, 30183> __ptr_spelltext_data { {
+static constexpr std::array<spelltext_data_t, 30185> __ptr_spelltext_data { {
   {      17, "Shields an ally for $d, absorbing $s1 damage.", "Absorbs $w1 damage.", 0 },
   {      53, "Stab the target, causing ${$s2*$<mult>} Physical damage. Damage increased by $s4% when you are behind your target$?s319949[, and critical strikes apply Find Weakness for $319949s1 sec][].\r\n\r\n|cFFFFFFFFAwards $s3 combo $lpoint:points;.|r", 0, 0 },
   {      56, "Stuns target for $d.", "Stunned.", 0 },
@@ -29837,6 +29837,8 @@ static constexpr std::array<spelltext_data_t, 30183> __ptr_spelltext_data { {
   { 1324098, "$@spellname1324098 deals $1324082s2 Void damage every $t1 sec for $d.", "Dealing $w1 Void damage every $t1 sec.", 0 },
   { 1324102, "The cooldown of Tentacle Slam is reduced by ${$s1/-1000} sec.", 0, 0 },
   { 1324137, "$@spelldesc1319405", 0, 0 },
+  { 1324165, "Your damaging spells have a chance to power the device, forging a combat drone that fires a Focused Blast at your target, inflicting Arcane damage over 6 sec to your target.", "Burning for $w1 Arcane damage per $t.", 0 },
+  { 1324190, "Your damaging spells have a chance to power the device, forging a combat drone that bombards your target with an Arcane Forgeblast, inflicting Arcane damage to all nearby enemies. Damage dealt is reduced beyond 8 targets.", 0, 0 },
   { 1324230, "$@spelldesc1319405", 0, 0 },
   { 1324278, "$@spelldesc1217201", 0, 0 },
   { 1324280, "$@spelldesc1224039", 0, 0 },

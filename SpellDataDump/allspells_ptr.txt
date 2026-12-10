@@ -523871,6 +523871,7 @@ Internal Cooldown: 5 seconds
 Proc Chance      : 101%
 Real PPM         : 4 (Haste multiplier)
 Proc Flags       : Magic Hostile Spell, Periodic
+Triggered By     : Focused Beam (1324165), Arcane Forgeblast (1324190)
 Attributes       : Passive (6), No Aura Icon (60), Can Proc From Procs (122), No Aura Log (202), Aura Points On Client (268), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=1353355)  : Apply Aura (6) | Dummy (4) | Scaling Class: Replace Secondary (-9)
@@ -528377,6 +528378,36 @@ Effects          :
 #1 (id=1360930)  : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 Description      : $@spelldesc1319405
+
+Name             : Focused Beam (id=1324165) 
+School           : Fire
+Spell Type       : Melee
+Range            : 100 yards
+Duration         : 4 seconds
+Labels           : 292
+                 : 3959: Item Effects
+Attributes       : Suppress Caster Procs (112), Allow Cast While Casting (135), Always Line of Sight (185), Allow Cast While Channeling (308)
+Effects          :
+#1 (id=1360951)  : Apply Aura (6) | Periodic Damage (3): fire every 1 seconds
+                   Base Value: 0 | Scaled Value: 0 | Target: Targeted Enemy (6)
+#2 (id=1360952)  : Dummy (3)
+                   Base Value: 0 | Scaled Value: 0 | Trigger Spell: 1319405 | Target: Self (1)
+Description      : Your damaging spells have a chance to power the device, forging a combat drone that fires a Focused Blast at your target, inflicting Arcane damage over 6 sec to your target.
+Tooltip          : Burning for $w1 Arcane damage per $t.
+
+Name             : Arcane Forgeblast (id=1324190) 
+School           : Arcane
+Spell Type       : Magic
+Range            : 100 yards
+Labels           : 292
+                 : 3959: Item Effects
+Attributes       : Suppress Caster Procs (112), Allow Cast While Casting (135), Always Line of Sight (185), Allow Cast While Channeling (308)
+Effects          :
+#1 (id=1360975)  : School Damage (2): arcane
+                   Base Value: 0 | Scaled Value: 0 | Radius: 0 - 10 yards | Target: At Enemy (53) -> at Enemy in Area (16)
+#2 (id=1360976)  : Dummy (3)
+                   Base Value: 0 | Scaled Value: 0 | Trigger Spell: 1319405 | Target: Self (1)
+Description      : Your damaging spells have a chance to power the device, forging a combat drone that bombards your target with an Arcane Forgeblast, inflicting Arcane damage to all nearby enemies. Damage dealt is reduced beyond 8 targets.
 
 Name             : Prototype Pocket Forge (id=1324230) [Hidden] 
 School           : Physical
