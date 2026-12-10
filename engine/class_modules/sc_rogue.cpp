@@ -10825,6 +10825,7 @@ void rogue_t::init_gains()
   gains.improved_ambush                 = get_gain( "Improved Ambush" );
   gains.killing_spree                   = get_gain( "Killing Spree" );
   gains.master_of_shadows               = get_gain( "Master of Shadows" );
+  gains.mid3_outlaw_2pc                 = get_gain( "Void Bullet" );
   gains.poisoners_drive                 = get_gain( "Poisoner's Drive" );
   gains.premeditation                   = get_gain( "Premeditation" );
   gains.quick_draw                      = get_gain( "Quick Draw" );
@@ -10840,8 +10841,6 @@ void rogue_t::init_gains()
   gains.slice_and_dice                  = get_gain( "Slice and Dice" );
   gains.venomous_wounds                 = get_gain( "Venomous Vim" );
   gains.venomous_wounds_death           = get_gain( "Venomous Vim (Death)" );
-
-  gains.mid3_outlaw_2pc = get_gain( "Void Bullet" );
 }
 
 // rogue_t::init_procs ======================================================
