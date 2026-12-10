@@ -981,6 +981,7 @@ public:
     propagate_const<action_t*> frozen_dominion_remorseless_winter;
     propagate_const<action_t*> arctic_assault_obliterate;
     propagate_const<action_t*> arctic_assault_frostscythe;
+    propagate_const<action_t*> howling_blast_echo;
 
     // Unholy
     propagate_const<action_t*> virulent_plague;
@@ -1539,6 +1540,7 @@ public:
     const spell_data_t* chosen_of_frostbrood_fwf_buff;
     const spell_data_t* chosen_of_frostbrood_delay;
     const spell_data_t* chosen_of_frostbrood_fwf_action;
+    const spell_data_t* howling_blast_echo_mid3;
 
     // Unholy
     const spell_data_t* runic_corruption;  // buff
@@ -1840,6 +1842,7 @@ public:
     propagate_const<proc_t*> km_from_erw;
     propagate_const<proc_t*> km_from_howling_blades;
     propagate_const<proc_t*> km_from_exterminate;
+    propagate_const<proc_t*> km_from_mid3;
 
     // Killing machine refreshed by
     propagate_const<proc_t*> km_from_crit_aa_wasted;
@@ -1850,6 +1853,7 @@ public:
     propagate_const<proc_t*> km_from_erw_wasted;
     propagate_const<proc_t*> km_from_howling_blades_wasted;
     propagate_const<proc_t*> km_from_exterminate_wasted;
+    propagate_const<proc_t*> km_from_mid3_wasted;
 
     // Razorice applied by
     propagate_const<proc_t*> razorice_from_arctic_assault;
@@ -7113,6 +7117,7 @@ struct icy_death_torrent_t final : public death_knight_spell_t
   {
     background = true;
     aoe        = -1;
+    reduced_aoe_targets = 5;
   }
 };
 
@@ -11589,6 +11594,15 @@ struct howling_blades_t final : public death_knight_spell_t
   }
 };
 
+struct howling_blast_echo_t final : public death_knight_spell_t
+{
+  howling_blast_echo_t( std::string_view name, death_knight_t* p )
+    : death_knight_spell_t( name, p, p->spell.howling_blast_echo_mid3 )
+  {
+    background = dual = true;
+  }
+};
+
 struct howling_blast_t final : public death_knight_spell_t
 {
   howling_blast_t( death_knight_t* p, std::string_view options_str )
@@ -11623,6 +11637,11 @@ struct howling_blast_t final : public death_knight_spell_t
       second_howling_blades =
           get_action<howling_blades_t>( "howling_blades_second", p, p->spell.second_howling_blades_damage );
       add_child( second_howling_blades );
+    }
+    if ( p->sets->has_set_bonus( DEATH_KNIGHT_FROST, MID3, B4 ) )
+    {
+      howling_blast_echo = get_action<howling_blast_echo_t>( "howling_blast_echo", p );
+      add_child( howling_blast_echo );
     }
   }
 
@@ -11704,6 +11723,11 @@ struct howling_blast_t final : public death_knight_spell_t
         p()->buffs.cryogenic_chamber->refresh();
       }
     }
+
+    if ( p()->sets->has_set_bonus( DEATH_KNIGHT_FROST, MID3, B4 ) )
+    {
+      p()->background_actions.howling_blast_echo->execute_on_target( state->target, state->result_amount * p()->sets->set( DEATH_KNIGHT_FROST, MID3, B4 )->effectN( 1 ).percent() );
+    }
   }
 
   void execute() override
@@ -11758,6 +11782,11 @@ struct howling_blast_t final : public death_knight_spell_t
         make_event<delayed_execute_event_t>( *sim, p(), second_howling_blades, execute_state->target, 500_ms );
       }
 
+      if ( p()->sets->has_set_bonus( DEATH_KNIGHT_FROST, MID3, B4 ) )
+      {
+        p()->trigger_killing_machine( true, p()->procs.km_from_mid3, p()->procs.km_from_mid3_wasted );
+      }
+
       p()->buffs.rime->decrement();
     }
   }
@@ -11766,6 +11795,7 @@ private:
   propagate_const<action_t*> avalanche;
   propagate_const<action_t*> first_howling_blades;
   propagate_const<action_t*> second_howling_blades;
+  propagate_const<action_t*> howling_blast_echo;
 };
 
 // Marrowrend ===============================================================
@@ -13573,6 +13603,9 @@ void death_knight_t::consume_killing_machine( proc_t* proc, timespan_t total_del
     {
       buffs.dark_talons_icy_talons->trigger( as<int>( talent.deathbringer.dark_talons->effectN( 2 ).base_value() ) );
     }
+
+    if ( sets->has_set_bonus( DEATH_KNIGHT_FROST, MID3, B2) )
+      cooldown.empower_rune_weapon->adjust( sets->set( DEATH_KNIGHT_FROST, MID3, B2 )->effectN( 1 ).time_value());
   } );
 }
 
@@ -14531,6 +14564,11 @@ void death_knight_t::create_actions()
           get_action<glacial_advance_damage_t>( "glacial_advance_arctic_assault_obliterate", this, true );
       background_actions.arctic_assault_frostscythe =
           get_action<glacial_advance_damage_t>( "glacial_advance_arctic_assault_frostscythe", this, true );
+    }
+
+    if ( sets->has_set_bonus( DEATH_KNIGHT_FROST, MID3, B4 ) )
+    {
+      background_actions.howling_blast_echo = get_action<howling_blast_echo_t>( "howling_blast_echo", this );
     }
   }
 
@@ -15521,6 +15559,8 @@ void death_knight_t::spell_lookups()
   spell.chosen_of_frostbrood_fwf_buff   = conditional_spell_lookup( talent.frost.chosen_of_frostbrood_3.ok(), 1265639 );
   spell.chosen_of_frostbrood_delay      = conditional_spell_lookup( talent.frost.chosen_of_frostbrood_3.ok(), 1265640 );
   spell.chosen_of_frostbrood_fwf_action = conditional_spell_lookup( talent.frost.chosen_of_frostbrood_3.ok(), 1265384 );
+  spell.howling_blast_echo_mid3 =
+      conditional_spell_lookup( sets->has_set_bonus( DEATH_KNIGHT_FROST, MID3, B4 ), 1325671 );
 
   // Unholy
   spell.runic_corruption_chance         = conditional_spell_lookup( spec.unholy_death_knight->ok(), 51462 );
@@ -16346,7 +16386,7 @@ void death_knight_t::create_buffs()
                        if ( new_ )
                          buffs.bind_in_darkness->trigger();
                        else
-                         buffs.bind_in_darkness->expire();
+                         buffs.bind_in_darkness->expire();                       
                      }
                    } );
 
@@ -16383,8 +16423,6 @@ void death_knight_t::create_buffs()
 
   buffs.killing_streak =
       make_fallback( talent.frost.killing_streak.ok(), this, "killing_streak", spell.killing_streak_buff )
-          ->set_default_value( spell.killing_streak_buff->effectN( 1 ).percent() / 10 )
-          ->set_pct_buff_type( STAT_PCT_BUFF_HASTE )
           ->set_disable_async_expire_events_removal( true );
 
   buffs.chosen_of_frostbrood_haste =
@@ -16537,6 +16575,7 @@ void death_knight_t::init_procs()
   procs.km_from_erw             = get_proc( "Killing Machine: Empower Rune Weapon" );
   procs.km_from_howling_blades  = get_proc( "Killing Machine: Howling Blades" );
   procs.km_from_exterminate     = get_proc( "Killing Machine: Exterminate" );
+  procs.km_from_mid3            = get_proc( "Killing Machine: Midnight Season 3 Tier" );
 
   procs.km_from_crit_aa_wasted         = get_proc( "Killing Machine wasted: Critical auto attacks" );
   procs.km_from_obliteration_fs_wasted = get_proc( "Killing Machine wasted: Frost Strike" );
@@ -16546,6 +16585,7 @@ void death_knight_t::init_procs()
   procs.km_from_erw_wasted             = get_proc( "Killing Machine wasted: Empower Rune Weapon" );
   procs.km_from_howling_blades_wasted  = get_proc( "Killing Machine wasted: Howling Blades" );
   procs.km_from_exterminate_wasted     = get_proc( "Killing Machine wasted: Exterminate" );
+  procs.km_from_mid3_wasted            = get_proc( "Killing Machine wasted: Midnight Season 3 Tier" );
 
   procs.razorice_from_arctic_assault  = get_proc( "Razorice from Arctic Assault" );
   procs.razorice_from_avalanche       = get_proc( "Razorice from Avalanche" );
@@ -17134,7 +17174,10 @@ void death_knight_t::apply_action_effects( action_t* a, bool pet )
     case DEATH_KNIGHT_FROST:
       action->parse_effects( buffs.rime );
       action->parse_effects( buffs.gathering_storm );
-      action->parse_effects( buffs.killing_machine );
+      if ( sets->has_set_bonus( DEATH_KNIGHT_FROST, MID3, B4 ) )
+        action->parse_effects( buffs.killing_machine, sets->set( DEATH_KNIGHT_FROST, MID3, B4 ) );
+      else
+        action->parse_effects( buffs.killing_machine );
       action->parse_effects( mastery.frozen_heart );
       action->parse_effects( buffs.icy_onslaught );
       action->parse_effects( buffs.remorseless_winter );
@@ -17277,6 +17320,10 @@ void death_knight_t::parse_player_effects()
   parse_target_effects( d_fn( &death_knight_td_t::debuffs_t::apocalypse_war ), runeforge_spell.apocalypse_war_debuff );
   parse_target_effects( d_fn( &death_knight_td_t::debuffs_t::apocalypse_famine ), runeforge_spell.apocalypse_famine_debuff );
 
+  effect_mask_t frost_mid3_mask( true );
+  if ( !sets->has_set_bonus( DEATH_KNIGHT_FROST, MID3, B2 ) )
+    frost_mid3_mask.disable( 2 );
+
   switch ( specialization() )
   {
     case DEATH_KNIGHT_BLOOD:
@@ -17303,7 +17350,11 @@ void death_knight_t::parse_player_effects()
       parse_effects( buffs.frozen_dominion );
       parse_effects( buffs.enduring_strength );
       parse_effects( buffs.swift_and_painful );
-      parse_effects( buffs.freezing_tempest );
+      parse_effects( buffs.freezing_tempest );      
+      parse_effects( buffs.killing_streak, frost_mid3_mask, []( double v ) {
+        v *= 0.1;  // 0.5% in game, instead of 5% found in spelldata
+        return v;
+      } );
       break;
     case DEATH_KNIGHT_UNHOLY:
       parse_effects( mastery.dreadblade );
