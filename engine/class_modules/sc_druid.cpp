@@ -2255,7 +2255,9 @@ public:
   {
     BASE::impact( s );
 
-    if ( proc_pct && berserk_buff->check() && icd->up() && BASE::rng().roll( proc_pct ) )
+    // Claw Rampage gets one roll per attack, on the first target.
+    if ( s->chain_target == 0 && proc_pct &&
+        berserk_buff->check() && icd->up() && BASE::rng().roll( proc_pct ) )
     {
       ravage_buff->trigger();
       icd->start();
