@@ -466,6 +466,7 @@ public:
     timespan_t last_random_clearcasting; // Brainstorm cannot be triggered twice if a singular spell/action triggers Clearcasting twice.
     int glorious_incandescence_snapshot;
     int fired_up_count; // number of Fired Up procs in this Combustion
+    int prismatic_bolt_misses; // Barrages at max Arcane Salvo that failed to trigger Prismatic Bolt
   } state;
 
   // Talents
@@ -2772,12 +2773,21 @@ struct arcane_barrage_t final : public arcane_mage_spell_t
     p()->buffs.intuition->expire();
 
     int salvo = p()->buffs.arcane_salvo->check();
+    // The extra max stacks from the set bonus doesn't count for prismatic bolt BLP
+    bool max_spent = salvo >= as<int>( p()->talents.arcane_salvo->max_stacks() ) - p()->sets->has_set_bonus( MAGE_ARCANE, MID3, B2 );
 
     if ( p()->talents.prismatic_bolt_1.ok() && salvo > 0 )
     {
-      double chance = salvo * p()->talents.prismatic_bolt_1->effectN( 1 ).percent();
+      double chance = salvo * p()->talents.prismatic_bolt_1->effectN( 1 ).percent() + 0.1 * p()->state.prismatic_bolt_misses;
       if ( rng().roll( chance ) )
+      {
         p()->buffs.prismatic_bolt->trigger();
+        p()->state.prismatic_bolt_misses = 0;
+      }
+      else if ( max_spent )
+      {
+        p()->state.prismatic_bolt_misses++;
+      }
     }
 
     if ( p()->buffs.arcane_soul->check() )
