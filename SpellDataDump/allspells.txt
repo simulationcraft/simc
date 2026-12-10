@@ -443610,16 +443610,18 @@ Fires $s1 rounds at enemies within $A1 yards. Each round explodes inflicting $12
 |CFFe6cc80"Pull the trigger, that the bullet might execute its contract."|r
 
 Name             : Shrapnel Round (id=1224132) 
+Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Physical
 Spell Type       : Magic
 Range            : 100 yards
-Duration         : 0.75 seconds
+Duration         : 1 seconds
 Triggered By     : Shrapnel Round (1224136), Shrapnel Round (1326951)
 Attributes       : No Aura Icon (60), Do Not Display Range (126), No Cooldown On Tooltip (192), Do Not Display Cast Time (441)
 Effects          :
 #1 (id=1212623)  : School Damage (2): physical
-                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 3.83 | Radius: 0 - 3 yards | Target: At Enemy (53) -> at Enemy in Area (16)
+                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 4.22 | Radius: 0 - 3 yards | Target: At Enemy (53) -> at Enemy in Area (16)
+Hotfixed         : AP Coefficient (3.83 -> 4.22)
 #2 (id=1260321)  : Apply Aura (6) | Stun (12)
                    Base Value: 0 | Scaled Value: 0 | Radius: 0 - 3 yards | Mechanic: Knockback | Target: At Enemy (53) -> at Enemy in Area (16)
 #3 (id=1260322)  : Interrupt Cast (68)
@@ -476023,11 +476025,12 @@ Effects          :
 Description      : Enemy detection radius reduced by $s1 yds.
 
 Name             : Slash (id=1253926) 
+Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Physical
 Spell Type       : Magic
 Range            : 100 yards
-Duration         : 0.75 seconds
+Duration         : 1 seconds
 Labels           : 7569: Destructive Technique (1332605 effect#3)
 Attributes       : No Aura Icon (60)
 Effects          :
@@ -477258,11 +477261,12 @@ Effects          :
 Description      : $@spelldesc1256150
 
 Name             : Purify (id=1256155) 
+Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Holyfire
 Spell Type       : Magic
 Range            : 100 yards
-Duration         : 0.75 seconds
+Duration         : 1 seconds
 Triggered By     : Purify (1256154), Purify (1256197), Purify (1256198), Purify (1256222), Purify (1256223), Purify (1256224), Purify (1256238), Purify (1256239), Purify (1256240), Purify (1256241), Purify (1256242), Purify (1256243), Purify (1265920)
 Attributes       : No Aura Icon (60)
 Effects          :
@@ -477794,11 +477798,12 @@ Effects          :
 Description      : $@spelldesc1256367
 
 Name             : Light's Wrath (id=1256371) 
+Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Holyfire
 Spell Type       : Magic
 Range            : 100 yards
-Duration         : 0.75 seconds
+Duration         : 1 seconds
 Labels           : 7429: Scorching Suns (1327761 effect#1)
 Attributes       : No Aura Icon (60)
 Effects          :
@@ -506008,17 +506013,19 @@ Call forth a swarm of spiders that skitters forwards $s1 yards. The brood mother
 |CFFe6cc80"Winter encroaches, chittering and patient, to spin with filaments of ice."|r
 
 Name             : Winter Spiders (id=1283308) 
+Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Frost
 Spell Type       : Magic
 Range            : 100 yards
-Duration         : 0.75 seconds
+Duration         : 1 seconds
 Labels           : 5322
                  : 7561
 Attributes       : Allow While Mounted (24), Aura Is Debuff (26), Allow While Sitting (27), No Redirection (35), Allow While Stealthed (37), No Reflection (39), No Aura Icon (60), Ignore Line of Sight (66), Allow While Invisible (78), Not an Action (92), Do Not Display Range (126), Allow Cast While Casting (135), Allow While Stunned (163), Allow While Fleeing (177), Allow While Confused (178), AI Doesn't Face Target (179), Allow While Charmed (261), Allow Cast While Channeling (308), Do Not Display Cast Time (441)
 Effects          :
 #1 (id=1297514)  : School Damage (2): frost
-                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 10 | Radius: 0 - 7 yards | Target: at Area (87) -> at Enemy in Area (16)
+                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 12 | Radius: 0 - 7 yards | Target: at Area (87) -> at Enemy in Area (16)
+Hotfixed         : AP Coefficient (10 -> 12)
 #2 (id=1299498)  : Apply Aura (6) | Stun (12)
                    Base Value: 0 | Scaled Value: 0 | Radius: 0 - 7 yards | Mechanic: Knockback | Target: at Area (87) -> at Enemy in Area (16)
 #3 (id=1299499)  : Interrupt Cast (68)
@@ -506316,7 +506323,8 @@ Labels           : 7407: Salt and Sulfur (1327008 effect#1), Salt and Sulfur (13
 Attributes       : Allow While Mounted (24), Allow While Sitting (27), No Redirection (35), Allow While Stealthed (37), No Reflection (39), No Aura Icon (60), Ignore Line of Sight (66), Allow While Invisible (78), Not an Action (92), Do Not Display Range (126), Allow Cast While Casting (135), Allow While Stunned (163), Allow While Fleeing (177), Allow While Confused (178), AI Doesn't Face Target (179), No Cooldown On Tooltip (192), Allow While Charmed (261), Allow Cast While Channeling (308), Do Not Display Cast Time (441)
 Effects          :
 #1 (id=1297971)  : School Damage (2): fire
-                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 1.6 | Radius: 0 - 4 yards | Target: at Area (87) -> at Enemy in Area (16)
+                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 1.8 | Radius: 0 - 4 yards | Target: at Area (87) -> at Enemy in Area (16)
+Hotfixed         : AP Coefficient (1.6 -> 1.8)
 #2 (id=1308352)  : Apply Aura (6) | Decrease Movement Speed% (33)
                    Base Value: 30 | Scaled Value: 30 | Radius: 0 - 4 yards | Mechanic: Snare | Target: at Area (87) -> at Enemy in Area (16)
                    Modified By: Salt and Sulfur (1327008 effect#2)
@@ -507436,11 +507444,12 @@ Summons a flock of ravens every second against enemies in front of you. Each rav
 |CFFe6cc80"How sweetly mother moon kisses the wings of death's favored herald."|r
 
 Name             : Winter Spiders (id=1284010) 
+Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Frost
 Spell Type       : Magic
 Range            : 100 yards
-Duration         : 0.75 seconds
+Duration         : 1 seconds
 Labels           : 5322
                  : 7561
 Attributes       : Allow While Mounted (24), Aura Is Debuff (26), Allow While Sitting (27), No Redirection (35), Allow While Stealthed (37), No Reflection (39), No Aura Icon (60), Ignore Line of Sight (66), Allow While Invisible (78), Not an Action (92), Do Not Display Range (126), Allow Cast While Casting (135), Allow While Stunned (163), Allow While Fleeing (177), Allow While Confused (178), AI Doesn't Face Target (179), Allow While Charmed (261), Allow Cast While Channeling (308), Do Not Display Cast Time (441)
@@ -507454,11 +507463,12 @@ Effects          :
 Description      : $@spelldesc1283305
 
 Name             : Brewing Storm (id=1284022) 
+Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Nature
 Spell Type       : Melee
 Range            : 100 yards
-Duration         : 0.75 seconds
+Duration         : 1 seconds
 Triggered By     : Brewing Storm (1284023)
 Attributes       : No Aura Icon (60)
 Effects          :
@@ -507768,11 +507778,12 @@ Effects          :
 Description      : $@spelldesc1285139
 
 Name             : Throwing Knives (id=1285167) 
+Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Physical
 Spell Type       : Magic
 Range            : 100 yards
-Duration         : 0.75 seconds
+Duration         : 1 seconds
 Labels           : 7395: Parting Gambit (1326512 effect#1)
 Triggered By     : Throwing Knives (1285168), Throwing Knives (1285171)
 Attributes       : No Aura Icon (60), Not a Proc (105)
@@ -509677,11 +509688,12 @@ Description      : $@spelldesc1290151
 
 
 Name             : Condemn (id=1290156) 
+Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Holyfire
 Spell Type       : Magic
 Range            : 20 yards
-Duration         : 0.75 seconds
+Duration         : 1 seconds
 Triggered By     : Condemn (1290151), Condemn (1290155)
 Attributes       : No Aura Icon (60)
 Effects          :
@@ -509704,7 +509716,8 @@ Triggered By     : Condemn (1290155)
 Attributes       : No Aura Icon (60), Periodic Can Crit (265)
 Effects          :
 #1 (id=1308899)  : Apply Aura (6) | Periodic Damage (3): holyfire every 1 seconds
-                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 1.91 | Target: Targeted Enemy (6)
+                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 2.49 | Target: Targeted Enemy (6)
+Hotfixed         : AP Coefficient (1.91 -> 2.49)
 #2 (id=1309152)  : Apply Aura (6) | Decrease Movement Speed% (33)
                    Base Value: 30 | Scaled Value: 30 | Mechanic: Snare | Target: Targeted Enemy (6)
 Description      : $@spelldesc1290151
@@ -513228,11 +513241,12 @@ Description      : $@spelldesc1248939
 Tooltip          : Soul shattered increasing the enemy's damage taken by $w1%.
 
 Name             : Thorn (id=1296146) 
+Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Nature
 Spell Type       : Magic
 Range            : 100 yards
-Duration         : 0.75 seconds
+Duration         : 1 seconds
 Labels           : 7437
 Attributes       : No Aura Icon (60)
 Effects          :
@@ -513471,11 +513485,12 @@ A |CFFffb2b2weak attack|R that can be |CFF00cc24cast while moving.
 |CFFe6cc80"Let your faith burn like a beacon, that it might set others alight."|r
 
 Name             : Radiance (id=1296361) 
+Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Holyfire
 Spell Type       : Magic
 Range            : 100 yards
-Duration         : 0.75 seconds
+Duration         : 1 seconds
 Labels           : 7583
 Attributes       : No Aura Icon (60)
 Effects          :
@@ -513488,11 +513503,12 @@ Effects          :
 Description      : $@spelldesc1296328
 
 Name             : Radiance (id=1296363) 
+Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Holyfire
 Spell Type       : Magic
 Range            : 100 yards
-Duration         : 0.75 seconds
+Duration         : 1 seconds
 Attributes       : No Aura Icon (60)
 Effects          :
 #1 (id=1318927)  : School Damage (2): holyfire
@@ -523452,11 +523468,12 @@ Effects          :
 Description      : $@spelldesc1326755
 
 Name             : Shrapnel Round (id=1326861) 
+Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Physical
 Spell Type       : Magic
 Range            : 100 yards
-Duration         : 0.75 seconds
+Duration         : 1 seconds
 Attributes       : No Aura Icon (60), Do Not Display Range (126), No Cooldown On Tooltip (192), Do Not Display Cast Time (441)
 Effects          :
 #1 (id=1364966)  : School Damage (2): physical
@@ -523692,12 +523709,13 @@ Effects          :
 Description      : $@spelldesc1316487
 
 Name             : Blaze of Glory (id=1327702) 
+Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Fire
 Spell Type       : Magic
 Range            : 100 yards
 Velocity         : 60 yards/sec
-Duration         : 0.75 seconds
+Duration         : 1 seconds
 Attributes       : Do Not Sheath (18), Allow While Sitting (27), Allow While Stealthed (37), No Aura Icon (60), Allow While Invisible (78), Allow While Not Shapeshifted (caster form) (83), Do Not Display Range (126), Allow Cast While Casting (135), Allow While Stunned (163), Not Available While Charmed (174), Allow While Fleeing (177), Always AOE Line of Sight (186), Allow Cast While Channeling (308), Allow While Stunned By Horror Mechanic (342), Visible only to caster (conversations only) (343), Allow While Stunned by Stun Mechanic (378), Don't close loot window (379), Allow during spell override (404), Allow While Feared By Fear Mechanic (417)
 Effects          :
 #1 (id=1366324)  : School Damage (2): fire
@@ -524586,11 +524604,12 @@ Effects          :
 Description      : $@spelldesc1329626
 
 Name             : Nocturne (id=1329657) 
+Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Astral
 Spell Type       : Magic
 Range            : 100 yards
-Duration         : 0.75 seconds
+Duration         : 1 seconds
 Labels           : 7488
 Attributes       : No Redirection (35), Ignore Line of Sight (66), Do Not Reset Combat Timers (81), Not On Player Controlled NPC (168), Reflection Only Defends (253)
 Effects          :
@@ -524605,11 +524624,12 @@ Effects          :
 Description      : $@spelldesc1329629
 
 Name             : Nocturne (id=1329660) 
+Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Astral
 Spell Type       : Magic
 Range            : 100 yards
-Duration         : 0.75 seconds
+Duration         : 1 seconds
 Attributes       : No Redirection (35), Ignore Line of Sight (66), Do Not Reset Combat Timers (81), Not On Player Controlled NPC (168), Always AOE Line of Sight (186), Reflection Only Defends (253)
 Effects          :
 #1 (id=1369341)  : School Damage (2): astral
@@ -524760,12 +524780,13 @@ Effects          :
 Description      : $@spelldesc1332253
 
 Name             : Lunar Moths (id=1332258) [Hidden] 
+Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Arcane
 Spell Type       : Magic
 Max Targets      : 10
 Velocity         : 25 yards/sec
-Duration         : 0.75 seconds
+Duration         : 1 seconds
 Attributes       : Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow While Mounted (24), Allow While Sitting (27), No Redirection (35), Allow While Stealthed (37), No Reflection (39), No Threat (42), Allow While Invisible (78), Allow While Not Shapeshifted (caster form) (83), Allow Cast While Casting (135), Allow While Stunned (163), Not Available While Charmed (174), Allow While Fleeing (177), Allow While Confused (178), Allow While Charmed (261), Allow Cast While Channeling (308), Allow While Stunned By Horror Mechanic (342), Visible only to caster (conversations only) (343), Allow While Stunned by Stun Mechanic (378), Don't close loot window (379), Allow While Feared By Fear Mechanic (417), Unknown (452)
 Effects          :
 #1 (id=1373323)  : School Damage (2): arcane
