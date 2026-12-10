@@ -1,4 +1,4 @@
-Class Spell ID List, wow build 12.1.7.71319
+Class Spell ID List, wow build 12.1.7.71401
 
 Death Knight
 3714     Path of Frost

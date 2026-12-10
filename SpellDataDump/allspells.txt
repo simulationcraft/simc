@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.1.7.71319 Live
+SimulationCraft 1210-01 for World of Warcraft 12.1.7.71401 Live
 Name             : Power Word: Shield (id=17) [Spell Family (6)] 
 Class            : Priest
 School           : Holy
@@ -477142,7 +477142,6 @@ Effects          :
 Description      : Restores $s1 health.
 
 Name             : Purify (id=1256037) [Hidden] 
-Hotfixed         : Attributes
 Class            : 
 School           : Holyfire
 Spell Type       : None
@@ -477159,7 +477158,6 @@ Effects          :
 Description      : $@spelldesc1256150
 
 Name             : Purify (id=1256038) [Hidden] 
-Hotfixed         : Attributes
 Class            : 
 School           : Holyfire
 Spell Type       : None
@@ -477176,7 +477174,6 @@ Effects          :
 Description      : $@spelldesc1256150
 
 Name             : Purify (id=1256039) [Hidden] 
-Hotfixed         : Attributes
 Class            : 
 School           : Holyfire
 Spell Type       : None
@@ -477735,7 +477732,6 @@ Effects          :
 Description      : The third Voidfall meteor strike called down in sequence is larger, has $s1% increased area, deals $s2% increased damage, and $?a212613[reduces the remaining cooldown of Metamorphosis by $s3 sec][generates $s4 Soul $LFragment:Fragments;].
 
 Name             : Light's Wrath (id=1256367) 
-Hotfixed         : Attributes
 Class            : 
 School           : Holyfire
 Spell Type       : None
@@ -505813,7 +505809,6 @@ Description      : $spelldesc1256566
 Tooltip          : Necrotic Coil and Graveyard damage increased by ${$W1}.1%.
 
 Name             : Moonlight Ravens (id=1282647) 
-Hotfixed         : Attributes
 Class            : 
 School           : Astral
 Spell Type       : None
@@ -505970,7 +505965,6 @@ $@spelldesc1283448
 |CFFe6cc80"The clever cat dances in moonlight, prances on stars, to arrive at Midwinter."|r
 
 Name             : Shooting Stars (id=1282909) [Hidden] 
-Hotfixed         : Attributes
 Class            : 
 School           : Astral
 Spell Type       : Magic
@@ -506245,7 +506239,6 @@ Effects          :
 Description      : Bloodthirst heals the Warrior for $s1% of their health.
 
 Name             : Full Moon (id=1283448) [Hidden] 
-Hotfixed         : Attributes
 Class            : 
 School           : Astral
 Spell Type       : Magic
@@ -507810,7 +507803,6 @@ Effects          :
 Description      : $@spelldesc1254039
 
 Name             : Throwing Knives (id=1285169) [Hidden] 
-Hotfixed         : Attributes
 Class            : 
 School           : Physical
 Spell Type       : None
@@ -509637,7 +509629,6 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | Radius: 20 yards | Target: Enemies in Cone (24)
 
 Name             : Condemn (id=1290151) 
-Hotfixed         : Attributes
 Class            : 
 School           : Holyfire
 Spell Type       : None
@@ -523049,7 +523040,6 @@ Once your party has exhausted your shared Soul Wards, you will be able to resurr
 Standing near a fallen ally will begin the resurrection process. You can still move and attack while staying within the area.
 
 Name             : Experience and Leveling (id=1320502) [Passive, Hidden] 
-Hotfixed         : Attributes
 Class            : 
 School           : Physical
 Spell Type       : None
@@ -524067,7 +524057,6 @@ Perform an exorcism upon the highest health enemy in front of you. The longer yo
 |CFFe6cc80"The abominations shall cry their torment, consumed by righteous fire."|r
 
 Name             : Exorcism (id=1328675) [Hidden] 
-Hotfixed         : Attributes
 Class            : 
 School           : Fire
 Spell Type       : None
