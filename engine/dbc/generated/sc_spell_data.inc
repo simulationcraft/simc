@@ -1,4 +1,4 @@
-// 32092 spells, wow build level 12.1.7.71319
+// 32092 spells, wow build level 12.1.7.71401
 static spell_data_t __spell_data[32092] = {
   { "Power Word: Shield"                ,      17, 2, 0.000000, 0.000000, 0.000000, 0x0000000000000000, 0x00000010, 0, 0, 0, 4, 0, 0, 0.000000, 40.000000,    7500, 1500, 7500, 0, 0, 0, 0, 2493, 1, 0, 0.000000, 0.000000, 15000, 0, 0, 0, 0x0000000000000000, 0, 0.000000,  0, 0x00000000, 0x00000000, 0, { 327680, 0, 2621696, 0, 0, 0, 0, 0, 4096, 0, 0, 0, 0, 1, 0, 0, 0 }, { 1, 0, 0, 0 }, 6, { 0, 0 }, { 0, 0 }, 0x88000000, 19,   0,  0, 0, 0, 0, 0, 1, 4, 0, 4 }, /* 13 */
   { "Backstab"                          ,      53, 1, 0.000000, 0.000000, 0.000000, 0x0000000000000000, 0x00000008, 0, 0, 0, 12, 0, 0, 0.000000, 5.000000,       0, 1000, 0, 0, 0, 0, 0,    0, 2, 0, 0.000000, 0.000000, 0, 0, 0, 0, 0x0000000000000000, 0, 0.000000,  2, 0x00000000, 0x00008000, 0, { 327696, 201327104, 1048576, 1024, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0 }, { 4, 4194304, 0, 0 }, 8, { 0, 0 }, { 0, 0 }, 0x00000000, 0,   0,  0, 0, 0, 0, 0, 4, 1, 0, 3 }, /* 30, 31, 32, 297239 */
@@ -32094,7 +32094,7 @@ static spell_data_t __spell_data[32092] = {
   { "[DNT] Language Aura"               , 1334567, 1, 0.000000, 0.000000, 0.000000, 0x0000000000000000, 0x00004000, 0, 0, 0, 0, 0, 0, 0.000000, 0.000000,       0, 0, 0, 0, 0, 0, 0,    0, 0, 0, 0.000000, 0.000000, -1, 0, 0, 0, 0x0000000000000000, 0, 0.000000,  0, 0x00000000, 0x00000000, 0, { 2843738368, 268436512, 273170437, 336593408, 2130048, 393224, 12800, 0, 0, 1048576, 1, 0, 1048576, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, { 0, 0 }, { 0, 0 }, 0x00000000, 0,   0,  0, 0, 0, 0, 0, 3, 0, 1, 0 }, /* 0, 0, 1376521 */
 };
 
-// 53995 effects, wow build level 12.1.7.71319
+// 53995 effects, wow build level 12.1.7.71401
 static spelleffect_data_t __spelleffect_data[53995] = {
   {      13,      17,  0,   6,  69, 0, 0x00000000, 0.000000, 0.050000, 0.000000, 4.638000, 0.000000, 0, 0.000000, 0.000000,      0.0000, 127, 0, { 0, 0, 0, 0 }, 0, 1.000000, 0.000000, 0.000000, 0,   0, 21, 0, 0.000000, 1.150000, 0, 0 },
   {      30,      53,  0,   3,   0, 0, 0x00000000, 0.000000, 0.000000, 0.000000, 0.000000, 0.000000, 0, 0.000000, 0.000000,      1.0000, 0, 0, { 0, 0, 0, 0 }, 0, 1.000000, 0.000000, 0.000000, 0,   0, 6, 0, 0.000000, 1.000000, 0, 0 },
@@ -92769,7 +92769,7 @@ static const std::array<uint16_t, 53377> __spelleffect_id_index { {
   53994,
 } };
 
-// Spell powers, wow build 12.1.7.71319
+// Spell powers, wow build 12.1.7.71401
 static constexpr std::array<spellpower_data_t, 897> __spellpower_data { {
   {      7,      17,  137032,   0,     0,    0, 0,   2.600,   0.000,   0.000 },
   { 265783,      17,  137031,   0,     0,    0, 0,   3.100,   0.000,   0.000 },
@@ -93786,7 +93786,7 @@ static const std::array<uint16_t, 897> __spellpower_id_index { {
     896,
 } };
 
-// Spell labels, wow build 12.1.7.71319
+// Spell labels, wow build 12.1.7.71401
 static constexpr std::array<spelllabel_data_t, 59061> __spelllabel_data { {
   {      17,   16 },
   {      17,   18 },
@@ -152851,39 +152851,28 @@ static constexpr std::array<spelllabel_data_t, 59061> __spelllabel_data { {
   { 1333896, 5525 },
 } };
 
-// spell hotfix entries, wow build 12.1.7.71319
-static constexpr std::array<hotfix::client_hotfix_entry_t, 28> __spell_hotfix_data { {
+// spell hotfix entries, wow build 12.1.7.71401
+static constexpr std::array<hotfix::client_hotfix_entry_t, 17> __spell_hotfix_data { {
   { 1224132, 19, 750, 1000 },
   { 1253926, 19, 750, 1000 },
-  { 1256037, 35, hotfix::client_hotfix_entry_t::flags_value_t{}, hotfix::client_hotfix_entry_t::flags_value_t{} },
-  { 1256038, 35, hotfix::client_hotfix_entry_t::flags_value_t{}, hotfix::client_hotfix_entry_t::flags_value_t{} },
-  { 1256039, 35, hotfix::client_hotfix_entry_t::flags_value_t{}, hotfix::client_hotfix_entry_t::flags_value_t{} },
   { 1256155, 19, 750, 1000 },
-  { 1256367, 35, hotfix::client_hotfix_entry_t::flags_value_t{}, hotfix::client_hotfix_entry_t::flags_value_t{} },
   { 1256371, 19, 750, 1000 },
-  { 1282647, 35, hotfix::client_hotfix_entry_t::flags_value_t{}, hotfix::client_hotfix_entry_t::flags_value_t{} },
-  { 1282909, 35, hotfix::client_hotfix_entry_t::flags_value_t{}, hotfix::client_hotfix_entry_t::flags_value_t{} },
   { 1283308, 19, 750, 1000 },
-  { 1283448, 35, hotfix::client_hotfix_entry_t::flags_value_t{}, hotfix::client_hotfix_entry_t::flags_value_t{} },
   { 1284010, 19, 750, 1000 },
   { 1284022, 19, 750, 1000 },
   { 1285167, 19, 750, 1000 },
-  { 1285169, 35, hotfix::client_hotfix_entry_t::flags_value_t{}, hotfix::client_hotfix_entry_t::flags_value_t{} },
-  { 1290151, 35, hotfix::client_hotfix_entry_t::flags_value_t{}, hotfix::client_hotfix_entry_t::flags_value_t{} },
   { 1290156, 19, 750, 1000 },
   { 1296146, 19, 750, 1000 },
   { 1296361, 19, 750, 1000 },
   { 1296363, 19, 750, 1000 },
-  { 1320502, 35, hotfix::client_hotfix_entry_t::flags_value_t{}, hotfix::client_hotfix_entry_t::flags_value_t{} },
   { 1326861, 19, 750, 1000 },
   { 1327702, 19, 750, 1000 },
-  { 1328675, 35, hotfix::client_hotfix_entry_t::flags_value_t{}, hotfix::client_hotfix_entry_t::flags_value_t{} },
   { 1329657, 19, 750, 1000 },
   { 1329660, 19, 750, 1000 },
   { 1332258, 19, 750, 1000 },
 } };
 
-// effect hotfix entries, wow build 12.1.7.71319
+// effect hotfix entries, wow build 12.1.7.71401
 static constexpr std::array<hotfix::client_hotfix_entry_t, 4> __effect_hotfix_data { {
   { 1212623, 10, 3.830000, 4.220000 },
   { 1297514, 10, 10.000000, 12.000000 },
@@ -152891,7 +152880,7 @@ static constexpr std::array<hotfix::client_hotfix_entry_t, 4> __effect_hotfix_da
   { 1308899, 10, 1.910000, 2.490000 },
 } };
 
-// power hotfix entries, wow build 12.1.7.71319
+// power hotfix entries, wow build 12.1.7.71401
 static constexpr std::array<hotfix::client_hotfix_entry_t, 0> __power_hotfix_data { {
 } };
 
