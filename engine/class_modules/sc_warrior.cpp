@@ -225,7 +225,6 @@ public:
     action_t* void_blast;         // Fury
     action_t* void_blast_aoe;     // Fury
     action_t* void_eruption;      // Protection
-    action_t* void_eruption_aoe;  // Protection
   } active;
 
   // Buffs
@@ -4359,6 +4358,11 @@ struct execute_arms_t : public warrior_attack_t
 
     trigger_attack->cost_rage = last_resource_cost;
     trigger_attack->execute();
+
+    if ( p()->sets->has_set_bonus( WARRIOR_PROTECTION, MID3, B2 ) && p()->active.void_eruption )
+    {
+      p()->active.void_eruption->execute_on_target( target );
+    }
     if ( p()->talents.arms.improved_execute->ok() && !p()->talents.arms.critical_thinking->ok() )
     {
       p()->resource_gain( RESOURCE_RAGE, last_resource_cost * p()->spell.execute_rage_refund->effectN( 2 ).percent(),
@@ -4425,6 +4429,31 @@ struct execute_arms_t : public warrior_attack_t
     return warrior_attack_t::target_ready( candidate_target );
   }
 
+};
+
+// Protection 12.2 2pc
+struct void_eruption_aoe_t : public warrior_action_t<spell_t>
+{
+  void_eruption_aoe_t( util::string_view name, warrior_t* p )
+    : warrior_action_t( name, p, p->spell.void_eruption )
+  {
+    background = true;
+    aoe = -1;
+    reduced_aoe_targets = data().effectN( 3 ).base_value();
+    target_filter_callback = secondary_targets_only();
+    attack_power_mod.direct = data().effectN( 2 ).ap_coeff();
+  }
+};
+
+struct void_eruption_t : public warrior_action_t<spell_t>
+{
+  void_eruption_t( warrior_t* p ) : warrior_action_t( "void_eruption", p, p->spell.void_eruption )
+  {
+    background = true;
+    attack_power_mod.direct = data().effectN( 1 ).ap_coeff();
+    impact_action = get_action<void_eruption_aoe_t>( "void_eruption_aoe", p );
+    add_child( impact_action );
+  }
 };
 
 // Fatality ===============================================================================
@@ -7998,7 +8027,6 @@ void warrior_t::init_spells()
   active.void_blast        = nullptr;
   active.void_blast_aoe    = nullptr;
   active.void_eruption     = nullptr;
-  active.void_eruption_aoe = nullptr;
 
   // Cooldowns
   cooldown.avatar         = get_cooldown( "avatar" );
@@ -8651,6 +8679,12 @@ void warrior_t::init_rng()
   }
 
   rppm.sudden_death     = get_rppm( "sudden death", talents.shared.sudden_death );
+  if ( sets->has_set_bonus( WARRIOR_PROTECTION, MID3, B4 ) )
+  {
+    rppm.sudden_death->set_modifier(
+        sim->dbc->real_ppm_modifier( talents.shared.sudden_death->id(), this, 0,
+                                     sets->set( WARRIOR_PROTECTION, MID3, B4 )->id() ) );
+  }
   rppm.whirling_blade    = get_rppm( "whirling_blade", talents.protection.whirling_blade );
 }
 
@@ -9183,6 +9217,9 @@ void warrior_t::create_actions()
 
   if ( sets->has_set_bonus( WARRIOR_PROTECTION, MID2, B4 ) )
     active.bloody_rebuke = new bloody_rebuke_dot_t( this );
+
+  if ( sets->has_set_bonus( WARRIOR_PROTECTION, MID3, B2 ) )
+    active.void_eruption = new void_eruption_t( this );
 
   parse_player_effects_t::create_actions();
 }
