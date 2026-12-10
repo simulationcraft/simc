@@ -2774,7 +2774,7 @@ struct arcane_barrage_t final : public arcane_mage_spell_t
 
     int salvo = p()->buffs.arcane_salvo->check();
     // The extra max stacks from the set bonus doesn't count for prismatic bolt BLP
-    bool max_spent = salvo >= as<int>( p()->talents.arcane_salvo->max_stacks() ) - p()->sets->has_set_bonus( MAGE_ARCANE, MID3, B2 );
+    bool max_spent = salvo >= p()->buffs.arcane_salvo->max_stack() - as<int>( p()->sets->set( MAGE_ARCANE, MID3, B2 )->effectN( 1 ).base_value() );
 
     if ( p()->talents.prismatic_bolt_1.ok() && salvo > 0 )
     {
