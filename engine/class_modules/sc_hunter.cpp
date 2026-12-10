@@ -2854,7 +2854,7 @@ struct kill_command_sv_t : public hunter_pet_attack_t<hunter_main_pet_t>
       || o()->buffs.howl_of_the_pack_leader_boar->check()
       || o()->buffs.howl_of_the_pack_leader_bear->check() )
     {
-      da *= o()->talents.pack_mentality->effectN( 1 ).percent();
+      da *= 1 + o()->talents.pack_mentality->effectN( 1 ).percent();
     }
 
     return da;
@@ -6331,7 +6331,8 @@ struct raptor_strike_base_t : public melee_focus_spender_t
   {
     melee_focus_spender_t::execute();
 
-    p()->buffs.mongoose_fury->trigger();
+    if ( p()->talents.mongoose_fury.ok() )
+      p()->buffs.mongoose_fury->trigger();
   }
 
   void impact( action_state_t* state ) override
