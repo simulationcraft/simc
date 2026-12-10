@@ -5150,7 +5150,7 @@ struct pistol_shot_t : public rogue_attack_t
       if ( rng().roll( p()->set_bonuses.mid3_outlaw_4pc->effectN( 1 ).percent() ) )
         num_shots += 1;
 
-      for ( unsigned i = 0; i < num_shots; ++i )
+      for ( int i = 0; i < num_shots; ++i )
       {
         // Void Bullets are queued after Fan the Hammer has finished firing
         delay += 0.1_s;
