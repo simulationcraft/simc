@@ -1589,7 +1589,8 @@ class SpellDataGenerator(DataGenerator):
          1329517, # Critical Overpower
          1329513, # Warding
          1329460, # Reaping
-         1324165, 1324190, # Prototype Pocket Forge
+         1324165, 1324190, 1324177, 1324191, # Prototype Pocket Forge
+         1323699, # Echoes of Midnight
         ),
 
         # Warrior:
