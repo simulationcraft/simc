@@ -29,6 +29,7 @@ enum class secondary_trigger
   SCOUNDREL_STRIKE,
   SHADOW_CLONE,
   SHADOWED_FINISHERS,
+  VOID_BULLET
 };
 
 enum stealth_type_e
@@ -291,6 +292,7 @@ public:
     actions::rogue_attack_t* main_gauche = nullptr;
     actions::rogue_attack_t* poison_bomb = nullptr;
     actions::rogue_attack_t* secondary_poisoning = nullptr;
+    actions::rogue_attack_t* void_bullet = nullptr;
     actions::shadow_blades_attack_t* shadow_blades_attack = nullptr;
     actions::rogue_spell_t* thistle_tea_auto = nullptr;
 
@@ -450,6 +452,7 @@ public:
     damage_buff_t* mid1_outlaw_4pc;
     damage_buff_t* mid2_assassination_2pc;
     buff_t* mid2_outlaw_4pc;
+    damage_buff_t* mid3_outlaw_4pc;
 
   } buffs;
 
@@ -527,6 +530,8 @@ public:
     gain_t* shadow_blades;
     gain_t* shrouded_suffocation;
     gain_t* deal_fate;
+    
+    gain_t* mid3_outlaw_2pc;
 
   } gains;
 
@@ -727,6 +732,9 @@ public:
 
     // Set Bonuses
     const spell_data_t* mid2_outlaw_4pc_buff;
+    const spell_data_t* mid3_outlaw_2pc_attack;
+    const spell_data_t* mid3_outlaw_2pc_energize;
+    const spell_data_t* mid3_outlaw_4pc_buff;
   } spec;
 
   // Talents
@@ -890,6 +898,7 @@ public:
       player_talent_t audacity;
       player_talent_t improved_adrenaline_rush;
       player_talent_t dancing_steel;
+      player_talent_t precise_cuts;
 
       player_talent_t ace_up_your_sleeve;
       player_talent_t blade_rush;
@@ -899,6 +908,7 @@ public:
 
       player_talent_t hidden_opportunity;
       player_talent_t keep_it_rolling;
+      player_talent_t better_lucky_than_good;
 
       player_talent_t crescendo_of_violence;
       player_talent_t preparation;
@@ -1113,6 +1123,9 @@ public:
     const spell_data_t* mid2_outlaw_4pc;
     const spell_data_t* mid2_subtlety_2pc;
     const spell_data_t* mid2_subtlety_4pc;
+
+    const spell_data_t* mid3_outlaw_2pc;
+    const spell_data_t* mid3_outlaw_4pc;
   } set_bonuses;
 
   // Options
@@ -1887,6 +1900,7 @@ public:
 
     register_damage_buff( p()->buffs.mid1_outlaw_4pc );
     register_damage_buff( p()->buffs.mid2_assassination_2pc );
+    register_damage_buff( p()->buffs.mid3_outlaw_4pc );
 
     if ( consumes_combo_points() )
     {
@@ -2095,7 +2109,7 @@ public:
 
     player_t* primary_target = override_target ? override_target : s->target;
 
-    p()->sim->print_log( "{} triggers residual {} for {:.2f} damage ({:.2f} * {:.2f} * {:.3f} * {:.3f}) on {}",
+    p()->sim->print_log( "{} triggers residual {} for {:.2f} damage ({:.2f} * {:.3f} * {:.3f} * {:.3f}) on {}",
                          *p(), *this, amount, base_damage, multiplier, target_da_multiplier,
                          target_crit_bonus_adjustment, *primary_target );
 
@@ -3870,6 +3884,9 @@ struct between_the_eyes_t : public rogue_attack_t
 
     p()->buffs.zero_in->expire();
     p()->buffs.gravedigger->expire();
+
+    if ( p()->is_ptr() )
+      trigger_cut_to_the_chase( execute_state );
   }
 
   bool procs_poison() const override
@@ -3888,16 +3905,37 @@ struct blade_flurry_attack_t : public rogue_attack_t
   {
     radius = 5;
     range = -1.0;
-    aoe = static_cast<int>( p->spec.blade_flurry->effectN( 3 ).base_value() +
-                            p->talent.outlaw.dancing_steel->effectN( 3 ).base_value() );
+    aoe = p->is_ptr() ? -1 : static_cast<int>( p->spec.blade_flurry->effectN( 3 ).base_value() +
+                                               p->talent.outlaw.dancing_steel->effectN( 3 ).base_value() );
     target_filter_callback = secondary_targets_only();
-    affected_by.fazed_damage = true; // Not in spell data, scripted fix on 2025-04-30
+    affected_by.fazed_damage = !p->is_ptr(); // Not in spell data, scripted fix on 2025-04-30
+  }
+
+  double composite_aoe_multiplier( const action_state_t* state ) const override
+  {
+    double m = rogue_attack_t::composite_aoe_multiplier( state );
+
+    // Active Blade Flurry counts the main target towards the softcap, so the softcap multiplier
+    // is manually set here with an additional target instead of through reduced_aoe_targets
+    const double softcap_targets = ( p()->spec.blade_flurry->effectN( 3 ).base_value() );
+    const int total_targets = state->n_targets + 1;
+
+    if ( p()->is_ptr() && total_targets > softcap_targets )
+    {
+      m *= std::sqrt( softcap_targets / total_targets );
+    }
+
+    return m;
   }
 
   void init() override
   {
     rogue_attack_t::init();
-    snapshot_flags |= STATE_TGT_MUL_DA;
+    
+    if ( p()->is_ptr() )
+      snapshot_flags &= STATE_TGT_MUL_DA;
+    else
+      snapshot_flags |= STATE_TGT_MUL_DA;
   }
 
   bool procs_poison() const override
@@ -3912,6 +3950,12 @@ struct blade_flurry_t : public rogue_attack_t
       rogue_attack_t( name, p, p->spec.blade_flurry_instant_attack )
     {
       range = -1.0;
+
+      if ( p->is_ptr() )
+      {
+        aoe = -1;
+        reduced_aoe_targets = static_cast<int>( p->spec.blade_flurry->effectN( 3 ).base_value() );
+      }
 
       if ( p->talent.outlaw.deft_maneuvers->ok() )
       {
@@ -3928,6 +3972,15 @@ struct blade_flurry_t : public rogue_attack_t
       if ( p()->talent.trickster.nimble_flurry->ok() && p()->buffs.flawless_form->check() )
       {
         m *= 1.0 + p()->spell.flawless_form_buff->effectN( 3 ).percent();
+      }
+
+      if ( p()->is_ptr() && p()->talent.outlaw.precise_cuts->ok() )
+      {
+        const auto num_targets = as<int>( target_list().size() );
+        if ( num_targets <= p()->talent.outlaw.precise_cuts->effectN( 2 ).base_value() )
+        {
+          m *= 1.0 + p()->talent.outlaw.precise_cuts->effectN( 1 ).percent();
+        }
       }
 
       return m;
@@ -4980,6 +5033,22 @@ struct kingsbane_t : public rogue_attack_t
 
 struct pistol_shot_t : public rogue_attack_t
 {
+  struct void_bullet_t : public rogue_attack_t
+  {
+    void_bullet_t( util::string_view name, rogue_t* p ) :
+      rogue_attack_t( name, p, p->spec.mid3_outlaw_2pc_attack )
+    {
+      s_data_reporting = p->spec.pistol_shot;
+    }
+
+    void execute() override
+    {
+      rogue_attack_t::execute();
+
+      p()->buffs.mid3_outlaw_4pc->trigger();
+    }
+  };
+
   pistol_shot_t( util::string_view name, rogue_t* p, util::string_view options_str = {} ) :
     rogue_attack_t( name, p, p->spec.pistol_shot, options_str )
   {
@@ -4993,6 +5062,11 @@ struct pistol_shot_t : public rogue_attack_t
     if ( !is_secondary_action() )
     {
       add_child( p()->active.fan_the_hammer );
+
+      if ( p()->set_bonuses.mid3_outlaw_2pc->ok() )
+      {
+        add_child( p()->active.void_bullet );
+      }
     }
   }
 
@@ -5056,6 +5130,8 @@ struct pistol_shot_t : public rogue_attack_t
 
     p()->buffs.opportunity->decrement();
 
+    timespan_t delay = 0_ms;
+
     // Fan the Hammer
     if ( p()->active.fan_the_hammer && !is_secondary_action() )
     {
@@ -5063,7 +5139,22 @@ struct pistol_shot_t : public rogue_attack_t
                                          as<int>( p()->talent.outlaw.fan_the_hammer->effectN( 1 ).base_value() ) );
       for ( unsigned i = 0; i < num_shots; ++i )
       {
-        p()->active.fan_the_hammer->trigger_secondary_action( execute_state->target, 0.1_s * ( 1 + i ) );
+        delay += 0.1_s;
+        p()->active.fan_the_hammer->trigger_secondary_action( execute_state->target, delay );
+      }
+    }
+
+    if ( p()->active.void_bullet && !is_secondary_action() )
+    {
+      int num_shots = 1;
+      if ( rng().roll( p()->set_bonuses.mid3_outlaw_4pc->effectN( 1 ).percent() ) )
+        num_shots += 1;
+
+      for ( unsigned i = 0; i < num_shots; ++i )
+      {
+        // Void Bullets are queued after Fan the Hammer has finished firing
+        delay += 0.1_s;
+        p()->active.void_bullet->trigger_secondary_action( execute_state->target, delay );
       }
     }
 
@@ -6432,8 +6523,9 @@ struct preparation_t : public rogue_spell_t
     p()->cooldowns.adrenaline_rush->reset( false );
     p()->cooldowns.between_the_eyes->reset( false );
     p()->cooldowns.blade_flurry->reset( false );
-    p()->cooldowns.blade_rush->reset( false );
     p()->cooldowns.killing_spree->reset( false );
+    if ( !p()->is_ptr() )
+      p()->cooldowns.blade_rush->reset( false );
   }
 };
 
@@ -7705,6 +7797,13 @@ struct roll_the_bones_t : public buff_t
       {
         num_buffs += 1;
       }
+
+      // PTR TOCHECK: Better Lucky Than Good is checked after Loaded Dice
+      if ( rogue->is_ptr() && rogue->talent.outlaw.better_lucky_than_good->ok() && num_buffs == 1 )
+      {
+        num_buffs += 1;
+      }
+
     }
 
     num_buffs = std::clamp( num_buffs, 1U, 4U );
@@ -8084,7 +8183,17 @@ void actions::rogue_action_t<Base>::trigger_blade_flurry( const action_state_t* 
     multiplier *= 1.0 + p()->spell.flawless_form_buff->effectN( 3 ).percent();
   }
 
-  p()->active.blade_flurry->trigger_residual_action( state, multiplier );
+  if ( p()->is_ptr() && p()->talent.outlaw.precise_cuts->ok() )
+  {
+    const auto num_targets = as<int>( p()->active.blade_flurry->targets_in_range_list( p()->active.blade_flurry->target_list() ).size() );
+    // Active Blade Flurry considers the main target towards Precise Cuts
+    if ( num_targets < p()->talent.outlaw.precise_cuts->effectN( 2 ).base_value() )
+    {
+      multiplier *= 1.0 + p()->talent.outlaw.precise_cuts->effectN( 1 ).percent();
+    }
+  }
+
+  p()->active.blade_flurry->trigger_residual_action( state, multiplier, !p()->is_ptr(), !p()->is_ptr() );
 }
 
 template <typename Base>
@@ -8106,17 +8215,34 @@ void actions::rogue_action_t<Base>::trigger_ruthlessness_cp( const action_state_
   if ( cp == 0 )
     return;
 
-  double cp_chance = p()->talent.outlaw.ruthlessness->effectN( 1 ).pp_combo_points() * cp / 100.0;
-  int cp_gain      = 0;
-  if ( cp_chance > 1 )
-  {
-    cp_gain += 1;
-    cp_chance -= 1;
-  }
+  int cp_gain = 0;
 
-  if ( p()->rng().roll( cp_chance ) )
+  if ( !p()->is_ptr() )
   {
-    cp_gain += 1;
+    double cp_chance = p()->talent.outlaw.ruthlessness->effectN( 1 ).pp_combo_points() * cp / 100.0;
+    
+    if ( cp_chance > 1 )
+    {
+      cp_gain += 1;
+      cp_chance -= 1;
+    }
+
+    if ( p()->rng().roll( cp_chance ) )
+    {
+      cp_gain += 1;
+    }
+  }
+  else
+  {
+    if ( cp >= as<int>( p()->talent.outlaw.ruthlessness->effectN( 1 ).base_value() ) )
+    {
+      cp_gain += 1;
+    }
+
+    if ( p()->rng().roll( p()->talent.outlaw.ruthlessness->effectN( 2 ).percent() ) )
+    {
+      cp_gain += 1;
+    }
   }
 
   if ( cp_gain > 0 )
@@ -8295,10 +8421,12 @@ void actions::rogue_action_t<Base>::trigger_restless_blades( const action_state_
   p()->cooldowns.blade_flurry->adjust( v, false );
   p()->cooldowns.blade_rush->adjust( v, false );
   p()->cooldowns.grappling_hook->adjust( v, false );
-  p()->cooldowns.keep_it_rolling->adjust( v, false );
   p()->cooldowns.killing_spree->adjust( v, false );
   p()->cooldowns.roll_the_bones->adjust( v, false );
   p()->cooldowns.sprint->adjust( v, false );
+
+  if ( !p()->is_ptr() ) 
+    p()->cooldowns.keep_it_rolling->adjust( v, false );
 
   p()->sim->print_log( "{} triggered Restless Blades with {}s total cooldown reduction", *p(), v );
 }
@@ -10108,6 +10236,7 @@ void rogue_t::init_spells()
   talent.outlaw.acrobatic_strikes = find_talent_spell( talent_tree::SPECIALIZATION, "Acrobatic Strikes" );
   talent.outlaw.adrenaline_rush = find_talent_spell( talent_tree::SPECIALIZATION, "Adrenaline Rush" );
   talent.outlaw.audacity = find_talent_spell( talent_tree::SPECIALIZATION, "Audacity" );
+  talent.outlaw.better_lucky_than_good = find_talent_spell( talent_tree::SPECIALIZATION, "Better Lucky Than Good" );
   talent.outlaw.blade_rush = find_talent_spell( talent_tree::SPECIALIZATION, "Blade Rush" );
   talent.outlaw.blinding_powder = find_talent_spell( talent_tree::SPECIALIZATION, "Blinding Powder" );
   talent.outlaw.combat_potency = find_talent_spell( talent_tree::SPECIALIZATION, "Combat Potency" );
@@ -10135,6 +10264,7 @@ void rogue_t::init_spells()
   talent.outlaw.loaded_dice = find_talent_spell( talent_tree::SPECIALIZATION, "Loaded Dice" );
   talent.outlaw.menacing_rush = find_talent_spell( talent_tree::SPECIALIZATION, "Menacing Rush" );
   talent.outlaw.opportunity = find_talent_spell( talent_tree::SPECIALIZATION, "Opportunity" );
+  talent.outlaw.precise_cuts = find_talent_spell( talent_tree::SPECIALIZATION, "Precise Cuts" );
   talent.outlaw.precision_shot = find_talent_spell( talent_tree::SPECIALIZATION, "Precision Shot" );
   talent.outlaw.preparation = find_talent_spell( talent_tree::SPECIALIZATION, "Preparation" );
   talent.outlaw.quick_draw = find_talent_spell( talent_tree::SPECIALIZATION, "Quick Draw" );
@@ -10416,7 +10546,13 @@ void rogue_t::init_spells()
   set_bonuses.mid2_subtlety_2pc = sets->set( ROGUE_SUBTLETY, MID2, B2 );
   set_bonuses.mid2_subtlety_4pc = sets->set( ROGUE_SUBTLETY, MID2, B4 );
 
+  set_bonuses.mid3_outlaw_2pc = sets->set( ROGUE_OUTLAW, MID3, B2 );
+  set_bonuses.mid3_outlaw_4pc = sets->set( ROGUE_OUTLAW, MID3, B4 );
+
   spec.mid2_outlaw_4pc_buff = set_bonuses.mid2_outlaw_4pc->effectN( 1 ).trigger();
+  spec.mid3_outlaw_2pc_attack = set_bonuses.mid3_outlaw_2pc->ok() ? find_spell( 1325651 ) : spell_data_t::not_found();
+  spec.mid3_outlaw_2pc_energize = spec.mid3_outlaw_2pc_attack->effectN( 2 ).trigger();
+  spec.mid3_outlaw_4pc_buff = set_bonuses.mid3_outlaw_4pc->ok() ? find_spell( 1325737 ) : spell_data_t::not_found();
 
   // Register passives ======================================================
 
@@ -10521,6 +10657,15 @@ void rogue_t::init_spells()
       secondary_trigger::SCOUNDREL_STRIKE, "scoundrel_strike_dispatch" );
     active.scoundrel_strike.coup_de_grace = get_secondary_trigger_action<actions::scoundrel_strike_t>(
       secondary_trigger::SCOUNDREL_STRIKE, "scoundrel_strike_coup_de_grace" );
+  }
+
+  if ( set_bonuses.mid3_outlaw_2pc->ok() )
+  {
+    active.void_bullet = get_secondary_trigger_action<actions::pistol_shot_t::void_bullet_t>(
+      secondary_trigger::VOID_BULLET, "pistol_shot_void_bullet" );
+    active.void_bullet->energize_type = action_energize::ON_CAST;
+    active.void_bullet->energize_resource = RESOURCE_COMBO_POINT;
+    active.void_bullet->energize_amount = static_cast<int>( spec.mid3_outlaw_2pc_energize->effectN( 1 ).base_value() );
   }
 
   // Subtlety
@@ -10695,6 +10840,8 @@ void rogue_t::init_gains()
   gains.slice_and_dice                  = get_gain( "Slice and Dice" );
   gains.venomous_wounds                 = get_gain( "Venomous Vim" );
   gains.venomous_wounds_death           = get_gain( "Venomous Vim (Death)" );
+
+  gains.mid3_outlaw_2pc = get_gain( "Void Bullet" );
 }
 
 // rogue_t::init_procs ======================================================
@@ -11266,6 +11413,10 @@ void rogue_t::create_buffs()
   {
     buffs.mid2_outlaw_4pc->set_chance( set_bonuses.mid2_outlaw_4pc->effectN( 1 ).percent() );
   }
+
+  buffs.mid3_outlaw_4pc = make_buff<damage_buff_t>( this, "void_infusion", spec.mid3_outlaw_4pc_buff );
+  buffs.mid3_outlaw_4pc
+    ->set_stack_behavior( buff_stack_behavior::ASYNCHRONOUS );
 }
 
 // rogue_t::invalidate_cache =========================================
