@@ -1381,7 +1381,8 @@ Family Flags     : 3, 47
 Attributes       : Not Shapeshifted (16), Do Not Chain To Crowd-Controlled Targets (200), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=36330)    : School Damage (2): arcane | Attributes: Area Effects Use Target Radius (17)
-                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | SP Coefficient: 0.87952 | PvP Coefficient: 1.2879 | Chain Multiplier: 1 | Chain Targets: 1 | Target: Targeted Enemy (6)
+                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | SP Coefficient: 0.9675 | PvP Coefficient: 1.2879 | Chain Multiplier: 1 | Chain Targets: 1 | Target: Targeted Enemy (6)
+Hotfixed         : SP Coefficient (0.87952 -> 0.9675)
                    Modified By: Rollin' Hot (1219035 effect#2)
 #2 (id=726826)   : Dummy (3)
                    Base Value: 40 | Scaled Value: 40 | Chain Multiplier: 1 | Target: Targeted Enemy (6)
@@ -17852,9 +17853,10 @@ Effects          :
 #1 (id=1318311)  : Apply Aura (6) | Dummy (4)
                    Base Value: 50 | Scaled Value: 50 | Target: Self (1)
 #2 (id=1318312)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
-                   Base Value: 5 | Scaled Value: 5 | Target: Self (1)
+                   Base Value: 10 | Scaled Value: 10 | Target: Self (1)
                    Affected Spells: Arcane Missiles (7268)
                    Family Flags: 21
+Hotfixed         : Base Value (5 -> 10)
 Description      : Prismatic Bolt has a $s1% chance to grant Clearcasting.
 
 Arcane Missiles damage increased by $s2%.
@@ -18203,7 +18205,8 @@ Proc Flags       : Magic Hostile Spell
 Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Can Proc From Procs (122), Allow Entering Arena (149), Disable Aura While Dead (226)
 Effects          :
 #1 (id=1357925)  : Apply Aura (6) | Dummy (4)
-                   Base Value: 6 | Scaled Value: 6 | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 20 | Scaled Value: 20 | PvP Coefficient: 0.5 | Target: Self (1)
+Hotfixed         : Base Value (6 -> 20)
 Description      : Ignite now causes targets to accumulate Void Corrosion equal to $s1% of Ignite damage dealt each time Ignite deals damage. Meteor damage causes Void Corrosion to erupt, dealing the accumulated damage instantly.
 
 Name             : Mage Fire 12.2 Class Set 4pc (id=1322234) [Spell Family (3), Passive, Hidden] 
@@ -18306,11 +18309,13 @@ Proc Flags       : Magic Hostile Spell Taken, Periodic Taken
 Attributes       : Aura Is Debuff (26), DoT Stacking Rule (103), Can Proc From Procs (122), Aura Icon Only For Caster (Limit 10) (212), Aura Points On Client (268), Can Proc from Suppressed Caster Procs (385), Only Proc From Class Abilities (415)
 Effects          :
 #1 (id=1368951)  : Apply Aura (6) | Dummy (4)
-                   Base Value: 6 | Scaled Value: 6 | PvP Coefficient: 0.5 | Target: Targeted Enemy (6)
+                   Base Value: 0 | Scaled Value: 0 | PvP Coefficient: 0.5 | Target: Targeted Enemy (6)
+Hotfixed         : Base Value (6 -> 0)
 Description      : Accumulates $1322233s1% of Ignite damage.
 Tooltip          : Accumulates $1322233s1% of Ignite damage. When dealt Meteor damage, explodes for $w1 Shadow damage.
 
 Name             : Void Corrosion (id=1329454) [Spell Family (3)] 
+Hotfixed         : Attributes, Description
 Class            : Mage
 School           : Shadow
 Spell Type       : Magic
@@ -18319,11 +18324,11 @@ Labels           : 16: Class Spells
                  : 17: Mage Spells
                  : 292
                  : 7284
-Attributes       : Aura Is Debuff (26), DoT Stacking Rule (103), Aura Icon Only For Caster (Limit 10) (212)
+Attributes       : Aura Is Debuff (26), Can't Crit (93), DoT Stacking Rule (103), Do Not Display Range (126), Aura Icon Only For Caster (Limit 10) (212), Ignore Caster Damage Modifiers (221), Ignore Positive Damage Taken Modifiers (321)
 Effects          :
 #1 (id=1368976)  : School Damage (2): shadow
                    Base Value: 0 | Scaled Value: 0 | PvP Coefficient: 0.5 | Target: Targeted Enemy (6)
-Description      : Deals $s1 Shadow damage.
+Description      : $@spelldesc1322233
 
 Name             : Void Bolt (id=1329980) [Spell Family (3)] 
 Class            : Mage
