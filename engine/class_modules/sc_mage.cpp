@@ -4161,9 +4161,6 @@ struct void_comet_t final : public frost_mage_spell_t
     reduced_aoe_targets = 5;
     background = proc = true;
     travel_delay = p->find_spell( 1329984 )->missile_speed();
-
-    if ( p->action.shatter.void_comet )
-      add_child( p->action.shatter.void_comet );
   }
 
   void impact( action_state_t* s ) override
@@ -4190,7 +4187,6 @@ struct void_bolt_t final : public frost_mage_spell_t
       comet = get_action<void_comet_t>( "void_comet", p );
       comet_chance = p->sets->set( MAGE_FROST, MID3, B4 )->proc_chance();
       comet_icd = p->sets->set( MAGE_FROST, MID3, B4 )->internal_cooldown();
-      add_child( comet );
     }
   }
 
@@ -4260,6 +4256,15 @@ struct frozen_orb_t final : public frost_mage_spell_t
     parse_options( options_str );
     may_miss = false;
     add_child( frozen_orb_bolt );
+
+    if ( p->sets->has_set_bonus( MAGE_FROST, MID3, B2 ) )
+      add_child( get_action<void_bolt_t>( "void_bolt", p ) );
+
+    if ( p->sets->has_set_bonus( MAGE_FROST, MID3, B4 ) )
+    {
+      add_child( get_action<void_comet_t>( "void_comet", p ) );
+      add_child( p->action.shatter.void_comet );
+    }
   }
 
   void init_finished() override
