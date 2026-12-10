@@ -7428,18 +7428,26 @@ void mage_t::trigger_void_corrosion( player_t* target )
 
   buffs.void_empowerment->trigger();
 
+  const auto& targets = sim->target_non_sleeping_list;
+  size_t last_index = as<size_t>( std::find( targets.begin(), targets.end(), last_target ) - targets.begin() );
+
   while ( rng().roll( strike_chance ) )
   {
-    std::vector<player_t*> candidates;
-    for ( auto t : sim->target_non_sleeping_list )
-      if ( t != last_target )
-        candidates.push_back( t );
+    if ( last_index >= targets.size() || targets[ last_index ] != last_target )
+      last_index = as<size_t>( std::find( targets.begin(), targets.end(), last_target ) - targets.begin() );
+
+    size_t candidates = targets.size() - ( last_index < targets.size() );
 
     // The strike does nothing without another enemy
-    if ( candidates.empty() )
+    if ( candidates == 0 )
       break;
 
-    last_target = rng().range( candidates );
+    size_t index = rng().range( candidates );
+    if ( index >= last_index )
+      index++;
+
+    last_target = targets[ index ];
+    last_index = index;
     action.void_corrosion->execute_on_target( last_target, amount );
     buffs.void_empowerment->trigger();
   }
