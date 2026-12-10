@@ -6769,8 +6769,6 @@ void mage_t::init_rng()
   auto rr_chance = [] ( double c, unsigned i, action_state_t* ) { return 0.2 + ( i - 1 ) * c; };
   accumulated_rng.rapid_refreezing = get_accumulated_rng( "rapid_refreezing", 0.020116149192034555, 0, rr_chance );
 
-  // The 40% isn't in the game data. It comes from combatlogs, where one shared PRD stream, rolled once per target
-  // hit by a Frozen Orb pulse, matches the number of Void Bolts per pulse at different target counts.
   accumulated_rng.void_bolt = get_accumulated_rng(
     "void_bolt", sets->has_set_bonus( MAGE_FROST, MID3, B2 ) ? prd::find_constant( 0.4 ) : 0.0 );
 }
