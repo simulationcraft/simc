@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.2.0.71330 PTR
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71371 PTR
 Name             : Backstab (id=53) [Spell Family (8)] 
 Replaces         : Sinister Strike (id=1752)
 Class            : Subtlety Rogue

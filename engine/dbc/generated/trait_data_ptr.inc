@@ -1,4 +1,4 @@
-// Player trait definitions, wow build 12.2.0.71330
+// Player trait definitions, wow build 12.2.0.71371
 static constexpr std::array<trait_data_t, 3436> __ptr_trait_data_data { {
   { 1,  1, 112112,  90261, 1,  0, 117117,  386164,      0,      0,  1,  2, 200,                          "Battle Stance", {   73,    0,    0,    0 }, {   73,    0,    0,    0 },   0, 0 },
   { 1,  1, 112179,  90322, 2, 23, 117184,  382896,      0,      0,  9,  4,   0,       "Two-Handed Weapon Specialization", {   71,    0,    0,    0 }, {    0,    0,    0,    0 },   0, 0 },
@@ -3438,7 +3438,7 @@ static constexpr std::array<trait_data_t, 3436> __ptr_trait_data_data { {
   { 6,  0, 141294, 113632, 1,  0, 145963, 1324888,      0,      0,  4,  2, 100,                    "Rune of Empowerment", {    0,    0,    0,    0 }, {    0,    0,    0,    0 },   0, 0 },
 } };
 
-// Player trait definition effect entries, wow build 12.2.0.71330
+// Player trait definition effect entries, wow build 12.2.0.71371
 static constexpr std::array<trait_definition_effect_entry_t, 509> __ptr_trait_definition_effect_data { {
   { 85158, 0, 1, 88312 },
   { 85162, 0, 1, 94588 },
@@ -4386,7 +4386,7 @@ static const std::array<uint16_t, 3436> __ptr_trait_spell_id_index { {
 
 #define PTR_MAX_HERO_TREES_PER_CLASS (4)
 
-// Hero trees, wow build 12.2.0.71330
+// Hero trees, wow build 12.2.0.71371
 static constexpr std::array<std::tuple<unsigned, const char*, unsigned>, 41> __ptr_trait_sub_tree_data { {
   { 18, "Voidweaver", 5 },
   { 19, "Archon", 5 },

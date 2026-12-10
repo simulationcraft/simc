@@ -1,4 +1,4 @@
-// Summon Properties data, wow build 12.2.0.71330
+// Summon Properties data, wow build 12.2.0.71371
 static constexpr std::array<summon_properties_data_t, 3711> __ptr_summon_properties_data { {
   {   41, 1, 0, 5, 5, 0x0000000000000000ULL },
   {   61, 1, 0, 2, 0, 0x0000000000000002ULL },
