@@ -5817,7 +5817,7 @@ mage_td_t::mage_td_t( player_t* target, mage_t* mage ) :
                                      ->set_quiet( true );
   debuffs.touch_of_the_magi      = make_buff<buffs::touch_of_the_magi_t>( this );
   debuffs.void_corrosion         = make_buff( *this, "void_corrosion", mage->find_spell( 1329439 ) )
-                                     ->set_default_value( mage->sets->set( MAGE_FIRE, MID3, B2 )->effectN( 1 ).base_value() )
+                                     ->set_default_value_from_effect( 1 )
                                      ->set_chance( mage->sets->has_set_bonus( MAGE_FIRE, MID3, B2 ) );
 }
 
@@ -7514,7 +7514,8 @@ void mage_t::trigger_void_corrosion( player_t* target )
   if ( action.ignite->get_dot( target )->is_ticking() )
     debuff->trigger();
 
-  action.void_corrosion->execute_on_target( target, amount );
+  if ( amount > 0.0 )
+    action.void_corrosion->execute_on_target( target, amount );
 
   if ( !sets->has_set_bonus( MAGE_FIRE, MID3, B4 ) )
     return;
@@ -7534,17 +7535,19 @@ void mage_t::trigger_void_corrosion( player_t* target )
 
     size_t candidates = targets.size() - ( last_index < targets.size() );
 
-    // The strike does nothing without another enemy
-    if ( candidates == 0 )
-      break;
+    if ( candidates )
+    {
+      size_t index = rng().range( candidates );
+      if ( index >= last_index )
+        index++;
 
-    size_t index = rng().range( candidates );
-    if ( index >= last_index )
-      index++;
+      last_target = targets[ index ];
+      last_index = index;
+    }
 
-    last_target = targets[ index ];
-    last_index = index;
-    action.void_corrosion->execute_on_target( last_target, amount );
+    if ( amount > 0.0 )
+      action.void_corrosion->execute_on_target( last_target, amount );
+
     buffs.void_empowerment->trigger();
   }
 }
