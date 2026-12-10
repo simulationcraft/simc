@@ -527833,6 +527833,7 @@ Duration         : 6 seconds
 Labels           : 3959: Item Effects
 Stacks           : 1 maximum
 Proc Chance      : 101%
+Triggered By     : Droplets of the Cosmos (1323699)
 Attributes       : Aura Is Debuff (26), No Redirection (35), No Reflection (39), Not an Action (92), DoT Stacking Rule (103), Suppress Caster Procs (112), Aura Points On Client (268), Scales with Casting Item's Level (354), Periodic Refresh Extends Duration (436)
 Effects          :
 #1 (id=1360104)  : Apply Aura (6) | Periodic Damage (3): physical every 1 seconds
@@ -527841,6 +527842,18 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | Trigger Spell: 1323362 | Target: Self (1)
 Description      : $@spelldesc1323362
 Tooltip          : The infinite darkness of the cosmos tears at your very essence, dealing $w1 Cosmic damage every $t1 sec.
+
+Name             : Droplets of the Cosmos (id=1323699) [Hidden] 
+School           : Physical
+Spell Type       : None
+Range            : 100 yards
+Velocity         : 15 yards/sec
+Labels           : 292
+                 : 3959: Item Effects
+Attributes       : Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Not an Action (92), Not a Proc (105), Allow Cast While Casting (135), Allow Cast While Channeling (308)
+Effects          :
+#1 (id=1360251)  : Trigger Missiles (32): Lingering Infinity
+                   Base Value: 0 | Scaled Value: 0 | Trigger Spell: 1323577 | Target: Targeted Enemy (6)
 
 Name             : Vessel of Souls (id=1323733) [Hidden] 
 School           : Physical
@@ -528386,6 +528399,7 @@ Range            : 100 yards
 Duration         : 4 seconds
 Labels           : 292
                  : 3959: Item Effects
+Triggered By     : Focused Beam (1324177)
 Attributes       : Suppress Caster Procs (112), Allow Cast While Casting (135), Always Line of Sight (185), Allow Cast While Channeling (308)
 Effects          :
 #1 (id=1360951)  : Apply Aura (6) | Periodic Damage (3): fire every 1 seconds
@@ -528395,12 +528409,25 @@ Effects          :
 Description      : Your damaging spells have a chance to power the device, forging a combat drone that fires a Focused Blast at your target, inflicting Arcane damage over 6 sec to your target.
 Tooltip          : Burning for $w1 Arcane damage per $t.
 
+Name             : Focused Beam (id=1324177) [Hidden] 
+School           : Physical
+Spell Type       : None
+Range            : 100 yards
+Velocity         : 30 yards/sec
+Labels           : 292
+                 : 3959: Item Effects
+Attributes       : Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Not an Action (92), Not a Proc (105), Allow Cast While Casting (135), Allow Cast While Channeling (308)
+Effects          :
+#1 (id=1360963)  : Trigger Missiles (32): Focused Beam
+                   Base Value: 0 | Scaled Value: 0 | Trigger Spell: 1324165 | Target: Targeted Enemy (6)
+
 Name             : Arcane Forgeblast (id=1324190) 
 School           : Arcane
 Spell Type       : Magic
 Range            : 100 yards
 Labels           : 292
                  : 3959: Item Effects
+Triggered By     : Arcane Forgeblast (1324191)
 Attributes       : Suppress Caster Procs (112), Allow Cast While Casting (135), Always Line of Sight (185), Allow Cast While Channeling (308)
 Effects          :
 #1 (id=1360975)  : School Damage (2): arcane
@@ -528408,6 +528435,18 @@ Effects          :
 #2 (id=1360976)  : Dummy (3)
                    Base Value: 0 | Scaled Value: 0 | Trigger Spell: 1319405 | Target: Self (1)
 Description      : Your damaging spells have a chance to power the device, forging a combat drone that bombards your target with an Arcane Forgeblast, inflicting Arcane damage to all nearby enemies. Damage dealt is reduced beyond 8 targets.
+
+Name             : Arcane Forgeblast (id=1324191) [Hidden] 
+School           : Physical
+Spell Type       : None
+Range            : 100 yards
+Velocity         : 25 yards/sec
+Labels           : 292
+                 : 3959: Item Effects
+Attributes       : Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Not an Action (92), Not a Proc (105), Allow Cast While Casting (135), Allow Cast While Channeling (308)
+Effects          :
+#1 (id=1360977)  : Trigger Missiles (32): Arcane Forgeblast
+                   Base Value: 0 | Scaled Value: 0 | Trigger Spell: 1324190 | Target: Targeted Enemy (6)
 
 Name             : Prototype Pocket Forge (id=1324230) [Hidden] 
 School           : Physical
