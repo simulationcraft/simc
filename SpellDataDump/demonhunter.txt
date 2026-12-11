@@ -3382,7 +3382,8 @@ Labels           : 88
 Attributes       : No Aura Cancel (31), No Aura Icon (60), No Aura Log (202), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=319898)   : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 108493 | Misc Value 2: 3655 | Radius: 10 yards | Target: at Random (72)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 108493 | Summon Properties ID: 3655 | Control Type: Guardian (1) | Slot: None (0) | Radius: 10 yards | Target: at Random (72)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9)
 Description      : Summon a Chaos Tear.
 
 Name             : Chaos Bolt (id=215409) [Spell Family (107), Hidden] 
@@ -3862,7 +3863,8 @@ Attributes       : No Aura Cancel (31), No Aura Icon (60), No Aura Log (202), Al
 Aura Interrupt   : Raid Encounter End or M+ Start (41)
 Effects          :
 #1 (id=340518)   : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 108452 | Misc Value 2: 3959 | Target: at Area (87)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 108452 | Summon Properties ID: 3959 | Control Type: Guardian (1) | Slot: None (0) | Target: at Area (87)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9)
 Description      : $@spelldesc224103
 
 Name             : Rage of the Illidari (id=226948) [Spell Family (107), Hidden] 

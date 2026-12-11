@@ -78,6 +78,7 @@ To change the list of source files run synchronize.py
 		<ClInclude Include="..\engine\dbc\spell_item_enchantment.hpp" />
 		<ClInclude Include="..\engine\dbc\spell_query\spell_data_expr.hpp" />
 		<ClInclude Include="..\engine\dbc\spelltext_data.hpp" />
+		<ClInclude Include="..\engine\dbc\summon_properties.hpp" />
 		<ClInclude Include="..\engine\dbc\temporary_enchant.hpp" />
 		<ClInclude Include="..\engine\dbc\trait_data.hpp" />
 		<ClInclude Include="..\engine\dbc\wow_version.hpp" />
@@ -289,6 +290,7 @@ To change the list of source files run synchronize.py
 		<ClCompile Include="..\engine\dbc\spell_data.cpp" />
 		<ClCompile Include="..\engine\dbc\spell_item_enchantment.cpp" />
 		<ClCompile Include="..\engine\dbc\spelltext_data.cpp" />
+		<ClCompile Include="..\engine\dbc\summon_properties.cpp" />
 		<ClCompile Include="..\engine\dbc\temporary_enchant.cpp" />
 		<ClCompile Include="..\engine\dbc\trait_data.cpp" />
 		<ClCompile Include="..\engine\dbc\wow_version.cpp" />

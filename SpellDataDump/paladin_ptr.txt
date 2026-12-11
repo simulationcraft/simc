@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.2.0.71269 PTR
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71371 PTR
 Name             : Block (desc=Passive) (id=107) [Passive] 
 Class            : Warrior, Paladin, Shaman
 School           : Physical
@@ -602,7 +602,8 @@ Effects          :
 #2 (id=16533)    : Create Area Trigger (179)
                    Base Value: 1 | Scaled Value: 1 | Misc Value: 4488 | Target: at Area (87)
 #3 (id=81786)    : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 43499 | Misc Value 2: 3002 | Target: at Self (18)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 43499 | Summon Properties ID: 3002 | Control Type: Guardian (1) | Slot: Totem 1 (1) | Target: at Self (18)
+                   Summon Flags: Help When Summoned (1), Cannot Dismiss (5), Despawn When Expired (11)
 Description      : Consecrates the land beneath you, causing $?s405289[${$<dmg>*1.05} Radiant][${$<dmg>*1.05} Holy] damage over $d to enemies who enter the area$?s204054[ and reducing their movement speed by $204054s2%.][.] Limit $s2.
 Tooltip          : Damage every $t1 sec.
 Variables        : $dmg=${$81297s1*$ceil($d/$t1)}
@@ -4083,7 +4084,8 @@ Triggered By     : Light of T'uure (208065)
 Attributes       : Allow Class Ability Procs (416)
 Effects          :
 #1 (id=288760)   : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 99904 | Misc Value 2: 3687 | Radius: 3 yards | Target: Right of Self (49)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 99904 | Summon Properties ID: 3687 | Control Type: Guardian (1) | Slot: None (0) | Radius: 3 yards | Target: Right of Self (49)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Despawn When Expired (11), Guardian Acts Like Pet (19)
 #2 (id=289218)   : Trigger Spell (64): Divine Image
                    Base Value: 0 | Scaled Value: 0 | Trigger Spell: 196705 | Target: Self (1)
 Description      : $@spelldesc392988
@@ -5677,7 +5679,8 @@ Triggered By     : Guardian of the Forgotten Queen (228049)
 Attributes       : Not Shapeshifted (16), Do Not Sheath (18), No Redirection (35), No Reflection (39), No AutoCast (AI) (49), Allow While Not Shapeshifted (caster form) (83), No Cast Log (128), Taps immediately (215), Aura Points On Client (268), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=343138)   : Summon Guardian (28)
-                   Base Value: 10 | Scaled Value: 10 | Misc Value: 114565 | Misc Value 2: 3941 | Radius: 2 yards | Target: Front Left of Self (44)
+                   Base Value: 10 | Scaled Value: 10 | Summon NPC ID: 114565 | Summon Properties ID: 3941 | Control Type: Guardian (1) | Slot: None (0) | Radius: 2 yards | Target: Front Left of Self (44)
+                   Summon Flags: Join Summoners Spawn Group (9), Despawn When Expired (11), Use Summoner Faction (12)
 Description      : $@spelldesc228049
 
 Name             : Guardian of the Forgotten Queen (desc=PvP Talent) (id=228049) [Spell Family (10)] 
@@ -6132,7 +6135,7 @@ Attributes       : Do Not Display Range (126), Aura Points On Client (268)
 Effects          :
 #1 (id=369379)   : Apply Aura (6) | Modify Healing Taken% from Caster's Spells (283)
                    Base Value: 10 | Scaled Value: 10 | Target: Targeted Ally (21)
-                   Affected Spells: Lay on Hands (633), Flash of Light (19750), Holy Shock (25914), Beacon of Light (53652), Holy Light (82326), Light of Dawn (85222), Holy Prism (114165), Holy Prism (114852), Holy Prism (114871), Eternal Flame (156322), Light of the Martyr (183998), Holy Ritual (199423), Tyr's Deliverance (200654), Avenging Crusader (216371), Radiant Incandescence (278147), Grace of the Justicar (278785), Avenging Crusader (281465), Glimmer of Light (287286), Ashen Hallow (317223), Glimmer of Light (325983), Hallowed Discernment (340214), Golden Path (377129), Resplendent Light (392903), Lightforged Blessing (403460), Lightforged Blessing (407467), Veneration (414407), Veneration (414408), Glimmer of Light (416619), Holy Reverberation (423377), Sun Sear (431415), Rite of Adjuration (433682), Hammer and Anvil (433722), Divine Guidance (433807), Sacred Weapon (441590), Sacred Word (447246), Eternal Flame (461432), Truth Prevails (461546), A Just Reward (469413), Lay on Hands (471195), Divine Guidance (1310389)
+                   Affected Spells: Lay on Hands (633), Flash of Light (19750), Holy Shock (25914), Beacon of Light (53652), Holy Light (82326), Light of Dawn (85222), Holy Prism (114165), Holy Prism (114852), Holy Prism (114871), Eternal Flame (156322), Light of the Martyr (183998), Holy Ritual (199423), Tyr's Deliverance (200654), Avenging Crusader (216371), Radiant Incandescence (278147), Grace of the Justicar (278785), Avenging Crusader (281465), Glimmer of Light (287286), Ashen Hallow (317223), Glimmer of Light (325983), Hallowed Discernment (340214), Golden Path (377129), Resplendent Light (392903), Lightforged Blessing (403460), Lightforged Blessing (407467), Veneration (414407), Veneration (414408), Glimmer of Light (416619), Holy Reverberation (423377), Sun Sear (431415), Rite of Adjuration (433682), Hammer and Anvil (433722), Divine Guidance (433807), Sacred Weapon (441590), Sacred Word (447246), Eternal Flame (461432), Truth Prevails (461546), A Just Reward (469413), Lay on Hands (471195), Divine Guidance (1310389), Void Orb (1325727)
                    Family Flags: 15, 30, 32, 41, 48, 74, 82, 90, 97, 100, 124
 Description      : $@spelldesc238132
 Tooltip          : Receiving $w1% increased healing from the Paladin.
@@ -12237,7 +12240,8 @@ Labels           : 16: Class Spells
 Attributes       : No Aura Icon (60), Include In Advanced Combat Log (72), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1031612)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 198236 | Misc Value 2: 5504 | Radius: 3 yards | Target: at Radius in Area (91)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 198236 | Summon Properties ID: 5504 | Control Type: Guardian (1) | Slot: None (0) | Radius: 3 yards | Target: at Radius in Area (91)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Guardian Acts Like Pet (19), Unit Clutter (22)
 #2 (id=1031613)  : Trigger Spell (64): Divine Image
                    Base Value: 0 | Scaled Value: 0 | Trigger Spell: 405216 | Target: Self (1)
 Description      : $@spelldesc392988
@@ -17047,7 +17051,8 @@ Labels           : 16: Class Spells
 Attributes       : No Aura Icon (60), Include In Advanced Combat Log (72), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1123915)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 217194 | Misc Value 2: 5838 | Radius: 3 yards | Target: at Radius in Area (91)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 217194 | Summon Properties ID: 5838 | Control Type: Guardian (1) | Slot: None (0) | Radius: 3 yards | Target: at Radius in Area (91)
+                   Summon Flags: Help When Summoned (1), Despawn On Summoner Death (3), Join Summoners Spawn Group (9), Despawn When Expired (11), Despawn On Summoner Logout (17), Guardian Acts Like Pet (19), Unit Clutter (22)
 #2 (id=1123916)  : Trigger Spell (64): Blessing of the Forge
                    Base Value: 0 | Scaled Value: 0 | Trigger Spell: 434255 | Target: Self (1)
 Description      : $@spelldesc433011
@@ -19848,9 +19853,9 @@ $damage=${$s1*$<retribution>}
 Name             : Call of the Righteous (id=1241511) [Spell Family (10), Passive] 
 Talent Entry     : Holy [tree=spec, row=9, col=7, max_rank=2, req_points=20]
                  : Effect#1 [op=set, values=(-15000, -30000)]
-                 : Effect#2 [op=set, values=(-4000, -8000)]
+                 : Effect#2 [op=set, values=(-2500, -5000)]
                  : Effect#3 [op=set, values=(-7500, -15000)]
-                 : Effect#4 [op=set, values=(-2500, -5000)]
+                 : Effect#4 [op=set, values=(-1500, -3000)]
 Class            : Paladin
 School           : Holy
 Spell Type       : None
@@ -21969,7 +21974,7 @@ Effects          :
                    Family Flags: 46
 #2 (id=1298187)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 6 | Scaled Value: 6 | PvP Coefficient: 0.33 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Eternal Flame (156322), Holy Ritual (199423), Tyr's Deliverance (200654), Avenging Crusader (216371), Radiant Incandescence (278147), Grace of the Justicar (278785), Avenging Crusader (281465), Glimmer of Light (287286), Ashen Hallow (317223), Glimmer of Light (325983), Hallowed Discernment (340214), Golden Path (377129), Resplendent Light (392903), Lightforged Blessing (403460), Lightforged Blessing (407467), Veneration (414407), Veneration (414408), Glimmer of Light (416619), Holy Reverberation (423377), Sun Sear (431415), Rite of Adjuration (433682), Hammer and Anvil (433722), Divine Guidance (433807), Sacred Weapon (441590), Sacred Word (447246), Eternal Flame (461432), Truth Prevails (461546), A Just Reward (469413), Divine Guidance (1310389)
+                   Affected Spells: Eternal Flame (156322), Holy Ritual (199423), Tyr's Deliverance (200654), Avenging Crusader (216371), Radiant Incandescence (278147), Grace of the Justicar (278785), Avenging Crusader (281465), Glimmer of Light (287286), Ashen Hallow (317223), Glimmer of Light (325983), Hallowed Discernment (340214), Golden Path (377129), Resplendent Light (392903), Lightforged Blessing (403460), Lightforged Blessing (407467), Veneration (414407), Veneration (414408), Glimmer of Light (416619), Holy Reverberation (423377), Sun Sear (431415), Rite of Adjuration (433682), Hammer and Anvil (433722), Divine Guidance (433807), Sacred Weapon (441590), Sacred Word (447246), Eternal Flame (461432), Truth Prevails (461546), A Just Reward (469413), Divine Guidance (1310389), Void Orb (1325727)
                    Family Flags: 41
 Description      : Healing is increased by $s1%.
 
@@ -22734,7 +22739,7 @@ Proc Flags       : Magic Heal, Magic Hostile Spell
 Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Can Proc From Procs (122), Allow Entering Arena (149), Disable Aura While Dead (226)
 Effects          :
 #1 (id=1357936)  : Apply Aura (6) | Dummy (4)
-                   Base Value: 25 | Scaled Value: 25 | Target: Self (1)
+                   Base Value: 25 | Scaled Value: 25 | PvP Coefficient: 0.5 | Target: Self (1)
 Description      : A Void Orb coalesces around you and stores $s1% of your effective Holy Shock damage and healing, releasing its healing at your target when you cast Word of Glory. Overhealing from the Void Orb remains stored.
 
 Name             : Paladin Holy 12.2 Class Set 4pc (id=1322244) [Spell Family (10), Passive, Hidden] 
@@ -22861,10 +22866,12 @@ Duration         : 30 seconds
 Labels           : 16: Class Spells
                  : 26: Paladin Spells
                  : 292
+                 : 4728
                  : 7284
 Proc Chance      : 101%
 Proc Flags       : Magic Heal
 Attributes       : Aura Points On Client (268)
+Aura Interrupt   : Change Specialization (38), Raid Encounter Start or M+ Start (40), Change Talent (46), Change Glyph (47)
 Effects          :
 #1 (id=1362986)  : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
@@ -22882,8 +22889,8 @@ Labels           : 16: Class Spells
                  : 26: Paladin Spells
                  : 292
                  : 7284
-Affecting Spells : Protection Paladin (137028 effects: #7, #8), Holy Paladin (1258016 effects: #1, #2)
-Family Flags     : 57
+Affecting Spells : Protection Paladin (137028 effects: #7, #8), Sacred Dawn (243174 effect#1), Holy Paladin (1258016 effects: #1, #2), Paladin - Midnight PrePatch - 11.2 Class Set 2pc - Healing (1283662 effect#2)
+Family Flags     : 41, 57
 Attributes       : Can't Crit (93), Aura Points On Client (268), Ignore Caster Healing Modifiers (312)
 Effects          :
 #1 (id=1363241)  : Direct Heal (10)
@@ -22965,12 +22972,7 @@ Effects          :
 #2 (id=1365636)  : Apply Aura (6) | Modify Charge Cooldown Recharge Rate% (Category) (148)
                    Base Value: 200 | Scaled Value: 200 | Misc Value: 2285 (Category) | Target: Self (1)
                    Affected Spells (Category): Wake of Ashes (255937)
-Description      : $@spelldesc1322247
-Tooltip          : Haste increased by $w1%.$?s1322248&$w4>0[
-
-Offensive abilities with cooldowns of ${$1322248s1/1000} sec or longer will recharge $s2% faster in ${$w4/1000} sec.]?s1322248&$w4==0[
-
-Offensive abilities with cooldowns of ${$1322248s1/1000} sec or longer are recharging $s2% faster.][]
+Description      : $@spelldesc1322248
 
 Name             : Empyrean Judgment (id=1327278) [Spell Family (10)] 
 Class            : Paladin
@@ -22993,7 +22995,7 @@ Attributes       : DoT Stacking Rule (103), Can Proc From Procs (122), Do Not Di
 Aura Interrupt   : Leave World (19), Enter World (22)
 Effects          :
 #1 (id=1365642)  : Apply Aura (6) | Modify Damage Taken% from Caster's Spells (271) | Attributes: Suppress Points Stacking (6)
-                   Base Value: 30 | Scaled Value: 30 | Target: Targeted Enemy (6)
+                   Base Value: 35 | Scaled Value: 35 | Target: Targeted Enemy (6)
                    Affected Spells: Denounce (2812), Divine Storm (53385), Shield of the Righteous (53600), Ancient Fury (86704), Templar's Verdict (224266), Final Verdict (336872), Final Verdict (383328), Radiant Decree (383469), Shield of the Righteous (415091), Hammer of Light (427453), Hammer of Light (429826), Hammer of Light (1235934), Divine Arbiter (1306923)
                    Family Flags: 29, 44, 49, 52, 88, 112
                    Modified By: Paladin Retribution 10.1 Class Set 4pc (405550 effect#1), Paladin Retribution 12.2 Class Set 2pc (1322247 effect#2), Protection Paladin (137028 effect#16)

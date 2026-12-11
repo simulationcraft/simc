@@ -1,4 +1,4 @@
-Class Spell ID List, wow build 12.2.0.71269
+Class Spell ID List, wow build 12.2.0.71371
 
 Death Knight
 3714     Path of Frost
@@ -1785,10 +1785,10 @@ Death Knight
 1322190  Death Knight Frost 12.2 Class Set 4pc
 1322191  Death Knight Unholy 12.2 Class Set 2pc
 1322192  Death Knight Unholy 12.2 Class Set 4pc
-1325671 *Howling Blast
+1325671  Howling Blast
 1325735 *Killing Machine
 1325736 *Killing Machine
-1326339  Soul Reaper
+1326339  Soul Reaper's Scar
 1326609  Void Erosion
 1326796  Void Expulsion
 
@@ -3289,6 +3289,8 @@ Demon Hunter
 1334276  Star Remnant
 1334329  Void Beam
 1334336  Void Strike
+1334955  Void Beam
+1334994  Azerite Beam
 
 Druid
 99       Incapacitating Roar

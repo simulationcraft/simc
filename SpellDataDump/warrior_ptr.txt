@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.2.0.71269 PTR
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71371 PTR
 Name             : Vanguard (id=71) [Spell Family (4), Passive] 
 Class            : Protection Warrior
 School           : Physical
@@ -8721,7 +8721,8 @@ Attributes       : No Redirection (35), No Reflection (39), No Threat (42), Not 
 Aura Interrupt   : Raid Encounter Start or M+ Start (40)
 Effects          :
 #1 (id=1002898)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 254386 | Misc Value 2: 6528 | Target: at Area (87)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 254386 | Summon Properties ID: 6528 | Control Type: Guardian (1) | Slot: None (0) | Target: at Area (87)
+                   Summon Flags: Despawn On Summoner Death (3), Join Summoners Spawn Group (9), Despawn When Expired (11), Use Summoner Faction (12), Despawn On Summoner Logout (17), Despawn When Teleporting Out Of Range (26)
 #2 (id=1002899)  : Create Area Trigger (179)
                    Base Value: 0 | Scaled Value: 0 | Misc Value: 25558 | Target: at Area (87)
 #3 (id=1271609)  : Create Area Trigger (179)
@@ -16914,9 +16915,9 @@ Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log
 Effects          :
 #1 (id=1357971)  : Apply Aura (6) | Proc Trigger Spell (42)
                    Base Value: 0 | Scaled Value: 0 | PvP Coefficient: 0.5 | Target: Self (1)
-Description      : Colossus Smash causes your weapon to become infused with Void for $1325659d, causing your attacks to burn your targets with Void for $1325676o1 damage over $1325676d, stacking up to $1325676u times.
+Description      : Colossus Smash infuses your weapon with Void for $1325659d, causing your attacks to burn your targets with Void for $1325676o1 damage over $1325676d, stacking up to $1325676u times.
 
-When Void Burns expire, they detonate dealing $1325806s1 damage per stack to enemies within $1325806A1 yds of the burning target. Deals reduced damage beyond $1325806s2 targets.
+When a Void Burn expires it detonates, dealing $1325806s1 damage per stack to enemies within $1325806A1 yds of the burning target. Deals reduced damage beyond $1325806s2 targets.
 
 Name             : Warrior Arms 12.2 Class Set 4pc (id=1322277) [Spell Family (4), Passive, Hidden] 
 Class            : Warrior
@@ -16932,7 +16933,7 @@ Effects          :
                    Base Value: 2 | Scaled Value: 2 | Misc Value: 37 | Misc Value 2: 7383 (Label) | Target: Self (1)
                    Affected Spells (Label): Void Burn (1325676)
 #2 (id=1363449)  : Apply Aura (6) | Dummy (4)
-                   Base Value: 30 | Scaled Value: 30 | Target: Self (1)
+                   Base Value: 25 | Scaled Value: 25 | Target: Self (1)
 Description      : Void Burns can stack an additional $s1 times and critical strikes on burning targets cause a detonation at $s2% of normal damage.
 
 Name             : Warrior Fury 12.2 Class Set 2pc (id=1322278) [Spell Family (4), Passive, Hidden] 
@@ -17111,7 +17112,7 @@ Proc Chance      : 101%
 Attributes       : Always AOE Line of Sight (186)
 Effects          :
 #1 (id=1363375)  : School Damage (2): shadow
-                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | AP Coefficient: 2.8 | PvP Coefficient: 0.5 | Radius: 0 - 8 yards | Target: At Enemy (53) -> at Enemy in Area (16)
+                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | AP Coefficient: 2 | PvP Coefficient: 0.5 | Radius: 0 - 8 yards | Target: At Enemy (53) -> at Enemy in Area (16)
 #2 (id=1363383)  : Dummy (3)
                    Base Value: 5 | Scaled Value: 5 | Target: Self (1)
 Description      : $@spelldesc1322276

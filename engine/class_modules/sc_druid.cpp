@@ -2255,7 +2255,9 @@ public:
   {
     BASE::impact( s );
 
-    if ( proc_pct && berserk_buff->check() && icd->up() && BASE::rng().roll( proc_pct ) )
+    // Claw Rampage gets one roll per attack, on the first target.
+    if ( s->chain_target == 0 && proc_pct &&
+        berserk_buff->check() && icd->up() && BASE::rng().roll( proc_pct ) )
     {
       ravage_buff->trigger();
       icd->start();
@@ -2327,8 +2329,13 @@ public:
   {
     BASE::impact( s );
 
-    if ( BASE::rng().roll( gore_chance() ) )
-      BASE::p()->buff.gore->trigger( this );
+     if ( BASE::rng().roll( gore_chance() ) )
+     {
+        BASE::p()->buff.gore->trigger( this );
+
+        if ( BASE::p()->cooldown.mangle )
+          BASE::p()->cooldown.mangle->reset( true );
+     }
   }
 };
 
@@ -5172,7 +5179,7 @@ public:
     if ( !s->result_amount )
       return;
 
-    p_->buff.ursocs_fury->trigger( 1, s->result_amount * ( 1.0 + mul ) );
+    p_->buff.ursocs_fury->trigger( 1, s->result_amount * mul );
     p_->buff.ursocs_fury->current_value =
       std::min( p_->buff.ursocs_fury->current_value, GUARDIAN_SHIELD_CAP_HP_PCT * p_->max_health() );
   }

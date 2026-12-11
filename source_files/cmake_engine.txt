@@ -72,6 +72,7 @@ dbc/spell_data.hpp
 dbc/spell_item_enchantment.hpp
 dbc/spell_query/spell_data_expr.hpp
 dbc/spelltext_data.hpp
+dbc/summon_properties.hpp
 dbc/temporary_enchant.hpp
 dbc/trait_data.hpp
 dbc/wow_version.hpp
@@ -283,6 +284,7 @@ dbc/specialization_spell.cpp
 dbc/spell_data.cpp
 dbc/spell_item_enchantment.cpp
 dbc/spelltext_data.cpp
+dbc/summon_properties.cpp
 dbc/temporary_enchant.cpp
 dbc/trait_data.cpp
 dbc/wow_version.cpp

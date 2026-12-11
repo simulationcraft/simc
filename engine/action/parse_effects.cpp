@@ -1250,6 +1250,7 @@ std::vector<player_effect_t>* parse_player_effects_t::get_effect_vector( const s
       return &haste_effects;
 
     case A_MOD_MELEE_HASTE:
+    case A_MOD_MELEE_RANGED_HASTE:
       str = "melee haste";
       invalidate( CACHE_ATTACK_HASTE );
       return &melee_haste_effects;

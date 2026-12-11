@@ -1589,6 +1589,8 @@ class SpellDataGenerator(DataGenerator):
          1329517, # Critical Overpower
          1329513, # Warding
          1329460, # Reaping
+         1324165, 1324190, 1324177, 1324191, # Prototype Pocket Forge
+         1323699, # Echoes of Midnight
         ),
 
         # Warrior:
@@ -2075,6 +2077,7 @@ class SpellDataGenerator(DataGenerator):
           ( 1282570, 0 ), # Forbidden Ritual
           ( 1292072, 0 ), # Lord of the Dead Summon
           ( 1294026, 0 ), # Summon Army Ghoul
+          ( 1325671, 0 ), # Frost S3 Howling Blast Echo
         ),
 
         # Shaman:
@@ -5391,6 +5394,26 @@ class ContentTuningGenerator(DataGenerator):
         for entry in data:
             record = entry.field('id', 'flags', 'id_expansion', 'min_level_squish', 'max_level_squish', 'i_level')
             self.output_record(record)
+
+        if not data:
+            self.output_record('')
+
+        self.output_footer()
+
+class SummonPropertiesGenerator(DataGenerator):
+    def generate(self, data = None):
+        data = sorted(self.db('SummonProperties').values(), key = lambda e: e.id)
+
+        self.output_header(
+            header = 'Summon Properties data',
+            type = 'summon_properties_data_t',
+            array = 'summon_properties',
+            length = len(data) if data else 1)
+
+        for entry in data:
+            fields = entry.field('id', 'control', 'id_faction', 'title', 'slot')
+            fields.append(f'{(entry.flags_1 | entry.flags_2 << 32):#018x}ULL')
+            self.output_record(fields)
 
         if not data:
             self.output_record('')

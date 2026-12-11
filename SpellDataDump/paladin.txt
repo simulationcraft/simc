@@ -600,7 +600,8 @@ Effects          :
 #2 (id=16533)    : Create Area Trigger (179)
                    Base Value: 1 | Scaled Value: 1 | Misc Value: 4488 | Target: at Area (87)
 #3 (id=81786)    : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 43499 | Misc Value 2: 3002 | Target: at Self (18)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 43499 | Summon Properties ID: 3002 | Control Type: Guardian (1) | Slot: Totem 1 (1) | Target: at Self (18)
+                   Summon Flags: Help When Summoned (1), Cannot Dismiss (5), Despawn When Expired (11)
 Description      : Consecrates the land beneath you, causing $?s405289[${$<dmg>*1.05} Radiant][${$<dmg>*1.05} Holy] damage over $d to enemies who enter the area$?s204054[ and reducing their movement speed by $204054s2%.][.] Limit $s2.
 Tooltip          : Damage every $t1 sec.
 Variables        : $dmg=${$81297s1*$ceil($d/$t1)}
@@ -4105,7 +4106,8 @@ Triggered By     : Light of T'uure (208065)
 Attributes       : Allow Class Ability Procs (416)
 Effects          :
 #1 (id=288760)   : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 99904 | Misc Value 2: 3687 | Radius: 3 yards | Target: Right of Self (49)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 99904 | Summon Properties ID: 3687 | Control Type: Guardian (1) | Slot: None (0) | Radius: 3 yards | Target: Right of Self (49)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Despawn When Expired (11), Guardian Acts Like Pet (19)
 #2 (id=289218)   : Trigger Spell (64): Divine Image
                    Base Value: 0 | Scaled Value: 0 | Trigger Spell: 196705 | Target: Self (1)
 Description      : $@spelldesc392988
@@ -5698,7 +5700,8 @@ Triggered By     : Guardian of the Forgotten Queen (228049)
 Attributes       : Not Shapeshifted (16), Do Not Sheath (18), No Redirection (35), No Reflection (39), No AutoCast (AI) (49), Allow While Not Shapeshifted (caster form) (83), No Cast Log (128), Taps immediately (215), Aura Points On Client (268), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=343138)   : Summon Guardian (28)
-                   Base Value: 10 | Scaled Value: 10 | Misc Value: 114565 | Misc Value 2: 3941 | Radius: 2 yards | Target: Front Left of Self (44)
+                   Base Value: 10 | Scaled Value: 10 | Summon NPC ID: 114565 | Summon Properties ID: 3941 | Control Type: Guardian (1) | Slot: None (0) | Radius: 2 yards | Target: Front Left of Self (44)
+                   Summon Flags: Join Summoners Spawn Group (9), Despawn When Expired (11), Use Summoner Faction (12)
 Description      : $@spelldesc228049
 
 Name             : Guardian of the Forgotten Queen (desc=PvP Talent) (id=228049) [Spell Family (10)] 
@@ -12254,7 +12257,8 @@ Labels           : 16: Class Spells
 Attributes       : No Aura Icon (60), Include In Advanced Combat Log (72), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1031612)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 198236 | Misc Value 2: 5504 | Radius: 3 yards | Target: at Radius in Area (91)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 198236 | Summon Properties ID: 5504 | Control Type: Guardian (1) | Slot: None (0) | Radius: 3 yards | Target: at Radius in Area (91)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Guardian Acts Like Pet (19), Unit Clutter (22)
 #2 (id=1031613)  : Trigger Spell (64): Divine Image
                    Base Value: 0 | Scaled Value: 0 | Trigger Spell: 405216 | Target: Self (1)
 Description      : $@spelldesc392988
@@ -17060,7 +17064,8 @@ Labels           : 16: Class Spells
 Attributes       : No Aura Icon (60), Include In Advanced Combat Log (72), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1123915)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 217194 | Misc Value 2: 5838 | Radius: 3 yards | Target: at Radius in Area (91)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 217194 | Summon Properties ID: 5838 | Control Type: Guardian (1) | Slot: None (0) | Radius: 3 yards | Target: at Radius in Area (91)
+                   Summon Flags: Help When Summoned (1), Despawn On Summoner Death (3), Join Summoners Spawn Group (9), Despawn When Expired (11), Despawn On Summoner Logout (17), Guardian Acts Like Pet (19), Unit Clutter (22)
 #2 (id=1123916)  : Trigger Spell (64): Blessing of the Forge
                    Base Value: 0 | Scaled Value: 0 | Trigger Spell: 434255 | Target: Self (1)
 Description      : $@spelldesc433011

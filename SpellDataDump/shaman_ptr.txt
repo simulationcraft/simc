@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.2.0.71269 PTR
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71371 PTR
 Name             : Block (desc=Passive) (id=107) [Passive] 
 Class            : Warrior, Paladin, Shaman
 School           : Physical
@@ -99,7 +99,7 @@ Talent Entry     : Generic [free=(Restoration), tree=class, row=1, col=2, max_ra
 Class            : Shaman
 School           : Nature
 Spell Type       : Magic
-Resource         : 3.85% Base Mana (0) (id=111) w/ Restoration Shaman (id=137039)
+Resource         : 3.849% Base Mana (0) (id=111) w/ Restoration Shaman (id=137039)
 Resource         : 15% Base Mana (0) (id=305239) w/ Elemental Shaman (id=137040)
 Resource         : 15% Base Mana (0) (id=305240) w/ Enhancement Shaman (id=137041)
 Resource         : 15% Base Mana (0) (id=305241) w/ Initial Shaman (id=417374)
@@ -148,7 +148,8 @@ Effects          :
 #1 (id=736)      : Dummy (3)
                    Base Value: 0 | Scaled Value: 0 | Radius: 8 yards | Target: at Area (87)
 #2 (id=276084)   : Summon Guardian (28)
-                   Base Value: 2 | Scaled Value: 2 | Misc Value: 2630 | Misc Value 2: 3400 | Target: at Area (87)
+                   Base Value: 2 | Scaled Value: 2 | Summon NPC ID: 2630 | Summon Properties ID: 3400 | Control Type: Guardian (1) | Slot: Unknown(-1) | Target: at Area (87)
+                   Summon Flags: Help When Summoned (1), Despawn On Summoner Death (3), Don't Snap Sessile To Ground (20)
 Description      : Summons a totem at the target location for $d that slows the movement speed of enemies within $3600A1 yards by $3600s1%.
 
 Name             : Ghost Wolf (id=2645) [Spell Family (11)] 
@@ -248,7 +249,8 @@ Family Flags     : 6, 15, 29
 Attributes       : Is Ability (4), Not Shapeshifted (16), No Aura Icon (60), Can Be Multi Cast (229), Allow While Banished Aura State (299), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1925)     : Summon Guardian (28)
-                   Base Value: 5 | Scaled Value: 5 | Misc Value: 3527 | Misc Value 2: 3402 | Target: Back Right of Self (42)
+                   Base Value: 5 | Scaled Value: 5 | Summon NPC ID: 3527 | Summon Properties ID: 3402 | Control Type: Guardian (1) | Slot: Unknown(-1) | Target: Back Right of Self (42)
+                   Summon Flags: Help When Summoned (1), Don't Snap Sessile To Ground (20)
 Description      : Summons a totem at your feet for $d that heals $?s147074[two injured party or raid members][an injured party or raid member] within $52042A1 yards for $52042s1 every $5672t1 sec.
 
 If you already know $?s157153[$@spellname157153][$@spellname5394], instead gain $392915s1 additional $Lcharge:charges; of $?s157153[$@spellname157153][$@spellname5394].
@@ -375,7 +377,8 @@ Family Flags     : 15, 29, 57
 Attributes       : Is Ability (4), Not Shapeshifted (16), No Aura Icon (60), No Aura Log (202), Can Be Multi Cast (229), Ignore Totem Requirements for Casting (293), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=3317)     : Summon Guardian (28)
-                   Base Value: 5 | Scaled Value: 5 | Misc Value: 5913 | Misc Value 2: 3406 | Target: Front Left of Self (44)
+                   Base Value: 5 | Scaled Value: 5 | Summon NPC ID: 5913 | Summon Properties ID: 3406 | Control Type: Guardian (1) | Slot: Unknown(-1) | Target: Front Left of Self (44)
+                   Summon Flags: Help When Summoned (1), Despawn On Summoner Death (3), Don't Snap Sessile To Ground (20)
 Description      : Summons a totem at your feet that shakes the ground around it for $d, removing Fear, Charm and Sleep effects from party and raid members within $8146a1 yards.
 
 Name             : Tremor Totem Effect (id=8146) [Spell Family (11)] 
@@ -545,7 +548,8 @@ Duration         : 24 seconds
 Attributes       : Not Shapeshifted (16), Can Be Multi Cast (229), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=15076)    : Summon Guardian (28)
-                   Base Value: 5 | Scaled Value: 5 | Misc Value: 15304 | Misc Value 2: 82 | Target: Back Right of Self (42)
+                   Base Value: 5 | Scaled Value: 5 | Summon NPC ID: 15304 | Summon Properties ID: 82 | Control Type: Guardian (1) | Slot: Unknown(-1) | Target: Back Right of Self (42)
+                   Summon Flags: Help When Summoned (1), Despawn On Summoner Death (3), Don't Snap Sessile To Ground (20)
 Description      : Summons a Mana Spring Totem with $s1 health at the feet of the caster for $d that restores $24853s1 mana every $24853t1 seconds to group members within $24853a1 yards.
 
 Name             : Windfury Attack (id=25504) [Spell Family (11)] 
@@ -571,7 +575,8 @@ Duration         : 35 seconds
 Attributes       : Not In Arena or Rated Battleground (144), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=193149)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 1 | Misc Value: 15935 | Misc Value 2: 2141 | Target: Summoner in Area (32)
+                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 1 | Summon NPC ID: 15935 | Summon Properties ID: 2141 | Control Type: Guardian (1) | Slot: None (0) | Target: Summoner in Area (32)
+                   Summon Flags: Help When Summoned (1), Unit Clutter (22)
 Description      : Summons the Truesilver Boar to fight for you for 30 seconds.
 Tooltip          : The Truesilver Boar fights for you!
 
@@ -586,7 +591,8 @@ Effects          :
 #1 (id=16583)    : Apply Aura (6) | Proc Trigger Spell (42): Poison
                    Base Value: 0 | Scaled Value: 0 | SP Coefficient: 1 | Trigger Spell: 26610 | Target: Self (1)
 #2 (id=16584)    : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 1 | Misc Value: 15959 | Misc Value 2: 407 | Target: Summoner in Area (32)
+                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 1 | Summon NPC ID: 15959 | Summon Properties ID: 407 | Control Type: Guardian (1) | Slot: None (0) | Target: Summoner in Area (32)
+                   Summon Flags: Use Level Offset (2), Despawn On Summoner Death (3), Despawn When Expired (11)
 Description      : Every swing poisons your foe for $26610s1 damage every second for $26610d.
 Tooltip          : Every swing poisons your foe of $26610s1 damage.
 
@@ -625,7 +631,8 @@ Duration         : 35 seconds
 Attributes       : Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=193306)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Value Multiplier: -45 | Misc Value: 17706 | Misc Value 2: 2141 | Target: Summoner in Area (32)
+                   Base Value: 0 | Scaled Value: 0 | Value Multiplier: -45 | Summon NPC ID: 17706 | Summon Properties ID: 2141 | Control Type: Guardian (1) | Slot: None (0) | Target: Summoner in Area (32)
+                   Summon Flags: Help When Summoned (1), Unit Clutter (22)
 Description      : Summons the Felsteel Boar to fight for you for 30 seconds.
 Tooltip          : Felsteel Boar!
 
@@ -845,7 +852,8 @@ Duration         : 35 seconds
 Attributes       : Not In Arena or Rated Battleground (144), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=193316)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Value Multiplier: -55 | Misc Value: 26238 | Misc Value 2: 2141 | Target: Summoner in Area (32)
+                   Base Value: 0 | Scaled Value: 0 | Value Multiplier: -55 | Summon NPC ID: 26238 | Summon Properties ID: 2141 | Control Type: Guardian (1) | Slot: None (0) | Target: Summoner in Area (32)
+                   Summon Flags: Help When Summoned (1), Unit Clutter (22)
 Description      : Summons the Khorium Boar to fight for you for 30 sec.
 
 Name             : Frozen Rune Weapon 2 (desc=Rank 2) (id=51385) [Spell Family (11), Passive, Hidden] 
@@ -917,7 +925,8 @@ Effects          :
 #1 (id=120544)   : Dummy (3)
                    Base Value: 0 | Scaled Value: 0 | Radius: 8 yards | Target: at Area (87)
 #2 (id=287855)   : Summon Guardian (28)
-                   Base Value: 2 | Scaled Value: 2 | Misc Value: 60561 | Misc Value 2: 3404 | Target: at Area (87)
+                   Base Value: 2 | Scaled Value: 2 | Summon NPC ID: 60561 | Summon Properties ID: 3404 | Control Type: Guardian (1) | Slot: Unknown(-1) | Target: at Area (87)
+                   Summon Flags: Help When Summoned (1), Don't Snap Sessile To Ground (20)
 Description      : Summons a totem at the target location for $d. The totem pulses every $116943t1 sec, rooting all enemies within $64695A1 yards for $64695d. Enemies previously rooted by the totem instead suffer $116947s1% movement speed reduction.
 
 Name             : Thunderstorm (id=51490) [Spell Family (11)] 
@@ -1194,7 +1203,8 @@ Duration         : 35 seconds
 Attributes       : Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=193480)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Value Multiplier: -45 | Misc Value: 30568 | Misc Value 2: 2141 | Target: Summoner in Area (32)
+                   Base Value: 0 | Scaled Value: 0 | Value Multiplier: -45 | Summon NPC ID: 30568 | Summon Properties ID: 2141 | Control Type: Guardian (1) | Slot: None (0) | Target: Summoner in Area (32)
+                   Summon Flags: Help When Summoned (1), Unit Clutter (22)
 Description      : Summons a Phantom Boar to fight for you for 30 seconds.
 Tooltip          : Phantom Boar!
 
@@ -1379,7 +1389,7 @@ Effects          :
                    Modified By: Molten Assault (334033 effect#2)
 Description      : Charges your off-hand weapon with lava and burns your target, dealing $s1 Fire damage.
 
-Damage is increased by $s2% if your offhand weapon is imbued with Flametongue Weapon. $?s334033[Lava Lash will spread Flame Shock from your target to $s3 nearby targets.][]$?s334046[
+Damage is increased by $s2% if your offhand weapon is imbued with $?a1322265[Shadowflame][Flametongue] Weapon. $?s334033[Lava Lash will spread Flame Shock from your target to $s3 nearby targets.][]$?s334046[
 
 Lava Lash increases the damage of Flame Shock on its target by $334168s1% for $334168d.][]
 
@@ -1439,7 +1449,7 @@ Talent Entry     : Restoration [tree=spec, row=1, col=4, max_rank=1, req_points=
 Class            : Shaman
 School           : Nature
 Spell Type       : Magic
-Resource         : 1.365% Base Mana (0) (id=2767)
+Resource         : 1.364% Base Mana (0) (id=2767)
 Spell Level      : 10
 Range            : 40 yards
 GCD              : 1.5 seconds
@@ -1774,7 +1784,7 @@ Replaces         : Healing Surge (id=8004)
 Class            : Restoration Shaman
 School           : Nature
 Spell Type       : Magic
-Resource         : 2.14% Base Mana (0) (id=3361)
+Resource         : 2.141% Base Mana (0) (id=3361)
 Spell Level      : 10
 Range            : 40 yards
 Cast Time        : 2 seconds
@@ -1971,7 +1981,8 @@ Duration         : 35 seconds
 Attributes       : Item Cast With Owner Skill (88), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=193468)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Value Multiplier: -45 | Misc Value: 51359 | Misc Value 2: 2141 | Target: Summoner in Area (32)
+                   Base Value: 0 | Scaled Value: 0 | Value Multiplier: -45 | Summon NPC ID: 51359 | Summon Properties ID: 2141 | Control Type: Guardian (1) | Slot: None (0) | Target: Summoner in Area (32)
+                   Summon Flags: Help When Summoned (1), Unit Clutter (22)
 Description      : Commands the spirit of Cliffwatcher Longhorn to fight for you for 30 seconds.
 Tooltip          : Spirit of Cliffwatcher Longhorn
 
@@ -2032,7 +2043,8 @@ Effects          :
 #1 (id=104832)   : Dummy (3)
                    Base Value: 2 | Scaled Value: 2 | Radius: 10 yards | Target: at Area (87)
 #2 (id=323958)   : Summon Guardian (28)
-                   Base Value: 2 | Scaled Value: 2 | Misc Value: 53006 | Misc Value 2: 3399 | Target: at Area (87)
+                   Base Value: 2 | Scaled Value: 2 | Summon NPC ID: 53006 | Summon Properties ID: 3399 | Control Type: Guardian (1) | Slot: Unknown(-1) | Target: at Area (87)
+                   Summon Flags: Help When Summoned (1), Don't Snap Sessile To Ground (20)
 Description      : Summons a totem at the target location for $d, which reduces damage taken by all party and raid members within $98007a1 yards by $98007s1%. Immediately and every $98017t1 sec, the health of all affected players is redistributed evenly.
 
 Name             : Spirit Link (id=98017) [Spell Family (11), Hidden] 
@@ -2110,7 +2122,8 @@ Attributes       : Is Ability (4), Not Shapeshifted (16), No Aura Icon (60), Ext
 Aura Interrupt   : Raid Encounter End or M+ Start (41)
 Effects          :
 #1 (id=119337)   : Summon Guardian (28)
-                   Base Value: 5 | Scaled Value: 5 | Misc Value: 59764 | Misc Value 2: 5204 | Target: Back Right of Self (42)
+                   Base Value: 5 | Scaled Value: 5 | Summon NPC ID: 59764 | Summon Properties ID: 5204 | Control Type: Guardian (1) | Slot: Unknown(-1) | Target: Back Right of Self (42)
+                   Summon Flags: Help When Summoned (1), Despawn On Summoner Death (3), Don't Snap Sessile To Ground (20)
 #2 (id=247825)   : Apply Aura (6) | Periodic Dummy (226): every 2 seconds
                    Base Value: 1 | Scaled Value: 1 | Target: Self (1)
 #3 (id=1045054)  : Apply Aura (6) | Dummy (4)
@@ -2161,7 +2174,8 @@ Labels           : 16: Class Spells
 Attributes       : No 'Summon + Dest from Client' Targeting Pathing Requirement (277), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=119344)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 (delta=1) | Misc Value: 47319 | Misc Value 2: 1881 | Target: at Area (87)
+                   Base Value: 0 | Scaled Value: 0 (delta=1) | Summon NPC ID: 47319 | Summon Properties ID: 1881 | Control Type: None (0) | Slot: None (0) | Target: at Area (87)
+                   Summon Flags: Ignore Summoners Phase (15)
 #2 (id=204731)   : Dummy (3)
                    Base Value: 0 | Scaled Value: 0 | Target: at Area (87)
 Description      : Relocates your active totems to the specified location.
@@ -2241,7 +2255,7 @@ Effects          :
                    Base Value: 1 | Scaled Value: 1 | Misc Value: 10 | Target: Self (1)
 Description      : Transform into an Air Ascendant for $114051d and unleash Doom Winds, reducing the cooldown and cost of Stormstrike by $114051s9%, and transforming your auto attack and Stormstrike into Wind attacks which bypass armor and have a $114089r yd range.
 
-Maelstrom Weapon spenders have a ${$1252197s1/10}.1% chance to unleash Doom Winds per Maelstrom Weapon spent while Ascendance is not active.
+Maelstrom Weapon spenders have chance per stack consumed to unleash Doom Winds for ${$1252197s2/1000}.1 sec while Ascendance is not active.
 Tooltip          : Transformed into a powerful Air Ascendant. Auto attacks have a $114089r yard range, Stormstrike is empowered and has a $114089r yard range.$?s384411[
 
 Generating $w17 $lstack:stacks; of Maelstrom Weapon every $384437t1 sec.][]
@@ -2744,16 +2758,19 @@ Labels           : 16: Class Spells
 Attributes       : Is Ability (4), Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Do Not Log (8), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=179723)   : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
-                   Base Value: -2 | Scaled Value: -2 | Target: Self (1)
+                   Base Value: 8 | Scaled Value: 8 | Target: Self (1)
                    Affected Spells: Earth Shield (379), Chain Heal (1064), Healing Surge (8004), Healing Stream Totem (52042), Riptide (61295), Unleash Life (73685), Healing Rain (73921), Healing Wave (77472), Healing Tide (114942), Downpour (207778), Soothing Waters (273019), Serene Spirit (274416), Swelling Stream (275499), Overflowing Shores (278095), Spouting Spirits (279505), Pack Spirit (280205), Restorative Mists (294020), Surge of Earth (320747), Chain Harvest (320751), Vesper Totem (324522), Primordial Wave (327163), Fae Transfusion (328930), Vesper Totem (356791), Earthliving Weapon (382024), Overflowing Shores (383223), Tidal Reservoir (424464), Chain Heal (458357), Spouting Spirits (462384), Tidewaters (462425), Reactive Warding (462477), Insurance! (1215539), Insurance! (1215540), Stormstream Totem (1267745), Stormswell (1268684), Shadow Conduit Totem (1325173)
                    Family Flags: 41
+Hotfixed         : Base Value (-2 -> 8)
 #2 (id=191046)   : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
-                   Base Value: -2 | Scaled Value: -2 | Misc Value: 22 | Target: Self (1)
+                   Base Value: 8 | Scaled Value: 8 | Misc Value: 22 | Target: Self (1)
                    Affected Spells: Earth Shield (379), Chain Heal (1064), Healing Surge (8004), Healing Stream Totem (52042), Riptide (61295), Unleash Life (73685), Healing Rain (73921), Healing Wave (77472), Healing Tide (114942), Downpour (207778), Soothing Waters (273019), Serene Spirit (274416), Swelling Stream (275499), Overflowing Shores (278095), Spouting Spirits (279505), Pack Spirit (280205), Restorative Mists (294020), Surge of Earth (320747), Chain Harvest (320751), Vesper Totem (324522), Primordial Wave (327163), Fae Transfusion (328930), Vesper Totem (356791), Earthliving Weapon (382024), Overflowing Shores (383223), Tidal Reservoir (424464), Chain Heal (458357), Spouting Spirits (462384), Tidewaters (462425), Reactive Warding (462477), Insurance! (1215539), Insurance! (1215540), Stormstream Totem (1267745), Stormswell (1268684), Shadow Conduit Totem (1325173)
                    Family Flags: 41
+Hotfixed         : Base Value (-2 -> 8)
 #3 (id=191047)   : Apply Aura (6) | Apply Percent Modifier w/ Label (218): Spell Coefficient (24)
-                   Base Value: -2 | Scaled Value: -2 | Misc Value: 24 | Misc Value 2: 5683 (Label) | Target: Self (1)
+                   Base Value: 8 | Scaled Value: 8 | Misc Value: 24 | Misc Value 2: 5683 (Label) | Target: Self (1)
                    Affected Spells (Label): Hydrobubble (444490)
+Hotfixed         : Base Value (-2 -> 8)
 #4 (id=191048)   : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 57 | Scaled Value: 147 | Points Per Level: 1 | Target: Self (1)
                    Affected Spells: Searing Bolt (3606), Earth Shock (8042), Flametongue Attack (10444), Windfury Attack (25504), Stormstrike (32175), Stormstrike Off-Hand (32176), Windfury Attack (33750), Lightning Bolt Overload (45284), Chain Lightning Overload (45297), Thunderstorm (51490), Lava Burst (51505), Lava Lash (60103), Earthquake (77478), Windstrike (115357), Windstrike Off-Hand (115360), Elemental Blast (117014), Elemental Blast Overload (120588), Earthen Rage (170379), Crash Lightning (187874), Lightning Bolt (188196), Flame Shock (188389), Chain Lightning (188443), Lightning Blast (191726), Chain Lightning (191732), Lightning Shield (192109), Crash Lightning (195592), Frost Shock (196840), Sundering (197214), Icefury (210714), Chain Lightning (211094), Feral Lunge (215802), Icefury Overload (219271), Stormfury (269005), Lightning Shield (273324), Strength of Earth (273466), Lightning Conduit (275394), Rumbling Tremors (279556), Lava Burst (285452), Lava Burst Overload (285466), Tectonic Thunder (286967), Earthquake Overload (298765), Chain Harvest (320752), Fae Transfusion (328928), Fire Nova (333977), Ascendance (344548), Acid Rain (378597), Earth Shock Overload (381725), Doom Winds (384352), Tempest (452201), Awakening Storms (455130), Tremor (455622), Searing Volley (458147), Surging Bolt (458267), Thunderstrike (462763), Tempest Overload (463351), Doom Winds (466772), Ascendance (467263), Sundering (467283), Flametongue Attack (467386), Flametongue Attack (467390), Doom Winds (469270), Voltaic Blaze (470057), Flame Shock (470411), Primordial Fire (1218113), Primordial Frost (1218116), Primordial Lightning (1218118), Crash Lightning (Unleashed) (1252431), Crash Lightning (1252433), Voltaic Blaze (1259101), Shadowflame Attack (1325588)
@@ -3228,7 +3245,8 @@ Attributes       : Dismiss Pet First (32), No Aura Icon (60), Can Proc From Proc
 Aura Interrupt   : Change Specialization (38), Change Talent (46), Change Glyph (47)
 Effects          :
 #1 (id=219277)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 77936 | Misc Value 2: 3489 | Radius: 5 yards | Target: Back Left of Self (43)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 77936 | Summon Properties ID: 3489 | Control Type: Guardian (1) | Slot: Unknown(-1) | Radius: 5 yards | Target: Back Left of Self (43)
+                   Summon Flags: Despawn On Summoner Death (3), Join Summoners Spawn Group (9), Despawn When Expired (11), Save Pet Autocasts (14), Despawn On Summoner Logout (17), Unit Clutter (22)
 #2 (id=355422)   : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 #3 (id=706796)   : Apply Aura (6) | Dummy (4)
@@ -3263,7 +3281,8 @@ Attributes       : No Aura Icon (60), Can Proc From Procs (122), No Aura Log (20
 Aura Interrupt   : Leave World (19), Change Specialization (38), Change Talent (46), Change Glyph (47)
 Effects          :
 #1 (id=219302)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 77942 | Misc Value 2: 3490 | Radius: 5 yards | Target: Front Left of Self (44)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 77942 | Summon Properties ID: 3490 | Control Type: Guardian (1) | Slot: Unknown(-1) | Radius: 5 yards | Target: Front Left of Self (44)
+                   Summon Flags: Despawn On Summoner Death (3), Join Summoners Spawn Group (9), Despawn When Expired (11), Save Pet Autocasts (14), Despawn On Summoner Logout (17), Unit Clutter (22)
 #2 (id=219303)   : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 #3 (id=713501)   : Apply Aura (6) | Proc Trigger Spell (42): Wind Gust
@@ -3884,7 +3903,8 @@ Family Flags     : 55
 Attributes       : Not Shapeshifted (16), No Threat (42), No Aura Icon (60), Include In Advanced Combat Log (72), Allow While Not Shapeshifted (caster form) (83), Suppress Target Procs (113), Do Not Display Range (126), Aura Points On Client (268), Reset cooldown upon ending an encounter (333), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=275512)   : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 95061 | Misc Value 2: 3213 | Radius: 5 yards | Target: Left of Self (50)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 95061 | Summon Properties ID: 3213 | Control Type: Guardian (1) | Slot: Unknown(-1) | Radius: 5 yards | Target: Left of Self (50)
+                   Summon Flags: Help When Summoned (1), Despawn On Summoner Death (3), Join Summoners Spawn Group (9), Despawn When Expired (11), Save Pet Autocasts (14), Despawn On Summoner Logout (17), Unit Clutter (22)
 #2 (id=739139)   : Apply Aura (6) | Add Percent Modifier (108): Spell Tick Time (19)
                    Base Value: -25 | Scaled Value: -25 | PvP Coefficient: 0.52 | Misc Value: 19 | Target: Self (1)
                    Affected Spells: Flame Shock (188389), Flame Shock (470411)
@@ -3895,12 +3915,12 @@ Effects          :
                    Family Flags: 28
 #4 (id=1173265)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
-                   Affected Spells: Searing Bolt (3606), Flametongue Attack (10444), Fire Blast (57984), Lava Lash (60103), Elemental Blast (117014), Meteor (117588), Immolate (118297), Elemental Blast Overload (120588), Flame Shock (188389), Sundering (197214), Lava Burst (285452), Fire Nova (333977), Tremor (455622), Searing Volley (458147), Sundering (467283), Flametongue Attack (467386), Flametongue Attack (467390), Flame Shock (470411), Primordial Fire (1218113), Voltaic Blaze (1259101), Shadowflame Attack (1325588)
+                   Affected Spells: Searing Bolt (3606), Flametongue Attack (10444), Fire Blast (57984), Lava Lash (60103), Elemental Blast (117014), Meteor (117588), Immolate (118297), Elemental Blast Overload (120588), Flame Shock (188389), Sundering (197214), Lava Burst (285452), Fire Nova (333977), Tremor (455622), Searing Volley (458147), Sundering (467283), Flametongue Attack (467386), Flametongue Attack (467390), Flame Shock (470411), Primordial Fire (1218113), Voltaic Blaze (1259101), Shadowflame Attack (1325588), Void Flames (1325655)
                    Family Flags: 103
                    Modified By: Elemental Unity (462866 effect#1)
 #5 (id=1173266)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 0 | Scaled Value: 0 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Searing Bolt (3606), Flametongue Attack (10444), Fire Blast (57984), Lava Lash (60103), Elemental Blast (117014), Meteor (117588), Immolate (118297), Elemental Blast Overload (120588), Flame Shock (188389), Sundering (197214), Lava Burst (285452), Fire Nova (333977), Tremor (455622), Searing Volley (458147), Sundering (467283), Flametongue Attack (467386), Flametongue Attack (467390), Flame Shock (470411), Primordial Fire (1218113), Voltaic Blaze (1259101), Shadowflame Attack (1325588)
+                   Affected Spells: Searing Bolt (3606), Flametongue Attack (10444), Fire Blast (57984), Lava Lash (60103), Elemental Blast (117014), Meteor (117588), Immolate (118297), Elemental Blast Overload (120588), Flame Shock (188389), Sundering (197214), Lava Burst (285452), Fire Nova (333977), Tremor (455622), Searing Volley (458147), Sundering (467283), Flametongue Attack (467386), Flametongue Attack (467390), Flame Shock (470411), Primordial Fire (1218113), Voltaic Blaze (1259101), Shadowflame Attack (1325588), Void Flames (1325655)
                    Family Flags: 103
                    Modified By: Elemental Unity (462866 effect#2)
 Description      : $@spelldesc198067
@@ -3921,7 +3941,8 @@ Family Flags     : 54
 Attributes       : Not Shapeshifted (16), No Threat (42), Allow While Not Shapeshifted (caster form) (83), Suppress Target Procs (113), Do Not Display Range (126), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=275537)   : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 95072 | Misc Value 2: 3215 | Radius: 5 yards | Target: Left of Self (50) -> Self (1)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 95072 | Summon Properties ID: 3215 | Control Type: Guardian (1) | Slot: Unknown(-1) | Radius: 5 yards | Target: Left of Self (50) -> Self (1)
+                   Summon Flags: Despawn On Summoner Death (3), Join Summoners Spawn Group (9), Despawn When Expired (11), Despawn On Summoner Logout (17)
 Description      : $@spelldesc198103
 
 Name             : Shattered Earth (id=188912) [Spell Family (11)] 
@@ -4136,7 +4157,8 @@ Effects          :
 #1 (id=281742)   : Dummy (3)
                    Base Value: 8 | Scaled Value: 8 | Radius: 8 yards | Target: at Area (87)
 #2 (id=324844)   : Summon Guardian (28)
-                   Base Value: 2 | Scaled Value: 2 | Misc Value: 61245 | Misc Value 2: 3407 | Target: at Area (87)
+                   Base Value: 2 | Scaled Value: 2 | Summon NPC ID: 61245 | Summon Properties ID: 3407 | Control Type: Guardian (1) | Slot: Unknown(-1) | Target: at Area (87)
+                   Summon Flags: Help When Summoned (1), Don't Snap Sessile To Ground (20)
 Description      : Summons a totem at the target location that gathers electrical energy from the surrounding air and explodes after $s2 sec, stunning all enemies within $118905A1 yards for $118905d.
 
 Name             : Gust of Wind (id=192063) [Spell Family (11)] 
@@ -4183,7 +4205,8 @@ Family Flags     : 15, 29
 Attributes       : Is Ability (4), Not Shapeshifted (16), No 'Summon + Dest from Client' Targeting Pathing Requirement (277), Reset cooldown upon ending an encounter (333), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=281765)   : Summon Guardian (28)
-                   Base Value: 2 | Scaled Value: 2 | Misc Value: 97285 | Misc Value 2: 3695 | Radius: 10 yards | Target: At Ally in Area (31)
+                   Base Value: 2 | Scaled Value: 2 | Summon NPC ID: 97285 | Summon Properties ID: 3695 | Control Type: Guardian (1) | Slot: Unknown(-1) | Radius: 10 yards | Target: At Ally in Area (31)
+                   Summon Flags: Help When Summoned (1), Don't Snap Sessile To Ground (20)
 Description      : Summons a totem at the target location for $d, continually granting all allies who pass within $a1 yards $192082s1% increased movement speed for $192082d.
 
 Name             : Wind Rush Totem (id=192078) [Spell Family (11), Passive] 
@@ -4722,7 +4745,8 @@ Labels           : 83
 Attributes       : Not Shapeshifted (16), No Threat (42), No Aura Icon (60), Allow While Not Shapeshifted (caster form) (83), Suppress Target Procs (113), Do Not Display Range (126), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=291773)   : Summon Guardian (28)
-                   Base Value: 2 | Scaled Value: 2 | Misc Value: 100820 | Misc Value 2: 1161 | Target: Self (1)
+                   Base Value: 2 | Scaled Value: 2 | Summon NPC ID: 100820 | Summon Properties ID: 1161 | Control Type: Guardian (1) | Slot: None (0) | Target: Self (1)
+                   Summon Flags: Join Summoners Spawn Group (9), Despawn When Expired (11), Save Pet Autocasts (14), Unit Clutter (22), Summoned At Group Formation Position (27)
 Description      : $@spelldesc51533
 Variables        : $percent=$?s63271[${$58877m1*1.4}][${$58877m1}]
 
@@ -5560,7 +5584,8 @@ Cooldown         : 1200 seconds
 Attributes       : Allow Item Spell In PvP (13), Not Shapeshifted (16)
 Effects          :
 #1 (id=312331)   : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 106378 | Misc Value 2: 61 | Target: Front Left of Self (44)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 106378 | Summon Properties ID: 61 | Control Type: Guardian (1) | Slot: None (0) | Target: Front Left of Self (44)
+                   Summon Flags: Help When Summoned (1)
 Description      : Summons one of Vol'jin's Serpent Wards at the feet of the caster for $d that repeatedly attacks any encroaching critters within $210859r yards for $210859s1 Fire damage.
 
 Name             : Flame Spit (id=210859) [Spell Family (11), Hidden] 
@@ -5925,11 +5950,11 @@ Aura Interrupt   : Change Specialization (38), Change Talent (46)
 Effects          :
 #1 (id=335388)   : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 5 | Scaled Value: 5 | Target: Targeted Ally (21)
-                   Affected Spells: Searing Bolt (3606), Flametongue Attack (10444), Fire Blast (57984), Lava Lash (60103), Elemental Blast (117014), Meteor (117588), Immolate (118297), Elemental Blast Overload (120588), Flame Shock (188389), Sundering (197214), Lava Burst (285452), Fire Nova (333977), Tremor (455622), Searing Volley (458147), Sundering (467283), Flametongue Attack (467386), Flametongue Attack (467390), Flame Shock (470411), Primordial Fire (1218113), Voltaic Blaze (1259101), Shadowflame Attack (1325588)
+                   Affected Spells: Searing Bolt (3606), Flametongue Attack (10444), Fire Blast (57984), Lava Lash (60103), Elemental Blast (117014), Meteor (117588), Immolate (118297), Elemental Blast Overload (120588), Flame Shock (188389), Sundering (197214), Lava Burst (285452), Fire Nova (333977), Tremor (455622), Searing Volley (458147), Sundering (467283), Flametongue Attack (467386), Flametongue Attack (467390), Flame Shock (470411), Primordial Fire (1218113), Voltaic Blaze (1259101), Shadowflame Attack (1325588), Void Flames (1325655)
                    Family Flags: 103
 #2 (id=722416)   : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 5 | Scaled Value: 5 | Misc Value: 22 | Target: Targeted Ally (21)
-                   Affected Spells: Searing Bolt (3606), Flametongue Attack (10444), Fire Blast (57984), Lava Lash (60103), Elemental Blast (117014), Meteor (117588), Immolate (118297), Elemental Blast Overload (120588), Flame Shock (188389), Sundering (197214), Lava Burst (285452), Fire Nova (333977), Tremor (455622), Searing Volley (458147), Sundering (467283), Flametongue Attack (467386), Flametongue Attack (467390), Flame Shock (470411), Primordial Fire (1218113), Voltaic Blaze (1259101), Shadowflame Attack (1325588)
+                   Affected Spells: Searing Bolt (3606), Flametongue Attack (10444), Fire Blast (57984), Lava Lash (60103), Elemental Blast (117014), Meteor (117588), Immolate (118297), Elemental Blast Overload (120588), Flame Shock (188389), Sundering (197214), Lava Burst (285452), Fire Nova (333977), Tremor (455622), Searing Volley (458147), Sundering (467283), Flametongue Attack (467386), Flametongue Attack (467390), Flame Shock (470411), Primordial Fire (1218113), Voltaic Blaze (1259101), Shadowflame Attack (1325588), Void Flames (1325655)
                    Family Flags: 103
 #3 (id=1200010)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 5 | Scaled Value: 5 | Target: Targeted Ally (21)
@@ -6140,7 +6165,8 @@ Family Flags     : 86
 Attributes       : Do Not Log (8), Allow Cast While Dead (23), Ignore Line of Sight (66), Not an Action (92), Always AOE Line of Sight (186), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=340437)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 113845 | Misc Value 2: 3934 | Target: at Self (18)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 113845 | Summon Properties ID: 3934 | Control Type: Guardian (1) | Slot: Unknown(-1) | Target: at Self (18)
+                   Summon Flags: Help When Summoned (1), Cannot Dismiss (5), Join Summoners Spawn Group (9), Do Not Toggle (10), Despawn When Expired (11)
 Description      : $@spelldesc105174
 
 Name             : Feral Spirit (id=228562) [Spell Family (11)] 
@@ -6160,7 +6186,8 @@ Family Flags     : 48
 Attributes       : Not Shapeshifted (16), No Threat (42), No Aura Icon (60), Allow While Not Shapeshifted (caster form) (83), Suppress Target Procs (113), Do Not Display Range (126), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=344190)   : Summon Guardian (28)
-                   Base Value: 2 | Scaled Value: 2 | Misc Value: 29264 | Misc Value 2: 1161 | Radius: 3 yards | Target: at Target Back (65)
+                   Base Value: 2 | Scaled Value: 2 | Summon NPC ID: 29264 | Summon Properties ID: 1161 | Control Type: Guardian (1) | Slot: None (0) | Radius: 3 yards | Target: at Target Back (65)
+                   Summon Flags: Join Summoners Spawn Group (9), Despawn When Expired (11), Save Pet Autocasts (14), Unit Clutter (22), Summoned At Group Formation Position (27)
                    Modified By: Shaman Enhancement 11.0 Class Set 4pc (453708 effect#1)
 Description      : $@spelldesc51533
 Variables        : $percent=$?s63271[${$58877m1*1.4}][${$58877m1}]
@@ -6641,7 +6668,8 @@ Family Flags     : 48
 Attributes       : Not Shapeshifted (16), No Threat (42), No Aura Icon (60), Allow While Not Shapeshifted (caster form) (83), Suppress Target Procs (113), Do Not Display Range (126), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=623979)   : Summon Guardian (28)
-                   Base Value: 2 | Scaled Value: 2 | Misc Value: 100820 | Misc Value 2: 1161 | Target: Self (1)
+                   Base Value: 2 | Scaled Value: 2 | Summon NPC ID: 100820 | Summon Properties ID: 1161 | Control Type: Guardian (1) | Slot: None (0) | Target: Self (1)
+                   Summon Flags: Join Summoners Spawn Group (9), Despawn When Expired (11), Save Pet Autocasts (14), Unit Clutter (22), Summoned At Group Formation Position (27)
                    Modified By: Shaman Enhancement 11.0 Class Set 4pc (453708 effect#1)
 Description      : $@spelldesc51533
 Variables        : $percent=$?s63271[${$58877m1*1.4}][${$58877m1}]
@@ -6809,7 +6837,8 @@ Family Flags     : 48
 Attributes       : Not Shapeshifted (16), No Threat (42), No Aura Icon (60), Allow While Not Shapeshifted (caster form) (83), Suppress Target Procs (113), Do Not Display Range (126), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=722305)   : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 138121 | Misc Value 2: 1161 | Target: Self (1)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 138121 | Summon Properties ID: 1161 | Control Type: Guardian (1) | Slot: None (0) | Target: Self (1)
+                   Summon Flags: Join Summoners Spawn Group (9), Despawn When Expired (11), Save Pet Autocasts (14), Unit Clutter (22), Summoned At Group Formation Position (27)
 Description      : $@spelldesc51533
 Variables        : $percent=$?s63271[${$58877m1*1.4}][${$58877m1}]
 
@@ -7222,7 +7251,8 @@ Labels           : 292
 Attributes       : No Threat (42), Suppress Target Procs (113), Do Not Display Range (126), Aura Points On Client (268), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=728392)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 140787 | Misc Value 2: 4340 | Radius: 5 yards | Target: Left of Self (50)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 140787 | Summon Properties ID: 4340 | Control Type: Guardian (1) | Slot: Unknown(-1) | Radius: 5 yards | Target: Left of Self (50)
+                   Summon Flags: Help When Summoned (1), Despawn On Summoner Death (3), Join Summoners Spawn Group (9), Despawn When Expired (11), Save Pet Autocasts (14), Despawn On Summoner Logout (17), Unit Clutter (22)
 Description      : $@spelldesc275381
 
 Name             : Spark Elemental (id=275386) [Spell Family (11)] 
@@ -7238,7 +7268,8 @@ Labels           : 292
 Attributes       : No Threat (42), Suppress Target Procs (113), Do Not Display Range (126), Aura Points On Client (268), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=728393)   : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 140789 | Misc Value 2: 4340 | Radius: 5 yards | Target: Left of Self (50)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 140789 | Summon Properties ID: 4340 | Control Type: Guardian (1) | Slot: Unknown(-1) | Radius: 5 yards | Target: Left of Self (50)
+                   Summon Flags: Help When Summoned (1), Despawn On Summoner Death (3), Join Summoners Spawn Group (9), Despawn When Expired (11), Save Pet Autocasts (14), Despawn On Summoner Logout (17), Unit Clutter (22)
 Description      : $@spelldesc275381
 
 Name             : Lightning Conduit (id=275389) [Spell Family (11), Hidden] 
@@ -7897,7 +7928,8 @@ Triggered By     : Thunderaan's Fury (287801)
 Attributes       : No Aura Cancel (31), Aura Points On Client (268)
 Effects          :
 #1 (id=751010)   : Summon Guardian (28)
-                   Base Value: 5 | Scaled Value: 5 | Misc Value: 148432 | Misc Value 2: 3755 | Radius: 2.5 yards | Target: Left of Self (50)
+                   Base Value: 5 | Scaled Value: 5 | Summon NPC ID: 148432 | Summon Properties ID: 3755 | Control Type: Guardian (1) | Slot: None (0) | Radius: 2.5 yards | Target: Left of Self (50)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Don't Snap Sessile To Ground (20), Unit Clutter (22)
 #2 (id=751018)   : Apply Aura (6) | Add Percent Modifier (108): Spell Proc Chance (18)
                    Base Value: 100 | Scaled Value: 100 | Misc Value: 18 | Target: Self (1)
                    Affected Spells: Windfury Weapon (33757), Windfury Weapon (319773)
@@ -8467,7 +8499,8 @@ Attributes       : Not Shapeshifted (16), Do Not Sheath (18), No Aura Icon (60),
 Aura Interrupt   : Leave World (19), Enter World (22)
 Effects          :
 #1 (id=813920)   : Summon Guardian (28)
-                   Base Value: 5 | Scaled Value: 5 | Misc Value: 166523 | Misc Value 2: 4715 | Target: at Area (87)
+                   Base Value: 5 | Scaled Value: 5 | Summon NPC ID: 166523 | Summon Properties ID: 4715 | Control Type: Guardian (1) | Slot: Unknown(-1) | Target: at Area (87)
+                   Summon Flags: Help When Summoned (1), Don't Snap Sessile To Ground (20)
 #2 (id=813921)   : Apply Aura (6) | Dummy (4)
                    Base Value: 3 | Scaled Value: 3 | Target: Self (1)
 #3 (id=813922)   : Dummy (3)
@@ -9908,7 +9941,8 @@ Family Flags     : 48
 Attributes       : Not Shapeshifted (16), No Threat (42), No Aura Icon (60), Allow While Not Shapeshifted (caster form) (83), Suppress Target Procs (113), Do Not Display Range (126), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=903616)   : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 184091 | Misc Value 2: 1161 | Target: Self (1)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 184091 | Summon Properties ID: 1161 | Control Type: Guardian (1) | Slot: None (0) | Target: Self (1)
+                   Summon Flags: Join Summoners Spawn Group (9), Despawn When Expired (11), Save Pet Autocasts (14), Unit Clutter (22), Summoned At Group Formation Position (27)
 Description      : $@spelldesc51533
 Variables        : $percent=$?s63271[${$58877m1*1.4}][${$58877m1}]
 
@@ -9926,7 +9960,8 @@ Family Flags     : 48
 Attributes       : Not Shapeshifted (16), No Threat (42), No Aura Icon (60), Allow While Not Shapeshifted (caster form) (83), Suppress Target Procs (113), Do Not Display Range (126), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=903620)   : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 184092 | Misc Value 2: 1161 | Target: Self (1)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 184092 | Summon Properties ID: 1161 | Control Type: Guardian (1) | Slot: None (0) | Target: Self (1)
+                   Summon Flags: Join Summoners Spawn Group (9), Despawn When Expired (11), Save Pet Autocasts (14), Unit Clutter (22), Summoned At Group Formation Position (27)
 Description      : $@spelldesc51533
 Variables        : $percent=$?s63271[${$58877m1*1.4}][${$58877m1}]
 
@@ -9944,7 +9979,8 @@ Family Flags     : 48
 Attributes       : Not Shapeshifted (16), No Threat (42), No Aura Icon (60), Allow While Not Shapeshifted (caster form) (83), Suppress Target Procs (113), Do Not Display Range (126), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=903621)   : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 184093 | Misc Value 2: 1161 | Target: Self (1)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 184093 | Summon Properties ID: 1161 | Control Type: Guardian (1) | Slot: None (0) | Target: Self (1)
+                   Summon Flags: Join Summoners Spawn Group (9), Despawn When Expired (11), Save Pet Autocasts (14), Unit Clutter (22), Summoned At Group Formation Position (27)
 Description      : $@spelldesc51533
 Variables        : $percent=$?s63271[${$58877m1*1.4}][${$58877m1}]
 
@@ -9964,7 +10000,8 @@ Family Flags     : 48
 Attributes       : Not Shapeshifted (16), No Threat (42), No Aura Icon (60), Allow While Not Shapeshifted (caster form) (83), Suppress Target Procs (113), Do Not Display Range (126), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=903636)   : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 29264 | Misc Value 2: 1161 | Radius: 3 yards | Target: at Target Back (65)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 29264 | Summon Properties ID: 1161 | Control Type: Guardian (1) | Slot: None (0) | Radius: 3 yards | Target: at Target Back (65)
+                   Summon Flags: Join Summoners Spawn Group (9), Despawn When Expired (11), Save Pet Autocasts (14), Unit Clutter (22), Summoned At Group Formation Position (27)
 Description      : $@spelldesc51533
 Variables        : $percent=$?s63271[${$58877m1*1.4}][${$58877m1}]
 
@@ -11528,7 +11565,8 @@ Effects          :
 #1 (id=1014656)  : Dummy (3)
                    Base Value: 0 | Scaled Value: 0
 #2 (id=1014657)  : Summon Guardian (28)
-                   Base Value: 5 | Scaled Value: 5 | Misc Value: 5923 | Misc Value 2: 5428 | Target: Front Left of Self (44)
+                   Base Value: 5 | Scaled Value: 5 | Summon NPC ID: 5923 | Summon Properties ID: 5428 | Control Type: Guardian (1) | Slot: Unknown(-1) | Target: Front Left of Self (44)
+                   Summon Flags: Help When Summoned (1), Don't Snap Sessile To Ground (20)
 Description      : Summons a totem at your feet that removes all Poison effects from a nearby party or raid member within $403922a yards every $383014t1 sec for $d.
 
 Name             : Poison Cleansing (id=383014) [Spell Family (11)] 
@@ -12610,11 +12648,11 @@ Attributes       : Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1074986)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 20 | Scaled Value: 20 | PvP Coefficient: 0.5 | Target: Self (1)
-                   Affected Spells: Searing Bolt (3606), Flametongue Attack (10444), Windfury Attack (25504), Stormstrike (32175), Stormstrike Off-Hand (32176), Windfury Attack (33750), Fire Blast (57984), Lava Lash (60103), Windstrike (115357), Windstrike Off-Hand (115360), Elemental Blast (117014), Meteor (117588), Immolate (118297), Elemental Blast Overload (120588), Flame Shock (188389), Sundering (197214), Alpha Wolf (198455), Feral Lunge (215802), Lava Burst (285452), Fire Nova (333977), Doom Winds (384352), Tremor (455622), Searing Volley (458147), Doom Winds (466772), Sundering (467283), Flametongue Attack (467386), Flametongue Attack (467390), Doom Winds (469270), Flame Shock (470411), Primordial Fire (1218113), Primordial Frost (1218116), Primordial Lightning (1218118), Voltaic Blaze (1259101), Shadowflame Attack (1325588)
+                   Affected Spells: Searing Bolt (3606), Flametongue Attack (10444), Windfury Attack (25504), Stormstrike (32175), Stormstrike Off-Hand (32176), Windfury Attack (33750), Fire Blast (57984), Lava Lash (60103), Windstrike (115357), Windstrike Off-Hand (115360), Elemental Blast (117014), Meteor (117588), Immolate (118297), Elemental Blast Overload (120588), Flame Shock (188389), Sundering (197214), Alpha Wolf (198455), Feral Lunge (215802), Lava Burst (285452), Fire Nova (333977), Doom Winds (384352), Tremor (455622), Searing Volley (458147), Doom Winds (466772), Sundering (467283), Flametongue Attack (467386), Flametongue Attack (467390), Doom Winds (469270), Flame Shock (470411), Primordial Fire (1218113), Primordial Frost (1218116), Primordial Lightning (1218118), Voltaic Blaze (1259101), Shadowflame Attack (1325588), Void Flames (1325655)
                    Family Flags: 58, 103
 #2 (id=1074987)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 20 | Scaled Value: 20 | PvP Coefficient: 0.5 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Searing Bolt (3606), Flametongue Attack (10444), Windfury Attack (25504), Stormstrike (32175), Stormstrike Off-Hand (32176), Windfury Attack (33750), Fire Blast (57984), Lava Lash (60103), Windstrike (115357), Windstrike Off-Hand (115360), Elemental Blast (117014), Meteor (117588), Immolate (118297), Elemental Blast Overload (120588), Flame Shock (188389), Sundering (197214), Alpha Wolf (198455), Feral Lunge (215802), Lava Burst (285452), Fire Nova (333977), Doom Winds (384352), Tremor (455622), Searing Volley (458147), Doom Winds (466772), Sundering (467283), Flametongue Attack (467386), Flametongue Attack (467390), Doom Winds (469270), Flame Shock (470411), Primordial Fire (1218113), Primordial Frost (1218116), Primordial Lightning (1218118), Voltaic Blaze (1259101), Shadowflame Attack (1325588)
+                   Affected Spells: Searing Bolt (3606), Flametongue Attack (10444), Windfury Attack (25504), Stormstrike (32175), Stormstrike Off-Hand (32176), Windfury Attack (33750), Fire Blast (57984), Lava Lash (60103), Windstrike (115357), Windstrike Off-Hand (115360), Elemental Blast (117014), Meteor (117588), Immolate (118297), Elemental Blast Overload (120588), Flame Shock (188389), Sundering (197214), Alpha Wolf (198455), Feral Lunge (215802), Lava Burst (285452), Fire Nova (333977), Doom Winds (384352), Tremor (455622), Searing Volley (458147), Doom Winds (466772), Sundering (467283), Flametongue Attack (467386), Flametongue Attack (467390), Doom Winds (469270), Flame Shock (470411), Primordial Fire (1218113), Primordial Frost (1218116), Primordial Lightning (1218118), Voltaic Blaze (1259101), Shadowflame Attack (1325588), Void Flames (1325655)
                    Family Flags: 58, 103
 Description      : $@spelldesc405568
 Tooltip          : Physical and Fire damage dealt increased by $s1%.
@@ -13012,7 +13050,8 @@ Family Flags     : 48
 Attributes       : Not Shapeshifted (16), No Threat (42), No Aura Icon (60), Allow While Not Shapeshifted (caster form) (83), Suppress Target Procs (113), Do Not Display Range (126), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1105027)  : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 212489 | Misc Value 2: 1161 | Target: Self (1)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 212489 | Summon Properties ID: 1161 | Control Type: Guardian (1) | Slot: None (0) | Target: Self (1)
+                   Summon Flags: Join Summoners Spawn Group (9), Despawn When Expired (11), Save Pet Autocasts (14), Unit Clutter (22), Summoned At Group Formation Position (27)
 Description      : $@spelldesc51533
 Variables        : $percent=$?s63271[${$58877m1*1.4}][${$58877m1}]
 
@@ -13526,7 +13565,8 @@ Family Flags     : 15, 29
 Attributes       : Not Shapeshifted (16), No 'Summon + Dest from Client' Targeting Pathing Requirement (277), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1141708)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 225409 | Misc Value 2: 5967 | Target: at Area (87)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 225409 | Summon Properties ID: 5967 | Control Type: Guardian (1) | Slot: Unknown(-1) | Target: at Area (87)
+                   Summon Flags: Help When Summoned (1), Don't Snap Sessile To Ground (20)
 #2 (id=1174985)  : Dummy (3)
                    Base Value: 0 | Scaled Value: 0 | Radius: 10 yards | Target: at Area (87)
 #3 (id=1322409)  : Dummy (3)
@@ -13831,7 +13871,8 @@ Attributes       : Do Not Display Range (126), Allow Class Ability Procs (416), 
 Aura Interrupt   : Change Specialization (38), Change Talent (46)
 Effects          :
 #1 (id=1142587)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 221177 | Misc Value 2: 5910 | Radius: 3 yards | Target: Left of Self (50)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 221177 | Summon Properties ID: 5910 | Control Type: Guardian (1) | Slot: None (0) | Radius: 3 yards | Target: Left of Self (50)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Despawn When Expired (11), Guardian Acts Like Pet (19), Unit Clutter (22)
 #2 (id=1145059)  : Trigger Spell (64): Call of the Ancestors
                    Base Value: 0 | Scaled Value: 0 | Trigger Spell: 447206 | Target: Self (1)
 Description      : $@spelldesc443450
@@ -15047,7 +15088,8 @@ Triggered By     : Lively Totems (445034)
 Attributes       : Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1163858)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 2523 | Misc Value 2: 3211 | Radius: 3 yards | Target: at Random (72)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 2523 | Summon Properties ID: 3211 | Control Type: Guardian (1) | Slot: None (0) | Radius: 3 yards | Target: at Random (72)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Don't Snap Sessile To Ground (20)
 #2 (id=1169524)  : Trigger Spell (64): Lively Totems
                    Base Value: 0 | Scaled Value: 0 | Trigger Spell: 461242 | Target: Self (1)
 Description      : $@spelldesc445034
@@ -15965,7 +16007,8 @@ Attributes       : Dismiss Pet First (32), No Aura Icon (60), Can Proc From Proc
 Aura Interrupt   : Leave World (19), Change Specialization (38), Change Talent (46), Change Glyph (47)
 Effects          :
 #1 (id=1173282)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 229798 | Misc Value 2: 6057 | Target: at Area (87)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 229798 | Summon Properties ID: 6057 | Control Type: Guardian (1) | Slot: Unknown(-1) | Target: at Area (87)
+                   Summon Flags: Despawn On Summoner Death (3), Join Summoners Spawn Group (9), Despawn When Expired (11), Save Pet Autocasts (14), Despawn On Summoner Logout (17), Unit Clutter (22)
 #2 (id=1173283)  : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 #3 (id=1173284)  : Apply Aura (6) | Proc Trigger Spell (42): Wind Gust
@@ -15999,7 +16042,8 @@ Family Flags     : 55
 Attributes       : Not Shapeshifted (16), No Threat (42), No Aura Icon (60), Include In Advanced Combat Log (72), Allow While Not Shapeshifted (caster form) (83), Suppress Target Procs (113), Do Not Display Range (126), Aura Points On Client (268), Reset cooldown upon ending an encounter (333), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1173297)  : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 229800 | Misc Value 2: 6054 | Radius: 5 yards | Target: Left of Self (50)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 229800 | Summon Properties ID: 6054 | Control Type: Guardian (1) | Slot: Unknown(-1) | Radius: 5 yards | Target: Left of Self (50)
+                   Summon Flags: Help When Summoned (1), Despawn On Summoner Death (3), Join Summoners Spawn Group (9), Despawn When Expired (11), Save Pet Autocasts (14), Despawn On Summoner Logout (17), Unit Clutter (22)
 #2 (id=1173298)  : Apply Aura (6) | Add Percent Modifier (108): Spell Tick Time (19)
                    Base Value: -25 | Scaled Value: -25 | PvP Coefficient: 0.52 | Misc Value: 19 | Target: Self (1)
                    Affected Spells: Flame Shock (188389), Flame Shock (470411)
@@ -16010,12 +16054,12 @@ Effects          :
                    Family Flags: 28
 #4 (id=1173300)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
-                   Affected Spells: Searing Bolt (3606), Flametongue Attack (10444), Fire Blast (57984), Lava Lash (60103), Elemental Blast (117014), Meteor (117588), Immolate (118297), Elemental Blast Overload (120588), Flame Shock (188389), Sundering (197214), Lava Burst (285452), Fire Nova (333977), Tremor (455622), Searing Volley (458147), Sundering (467283), Flametongue Attack (467386), Flametongue Attack (467390), Flame Shock (470411), Primordial Fire (1218113), Voltaic Blaze (1259101), Shadowflame Attack (1325588)
+                   Affected Spells: Searing Bolt (3606), Flametongue Attack (10444), Fire Blast (57984), Lava Lash (60103), Elemental Blast (117014), Meteor (117588), Immolate (118297), Elemental Blast Overload (120588), Flame Shock (188389), Sundering (197214), Lava Burst (285452), Fire Nova (333977), Tremor (455622), Searing Volley (458147), Sundering (467283), Flametongue Attack (467386), Flametongue Attack (467390), Flame Shock (470411), Primordial Fire (1218113), Voltaic Blaze (1259101), Shadowflame Attack (1325588), Void Flames (1325655)
                    Family Flags: 103
                    Modified By: Elemental Unity (462866 effect#1)
 #5 (id=1173301)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 0 | Scaled Value: 0 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Searing Bolt (3606), Flametongue Attack (10444), Fire Blast (57984), Lava Lash (60103), Elemental Blast (117014), Meteor (117588), Immolate (118297), Elemental Blast Overload (120588), Flame Shock (188389), Sundering (197214), Lava Burst (285452), Fire Nova (333977), Tremor (455622), Searing Volley (458147), Sundering (467283), Flametongue Attack (467386), Flametongue Attack (467390), Flame Shock (470411), Primordial Fire (1218113), Voltaic Blaze (1259101), Shadowflame Attack (1325588)
+                   Affected Spells: Searing Bolt (3606), Flametongue Attack (10444), Fire Blast (57984), Lava Lash (60103), Elemental Blast (117014), Meteor (117588), Immolate (118297), Elemental Blast Overload (120588), Flame Shock (188389), Sundering (197214), Lava Burst (285452), Fire Nova (333977), Tremor (455622), Searing Volley (458147), Sundering (467283), Flametongue Attack (467386), Flametongue Attack (467390), Flame Shock (470411), Primordial Fire (1218113), Voltaic Blaze (1259101), Shadowflame Attack (1325588), Void Flames (1325655)
                    Family Flags: 103
                    Modified By: Elemental Unity (462866 effect#2)
 Description      : $@spelldesc198067
@@ -16038,7 +16082,8 @@ Attributes       : Dismiss Pet First (32), No Aura Icon (60), Can Proc From Proc
 Aura Interrupt   : Change Specialization (38), Change Talent (46), Change Glyph (47)
 Effects          :
 #1 (id=1173302)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 229801 | Misc Value 2: 6056 | Target: at Area (87)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 229801 | Summon Properties ID: 6056 | Control Type: Guardian (1) | Slot: Unknown(-1) | Target: at Area (87)
+                   Summon Flags: Despawn On Summoner Death (3), Join Summoners Spawn Group (9), Despawn When Expired (11), Save Pet Autocasts (14), Despawn On Summoner Logout (17), Unit Clutter (22)
 #2 (id=1173303)  : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 #3 (id=1173304)  : Apply Aura (6) | Dummy (4)
@@ -16481,7 +16526,8 @@ Family Flags     : 48
 Attributes       : Not Shapeshifted (16), No Threat (42), No Aura Icon (60), Allow While Not Shapeshifted (caster form) (83), Suppress Target Procs (113), Do Not Display Range (126), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1183601)  : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 233036 | Misc Value 2: 1161 | Target: Right of Self (49)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 233036 | Summon Properties ID: 1161 | Control Type: Guardian (1) | Slot: None (0) | Target: Right of Self (49)
+                   Summon Flags: Join Summoners Spawn Group (9), Despawn When Expired (11), Save Pet Autocasts (14), Unit Clutter (22), Summoned At Group Formation Position (27)
                    Modified By: Shaman Enhancement 11.0 Class Set 4pc (453708 effect#1)
 Description      : $@spelldesc469314
 Tooltip          : Fire damage increased by $s2%.
@@ -16520,7 +16566,8 @@ Family Flags     : 48
 Attributes       : Not Shapeshifted (16), No Threat (42), No Aura Icon (60), Allow While Not Shapeshifted (caster form) (83), Suppress Target Procs (113), Do Not Display Range (126), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1183623)  : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 233039 | Misc Value 2: 1161 | Target: Right of Self (49)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 233039 | Summon Properties ID: 1161 | Control Type: Guardian (1) | Slot: None (0) | Target: Right of Self (49)
+                   Summon Flags: Join Summoners Spawn Group (9), Despawn When Expired (11), Save Pet Autocasts (14), Unit Clutter (22), Summoned At Group Formation Position (27)
                    Modified By: Shaman Enhancement 11.0 Class Set 4pc (453708 effect#1)
 Description      : $@spelldesc469314
 Tooltip          : Physical damage increased by $s2%.
@@ -16558,7 +16605,8 @@ Family Flags     : 48
 Attributes       : Not Shapeshifted (16), No Threat (42), No Aura Icon (60), Allow While Not Shapeshifted (caster form) (83), Suppress Target Procs (113), Do Not Display Range (126), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1183627)  : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 233038 | Misc Value 2: 1161 | Target: Right of Self (49)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 233038 | Summon Properties ID: 1161 | Control Type: Guardian (1) | Slot: None (0) | Target: Right of Self (49)
+                   Summon Flags: Join Summoners Spawn Group (9), Despawn When Expired (11), Save Pet Autocasts (14), Unit Clutter (22), Summoned At Group Formation Position (27)
                    Modified By: Shaman Enhancement 11.0 Class Set 4pc (453708 effect#1)
 Description      : $@spelldesc469314
 Tooltip          : Frost damage increased by $s2%.
@@ -16597,7 +16645,8 @@ Family Flags     : 48
 Attributes       : Not Shapeshifted (16), No Threat (42), No Aura Icon (60), Allow While Not Shapeshifted (caster form) (83), Suppress Target Procs (113), Do Not Display Range (126), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1183630)  : Summon Guardian (28)
-                   Base Value: 1 | Scaled Value: 1 | Misc Value: 233037 | Misc Value 2: 1161 | Target: Right of Self (49)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 233037 | Summon Properties ID: 1161 | Control Type: Guardian (1) | Slot: None (0) | Target: Right of Self (49)
+                   Summon Flags: Join Summoners Spawn Group (9), Despawn When Expired (11), Save Pet Autocasts (14), Unit Clutter (22), Summoned At Group Formation Position (27)
                    Modified By: Shaman Enhancement 11.0 Class Set 4pc (453708 effect#1)
 Description      : $@spelldesc469314
 Tooltip          : Lightning damage increased by $s2%.
@@ -17526,7 +17575,8 @@ Attributes       : Do Not Display Range (126), Allow Class Ability Procs (416), 
 Aura Interrupt   : Change Specialization (38), Change Talent (46)
 Effects          :
 #1 (id=1235406)  : Summon Guardian (28)
-                   Base Value: 0 | Scaled Value: 0 | Misc Value: 245543 | Misc Value 2: 5910 | Radius: 3 yards | Target: Left of Self (50)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 245543 | Summon Properties ID: 5910 | Control Type: Guardian (1) | Slot: None (0) | Radius: 3 yards | Target: Left of Self (50)
+                   Summon Flags: Help When Summoned (1), Join Summoners Spawn Group (9), Despawn When Expired (11), Guardian Acts Like Pet (19), Unit Clutter (22)
 #2 (id=1235407)  : Trigger Spell (64): Call of the Ancestors
                    Base Value: 0 | Scaled Value: 0 | Trigger Spell: 447206 | Target: Self (1)
 Description      : $@spelldesc443450
@@ -17671,6 +17721,8 @@ Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log
 Effects          :
 #1 (id=1257261)  : Apply Aura (6) | Dummy (4)
                    Base Value: 5 | Scaled Value: 5 | Target: Self (1)
+#2 (id=1377467)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 4000 | Scaled Value: 4000 | Target: Self (1)
 
 Name             : Storm Unleashed (id=1252373) [Spell Family (11), Passive] 
 Talent Entry     : Enhancement [tree=spec, row=11, col=4, max_rank=1, req_points=20, select_idx=300]
@@ -18583,7 +18635,8 @@ Family Flags     : 6, 15, 29
 Attributes       : Is Ability (4), Not Shapeshifted (16), No Aura Icon (60), Can Be Multi Cast (229), Allow While Banished Aura State (299), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1279855)  : Summon Guardian (28)
-                   Base Value: 5 | Scaled Value: 5 | Misc Value: 256196 | Misc Value 2: 3402 | Target: Back Right of Self (42)
+                   Base Value: 5 | Scaled Value: 5 | Summon NPC ID: 256196 | Summon Properties ID: 3402 | Control Type: Guardian (1) | Slot: Unknown(-1) | Target: Back Right of Self (42)
+                   Summon Flags: Help When Summoned (1), Don't Snap Sessile To Ground (20)
 #2 (id=1297585)  : None (0)
                    Base Value: 2 | Scaled Value: 2
 Description      : Summons a totem at your feet that immediately heals $?a445035[${1+$s2}][$s2] injured allies for $1268684s1 and additional heals $?a445035[${1+$s2}][$s2] injured allies within $52042A1 yards for $1267745s1 every $1267765t1 sec for $d.
@@ -19503,7 +19556,7 @@ Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log
 Effects          :
 #1 (id=1357958)  : Apply Aura (6) | Proc Trigger Spell (42): Elemental Void
                    Base Value: 0 | Scaled Value: 0 | PvP Coefficient: 0.5 | Trigger Spell: 1326788 | Target: Self (1)
-Description      : Stormkeeper empowered spells also call down a Void Meteor on your target. Void Meteors increase all damage you deal with your spells and abilites by $s1%. Multiple applications may overlap. 
+Description      : Stormkeeper empowered spells also call down a Void Meteor on your target. Void Meteors increase all damage you deal with your spells and abilites by $1326788s1% for $1326788d. Multiple applications may overlap. 
 
 Name             : Shaman Enhancement 12.2 Class Set 2pc (id=1322265) [Spell Family (11), Passive, Hidden] 
 Class            : Shaman
@@ -19572,9 +19625,11 @@ Labels           : 16: Class Spells
 Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
 Effects          :
 #1 (id=1357964)  : Apply Aura (6) | Dummy (4)
-                   Base Value: 200 | Scaled Value: 200 | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 400 | Scaled Value: 400 | PvP Coefficient: 0.5 | Target: Self (1)
+Hotfixed         : Base Value (200 -> 400)
 #2 (id=1362296)  : Apply Aura (6) | Dummy (4)
-                   Base Value: 75 | Scaled Value: 75 | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 150 | Scaled Value: 150 | PvP Coefficient: 0.5 | Target: Self (1)
+Hotfixed         : Base Value (75 -> 150)
 #3 (id=1362297)  : Apply Aura (6) | Dummy (4)
                    Base Value: 5 | Scaled Value: 5 | PvP Coefficient: 0.5 | Target: Self (1)
 #4 (id=1367569)  : Apply Aura (6) | Periodic Dummy (226): every 1 seconds
@@ -19621,8 +19676,12 @@ Labels           : 16: Class Spells
 Triggered By     : Shaman Restoration 12.2 Class Set 2pc (1322268)
 Effects          :
 #1 (id=1362235)  : Summon Guardian (28)
-                   Base Value: 5 | Scaled Value: 5 | PvP Coefficient: 0.5 | Misc Value: 277972 | Misc Value 2: 6944 | Target: Front Left of Self (44)
+                   Base Value: 5 | Scaled Value: 5 | PvP Coefficient: 0.5 | Summon NPC ID: 277972 | Summon Properties ID: 6944 | Control Type: Guardian (1) | Slot: None (0) | Target: Front Left of Self (44)
+                   Summon Flags: Help When Summoned (1), Despawn When Expired (11), Don't Snap Sessile To Ground (20)
+#2 (id=1376856)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 Description      : $@spelldesc1322268
+Tooltip          : Shadow Conduit Totem is active.
 
 Name             : Shadow Conduit Totem (id=1325154) [Spell Family (11), Hidden] 
 Class            : Shaman
@@ -19652,7 +19711,8 @@ Labels           : 16: Class Spells
 Attributes       : Can't Crit (93), AI Doesn't Face Target (179), Cannot Kill Target (316), Ignore Positive Damage Taken Modifiers (321)
 Effects          :
 #1 (id=1362261)  : School Damage (2): shadow
-                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 1.875 | PvP Coefficient: 0.5 | Target: Targeted Ally (21)
+                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 2.8125 | PvP Coefficient: 0.5 | Target: Targeted Ally (21)
+Hotfixed         : SP Coefficient (1.875 -> 2.8125)
 Description      : $@spelldesc1322268
 
 Name             : Shadow Conduit Totem (id=1325173) [Spell Family (11)] 
@@ -19671,7 +19731,8 @@ Family Flags     : 41
 Attributes       : AI Doesn't Face Target (179)
 Effects          :
 #1 (id=1362264)  : Direct Heal (10)
-                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 3.75 | PvP Coefficient: 0.5 | Target: Targeted Ally (21)
+                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 5.625 | PvP Coefficient: 0.5 | Target: Targeted Ally (21)
+Hotfixed         : SP Coefficient (3.75 -> 5.625)
 Description      : $@spelldesc1322268
 
 Name             : Shadow Conduit (id=1325196) [Spell Family (11)] 
@@ -19824,8 +19885,9 @@ Effects          :
 Description      : $@spelldesc1325576
 
 Name             : Void Flames (id=1325655) [Spell Family (11)] 
+Hotfixed         : School (32 -> 36), Affecting Spells
 Class            : Shaman
-School           : Shadow
+School           : Shadowflame
 Spell Type       : Magic
 Range            : 100 yards
 Max Targets      : 5
@@ -19834,12 +19896,14 @@ Labels           : 16: Class Spells
                  : 292
                  : 7284
                  : 7376
+Affecting Spells : Fire Elemental (188592 effects: #4, #5), Molten Weapon (224125 effects: #1, #2), Volcanic Strength (409833 effects: #1, #2), Lesser Fire Elemental (462992 effects: #4, #5)
 Triggered By     : Shaman Enhancement 12.2 Class Set 2pc (1322265)
+Family Flags     : 103
 Attributes       : Always AOE Line of Sight (186)
 Effects          :
-#1 (id=1363128)  : School Damage (2): shadow
+#1 (id=1363128)  : School Damage (2): shadowflame
                    Base Value: 0 | Scaled Value: 0 (delta=0.05) | AP Coefficient: 8 | PvP Coefficient: 0.5 | Target: Targeted Enemy (6)
-#2 (id=1363658)  : School Damage (2): shadow
+#2 (id=1363658)  : School Damage (2): shadowflame
                    Base Value: 0 | Scaled Value: 0 (delta=0.05) | AP Coefficient: 8 | PvP Coefficient: 0.5 | Radius: 0 - 8 yards | Target: At Enemy (53) -> at Enemy in Area (16)
 Description      : $@spelldesc1322265
 
