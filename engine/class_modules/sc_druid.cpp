@@ -5701,6 +5701,7 @@ struct maul_base_t : public trigger_vicious_brambles_t<
 
       consume_rage_memory_of_ysera( kb_excess_rage );
       consume_rage_after_the_wildfire( kb_excess_rage );
+      consume_rage_lunar_wrath( kb_excess_rage );
       consume_rage_ursocs_guidance( kb_excess_rage );
     }
   }
