@@ -3295,7 +3295,7 @@ struct arcane_missiles_t final : public custom_state_spell_t<arcane_mage_spell_t
   void last_tick( dot_t* d ) override
   {
     custom_state_spell_t::last_tick( d );
-    channel_finish();
+    make_event( *sim, [ this ] { channel_finish(); } );
   }
 };
 
