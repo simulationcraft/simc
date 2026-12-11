@@ -10782,7 +10782,10 @@ void druid_t::init_spells()
     ? effect_mask_t( false ).enable( 1, 2, 3 ) : effect_mask_t( false ).enable( 4, 5 ) );
 
   if ( specialization() == DRUID_GUARDIAN )
+  {
     register_passive_effect_mask( talent.tear_down_the_mighty, effect_mask_t( false ).enable( 1 ) );
+    register_passive_effect_mask( talent.exacerbating_wounds, effect_mask_t( true ).disable( 2 ) );
+  }
 
   if ( specialization() == DRUID_RESTORATION )
     deregister_passive_spell( talent.spirit_of_the_thicket );
