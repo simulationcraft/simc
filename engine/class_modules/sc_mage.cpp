@@ -2778,6 +2778,8 @@ struct arcane_barrage_t final : public arcane_mage_spell_t
 
     if ( p()->talents.prismatic_bolt_1.ok() && salvo > 0 )
     {
+      // As of 10-12-2026 on 12.2 PTR: Prismatic Bolt now has bad luck protection:
+      // https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/9
       double chance = salvo * p()->talents.prismatic_bolt_1->effectN( 1 ).percent() + 0.1 * p()->state.prismatic_bolt_misses;
       if ( rng().roll( chance ) )
       {
