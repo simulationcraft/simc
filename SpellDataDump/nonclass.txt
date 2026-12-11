@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.1.7.71319 Live
+SimulationCraft 1210-01 for World of Warcraft 12.1.7.71401 Live
 Name             : Stun (id=56) 
 School           : Physical
 Spell Type       : Magic
@@ -248096,7 +248096,6 @@ Effects          :
 Description      : Restores $s1 health.
 
 Name             : Purify (id=1256037) [Hidden] 
-Hotfixed         : Attributes
 Class            : 
 School           : Holyfire
 Spell Type       : None
@@ -248113,7 +248112,6 @@ Effects          :
 Description      : $@spelldesc1256150
 
 Name             : Purify (id=1256038) [Hidden] 
-Hotfixed         : Attributes
 Class            : 
 School           : Holyfire
 Spell Type       : None
@@ -248130,7 +248128,6 @@ Effects          :
 Description      : $@spelldesc1256150
 
 Name             : Purify (id=1256039) [Hidden] 
-Hotfixed         : Attributes
 Class            : 
 School           : Holyfire
 Spell Type       : None
@@ -248387,7 +248384,6 @@ Effects          :
 Description      : $@spelldesc1235159
 
 Name             : Light's Wrath (id=1256367) 
-Hotfixed         : Attributes
 Class            : 
 School           : Holyfire
 Spell Type       : None
@@ -255369,7 +255365,6 @@ Effects          :
                    Base Value: 0 | Scaled Value: 41835.7 (coefficient=327.344) | Target: Self (1)
 
 Name             : Moonlight Ravens (id=1282647) 
-Hotfixed         : Attributes
 Class            : 
 School           : Astral
 Spell Type       : None
@@ -255453,7 +255448,6 @@ $@spelldesc1283448
 |CFFe6cc80"The clever cat dances in moonlight, prances on stars, to arrive at Midwinter."|r
 
 Name             : Shooting Stars (id=1282909) [Hidden] 
-Hotfixed         : Attributes
 Class            : 
 School           : Astral
 Spell Type       : Magic
@@ -255660,7 +255654,6 @@ Effects          :
 Description      : Step through moonlight, reappearing $A1 yards forwards.
 
 Name             : Full Moon (id=1283448) [Hidden] 
-Hotfixed         : Attributes
 Class            : 
 School           : Astral
 Spell Type       : Magic
@@ -256196,7 +256189,6 @@ Effects          :
 Description      : $@spelldesc1254039
 
 Name             : Throwing Knives (id=1285169) [Hidden] 
-Hotfixed         : Attributes
 Class            : 
 School           : Physical
 Spell Type       : None
@@ -257613,7 +257605,6 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | Radius: 20 yards | Target: Enemies in Cone (24)
 
 Name             : Condemn (id=1290151) 
-Hotfixed         : Attributes
 Class            : 
 School           : Holyfire
 Spell Type       : None
@@ -266119,11 +266110,12 @@ Absorbing $w2 damage.
 Haste increased by $w3.
 
 Name             : Consumption (id=1316452) 
+Hotfixed         : Attributes
 Class            : 
 School           : Fire
 Spell Type       : Magic
 Range            : 100 yards
-Attributes       : Do Not Sheath (18), No Active Defense (21), Allow While Sitting (27), Allow While Stealthed (37), Ignore Line of Sight (66), Allow While Invisible (78), Allow While Not Shapeshifted (caster form) (83), Not an Action (92), Do Not Display Range (126), Allow Cast While Casting (135), Allow While Stunned (163), Not Available While Charmed (174), Allow While Fleeing (177), Always AOE Line of Sight (186), Allow Cast While Channeling (308), Allow While Stunned By Horror Mechanic (342), Visible only to caster (conversations only) (343), Allow While Stunned by Stun Mechanic (378), Don't close loot window (379), Allow during spell override (404), Allow While Feared By Fear Mechanic (417)
+Attributes       : Do Not Sheath (18), No Active Defense (21), Allow While Sitting (27), Allow While Stealthed (37), Allow While Invisible (78), Allow While Not Shapeshifted (caster form) (83), Not an Action (92), Do Not Display Range (126), Allow Cast While Casting (135), Allow While Stunned (163), Not Available While Charmed (174), Allow While Fleeing (177), Always AOE Line of Sight (186), Allow Cast While Channeling (308), Allow While Stunned By Horror Mechanic (342), Visible only to caster (conversations only) (343), Allow While Stunned by Stun Mechanic (378), Don't close loot window (379), Allow during spell override (404), Allow While Feared By Fear Mechanic (417)
 Effects          :
 #1 (id=1349182)  : School Damage (2): fire
                    Base Value: 0 | Scaled Value: 0 | AP Coefficient: 6 | Radius: 0 - 12 yards | Target: at Area (87) -> at Enemy in Area (16)
@@ -266274,11 +266266,12 @@ Effects          :
 Description      : When $@spellname1256367 expires it explodes in a $1327693A1 yard circle, inflicting damage to enemies and granting $1327742s1% Barrier to allies within the circle.
 
 Name             : Incendiary Terror (id=1316857) [Hidden] 
+Hotfixed         : Attributes
 Class            : 
 School           : Fire
 Spell Type       : None
 Triggered By     : Incendiary Terror (1316409)
-Attributes       : Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Do Not Log (8), Do Not Sheath (18), No Active Defense (21), Allow While Mounted (24), Allow While Sitting (27), No Immunities (29), No Redirection (35), Allow While Stealthed (37), No Reflection (39), No Threat (42), Ignore Line of Sight (66), Allow While Invisible (78), Allow While Not Shapeshifted (caster form) (83), No Initial Threat (86), Not an Action (92), Suppress Caster Procs (112), Suppress Target Procs (113), Always Hit (114), Casting Cancels Autorepeat (Mainline: Do Not Trigger Target Stand) (118), Allow Cast While Casting (135), Suppress Weapon Procs (151), Allow While Stunned (163), Not On Player Controlled NPC (168), Allow While Fleeing (177), Allow While Confused (178), AI Doesn't Face Target (179), Allow While Riding Vehicle (204), Don't Cause Spell Pushback (230), Allow Cast While Channeling (308)
+Attributes       : Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Do Not Log (8), Do Not Sheath (18), No Active Defense (21), Allow While Mounted (24), Allow While Sitting (27), No Immunities (29), No Redirection (35), Allow While Stealthed (37), No Reflection (39), No Threat (42), Allow While Invisible (78), Allow While Not Shapeshifted (caster form) (83), No Initial Threat (86), Not an Action (92), Suppress Caster Procs (112), Suppress Target Procs (113), Always Hit (114), Casting Cancels Autorepeat (Mainline: Do Not Trigger Target Stand) (118), Allow Cast While Casting (135), Suppress Weapon Procs (151), Allow While Stunned (163), Not On Player Controlled NPC (168), Allow While Fleeing (177), Allow While Confused (178), AI Doesn't Face Target (179), Allow While Riding Vehicle (204), Don't Cause Spell Pushback (230), Allow Cast While Channeling (308)
 Effects          :
 #1 (id=1349828)  : Dummy (3)
                    Base Value: 0 | Scaled Value: 0 | Radius: 0 - 25 yards | Target: at Self (18) -> at Enemy in Area (16)
@@ -266441,7 +266434,6 @@ Once your party has exhausted your shared Soul Wards, you will be able to resurr
 Standing near a fallen ally will begin the resurrection process. You can still move and attack while staying within the area.
 
 Name             : Experience and Leveling (id=1320502) [Passive, Hidden] 
-Hotfixed         : Attributes
 Class            : 
 School           : Physical
 Spell Type       : None
@@ -267447,7 +267439,6 @@ Perform an exorcism upon the highest health enemy in front of you. The longer yo
 |CFFe6cc80"The abominations shall cry their torment, consumed by righteous fire."|r
 
 Name             : Exorcism (id=1328675) [Hidden] 
-Hotfixed         : Attributes
 Class            : 
 School           : Fire
 Spell Type       : None
@@ -267915,6 +267906,7 @@ $@spellicon1329629 $@spellname1329629
 $@spelldesc1329629
 
 Name             : Nocturne (id=1329629) 
+Hotfixed         : Attributes
 Class            : 
 School           : Astral
 Spell Type       : Magic
@@ -267925,7 +267917,7 @@ Cooldown         : 0.5 seconds
 Category         : 2365 (Type 0x0)
 Labels           : 6590
 Category Cooldown: 0.5 seconds
-Attributes       : No Redirection (35), No Threat (42), Ignore Line of Sight (66), Do Not Reset Combat Timers (81), Not On Player Controlled NPC (168), No Cooldown On Tooltip (192), Reflection Only Defends (253), Area Effects Use Target Radius (328), Do Not Display Cast Time (441)
+Attributes       : No Redirection (35), No Threat (42), Do Not Reset Combat Timers (81), Not On Player Controlled NPC (168), No Cooldown On Tooltip (192), Reflection Only Defends (253), Area Effects Use Target Radius (328), Do Not Display Cast Time (441)
 Effects          :
 #1 (id=1369291)  : Dummy (3)
                    Base Value: 0 | Scaled Value: 0 | Radius: 25 yards | Target: Enemies in Cone (24)
