@@ -12935,7 +12935,27 @@ void druid_t::init_special_effects()
                ( data->id() == talent.raze->id() || s->action->aoe == 0 || s->action->aoe == 1 );
       } );
 
-    new dbc_proc_callback_t( this, *driver );
+    struct twin_claw_cb_t final : public druid_cb_t
+    {
+      using druid_cb_t::druid_cb_t;
+
+      void trigger( const proc_data_t& data, player_t* t, action_state_t* s, proc_trigger_type_e type ) override
+      {
+        if ( s && s->chain_target > 0 && data->id() == p()->talent.raze->id() )
+        {
+          // The execute proc receives Raze's last AoE hit. Snapshot the cast target for Twin Claw.
+          auto proc_state = s->action->get_state( s );
+          proc_state->target = s->action->target;
+          druid_cb_t::trigger( data, proc_state->target, proc_state, type );
+          action_state_t::release( proc_state );
+          return;
+        }
+
+        druid_cb_t::trigger( data, t, s, type );
+      }
+    };
+
+    new twin_claw_cb_t( this, *driver );
   }
 
   // NOTE: this must come after all dbc_proc_callback creation in order to properly initialize them all
