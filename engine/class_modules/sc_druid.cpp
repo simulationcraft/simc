@@ -12812,7 +12812,10 @@ void druid_t::init_special_effects()
               break;    // continue
         }
 
-        if ( !p()->get_target_data( s->target )->dots.moonfire->is_ticking() )
+        const auto has_moonfire = range::any_of( s->target->dot_list, []( const dot_t* dot ) {
+          return dot->name_str == "moonfire" && dot->is_ticking();
+        } );
+        if ( !has_moonfire )
           return;
 
         druid_cb_t::trigger( data, t, s, pt );
