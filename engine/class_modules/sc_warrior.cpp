@@ -219,6 +219,14 @@ public:
     action_t* slayers_strike;
     action_t* ravager_whirling_blade;
     action_t* bloody_rebuke;  // Protection MID2 4pc
+
+    // 12.2 Tier Sets
+    action_t* void_detonation;    // Arms
+    action_t* void_detonation_crit; // Arms 4pc
+    action_t* void_burn;          // Arms
+    action_t* void_blast;         // Fury
+    action_t* void_blast_aoe;     // Fury
+    action_t* void_eruption;      // Protection
   } active;
 
   // Buffs
@@ -309,6 +317,9 @@ public:
     buff_t* winding_up;
     buff_t* fury_mid2_4pc_crit;
     buff_t* vengeful_shield;  // Protection 2pc
+
+    // 12.2 Tier Sets
+    buff_t* void_infusion;  // Arms 2pc
   } buff;
 
   struct rppm_t
@@ -361,6 +372,7 @@ public:
     cooldown_t* burst_of_power_icd;
     cooldown_t* slayers_dominance_icd;
     cooldown_t* hack_and_slash_icd;
+    target_specific_cooldown_t* void_burn_icd;
   } cooldown;
 
   // Gains
@@ -464,6 +476,14 @@ public:
 
     // Mountain Thane
     const spell_data_t* lightning_strike;
+
+    // 12.2 Tier Sets
+    const spell_data_t* void_infusion;    // Arms 2pc
+    const spell_data_t* void_burn;        // Arms 2pc
+    const spell_data_t* void_detonation;  // Arms 2pc
+    const spell_data_t* void_blast;       // Fury 2pc
+    const spell_data_t* void_blast_aoe;   // Fury 2pc
+    const spell_data_t* void_eruption;    // Protection 2pc
   } spell;
 
   // Mastery
@@ -1116,7 +1136,9 @@ public:
 
       parse_effects( p()->buff.revenge );
 
-      parse_effects( p()->buff.best_served_cold );
+      // 12.2 removed the Revenge -> next Thunder Clap damage buff.
+      if ( p()->buff.best_served_cold )
+        parse_effects( p()->buff.best_served_cold );
 
       if ( ab::sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) )
         parse_effects( p()->buff.vengeful_shield );
@@ -1643,12 +1665,14 @@ struct warrior_attack_t : public warrior_action_t<melee_attack_t>
   double master_of_warfare_proc_chance;
   bool proc_slayers_strike;
   bool proc_slayers_strike_per_target;
+  bool applies_void_burn;
   warrior_attack_t( util::string_view n, warrior_t* p, const spell_data_t* s = spell_data_t::nil() )
     : base_t( n, p, s ),
     slayers_strike_proc_chance( 0 ),
     master_of_warfare_proc_chance( 0 ),
     proc_slayers_strike( false ),
-    proc_slayers_strike_per_target( false )
+    proc_slayers_strike_per_target( false ),
+    applies_void_burn( true )
   {
     if ( p->talents.slayer.slayers_dominance->ok() )
     {
@@ -1681,6 +1705,24 @@ struct warrior_attack_t : public warrior_action_t<melee_attack_t>
 
     if ( !special )  // Procs below only trigger on special attacks, not autos
       return;
+
+    if ( p()->sets->has_set_bonus( WARRIOR_ARMS, MID3, B4 ) && s->proc_type() == PROC1_MELEE_ABILITY &&
+         applies_void_burn && s->result == RESULT_CRIT && p()->active.void_detonation_crit &&
+         p()->active.void_burn && p()->active.void_burn->get_dot( s->target )->is_ticking() )
+    {
+      p()->active.void_detonation_crit->execute_on_target( s->target );
+    }
+
+    if ( p()->buff.void_infusion && p()->buff.void_infusion->up() && p()->active.void_burn &&
+         s->proc_type() == PROC1_MELEE_ABILITY && applies_void_burn && result_is_hit( s->result ) )
+    {
+      cooldown_t* icd = p()->cooldown.void_burn_icd->get_cooldown( s->target );
+      if ( icd->up() )
+      {
+        p()->active.void_burn->execute_on_target( s->target );
+        icd->start();
+      }
+    }
 
     // Tested July 4th 2026 on ptr
     if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) &&
@@ -3781,6 +3823,72 @@ struct colossus_smash_t : public warrior_attack_t
 
     if ( p()->talents.arms.just_warming_up.ok() )
       p()->resource_gain(RESOURCE_RAGE, p()->talents.arms.just_warming_up->effectN( 1 ).resource( RESOURCE_RAGE ), p()->gain.just_warming_up );
+
+    if ( p()->sets->has_set_bonus( WARRIOR_ARMS, MID3, B2 ) )
+      p()->buff.void_infusion->trigger();
+  }
+};
+
+// Arms 12.2 2pc/4pc ===========================================================
+struct void_detonation_t : public warrior_action_t<spell_t>
+{
+  int stacks;
+  double multiplier;
+
+  void_detonation_t( util::string_view name, warrior_t* p, double mult )
+    : warrior_action_t( name, p, p->spell.void_detonation ), stacks( 1 ), multiplier( mult )
+  {
+    background = true;
+    aoe = -1;
+    reduced_aoe_targets = data().effectN( 2 ).base_value();
+    target_filter_callback = secondary_targets_only();
+  }
+
+  double composite_da_multiplier( const action_state_t* state ) const override
+  {
+    return warrior_action_t::composite_da_multiplier( state ) * stacks * multiplier;
+  }
+};
+
+struct void_burn_t : public warrior_action_t<spell_t>
+{
+  void_burn_t( warrior_t* p ) : warrior_action_t( "void_burn", p, p->spell.void_burn )
+  {
+    background = true;
+  }
+
+  void last_tick( dot_t* d ) override
+  {
+    int stacks = d->current_stack();
+    warrior_action_t::last_tick( d );
+
+    if ( stacks <= 0 )
+      return;
+
+    auto detonation = debug_cast<void_detonation_t*>( p()->active.void_detonation );
+    detonation->stacks = stacks;
+    detonation->execute_on_target( d->target );
+  }
+};
+
+// Fury 12.2 2pc/4pc ===========================================================
+struct void_blast_t : public warrior_action_t<spell_t>
+{
+  void_blast_t( util::string_view name, warrior_t* p, const spell_data_t* spell )
+    : warrior_action_t( name, p, spell )
+  {
+    background = true;
+  }
+};
+
+struct void_blast_aoe_t : public warrior_action_t<spell_t>
+{
+  void_blast_aoe_t( util::string_view name, warrior_t* p, const spell_data_t* spell )
+    : warrior_action_t( name, p, spell )
+  {
+    background = true;
+    aoe = -1;
+    reduced_aoe_targets = data().effectN( 2 ).base_value();
   }
 };
 
@@ -4000,6 +4108,9 @@ struct thunder_blast_t : public warrior_attack_t
   {
     warrior_attack_t::execute();
 
+    if ( p()->buff.best_served_cold )
+      p()->buff.best_served_cold->expire();
+
     if ( rng().roll( shield_slam_reset ) )
     {
       p()->cooldown.shield_slam->reset( true );
@@ -4134,6 +4245,9 @@ struct thunder_clap_t : public warrior_attack_t
   void execute() override
   {
     warrior_attack_t::execute();
+
+    if ( p()->buff.best_served_cold )
+      p()->buff.best_served_cold->expire();
 
     if ( rng().roll( shield_slam_reset ) )
     {
@@ -4291,7 +4405,7 @@ struct execute_arms_t : public warrior_attack_t
     {
       execute_pct = p->talents.arms.massacre->effectN( 2 )._base_value;
     }
-    if ( p->talents.protection.massacre->ok() )
+    if ( p->sim->dbc->wowv() < "12.2.0" && p->talents.protection.massacre->ok() )
     {
       execute_pct = p->talents.protection.massacre->effectN( 2 ).base_value();
     }
@@ -4333,6 +4447,11 @@ struct execute_arms_t : public warrior_attack_t
 
     trigger_attack->cost_rage = last_resource_cost;
     trigger_attack->execute();
+
+    if ( p()->sets->has_set_bonus( WARRIOR_PROTECTION, MID3, B2 ) && p()->active.void_eruption )
+    {
+      p()->active.void_eruption->execute_on_target( target );
+    }
     if ( p()->talents.arms.improved_execute->ok() && !p()->talents.arms.critical_thinking->ok() )
     {
       p()->resource_gain( RESOURCE_RAGE, last_resource_cost * p()->spell.execute_rage_refund->effectN( 2 ).percent(),
@@ -4399,6 +4518,31 @@ struct execute_arms_t : public warrior_attack_t
     return warrior_attack_t::target_ready( candidate_target );
   }
 
+};
+
+// Protection 12.2 2pc
+struct void_eruption_aoe_t : public warrior_action_t<spell_t>
+{
+  void_eruption_aoe_t( util::string_view name, warrior_t* p )
+    : warrior_action_t( name, p, p->spell.void_eruption )
+  {
+    background = true;
+    aoe = -1;
+    reduced_aoe_targets = data().effectN( 3 ).base_value();
+    target_filter_callback = secondary_targets_only();
+    attack_power_mod.direct = data().effectN( 2 ).ap_coeff();
+  }
+};
+
+struct void_eruption_t : public warrior_action_t<spell_t>
+{
+  void_eruption_t( warrior_t* p ) : warrior_action_t( "void_eruption", p, p->spell.void_eruption )
+  {
+    background = true;
+    attack_power_mod.direct = data().effectN( 1 ).ap_coeff();
+    impact_action = get_action<void_eruption_aoe_t>( "void_eruption_aoe", p );
+    add_child( impact_action );
+  }
 };
 
 // Fatality ===============================================================================
@@ -4677,6 +4821,7 @@ struct heroic_leap_t : public warrior_attack_t
     parse_options( options_str );
     ignore_false_positive = true;
     aoe                   = -1;
+    applies_void_burn     = false;
     may_dodge = may_parry = may_miss = may_block = false;
     movement_directionality                      = movement_direction_type::OMNI;
     base_teleport_distance                       = data().max_range();
@@ -5802,6 +5947,20 @@ struct rampage_parent_t : public warrior_attack_t
         make_event<delayed_execute_event_t>( *sim, p(), rampaging_ruin_aoe, p()->target, timespan_t::from_millis(p()->talents.fury.rampage->effectN( 6 ).misc_value1() ) );
     }
 
+    if ( p()->sets->has_set_bonus( WARRIOR_FURY, MID3, B2 ) &&
+         ( ( p()->sets->has_set_bonus( WARRIOR_FURY, MID3, B4 ) && p()->buff.recklessness->up() ) ||
+           rng().roll( p()->sets->set( WARRIOR_FURY, MID3, B2 )->effectN( 1 ).percent() ) ) )
+    {
+      if ( p()->buff.whirlwind->up() )
+        p()->active.void_blast_aoe->execute_on_target( p()->target );
+      else
+        p()->active.void_blast->execute_on_target( p()->target );
+
+      if ( p()->sets->has_set_bonus( WARRIOR_FURY, MID3, B4 ) )
+        p()->cooldown.recklessness->adjust(
+            -timespan_t::from_millis( p()->sets->set( WARRIOR_FURY, MID3, B4 )->effectN( 2 ).base_value() ) );
+    }
+
     if ( p()->sets->has_set_bonus( WARRIOR_FURY, MID1, B4 ) )
       p()->cooldown.odyns_fury->adjust( - p()->sets->set( WARRIOR_FURY, MID1, B4 )->effectN( 1 ).time_value() );
   }
@@ -5831,6 +5990,7 @@ struct ravager_tick_t : public warrior_attack_t
     reduced_aoe_targets = data().effectN( 2 ).base_value();
     dual = true;
     background = true;
+    applies_void_burn = false;
   }
 
   void impact( action_state_t* state ) override
@@ -5994,13 +6154,15 @@ struct revenge_t : public warrior_attack_t
   action_t* lightning_strike;
   double frothing_berserker_chance;
   double rage_from_frothing_berserker;
+  bool best_served_cold_triggered;
   revenge_t( warrior_t* p, util::string_view options_str )
     : warrior_attack_t( "revenge", p, p->talents.protection.revenge ),
       shield_slam_reset( p->talents.protection.strategist->effectN( 1 ).percent() ),
 
       lightning_strike( nullptr ),
       frothing_berserker_chance( p->talents.warrior.frothing_berserker->proc_chance() ),
-      rage_from_frothing_berserker( p->talents.warrior.frothing_berserker->effectN( 1 ).percent() )
+      rage_from_frothing_berserker( p->talents.warrior.frothing_berserker->effectN( 1 ).percent() ),
+      best_served_cold_triggered( false )
     {
       parse_options( options_str );
       aoe           = -1;
@@ -6023,6 +6185,7 @@ struct revenge_t : public warrior_attack_t
   void execute() override
   {
     bool free_revenge = p()->buff.revenge->up();
+    best_served_cold_triggered = false;
 
     warrior_attack_t::execute();
     p()->buff.revenge->expire();
@@ -6062,6 +6225,13 @@ struct revenge_t : public warrior_attack_t
   void impact( action_state_t* s ) override
   {
     warrior_attack_t::impact( s );
+
+    // 12.1 Best Served Cold: every Revenge that lands upgrades the next Thunder Clap, free or not.
+    if ( p()->buff.best_served_cold && !best_served_cold_triggered && result_is_hit( s->result ) )
+    {
+      p()->buff.best_served_cold->trigger();
+      best_served_cold_triggered = true;
+    }
 
     if ( p()->buff.revenge->up() && p()->sets->has_set_bonus( WARRIOR_PROTECTION, MID2, B4 ) )
       p()->active.bloody_rebuke->execute_on_target( s->target );
@@ -6828,6 +6998,7 @@ struct champions_spear_damage_t : public warrior_attack_t
     aoe                        = -1;
     reduced_aoe_targets        = 5.0;
     dual                       = true;
+    applies_void_burn          = false;
     allow_class_ability_procs  = true;
     energize_type     = action_energize::NONE;
   }
@@ -7525,6 +7696,22 @@ void warrior_t::init_spells()
   // Mountain Thane Spells
   spell.lightning_strike            = find_spell( 435791 );
 
+  // 12.2 Tier Sets
+  if ( sets->has_set_bonus( WARRIOR_ARMS, MID3, B2 ) )
+  {
+    spell.void_infusion   = find_spell( 1325659 );
+    spell.void_burn       = find_spell( 1325676 );
+    spell.void_detonation = find_spell( 1325806 );
+    cooldown.void_burn_icd = get_target_specific_cooldown( "void_burn_icd", spell.void_infusion->internal_cooldown() );
+  }
+  if ( sets->has_set_bonus( WARRIOR_FURY, MID3, B2 ) )
+  {
+    spell.void_blast     = find_spell( 1325345 );
+    spell.void_blast_aoe = find_spell( 1325375 );
+  }
+  if ( sets->has_set_bonus( WARRIOR_PROTECTION, MID3, B2 ) )
+    spell.void_eruption = find_spell( 1323883 );
+
   // Class Talents
   // Arms Battle / Defensive
   // Fury Berserker / Defensive
@@ -7742,13 +7929,17 @@ void warrior_t::init_spells()
   talents.protection.deep_wounds            = find_talent_spell( talent_tree::SPECIALIZATION, "Deep Wounds", WARRIOR_PROTECTION );
   // Row 8
   talents.protection.heavy_repercussions    = find_talent_spell( talent_tree::SPECIALIZATION, "Heavy Repercussions" );
-  talents.protection.into_the_fray          = find_talent_spell( talent_tree::SPECIALIZATION, "Into the Fray" );
-  talents.protection.focused_vigor          = find_talent_spell( talent_tree::SPECIALIZATION, "Focused Vigor" );
+  if ( sim->dbc->wowv() < "12.2.0" )
+  {
+    talents.protection.into_the_fray          = find_talent_spell( talent_tree::SPECIALIZATION, "Into the Fray" );
+    talents.protection.focused_vigor          = find_talent_spell( talent_tree::SPECIALIZATION, "Focused Vigor" );
+    talents.protection.enduring_alacrity      = find_talent_spell( talent_tree::SPECIALIZATION, "Enduring Alacrity" );
+  }
   talents.protection.shield_specialization  = find_talent_spell( talent_tree::SPECIALIZATION, "Shield Specialization" );
-  talents.protection.enduring_alacrity      = find_talent_spell( talent_tree::SPECIALIZATION, "Enduring Alacrity" );
   talents.protection.avatar                 = find_talent_spell( talent_tree::SPECIALIZATION, "Avatar", WARRIOR_PROTECTION );
   // Row 9
-  talents.protection.massacre               = find_talent_spell( talent_tree::SPECIALIZATION, "Massacre", WARRIOR_PROTECTION );
+  if ( sim->dbc->wowv() < "12.2.0" )
+    talents.protection.massacre             = find_talent_spell( talent_tree::SPECIALIZATION, "Massacre", WARRIOR_PROTECTION );
   talents.protection.booming_voice          = find_talent_spell( talent_tree::SPECIALIZATION, "Booming Voice" );
   talents.protection.indomitable            = find_talent_spell( talent_tree::SPECIALIZATION, "Indomitable" );
   talents.protection.violent_outburst       = find_talent_spell( talent_tree::SPECIALIZATION, "Violent Outburst" );
@@ -7881,7 +8072,8 @@ void warrior_t::init_spells()
 
   // Armor Handled Manually for ATTT
   register_passive_effect_mask( talents.protection.armor_specialization, effect_mask_t( false ).enable( 1, 2 ) );
-  register_passive_effect_mask( talents.protection.focused_vigor, effect_mask_t( false ).enable( 2 ) );
+  if ( sim->dbc->wowv() < "12.2.0" )
+    register_passive_effect_mask( talents.protection.focused_vigor, effect_mask_t( false ).enable( 1, 2 ) );
 
   // As of Midnight Beta  Nov 18 2025 Bounding Stride effect 2 makes the cooldown of leap go negative
   register_passive_affect_list ( talents.warrior.bounding_stride, affect_list_t( 2 ).remove_spell( 6544 ) );
@@ -7940,6 +8132,13 @@ void warrior_t::init_spells()
   active.fatality       = nullptr;
   active.slayers_strike = nullptr;
   active.bloody_rebuke  = nullptr;
+
+  active.void_detonation   = nullptr;
+  active.void_detonation_crit = nullptr;
+  active.void_burn         = nullptr;
+  active.void_blast        = nullptr;
+  active.void_blast_aoe    = nullptr;
+  active.void_eruption     = nullptr;
 
   // Cooldowns
   cooldown.avatar         = get_cooldown( "avatar" );
@@ -8420,10 +8619,11 @@ void warrior_t::create_buffs()
 
   buff.hack_and_slash = make_buff( this, "hack_and_slash", talents.fury.hack_and_slash->effectN( 1 ).trigger() );
 
-  buff.into_the_fray = make_buff( this, "into_the_fray", find_spell( 202602 ) )
-    ->set_chance( talents.protection.into_the_fray->ok() )
-    ->set_default_value( find_spell( 202602 )->effectN( 1 ).percent() )
-    ->add_invalidate( CACHE_HASTE );
+  if ( sim->dbc->wowv() < "12.2.0" )
+    buff.into_the_fray = make_buff( this, "into_the_fray", find_spell( 202602 ) )
+      ->set_chance( talents.protection.into_the_fray->ok() )
+      ->set_default_value( find_spell( 202602 )->effectN( 1 ).percent() )
+      ->add_invalidate( CACHE_HASTE );
 
   buff.last_stand = new buffs::last_stand_buff_t( *this, "last_stand", talents.protection.last_stand->effectN( 1 ).trigger() );
 
@@ -8503,7 +8703,9 @@ void warrior_t::create_buffs()
                          -> set_default_value( talents.protection.brace_for_impact->effectN( 1 ).trigger()->effectN( 1 ).percent() )
                          -> set_initial_stack( 1 );
 
-  buff.best_served_cold = make_buff( this, "best_served_cold", find_spell( 1234772 ) );
+  // 12.2 removed the Revenge -> next Thunder Clap damage buff.
+  if ( talents.protection.best_served_cold->ok() && sim->dbc->wowv() < "12.2.0" )
+    buff.best_served_cold = make_buff( this, "best_served_cold", find_spell( 1234772 ) );
 
   // Colossus
   buff.colossal_might       = make_buff( this, "colossal_might", find_spell( 440989 ) )
@@ -8560,6 +8762,10 @@ void warrior_t::create_buffs()
                                 ->set_pct_buff_type( STAT_PCT_BUFF_CRIT );
   // Protection
   buff.vengeful_shield = make_buff( this, "vengeful_shield", find_spell( 1300681 ) );
+
+  // 12.2 Tier
+  if ( sets->has_set_bonus( WARRIOR_ARMS, MID3, B2 ) )
+    buff.void_infusion = make_buff( this, "void_infusion", spell.void_infusion );
 }
 
 // warrior_t::init_special_effects() ====================================
@@ -8582,9 +8788,20 @@ void warrior_t::init_rng()
   parse_player_effects_t::init_rng();
   rppm.revenge          = get_rppm( "revenge_trigger", spec.revenge_trigger );
   if ( talents.protection.best_served_cold->ok() )
-    rppm.revenge->set_modifier( rppm.revenge->get_modifier() + talents.protection.best_served_cold->effectN( 3 ).percent() );
+  {
+    // 12.2 moved the RPPM modifier from effect 3 to effect 2.
+    const int effect_idx = sim->dbc->wowv() >= "12.2.0" ? 2 : 3;
+    rppm.revenge->set_modifier( rppm.revenge->get_modifier() +
+                                talents.protection.best_served_cold->effectN( effect_idx ).percent() );
+  }
 
   rppm.sudden_death     = get_rppm( "sudden death", talents.shared.sudden_death );
+  if ( sets->has_set_bonus( WARRIOR_PROTECTION, MID3, B4 ) )
+  {
+    rppm.sudden_death->set_modifier(
+        sim->dbc->real_ppm_modifier( talents.shared.sudden_death->id(), this, 0,
+                                     sets->set( WARRIOR_PROTECTION, MID3, B4 )->id() ) );
+  }
   rppm.whirling_blade    = get_rppm( "whirling_blade", talents.protection.whirling_blade );
 }
 
@@ -9050,7 +9267,8 @@ void warrior_t::combat_begin()
     }
   }
   parse_player_effects_t::combat_begin();
-  buff.into_the_fray -> trigger( into_the_fray_friends < 0 ? buff.into_the_fray -> max_stack() : into_the_fray_friends + 1 );
+  if ( talents.protection.into_the_fray->ok() )
+    buff.into_the_fray->trigger( into_the_fray_friends < 0 ? buff.into_the_fray->max_stack() : into_the_fray_friends + 1 );
 
   if ( talents.shared.bloodsurge->ok() )
   {
@@ -9116,6 +9334,26 @@ void warrior_t::create_actions()
 
   if ( sets->has_set_bonus( WARRIOR_PROTECTION, MID2, B4 ) )
     active.bloody_rebuke = new bloody_rebuke_dot_t( this );
+
+  if ( sets->has_set_bonus( WARRIOR_PROTECTION, MID3, B2 ) )
+    active.void_eruption = new void_eruption_t( this );
+
+  if ( sets->has_set_bonus( WARRIOR_ARMS, MID3, B2 ) )
+  {
+    // 1.0 because the basic Void Detonation deals full damage
+    active.void_detonation = new void_detonation_t( "void_detonation", this, 1.0 );
+    active.void_burn       = new void_burn_t( this );
+
+    if ( sets->has_set_bonus( WARRIOR_ARMS, MID3, B4 ) )
+      active.void_detonation_crit =
+          new void_detonation_t( "void_detonation_crit", this, sets->set( WARRIOR_ARMS, MID3, B4 )->effectN( 2 ).percent() );
+  }
+
+  if ( sets->has_set_bonus( WARRIOR_FURY, MID3, B2 ) )
+  {
+    active.void_blast     = get_action<void_blast_t>( "void_blast", this, spell.void_blast );
+    active.void_blast_aoe = get_action<void_blast_aoe_t>( "void_blast_aoe", this, spell.void_blast_aoe );
+  }
 
   parse_player_effects_t::create_actions();
 }
@@ -9640,7 +9878,8 @@ void warrior_t::parse_player_effects()
   }
   else if ( specialization() == WARRIOR_PROTECTION )
   {
-    parse_effects( buff.into_the_fray );
+    if ( sim->dbc->wowv() < "12.2.0" )
+      parse_effects( buff.into_the_fray );
     parse_effects( buff.avatar, effect_mask_t( false ).enable( 8 ) );
     parse_effects( buff.shield_wall );
     parse_effects( spec.vanguard, PARSE_PASSIVE );

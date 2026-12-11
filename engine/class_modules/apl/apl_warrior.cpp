@@ -417,7 +417,10 @@ void protection( player_t* p )
   thane_st->add_action( "revenge" );
   thane_st->add_action( "devastate" );
 
-  variables->add_action( "variable,name=execute_phase,value=(talent.massacre.enabled&target.health.pct<35)|target.health.pct<20" );
+  if ( p->dbc->wowv() < "12.2.0" )
+    variables->add_action( "variable,name=execute_phase,value=(talent.massacre.enabled&target.health.pct<35)|target.health.pct<20" );
+  else
+    variables->add_action( "variable,name=execute_phase,value=target.health.pct<20" );
 }
 //protection_apl_end
 }  // namespace warrior_apl
