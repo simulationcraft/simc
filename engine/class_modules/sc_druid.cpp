@@ -7877,6 +7877,8 @@ struct moonfire_t final : public druid_spell_t
 
   DRUID_ABILITY( moonfire_t, druid_spell_t, "moonfire", p->spec.moonfire )
   {
+    reset_melee_swing = p->specialization() != DRUID_GUARDIAN;
+
     damage = p->get_secondary_action<moonfire_damage_t>( name_str + "_dmg", f );
     replace_stats( this, damage );
 
