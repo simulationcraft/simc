@@ -7929,10 +7929,13 @@ void warrior_t::init_spells()
   talents.protection.deep_wounds            = find_talent_spell( talent_tree::SPECIALIZATION, "Deep Wounds", WARRIOR_PROTECTION );
   // Row 8
   talents.protection.heavy_repercussions    = find_talent_spell( talent_tree::SPECIALIZATION, "Heavy Repercussions" );
-  talents.protection.into_the_fray          = find_talent_spell( talent_tree::SPECIALIZATION, "Into the Fray" );
-  talents.protection.focused_vigor          = find_talent_spell( talent_tree::SPECIALIZATION, "Focused Vigor" );
+  if ( sim->dbc->wowv() < "12.2.0" )
+  {
+    talents.protection.into_the_fray          = find_talent_spell( talent_tree::SPECIALIZATION, "Into the Fray" );
+    talents.protection.focused_vigor          = find_talent_spell( talent_tree::SPECIALIZATION, "Focused Vigor" );
+    talents.protection.enduring_alacrity      = find_talent_spell( talent_tree::SPECIALIZATION, "Enduring Alacrity" );
+  }
   talents.protection.shield_specialization  = find_talent_spell( talent_tree::SPECIALIZATION, "Shield Specialization" );
-  talents.protection.enduring_alacrity      = find_talent_spell( talent_tree::SPECIALIZATION, "Enduring Alacrity" );
   talents.protection.avatar                 = find_talent_spell( talent_tree::SPECIALIZATION, "Avatar", WARRIOR_PROTECTION );
   // Row 9
   if ( sim->dbc->wowv() < "12.2.0" )
@@ -8616,10 +8619,11 @@ void warrior_t::create_buffs()
 
   buff.hack_and_slash = make_buff( this, "hack_and_slash", talents.fury.hack_and_slash->effectN( 1 ).trigger() );
 
-  buff.into_the_fray = make_buff( this, "into_the_fray", find_spell( 202602 ) )
-    ->set_chance( talents.protection.into_the_fray->ok() )
-    ->set_default_value( find_spell( 202602 )->effectN( 1 ).percent() )
-    ->add_invalidate( CACHE_HASTE );
+  if ( sim->dbc->wowv() < "12.2.0" )
+    buff.into_the_fray = make_buff( this, "into_the_fray", find_spell( 202602 ) )
+      ->set_chance( talents.protection.into_the_fray->ok() )
+      ->set_default_value( find_spell( 202602 )->effectN( 1 ).percent() )
+      ->add_invalidate( CACHE_HASTE );
 
   buff.last_stand = new buffs::last_stand_buff_t( *this, "last_stand", talents.protection.last_stand->effectN( 1 ).trigger() );
 
@@ -9874,7 +9878,8 @@ void warrior_t::parse_player_effects()
   }
   else if ( specialization() == WARRIOR_PROTECTION )
   {
-    parse_effects( buff.into_the_fray );
+    if ( sim->dbc->wowv() < "12.2.0" )
+      parse_effects( buff.into_the_fray );
     parse_effects( buff.avatar, effect_mask_t( false ).enable( 8 ) );
     parse_effects( buff.shield_wall );
     parse_effects( spec.vanguard, PARSE_PASSIVE );
