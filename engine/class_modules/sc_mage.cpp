@@ -4915,6 +4915,12 @@ struct meteorite_impact_t final : public mage_spell_t
     aoe = -1;
     reduced_aoe_targets = 8; // TODO: Verify this
     background = proc = triggers.ignite = true;
+
+    // Deep Impact also affects Meteorite's damage on the enemy closest to impact center.
+    // Same behavior as Meteor. This is undocummented outside of the tooltip.
+    double m = 1.0 + p->talents.deep_impact->effectN( 1 ).percent();
+    base_multiplier     *= m;
+    base_aoe_multiplier /= m;
   }
 
   void init_finished() override
