@@ -3871,6 +3871,27 @@ struct void_burn_t : public warrior_action_t<spell_t>
   }
 };
 
+// Fury 12.2 2pc/4pc ===========================================================
+struct void_blast_t : public warrior_action_t<spell_t>
+{
+  void_blast_t( util::string_view name, warrior_t* p, const spell_data_t* spell )
+    : warrior_action_t( name, p, spell )
+  {
+    background = true;
+  }
+};
+
+struct void_blast_aoe_t : public warrior_action_t<spell_t>
+{
+  void_blast_aoe_t( util::string_view name, warrior_t* p, const spell_data_t* spell )
+    : warrior_action_t( name, p, spell )
+  {
+    background = true;
+    aoe = -1;
+    reduced_aoe_targets = data().effectN( 2 ).base_value();
+  }
+};
+
 // Protection MID2 4pc ===========================================================
 struct bloody_rebuke_dot_t : public warrior_attack_t
 {
@@ -5924,6 +5945,20 @@ struct rampage_parent_t : public warrior_attack_t
       make_event<delayed_execute_event_t>( *sim, p(), rampage4_mh, p()->target, timespan_t::from_millis(p()->talents.fury.rampage->effectN( 5 ).misc_value1()) );
       if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) && p()->talents.fury.rampaging_ruin.ok() && p()->buff.whirlwind->up() )
         make_event<delayed_execute_event_t>( *sim, p(), rampaging_ruin_aoe, p()->target, timespan_t::from_millis(p()->talents.fury.rampage->effectN( 6 ).misc_value1() ) );
+    }
+
+    if ( p()->sets->has_set_bonus( WARRIOR_FURY, MID3, B2 ) &&
+         ( ( p()->sets->has_set_bonus( WARRIOR_FURY, MID3, B4 ) && p()->buff.recklessness->up() ) ||
+           rng().roll( p()->sets->set( WARRIOR_FURY, MID3, B2 )->effectN( 1 ).percent() ) ) )
+    {
+      if ( p()->buff.whirlwind->up() )
+        p()->active.void_blast_aoe->execute_on_target( p()->target );
+      else
+        p()->active.void_blast->execute_on_target( p()->target );
+
+      if ( p()->sets->has_set_bonus( WARRIOR_FURY, MID3, B4 ) )
+        p()->cooldown.recklessness->adjust(
+            -timespan_t::from_millis( p()->sets->set( WARRIOR_FURY, MID3, B4 )->effectN( 2 ).base_value() ) );
     }
 
     if ( p()->sets->has_set_bonus( WARRIOR_FURY, MID1, B4 ) )
@@ -9308,6 +9343,12 @@ void warrior_t::create_actions()
     if ( sets->has_set_bonus( WARRIOR_ARMS, MID3, B4 ) )
       active.void_detonation_crit =
           new void_detonation_t( "void_detonation_crit", this, sets->set( WARRIOR_ARMS, MID3, B4 )->effectN( 2 ).percent() );
+  }
+
+  if ( sets->has_set_bonus( WARRIOR_FURY, MID3, B2 ) )
+  {
+    active.void_blast     = get_action<void_blast_t>( "void_blast", this, spell.void_blast );
+    active.void_blast_aoe = get_action<void_blast_aoe_t>( "void_blast_aoe", this, spell.void_blast_aoe );
   }
 
   parse_player_effects_t::create_actions();
