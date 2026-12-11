@@ -222,6 +222,8 @@ public:
 
     // 12.2 Tier Sets
     action_t* void_detonation;    // Arms
+    action_t* void_detonation_crit; // Arms 4pc
+    action_t* void_burn;          // Arms
     action_t* void_blast;         // Fury
     action_t* void_blast_aoe;     // Fury
     action_t* void_eruption;      // Protection
@@ -370,6 +372,7 @@ public:
     cooldown_t* burst_of_power_icd;
     cooldown_t* slayers_dominance_icd;
     cooldown_t* hack_and_slash_icd;
+    target_specific_cooldown_t* void_burn_icd;
   } cooldown;
 
   // Gains
@@ -1662,12 +1665,14 @@ struct warrior_attack_t : public warrior_action_t<melee_attack_t>
   double master_of_warfare_proc_chance;
   bool proc_slayers_strike;
   bool proc_slayers_strike_per_target;
+  bool applies_void_burn;
   warrior_attack_t( util::string_view n, warrior_t* p, const spell_data_t* s = spell_data_t::nil() )
     : base_t( n, p, s ),
     slayers_strike_proc_chance( 0 ),
     master_of_warfare_proc_chance( 0 ),
     proc_slayers_strike( false ),
-    proc_slayers_strike_per_target( false )
+    proc_slayers_strike_per_target( false ),
+    applies_void_burn( true )
   {
     if ( p->talents.slayer.slayers_dominance->ok() )
     {
@@ -1700,6 +1705,24 @@ struct warrior_attack_t : public warrior_action_t<melee_attack_t>
 
     if ( !special )  // Procs below only trigger on special attacks, not autos
       return;
+
+    if ( p()->sets->has_set_bonus( WARRIOR_ARMS, MID3, B4 ) && s->proc_type() == PROC1_MELEE_ABILITY &&
+         applies_void_burn && s->result == RESULT_CRIT && p()->active.void_detonation_crit &&
+         p()->active.void_burn && p()->active.void_burn->get_dot( s->target )->is_ticking() )
+    {
+      p()->active.void_detonation_crit->execute_on_target( s->target );
+    }
+
+    if ( p()->buff.void_infusion && p()->buff.void_infusion->up() && p()->active.void_burn &&
+         s->proc_type() == PROC1_MELEE_ABILITY && applies_void_burn && result_is_hit( s->result ) )
+    {
+      cooldown_t* icd = p()->cooldown.void_burn_icd->get_cooldown( s->target );
+      if ( icd->up() )
+      {
+        p()->active.void_burn->execute_on_target( s->target );
+        icd->start();
+      }
+    }
 
     // Tested July 4th 2026 on ptr
     if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) &&
@@ -3800,6 +3823,51 @@ struct colossus_smash_t : public warrior_attack_t
 
     if ( p()->talents.arms.just_warming_up.ok() )
       p()->resource_gain(RESOURCE_RAGE, p()->talents.arms.just_warming_up->effectN( 1 ).resource( RESOURCE_RAGE ), p()->gain.just_warming_up );
+
+    if ( p()->sets->has_set_bonus( WARRIOR_ARMS, MID3, B2 ) )
+      p()->buff.void_infusion->trigger();
+  }
+};
+
+// Arms 12.2 2pc/4pc ===========================================================
+struct void_detonation_t : public warrior_action_t<spell_t>
+{
+  int stacks;
+  double multiplier;
+
+  void_detonation_t( util::string_view name, warrior_t* p, double mult )
+    : warrior_action_t( name, p, p->spell.void_detonation ), stacks( 1 ), multiplier( mult )
+  {
+    background = true;
+    aoe = -1;
+    reduced_aoe_targets = data().effectN( 2 ).base_value();
+    target_filter_callback = secondary_targets_only();
+  }
+
+  double composite_da_multiplier( const action_state_t* state ) const override
+  {
+    return warrior_action_t::composite_da_multiplier( state ) * stacks * multiplier;
+  }
+};
+
+struct void_burn_t : public warrior_action_t<spell_t>
+{
+  void_burn_t( warrior_t* p ) : warrior_action_t( "void_burn", p, p->spell.void_burn )
+  {
+    background = true;
+  }
+
+  void last_tick( dot_t* d ) override
+  {
+    int stacks = d->current_stack();
+    warrior_action_t::last_tick( d );
+
+    if ( stacks <= 0 )
+      return;
+
+    auto detonation = debug_cast<void_detonation_t*>( p()->active.void_detonation );
+    detonation->stacks = stacks;
+    detonation->execute_on_target( d->target );
   }
 };
 
@@ -4732,6 +4800,7 @@ struct heroic_leap_t : public warrior_attack_t
     parse_options( options_str );
     ignore_false_positive = true;
     aoe                   = -1;
+    applies_void_burn     = false;
     may_dodge = may_parry = may_miss = may_block = false;
     movement_directionality                      = movement_direction_type::OMNI;
     base_teleport_distance                       = data().max_range();
@@ -5886,6 +5955,7 @@ struct ravager_tick_t : public warrior_attack_t
     reduced_aoe_targets = data().effectN( 2 ).base_value();
     dual = true;
     background = true;
+    applies_void_burn = false;
   }
 
   void impact( action_state_t* state ) override
@@ -6893,6 +6963,7 @@ struct champions_spear_damage_t : public warrior_attack_t
     aoe                        = -1;
     reduced_aoe_targets        = 5.0;
     dual                       = true;
+    applies_void_burn          = false;
     allow_class_ability_procs  = true;
     energize_type     = action_energize::NONE;
   }
@@ -7596,6 +7667,7 @@ void warrior_t::init_spells()
     spell.void_infusion   = find_spell( 1325659 );
     spell.void_burn       = find_spell( 1325676 );
     spell.void_detonation = find_spell( 1325806 );
+    cooldown.void_burn_icd = get_target_specific_cooldown( "void_burn_icd", spell.void_infusion->internal_cooldown() );
   }
   if ( sets->has_set_bonus( WARRIOR_FURY, MID3, B2 ) )
   {
@@ -8024,6 +8096,8 @@ void warrior_t::init_spells()
   active.bloody_rebuke  = nullptr;
 
   active.void_detonation   = nullptr;
+  active.void_detonation_crit = nullptr;
+  active.void_burn         = nullptr;
   active.void_blast        = nullptr;
   active.void_blast_aoe    = nullptr;
   active.void_eruption     = nullptr;
@@ -8649,6 +8723,10 @@ void warrior_t::create_buffs()
                                 ->set_pct_buff_type( STAT_PCT_BUFF_CRIT );
   // Protection
   buff.vengeful_shield = make_buff( this, "vengeful_shield", find_spell( 1300681 ) );
+
+  // 12.2 Tier
+  if ( sets->has_set_bonus( WARRIOR_ARMS, MID3, B2 ) )
+    buff.void_infusion = make_buff( this, "void_infusion", spell.void_infusion );
 }
 
 // warrior_t::init_special_effects() ====================================
@@ -9220,6 +9298,17 @@ void warrior_t::create_actions()
 
   if ( sets->has_set_bonus( WARRIOR_PROTECTION, MID3, B2 ) )
     active.void_eruption = new void_eruption_t( this );
+
+  if ( sets->has_set_bonus( WARRIOR_ARMS, MID3, B2 ) )
+  {
+    // 1.0 because the basic Void Detonation deals full damage
+    active.void_detonation = new void_detonation_t( "void_detonation", this, 1.0 );
+    active.void_burn       = new void_burn_t( this );
+
+    if ( sets->has_set_bonus( WARRIOR_ARMS, MID3, B4 ) )
+      active.void_detonation_crit =
+          new void_detonation_t( "void_detonation_crit", this, sets->set( WARRIOR_ARMS, MID3, B4 )->effectN( 2 ).percent() );
+  }
 
   parse_player_effects_t::create_actions();
 }
