@@ -895,6 +895,7 @@ public:
   bool validate_actor() override;
   double composite_attribute( attribute_e attr ) const override;
   double composite_attribute_multiplier( attribute_e attr ) const override;
+  double composite_player_target_armor( player_t* target ) const override;
   double matching_gear_multiplier( attribute_e attr ) const override;
   double composite_armor_multiplier() const override;
   double composite_bonus_armor() const override;
@@ -4407,7 +4408,6 @@ struct fatality_t : public warrior_attack_t
   fatality_t( warrior_t* p ) : warrior_attack_t( "fatality", p, p->find_spell( 383706 ) )
   {
     background = true;
-    may_crit   = false;
   }
 
   double composite_target_multiplier( player_t* target ) const override
@@ -9202,6 +9202,19 @@ double warrior_t::composite_attribute( attribute_e attr ) const
   }
 
   return p;
+}
+
+// warrior_t::composite_player_target_armor =================================
+
+double warrior_t::composite_player_target_armor( player_t* target ) const
+{
+  double a = player_t::composite_player_target_armor( target );
+
+  // Master of Warfare's Heroic Strike buff: effect #1 is Modify Target Armor% per stack
+  if ( buff.master_of_warfare->check() )
+    a *= 1.0 - buff.master_of_warfare->check() * buff.master_of_warfare->data().effectN( 1 ).percent();
+
+  return a;
 }
 
 // warrior_t::composite_attribute_multiplier ================================
