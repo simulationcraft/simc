@@ -7896,7 +7896,9 @@ struct moonfire_t final : public druid_spell_t
     else if ( p->talent.moon_guardian.ok() && has_flag( flag_e::GALACTIC ) )
     {
       energize_type = action_energize::ON_CAST;
-      energize_resource = find_effect( p->find_spell( 430581 ), E_ENERGIZE ).resource_gain_type();
+      const auto* moon_guardian = p->find_spell( 430581 );
+      energize_resource = find_effect( moon_guardian, E_ENERGIZE ).resource_gain_type();
+      m_data = p->get_modified_spell( moon_guardian );
       gain = p->get_gain( "Moon Guardian" );
     }
     else
