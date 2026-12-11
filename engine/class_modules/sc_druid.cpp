@@ -10769,6 +10769,9 @@ void druid_t::init_spells()
   register_passive_effect_mask( talent.circle_of_the_heavens, circle_mask );
   register_passive_effect_mask( talent.circle_of_the_wild, circle_mask );
 
+  if ( specialization() == DRUID_FERAL )
+    register_passive_effect_mask( talent.exacerbating_wounds, effect_mask_t( true ).disable( 3 ) );
+
   register_passive_effect_mask( talent.patient_custodian, specialization() == DRUID_FERAL
     ? effect_mask_t( false ).enable( 1, 2 ) : effect_mask_t( false ).enable( 3, 4 ) );
   register_passive_effect_mask( talent.strike_for_the_heart, specialization() == DRUID_FERAL
