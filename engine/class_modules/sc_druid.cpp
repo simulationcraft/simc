@@ -5394,6 +5394,16 @@ struct lunar_beam_t final : public druid_spell_t
 
       execute_action = p->get_secondary_action<lunar_beam_heal_t>( "lunar_beam_heal", f );
     }
+
+    void execute() override
+    {
+      // A capped pulse can select any enemy in the target list, including the DoT target.
+      auto& targets = target_list();
+      if ( targets.size() > as<size_t>( aoe ) )
+        rng().shuffle( targets.begin(), targets.end() );
+
+      base_t::execute();
+    }
   };
 
   ground_aoe_params_t params;
