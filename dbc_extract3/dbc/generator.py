@@ -1591,6 +1591,7 @@ class SpellDataGenerator(DataGenerator):
          1329460, # Reaping
          1324165, 1324190, 1324177, 1324191, # Prototype Pocket Forge
          1323699, # Echoes of Midnight
+         1318080, 1318081, 1318086, 1322111, 1322195, # Midnight's Edge
         ),
 
         # Warrior:
@@ -4169,6 +4170,11 @@ class SetBonusListGenerator(DataGenerator):
             'bonuses': [ 2116, 2117, 2118, 2119, 2120, 2121, 2122, 2123, 2124, 2125, 2126, 2127, 2128 ],
             'tier'   : 'MID3'
         },
+        {
+            'name'   : 'vestiges_of_the_void',
+            'bonuses': [ 2137 ],
+            'tier'   : 'MID_VOTV'
+        },
     ]
 
     @staticmethod
@@ -4210,16 +4216,22 @@ class SetBonusListGenerator(DataGenerator):
             # items to figure out the class (or many classes)
             else:
                 spec_ = -1
-                # TODO: Fetch from first available item if blizzard for some
-                # reason decides to not use _1 as the first one?
-                item_data = item_set.ref('id_item_1')
-                for idx in range(0, len(self._class_masks)):
-                    mask = self._class_masks[idx]
-                    if mask == None:
+                # Some items are missing from ItemSparse, so use the first one that has a class mask
+                for item_idx in range(1, 18):
+                    item_data = item_set.ref('id_item_{}'.format(item_idx))
+                    if not item_data.id:
                         continue
 
-                    if item_data.class_mask & mask:
-                        class_.add(idx)
+                    for idx in range(0, len(self._class_masks)):
+                        mask = self._class_masks[idx]
+                        if mask == None:
+                            continue
+
+                        if item_data.class_mask & mask:
+                            class_.add(idx)
+
+                    if len(class_) > 0:
+                        break
 
             tst = set_spell_data.ref('id_trait_sub_tree')
             if tst is not None and tst.id > 0:

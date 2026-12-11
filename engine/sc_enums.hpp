@@ -888,6 +888,7 @@ enum set_bonus_type_e
   MID2,
   MID_BOZ,
   MID3,
+  MID_VOTV,
   SET_BONUS_MAX
 };
 
