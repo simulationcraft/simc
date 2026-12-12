@@ -3774,9 +3774,7 @@ struct dispatch_t: public rogue_attack_t
       if ( p()->talent.fatebound.overflowing_purse->ok() )
       {
         unsigned int num_coins = as<int>( p()->talent.fatebound.overflowing_purse->effectN( 1 ).base_value() );
-        // 2026-12-12 -- Logs show Dispatch flips the extra coins ~9% of the time, not the 4% in the tooltip
-        double chance = p()->bugs ? 0.09 : p()->talent.fatebound.overflowing_purse->effectN( 2 ).percent();
-        if ( p()->rng().roll( chance ) )
+        if ( p()->rng().roll( p()->talent.fatebound.overflowing_purse->effectN( 2 ).percent() ) )
         {
           for ( unsigned i = 1; i < num_coins; i++ )
           {
@@ -11987,6 +11985,13 @@ public:
       .operation( hotfix::HOTFIX_SET )
       .modifier( 55 )
       .verification_value( 78 );
+
+    // 2026-12-12 -- Logs show Dispatch flips the extra Overflowing Purse coins ~9% of the time, not 4%
+    hotfix::register_effect( "Rogue", "2026-12-12", "Overflowing Purse Outlaw chance", 1252530 )
+      .field( "base_value" )
+      .operation( hotfix::HOTFIX_SET )
+      .modifier( 9 )
+      .verification_value( 4 );
   }
 
   void register_actor_initializers( sim_t* ) const override {}
