@@ -454,22 +454,6 @@ std::vector<std::string> monk_t::action_names_from_spell_id( unsigned int spell_
 
   return base_t::action_names_from_spell_id( spell_id );
 }
-
-std::string monk_t::aura_expr_from_spell_id( unsigned int spell_id, bool on_self ) const
-{
-  if ( on_self )
-  {
-    switch ( spell_id )
-    {
-      case 443616:
-        return "buff.heart_of_the_jade_serpent_unity_within";
-      case 1238904:
-        return "buff.heart_of_the_jade_serpent_yulons_avatar";
-    }
-  }
-
-  return base_t::aura_expr_from_spell_id( spell_id, on_self );
-}
 };  // namespace monk
 
 namespace monk

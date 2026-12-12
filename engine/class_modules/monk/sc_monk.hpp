@@ -1166,7 +1166,6 @@ public:
   void parse_assisted_combat_step( const assisted_combat_step_data_t &step,
                                    action_priority_list_t *assisted_combat ) override;
   std::vector<std::string> action_names_from_spell_id( unsigned int spell_id ) const override;
-  std::string aura_expr_from_spell_id( unsigned int spell_id, bool on_self = true ) const override;
   parsed_assisted_combat_rule_t parse_assisted_combat_rule( const assisted_combat_rule_data_t &rule,
                                                             const assisted_combat_step_data_t &step ) const override;
   bool validate_actor() override;
@@ -1206,8 +1205,6 @@ public:
   double composite_player_target_armor( player_t *target ) const override;
 
   // Other
-  bool wowv_l( wowv_t value ) const;
-  bool wowv_ge( wowv_t value ) const;
   const monk_td_t *find_target_data( const player_t *target ) const override
   {
     return target_data[ target ];
