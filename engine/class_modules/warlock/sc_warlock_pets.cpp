@@ -2431,12 +2431,12 @@ darkglare_t::darkglare_t( warlock_t* owner, util::string_view name )
 
 struct eye_beam_t : public warlock_pet_spell_t
 {
-  player_t* last_chain_target;
+  // player_t* last_chain_target;
 
   eye_beam_t( warlock_pet_t* p ) : warlock_pet_spell_t( "Eye Beam", p, p->o()->talents.eye_beam )
   {
-    if ( p->o()->talents.nether_plating.ok() )
-      radius = p->o()->talents.nether_plating->effectN( 2 ).base_value();
+    // if ( p->o()->talents.nether_plating.ok() )
+    //   radius = p->o()->talents.nether_plating->effectN( 2 ).base_value();
   }
 
   double composite_target_multiplier( player_t* target ) const override
@@ -2448,39 +2448,39 @@ struct eye_beam_t : public warlock_pet_spell_t
     // Expected behavior: Each target hit in AoE takes damage based on their DoT count
     // Ingame real behavior (bug?): Only the last target hit in the AoE chain receives increased damage,
     // and it does so based on the DoT count of the first target hit (the target of the Darkglare).
-    if ( !p()->o()->bugs || !p()->o()->talents.nether_plating.ok() )
-    {
-      double dots = p()->o()->get_target_data( target )->count_affliction_dots();
+    // if ( !p()->o()->bugs || !p()->o()->talents.nether_plating.ok() )
+    // {
+    //   double dots = p()->o()->get_target_data( target )->count_affliction_dots();
+
+    //   m *= 1.0 + ( dots * dot_multiplier );
+    // }
+    // else
+    // {
+      // assert( last_chain_target && "Darkglare has no valid AoE last chain target" );
+      // if ( target == last_chain_target )
+      // {
+      double dots = p()->o()->get_target_data( p()->target )->count_affliction_dots();
 
       m *= 1.0 + ( dots * dot_multiplier );
-    }
-    else
-    {
-      assert( last_chain_target && "Darkglare has no valid AoE last chain target" );
-      if ( target == last_chain_target )
-      {
-        double dots = p()->o()->get_target_data( p()->target )->count_affliction_dots();
-
-        m *= 1.0 + ( dots * dot_multiplier );
-      }
-    }
+      // }
+    // }
 
     return m;
   }
 
-  void execute() override
-  {
-    int num_targets = n_targets();
-    if ( p()->o()->bugs && p()->o()->talents.nether_plating.ok() && ( num_targets == -1 || num_targets > 0 ) )
-    {
-      std::vector<player_t*>& tl = target_list();
-      const int max_targets = as<int>( tl.size() );
-      num_targets = ( num_targets < 0 ) ? max_targets : std::min( max_targets, num_targets );
-      last_chain_target = ( num_targets > 0 ) ? tl[ num_targets - 1 ] : nullptr;
-    }
+  // void execute() override
+  // {
+  //   int num_targets = n_targets();
+  //   if ( p()->o()->bugs && p()->o()->talents.nether_plating.ok() && ( num_targets == -1 || num_targets > 0 ) )
+  //   {
+  //     std::vector<player_t*>& tl = target_list();
+  //     const int max_targets = as<int>( tl.size() );
+  //     num_targets = ( num_targets < 0 ) ? max_targets : std::min( max_targets, num_targets );
+  //     last_chain_target = ( num_targets > 0 ) ? tl[ num_targets - 1 ] : nullptr;
+  //   }
 
-    warlock_pet_spell_t::execute();
-  }
+  //   warlock_pet_spell_t::execute();
+  // }
 };
 
 void darkglare_t::arise()
@@ -2494,7 +2494,22 @@ void darkglare_t::demise()
 {
   if ( !current.sleeping )
   {
-    o()->buffs.darkglare_presence->expire();
+    // 12.2 BUG: <NOT YET IMPLEMENTED IN SIM> 
+    // if a tier set dg is summoned when an active dg is out, we get an "AURA_REFRESH" on the darkglare presence
+    // this means that the 4p dg will set your aura active to 10 sec rather than "minimum of" 10 sec.
+    // this is not yet implemented but noted to be added later.
+    auto others = o()->warlock_pet_list.darkglares.n_active_pets([this](auto* p) { return p != this; });
+    if(others == 0)
+    {
+      o()->buffs.darkglare_presence->expire();
+    }
+    
+    if(o()->talents.malefic_grasp->ok())
+    {
+      o()->buffs.malefic_grasp->trigger(2);
+    }
+    
+    tier_12_2_summon = false;
   }
 
   warlock_pet_t::demise();
@@ -2506,6 +2521,17 @@ action_t* darkglare_t::create_action( util::string_view name, util::string_view 
     return new eye_beam_t( this );
 
   return warlock_pet_t::create_action( name, options_str );
+}
+
+double darkglare_t::composite_player_multiplier(school_e school) const
+{
+  double m = warlock_pet_t::composite_player_multiplier(school);
+
+  if(o()->active_4pc<MID3>() && tier_12_2_summon )
+  {
+    m *= o()->tier.wl_affliction_12_2_class_set_4pc->effectN(1).percent();
+  }
+  return m;
 }
 
 /// Darkglare End

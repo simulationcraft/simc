@@ -1,6 +1,9 @@
 #include "simulationcraft.hpp"
 
+#include "buff/buff.hpp"
+#include "sc_enums.hpp"
 #include "sc_warlock.hpp"
+#include "sim/proc_rng.hpp"
 
 namespace warlock
 {
@@ -164,7 +167,7 @@ namespace warlock
     talents.dark_harvest = find_talent_spell( talent_tree::SPECIALIZATION, "Dark Harvest" ); // Should be ID 1257052
     talents.dark_harvest_dmg = conditional_spell_lookup( talents.dark_harvest.ok(), 1257065 );
 
-    talents.practiced_pestilence = find_talent_spell( talent_tree::SPECIALIZATION, "Practiced Pestilence" ); // Should be ID 1259811
+    // talents.practiced_pestilence = find_talent_spell( talent_tree::SPECIALIZATION, "Practiced Pestilence" ); // Should be ID 1259811
 
     talents.summon_darkglare = find_talent_spell( talent_tree::SPECIALIZATION, "Summon Darkglare" ); // Should be ID 205180
     talents.eye_beam = conditional_spell_lookup( talents.summon_darkglare.ok(), 205231 );
@@ -178,7 +181,18 @@ namespace warlock
 
     talents.eye_contract = find_talent_spell( talent_tree::SPECIALIZATION, "Eye Contract" ); // Should be ID 1279521
 
+    // 12.2 stuff
+    talents.pure_agony = find_talent_spell(talent_tree::SPECIALIZATION, "Pure Agony");
+    talents.mystic_vulnerability = find_talent_spell(talent_tree::SPECIALIZATION, "Mystic Vulnerability");
+    talents.shared_suffering = find_talent_spell(talent_tree::SPECIALIZATION, "Shared Suffering");
+    talents.soul_mastery = find_talent_spell(talent_tree::SPECIALIZATION, "Soul Mastery");
+    talents.soul_mastery_buff = conditional_spell_lookup( warlock_base.affliction_warlock->ok(), 1331087 );
+    talents.shatter_soul = find_talent_spell(talent_tree::SPECIALIZATION, "Shatter Soul");
+    talents.compounding_horror = find_talent_spell(talent_tree::SPECIALIZATION, "Compounding Horror");
+    talents.compounding_horror_buff = conditional_spell_lookup( warlock_base.affliction_warlock->ok(), 1329946 );
+
     talents.malefic_grasp = find_talent_spell( talent_tree::SPECIALIZATION, "Malefic Grasp" ); // Should be ID 1261149
+    talents.malefic_grasp_buff = conditional_spell_lookup(warlock_base.affliction_warlock->ok(), 1279659);
     talents.malefic_grasp_2 = conditional_spell_lookup( talents.malefic_grasp.ok(), 1261153 );
     talents.malefic_grasp_3 = conditional_spell_lookup( talents.malefic_grasp.ok(), 1279659 );
     talents.agony_mg = conditional_spell_lookup( talents.malefic_grasp.ok() && talents.agony.ok(), 1261166 );
@@ -186,7 +200,7 @@ namespace warlock
     talents.corruption_mg = conditional_spell_lookup( talents.malefic_grasp.ok(), 1261158 );
     talents.wither_mg = conditional_spell_lookup( talents.malefic_grasp.ok(), 1279686 );
 
-    talents.nether_plating = find_talent_spell( talent_tree::SPECIALIZATION, "Nether Plating" ); // Should be ID 1280733
+    // talents.nether_plating = find_talent_spell( talent_tree::SPECIALIZATION, "Nether Plating" ); // Should be ID 1280733
 
     talents.sacrolashs_dark_strike = find_talent_spell( talent_tree::SPECIALIZATION, "Sacrolash's Dark Strike" ); // Should be ID 386986
 
@@ -205,18 +219,18 @@ namespace warlock
 
     talents.ravenous_afflictions = find_talent_spell( talent_tree::SPECIALIZATION, "Ravenous Afflictions" ); // Should be ID 459440
 
-    talents.seeds_of_destruction = find_talent_spell( talent_tree::SPECIALIZATION, "Seeds of Destruction" ); // Should be ID 1259838
+    // talents.seeds_of_destruction = find_talent_spell( talent_tree::SPECIALIZATION, "Seeds of Destruction" ); // Should be ID 1259838
 
     talents.fatal_echoes = find_talent_spell( talent_tree::SPECIALIZATION, "Fatal Echoes" ); // Should be ID 1260229
 
-    talents.cascading_calamity = find_talent_spell( talent_tree::SPECIALIZATION, "Cascading Calamity" ); // Should be ID 1261124
-    talents.cascading_calamity_buff = conditional_spell_lookup( talents.cascading_calamity.ok(), 1261125 );
+    // talents.cascading_calamity = find_talent_spell( talent_tree::SPECIALIZATION, "Cascading Calamity" ); // Should be ID 1261124
+    // talents.cascading_calamity_buff = conditional_spell_lookup( talents.cascading_calamity.ok(), 1261125 );
 
     talents.deaths_embrace = find_talent_spell( talent_tree::SPECIALIZATION, "Death's Embrace" ); // Should be ID 234876
 
     talents.hedonic_gorging = find_talent_spell( talent_tree::SPECIALIZATION, "Hedonic Gorging" ); // Should be ID 1311969
 
-    talents.sow_the_seeds = find_talent_spell( talent_tree::SPECIALIZATION, "Sow the Seeds" ); // Should be ID 196226
+    // talents.sow_the_seeds = find_talent_spell( talent_tree::SPECIALIZATION, "Sow the Seeds" ); // Should be ID 196226
 
     // Affliction Apex
     talents.shadow_of_nathreza_1 = find_talent_spell( talent_tree::SPECIALIZATION, "Shadow of Nathreza", 1 ); // Should be ID 1261984 (I)
@@ -232,6 +246,8 @@ namespace warlock
     tier.wl_affliction_12_0_class_set_4pc = sets->set( WARLOCK_AFFLICTION, MID1, B4 ); // Should be ID 1264870
     tier.wl_affliction_12_1_class_set_2pc = sets->set( WARLOCK_AFFLICTION, MID2, B2 ); // Should be ID 1296568
     tier.wl_affliction_12_1_class_set_4pc = sets->set( WARLOCK_AFFLICTION, MID2, B4 ); // Should be ID 1296569
+    tier.wl_affliction_12_2_class_set_2pc = sets->set( WARLOCK_AFFLICTION, MID3, B2 ); // Should be ID 1322270
+    tier.wl_affliction_12_2_class_set_4pc = sets->set( WARLOCK_AFFLICTION, MID3, B4 ); // Should be ID 1322271
     tier.unstable_empowerment_buff = conditional_spell_lookup( tier.wl_affliction_12_1_class_set_4pc->ok(), 1305774 );
 
     // Initialize some default values for pet spawners
@@ -369,6 +385,8 @@ namespace warlock
     tier.wl_demonology_12_0_class_set_4pc = sets->set( WARLOCK_DEMONOLOGY, MID1, B4 ); // Should be ID 1264872
     tier.wl_demonology_12_1_class_set_2pc = sets->set( WARLOCK_DEMONOLOGY, MID2, B2 ); // Should be ID 1296573
     tier.wl_demonology_12_1_class_set_4pc = sets->set( WARLOCK_DEMONOLOGY, MID2, B4 ); // Should be ID 1296574
+    tier.wl_demonology_12_2_class_set_2pc = sets->set( WARLOCK_DEMONOLOGY, MID3, B2 ); // Should be ID 1322272
+    tier.wl_demonology_12_2_class_set_4pc = sets->set( WARLOCK_DEMONOLOGY, MID3, B4 ); // Should be ID 1322273
     tier.isolated_implosion = conditional_spell_lookup( tier.wl_demonology_12_1_class_set_4pc->ok(), 1309535 );
     tier.isolated_implosion_aoe = conditional_spell_lookup( tier.wl_demonology_12_1_class_set_4pc->ok(), 1306077 );
 
@@ -522,6 +540,8 @@ namespace warlock
     tier.wl_destruction_12_0_class_set_4pc = sets->set( WARLOCK_DESTRUCTION, MID1, B4 ); // Should be ID 1264874
     tier.wl_destruction_12_1_class_set_2pc = sets->set( WARLOCK_DESTRUCTION, MID2, B2 ); // Should be ID 1296571
     tier.wl_destruction_12_1_class_set_4pc = sets->set( WARLOCK_DESTRUCTION, MID2, B4 ); // Should be ID 1296572
+    tier.wl_destruction_12_2_class_set_2pc = sets->set( WARLOCK_DESTRUCTION, MID3, B2 ); // Should be ID 1322274
+    tier.wl_destruction_12_2_class_set_4pc = sets->set( WARLOCK_DESTRUCTION, MID3, B4 ); // Should be ID 1322275
     tier.dark_titans_mark_debuff = conditional_spell_lookup( tier.wl_destruction_12_1_class_set_4pc->ok(), 1305711 );
 
     // Initialize some default values for pet spawners
@@ -746,15 +766,23 @@ namespace warlock
 
     buffs.shard_instability = make_buff( this, "shard_instability", talents.shard_instability_buff );
 
-    buffs.cascading_calamity = make_buff( this, "cascading_calamity", talents.cascading_calamity_buff )
-                                   ->set_default_value_from_effect( 1 )
-                                   ->set_pct_buff_type( STAT_PCT_BUFF_HASTE );
+    // buffs.cascading_calamity = make_buff( this, "cascading_calamity", talents.cascading_calamity_buff )
+    //                                ->set_default_value_from_effect( 1 )
+    //                                ->set_pct_buff_type( STAT_PCT_BUFF_HASTE );
 
     buffs.seed_of_corruption_is_out_dnt = make_buff( this, "seed_of_corruption_is_out_dnt", talents.seed_of_corruption_is_out_dnt )
                                               ->set_quiet( true );
 
     buffs.unstable_empowerment = make_buff( this, "unstable_empowerment", tier.unstable_empowerment_buff )
                                      ->set_default_value_from_effect( 1 );
+
+    buffs.soul_mastery = make_buff(this, "soul_mastery", talents.soul_mastery_buff)
+                            ->set_cooldown( 0_ms )
+                            ->set_max_stack( 1 )
+                            ->set_pct_buff_type( STAT_PCT_BUFF_MASTERY )
+                            ->set_default_value_from_effect( 1 );
+    buffs.compounding_horror = make_buff(this, "compounding_horror", talents.compounding_horror_buff);
+    buffs.malefic_grasp = make_buff(this, "malefic_grasp", talents.malefic_grasp_buff);
   }
 
   void warlock_t::create_buffs_demonology()
@@ -1023,6 +1051,7 @@ namespace warlock
     gains.agony = get_gain( "agony" );
     gains.unstable_affliction_refund = get_gain( "unstable_affliction_refund" );
     gains.drain_soul = get_gain( "drain_soul" );
+    gains.blackened_soul = get_gain("blackened_soul");
   }
 
   void warlock_t::init_gains_demonology()
@@ -1245,12 +1274,22 @@ namespace warlock
       prd_rng.shard_instability_sb = get_accumulated_rng( "shard_instability_sb", c_sb );
     }
 
+    if(talents.pure_agony->ok())
+    {
+      double chance = prd::find_constant(talents.pure_agony->effectN(2).percent());
+      prd_rng.pure_agony = get_accumulated_rng("pure_agony", chance);
+    }
+
     // Modeling Fatal Echoes as a pseudo-random distribution (PRD) with a nominal
     // rate of 10%, which corresponds to PRD constant C = 0.014745844781072676.
     if ( talents.fatal_echoes.ok() )
     {
       double c_fe = prd::find_constant( talents.fatal_echoes->effectN( 1 ).percent() );
       prd_rng.fatal_echoes = get_accumulated_rng( "fatal_echoes", c_fe );
+    }
+    if( talents.compounding_horror->ok() )
+    {
+      flat_rng.compounding_horror = get_simple_proc_rng("compounding_horror", talents.compounding_horror->effectN(1).percent());
     }
   }
 

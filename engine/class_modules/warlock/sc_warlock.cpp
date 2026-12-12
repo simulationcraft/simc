@@ -36,7 +36,13 @@ warlock_td_t::warlock_td_t( player_t* target, warlock_t& p )
                       ->set_cooldown( 0_ms )
                       ->set_stack_change_callback( [ &p ]( buff_t* b, int, int cur ) {
                         p.haunt_target = ( cur == 0 ) ? nullptr : b->player;
-                      } );
+                      } )
+                      ->set_expire_callback([ & ]( buff_t* b, int, timespan_t ) {
+                        if(p.talents.shatter_soul->ok())
+                        {
+                          p.cooldowns.haunt->reset(true);
+                        }
+                      });
 
   if ( p.talents.shadow_of_nathreza_1.ok() )
   {
