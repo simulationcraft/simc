@@ -6122,7 +6122,7 @@ struct voidblade_base_t : public voidrush_trigger_t<hungering_slash_trigger_t<de
 
   bool action_ready() override
   {
-    if ( dh()->buff.hungering_slash->check() || dh()->buff.hungering_slash->check() )
+    if ( dh()->buff.hungering_slash->check() || dh()->buff.reapers_toll->check() )
     {
       return false;
     }
