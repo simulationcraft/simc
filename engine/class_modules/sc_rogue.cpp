@@ -2259,7 +2259,7 @@ public:
   void trigger_master_of_shadows();
   void trigger_nimble_flurry( const action_state_t* state );
   void trigger_opportunity( const action_state_t*, rogue_attack_t* action, double modifier = 1.0 );
-  void trigger_palmed_bullets( const action_state_t* state );
+  void trigger_palmed_bullets( const action_state_t* state, int excluded_cp = 0 );
   void trigger_poison_bomb( const action_state_t* );
   void trigger_relentless_strikes( const action_state_t* );
   void trigger_restless_blades( const action_state_t* );
@@ -6889,7 +6889,9 @@ struct coup_de_grace_t : public rogue_attack_t
 
     trigger_restless_blades( execute_state );
     trigger_cut_to_the_chase( execute_state );
-    trigger_palmed_bullets( execute_state );
+    // 2026-12-12 -- Palmed Bullets ignores Coup de Grace's bonus CP (Supercharger and the MID2 4pc still count)
+    trigger_palmed_bullets( execute_state,
+                            p()->bugs ? as<int>( p()->talent.trickster.coup_de_grace->effectN( 3 ).base_value() ) : 0 );
     trigger_scoundrel_strike( execute_state, p()->active.scoundrel_strike.coup_de_grace );
 
     p()->buffs.escalating_blade->expire();
@@ -8893,7 +8895,7 @@ void actions::rogue_action_t<Base>::trigger_scoundrel_strike( const action_state
 }
 
 template <typename Base>
-void actions::rogue_action_t<Base>::trigger_palmed_bullets( const action_state_t* state )
+void actions::rogue_action_t<Base>::trigger_palmed_bullets( const action_state_t* state, int excluded_cp )
 {
   if ( !p()->talent.outlaw.gravedigger_3->ok() )
     return;
@@ -8901,7 +8903,7 @@ void actions::rogue_action_t<Base>::trigger_palmed_bullets( const action_state_t
   if ( !ab::result_is_hit( state->result ) )
     return;
 
-  const int cp_spend = cast_state( state )->get_combo_points();
+  const int cp_spend = cast_state( state )->get_combo_points() - excluded_cp;
 
   if ( p()->rng().roll( p()->talent.outlaw.gravedigger_3->effectN( 1 ).percent() * cp_spend ) )
   {
