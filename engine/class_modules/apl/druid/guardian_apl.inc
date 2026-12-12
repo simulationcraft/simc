@@ -4,6 +4,7 @@ action_priority_list_t* bear = p->get_action_priority_list( "bear" );
 action_priority_list_t* heart_of_the_wild = p->get_action_priority_list( "heart_of_the_wild" );
 action_priority_list_t* feline_potential = p->get_action_priority_list( "feline_potential" );
 action_priority_list_t* items = p->get_action_priority_list( "items" );
+action_priority_list_t* racial = p->get_action_priority_list( "racial" );
 action_priority_list_t* cooldowns = p->get_action_priority_list( "cooldowns" );
 
 precombat->add_action( "bear_form,if=buff.bear_form.down&!talent.heart_of_the_wild.enabled","Snapshot raid buffed stats before combat begins and pre-potting is done." );
@@ -14,6 +15,7 @@ precombat->add_action( "variable,name=trinket_sync_slot,value=2,if=trinket.2.has
 def->add_action( "retarget,target_if=max:target.health,line_cd=5,if=fight_style.dungeonroute","Executed every time the actor is available." );
 def->add_action( "auto_attack" );
 def->add_action( "call_action_list,name=cooldowns" );
+def->add_action( "call_action_list,name=racial" );
 def->add_action( "call_action_list,name=items" );
 def->add_action( "call_action_list,name=bear" );
 
@@ -21,10 +23,11 @@ bear->add_action( "bear_form,if=!buff.bear_form.up&!buff.feline_potential.up&!ta
 bear->add_action( "mangle,if=buff.cat_form.up" );
 bear->add_action( "ironfur,use_off_gcd=1,if=buff.gory_fur_ironfur.up" );
 bear->add_action( "ironfur,use_off_gcd=1,if=rage>=40&!talent.killing_blow.enabled&!buff.answered_calling.up&!buff.dream_conduit.up" );
-bear->add_action( "ironfur,use_off_gcd=1,if=rage>=80&!talent.killing_blow.enabled&buff.answered_calling.up" );
-bear->add_action( "ironfur,use_off_gcd=1,if=(!buff.ironfur.up|buff.bs_inc.up)&!buff.answered_calling.up&talent.killing_blow.enabled&!buff.ravage.up&!buff.dream_conduit.up" );
-bear->add_action( "ironfur,use_off_gcd=1,if=(!buff.ironfur.up|buff.bs_inc.up)&rage>=80&buff.answered_calling.up&talent.killing_blow.enabled&!buff.ravage.up&!buff.dream_conduit.up" );
+bear->add_action( "ironfur,use_off_gcd=1,if=(!buff.ironfur.up&rage>=40|rage>=80)&!talent.killing_blow.enabled&buff.answered_calling.up" );
+bear->add_action( "ironfur,use_off_gcd=1,if=(!buff.ironfur.up&rage>=40|buff.bs_inc.up&rage>=40)&!buff.answered_calling.up&talent.killing_blow.enabled&!buff.ravage.up&!buff.dream_conduit.up" );
+bear->add_action( "ironfur,use_off_gcd=1,if=(!buff.ironfur.up&rage>=40|buff.bs_inc.up&rage>=100)&buff.answered_calling.up&talent.killing_blow.enabled&!buff.ravage.up" );
 bear->add_action( "thrash,target_if=refreshable|(dot.thrash.stack<5&talent.flashing_claws.rank=2|dot.thrash.stack<4&talent.flashing_claws.rank=1|dot.thrash.stack<3&!talent.flashing_claws.enabled)" );
+bear->add_action( "thrash,if=buff.sundering_roar.up&(dot.thrash.stack<10&talent.flashing_claws.rank=2|dot.thrash.stack<9&talent.flashing_claws.rank=1|dot.thrash.stack<8&!talent.flashing_claws.enabled)" );
 bear->add_action( "mangle,if=buff.answered_calling.up&(active_enemies=1|(buff.bs_inc.up&active_enemies=3))&talent.fount_of_strength.enabled" );
 bear->add_action( "thrash,if=talent.lunar_calling.enabled|set_bonus.midnight_season_2_4pc&(active_enemies>1|buff.answered_calling.up)" );
 bear->add_action( "maul,if=buff.dream_conduit.up&!talent.fount_of_strength.enabled&!buff.answered_calling.up" );
@@ -55,22 +58,26 @@ feline_potential->add_action( "mangle,if=((buff.bs_inc.up&buff.feline_potential_
 feline_potential->add_action( "shred,if=(buff.feline_potential_counter.stack=6&!buff.cat_form.up&!dot.rake.refreshable&talent.fluid_form.enabled)" );
 feline_potential->add_action( "rake,if=(buff.feline_potential_counter.stack=6&!buff.cat_form.up&talent.fluid_form.enabled)" );
 
-items->add_action( "potion,if=buff.lunar_beam.up" );
+items->add_action( "potion,if=!potion.liquid_luster&buff.bs_inc.remains>=20" );
+items->add_action( "potion,if=potion.liquid_luster&(cooldown.bs_inc.remains<=10|buff.bs_inc.remains>=20)&(!raid_event.adds.up|raid_event.adds.remains>=30)" );
 items->add_action( "use_item,name=voracious_heart_of_ulatek,use_off_gcd=1,if=buff.bs_inc.remains>=20" );
 items->add_action( "use_item,name=vile_vial_of_volatile_venom,use_off_gcd=1,if=buff.bs_inc.remains>=15" );
 items->add_action( "use_item,name=freightrunners_flask,use_off_gcd=1,if=buff.bs_inc.remains>=15" );
 items->add_action( "use_items,slots=trinket1,if=(variable.trinket_sync_slot=1&(buff.bs_inc.up|(!talent.ursocs_guidance.enabled&!cooldown.bs_inc.up))|(variable.trinket_sync_slot=2&(!trinket.2.cooldown.ready|(!buff.bs_inc.up&!cooldown.bs_inc.ready)))|!variable.trinket_sync_slot)" );
 items->add_action( "use_items,slots=trinket2,if=(variable.trinket_sync_slot=2&(buff.bs_inc.up|(!talent.ursocs_guidance.enabled&!cooldown.bs_inc.up))|(variable.trinket_sync_slot=1&(!trinket.1.cooldown.ready|(!buff.bs_inc.up&!cooldown.bs_inc.ready)))|!variable.trinket_sync_slot)" );
 
-cooldowns->add_action( "blood_fury" );
-cooldowns->add_action( "berserking" );
-cooldowns->add_action( "fireblood" );
-cooldowns->add_action( "ancestral_call" );
+racial->add_action( "blood_fury" );
+racial->add_action( "berserking" );
+racial->add_action( "fireblood" );
+racial->add_action( "ancestral_call" );
+
 cooldowns->add_action( "bristling_fur,if=!target.cooldown.pause_action.remains&cooldown.mangle.remains&cooldown.thrash.remains&(rage<60&talent.killing_blow.enabled|rage<40&!talent.killing_blow.enabled)&!buff.ravage.up" );
 cooldowns->add_action( "barkskin,if=buff.bear_form.up" );
 cooldowns->add_action( "lunar_beam" );
 cooldowns->add_action( "heart_of_the_wild,if=(active_enemies<=5&talent.moonkin_form.enabled&buff.cat_form.up|!talent.moonkin_form.enabled&buff.cat_form.up)|buff.moonkin_form.up&active_enemies>=6&talent.moonkin_form.enabled" );
 cooldowns->add_action( "convoke_the_spirits,if=buff.bear_form.up" );
 cooldowns->add_action( "sundering_roar,if=(dot.thrash.stack>4&talent.flashing_claws.rank=2|dot.thrash.stack>3&talent.flashing_claws.rank=1|dot.thrash.stack>2&!talent.flashing_claws.enabled)&!cooldown.thrash.up" );
-cooldowns->add_action( "berserk,if=(!cooldown.heart_of_the_wild.up&(talent.heart_of_the_wild.enabled)|!talent.ravage.enabled|!talent.heart_of_the_wild.enabled)&(!cooldown.thrash.up|(buff.cat_form.up&!talent.convoke_the_spirits.enabled))&(!raid_event.adds.up|raid_event.adds.remains>=15)" );
-cooldowns->add_action( "wild_guardian,if=!buff.answered_calling.up&buff.lunar_beam.up" );
+cooldowns->add_action( "berserk,if=!cooldown.thrash.up&((fight_style.dungeonroute&raid_event.pull.remains>=15)|(!fight_style.dungeonroute&(!raid_event.adds.up|raid_event.adds.remains>=15)))" );
+cooldowns->add_action( "wild_guardian,if=!buff.answered_calling.up&(buff.lunar_beam.up|!talent.fount_of_strength.enabled)" );
+cooldowns->add_action( "frenzied_regeneration,use_off_gcd=1,if=buff.bear_form.up&health.pct<60&!dot.frenzied_regeneration.ticking" );
+cooldowns->add_action( "survival_instincts,use_off_gcd=1,if=buff.bear_form.up&health.pct<35&!buff.survival_instincts.up" );
