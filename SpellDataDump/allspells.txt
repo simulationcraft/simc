@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.1.7.71401 Live
+SimulationCraft 1210-01 for World of Warcraft 12.1.7.71423 Live
 Name             : Power Word: Shield (id=17) [Spell Family (6)] 
 Class            : Priest
 School           : Holy
@@ -443610,7 +443610,6 @@ Fires $s1 rounds at enemies within $A1 yards. Each round explodes inflicting $12
 |CFFe6cc80"Pull the trigger, that the bullet might execute its contract."|r
 
 Name             : Shrapnel Round (id=1224132) 
-Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Physical
 Spell Type       : Magic
@@ -443621,7 +443620,6 @@ Attributes       : No Aura Icon (60), Do Not Display Range (126), No Cooldown On
 Effects          :
 #1 (id=1212623)  : School Damage (2): physical
                    Base Value: 0 | Scaled Value: 0 | AP Coefficient: 4.22 | Radius: 0 - 3 yards | Target: At Enemy (53) -> at Enemy in Area (16)
-Hotfixed         : AP Coefficient (3.83 -> 4.22)
 #2 (id=1260321)  : Apply Aura (6) | Stun (12)
                    Base Value: 0 | Scaled Value: 0 | Radius: 0 - 3 yards | Mechanic: Knockback | Target: At Enemy (53) -> at Enemy in Area (16)
 #3 (id=1260322)  : Interrupt Cast (68)
@@ -476025,7 +476023,6 @@ Effects          :
 Description      : Enemy detection radius reduced by $s1 yds.
 
 Name             : Slash (id=1253926) 
-Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Physical
 Spell Type       : Magic
@@ -477258,7 +477255,6 @@ Effects          :
 Description      : $@spelldesc1256150
 
 Name             : Purify (id=1256155) 
-Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Holyfire
 Spell Type       : Magic
@@ -477794,7 +477790,6 @@ Effects          :
 Description      : $@spelldesc1256367
 
 Name             : Light's Wrath (id=1256371) 
-Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Holyfire
 Spell Type       : Magic
@@ -506007,7 +506002,6 @@ Call forth a swarm of spiders that skitters forwards $s1 yards. The brood mother
 |CFFe6cc80"Winter encroaches, chittering and patient, to spin with filaments of ice."|r
 
 Name             : Winter Spiders (id=1283308) 
-Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Frost
 Spell Type       : Magic
@@ -506019,7 +506013,6 @@ Attributes       : Allow While Mounted (24), Aura Is Debuff (26), Allow While Si
 Effects          :
 #1 (id=1297514)  : School Damage (2): frost
                    Base Value: 0 | Scaled Value: 0 | AP Coefficient: 12 | Radius: 0 - 7 yards | Target: at Area (87) -> at Enemy in Area (16)
-Hotfixed         : AP Coefficient (10 -> 12)
 #2 (id=1299498)  : Apply Aura (6) | Stun (12)
                    Base Value: 0 | Scaled Value: 0 | Radius: 0 - 7 yards | Mechanic: Knockback | Target: at Area (87) -> at Enemy in Area (16)
 #3 (id=1299499)  : Interrupt Cast (68)
@@ -506317,7 +506310,6 @@ Attributes       : Allow While Mounted (24), Allow While Sitting (27), No Redire
 Effects          :
 #1 (id=1297971)  : School Damage (2): fire
                    Base Value: 0 | Scaled Value: 0 | AP Coefficient: 1.8 | Radius: 0 - 4 yards | Target: at Area (87) -> at Enemy in Area (16)
-Hotfixed         : AP Coefficient (1.6 -> 1.8)
 #2 (id=1308352)  : Apply Aura (6) | Decrease Movement Speed% (33)
                    Base Value: 30 | Scaled Value: 30 | Radius: 0 - 4 yards | Mechanic: Snare | Target: at Area (87) -> at Enemy in Area (16)
                    Modified By: Salt and Sulfur (1327008 effect#2)
@@ -507437,7 +507429,6 @@ Summons a flock of ravens every second against enemies in front of you. Each rav
 |CFFe6cc80"How sweetly mother moon kisses the wings of death's favored herald."|r
 
 Name             : Winter Spiders (id=1284010) 
-Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Frost
 Spell Type       : Magic
@@ -507456,7 +507447,6 @@ Effects          :
 Description      : $@spelldesc1283305
 
 Name             : Brewing Storm (id=1284022) 
-Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Nature
 Spell Type       : Melee
@@ -507771,7 +507761,6 @@ Effects          :
 Description      : $@spelldesc1285139
 
 Name             : Throwing Knives (id=1285167) 
-Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Physical
 Spell Type       : Magic
@@ -509679,7 +509668,6 @@ Description      : $@spelldesc1290151
 
 
 Name             : Condemn (id=1290156) 
-Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Holyfire
 Spell Type       : Magic
@@ -509708,7 +509696,6 @@ Attributes       : No Aura Icon (60), Periodic Can Crit (265)
 Effects          :
 #1 (id=1308899)  : Apply Aura (6) | Periodic Damage (3): holyfire every 1 seconds
                    Base Value: 0 | Scaled Value: 0 | AP Coefficient: 2.49 | Target: Targeted Enemy (6)
-Hotfixed         : AP Coefficient (1.91 -> 2.49)
 #2 (id=1309152)  : Apply Aura (6) | Decrease Movement Speed% (33)
                    Base Value: 30 | Scaled Value: 30 | Mechanic: Snare | Target: Targeted Enemy (6)
 Description      : $@spelldesc1290151
@@ -513232,7 +513219,6 @@ Description      : $@spelldesc1248939
 Tooltip          : Soul shattered increasing the enemy's damage taken by $w1%.
 
 Name             : Thorn (id=1296146) 
-Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Nature
 Spell Type       : Magic
@@ -513476,7 +513462,6 @@ A |CFFffb2b2weak attack|R that can be |CFF00cc24cast while moving.
 |CFFe6cc80"Let your faith burn like a beacon, that it might set others alight."|r
 
 Name             : Radiance (id=1296361) 
-Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Holyfire
 Spell Type       : Magic
@@ -513494,7 +513479,6 @@ Effects          :
 Description      : $@spelldesc1296328
 
 Name             : Radiance (id=1296363) 
-Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Holyfire
 Spell Type       : Magic
@@ -522640,7 +522624,6 @@ Absorbing $w2 damage.
 Haste increased by $w3.
 
 Name             : Consumption (id=1316452) 
-Hotfixed         : Attributes
 Class            : 
 School           : Fire
 Spell Type       : Magic
@@ -522796,7 +522779,6 @@ Effects          :
 Description      : When $@spellname1256367 expires it explodes in a $1327693A1 yard circle, inflicting damage to enemies and granting $1327742s1% Barrier to allies within the circle.
 
 Name             : Incendiary Terror (id=1316857) [Hidden] 
-Hotfixed         : Attributes
 Class            : 
 School           : Fire
 Spell Type       : None
@@ -523460,7 +523442,6 @@ Effects          :
 Description      : $@spelldesc1326755
 
 Name             : Shrapnel Round (id=1326861) 
-Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Physical
 Spell Type       : Magic
@@ -523701,7 +523682,6 @@ Effects          :
 Description      : $@spelldesc1316487
 
 Name             : Blaze of Glory (id=1327702) 
-Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Fire
 Spell Type       : Magic
@@ -524526,7 +524506,6 @@ $@spellicon1329629 $@spellname1329629
 $@spelldesc1329629
 
 Name             : Nocturne (id=1329629) 
-Hotfixed         : Attributes
 Class            : 
 School           : Astral
 Spell Type       : Magic
@@ -524596,7 +524575,6 @@ Effects          :
 Description      : $@spelldesc1329626
 
 Name             : Nocturne (id=1329657) 
-Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Astral
 Spell Type       : Magic
@@ -524616,7 +524594,6 @@ Effects          :
 Description      : $@spelldesc1329629
 
 Name             : Nocturne (id=1329660) 
-Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Astral
 Spell Type       : Magic
@@ -524772,7 +524749,6 @@ Effects          :
 Description      : $@spelldesc1332253
 
 Name             : Lunar Moths (id=1332258) [Hidden] 
-Hotfixed         : Duration (750 -> 1000)
 Class            : 
 School           : Arcane
 Spell Type       : Magic
