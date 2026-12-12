@@ -8326,24 +8326,23 @@ void actions::rogue_action_t<Base>::trigger_hand_of_fate( const action_state_t* 
   // Flip the coin, potentially with a bias toward matching the last face flipped
   else
   {
-    double matching_odds = 0.5;
-    if ( biased )
+    // 2026-12-12 -- Logs show every bonus is relative to the base 50% chance and that Destiny Defined and Lucky Coin
+    // apply to every flip, not only Dispatch/Envenom: P(match) = 0.5 * ( 1 + Mean Streak + Destiny Defined + Lucky Coin )
+    const double base_odds = 0.5;
+    double bonus = 0.0;
+    if ( biased && p()->talent.fatebound.mean_streak->ok() )
     {
-      // TODO: Validate how these stack with the presumed base 50/50 chance and one another
-      if ( p()->talent.fatebound.mean_streak->ok() )
-      {
-        matching_odds += matching_odds * p()->talent.fatebound.mean_streak->effectN( 1 ).percent();
-      }
-      if ( p()->talent.fatebound.destiny_defined->ok() )
-      {
-        matching_odds += p()->talent.fatebound.destiny_defined->effectN( 3 ).percent();
-      }
-      if ( p()->buffs.fatebound_lucky_coin->check() )
-      {
-        // MIDNIGHT TOCHECK -- Is this additive?
-        matching_odds += p()->spell.fatebound_lucky_coin_buff->effectN( 5 ).percent();
-      }
+      bonus += p()->talent.fatebound.mean_streak->effectN( 1 ).percent();
     }
+    if ( p()->talent.fatebound.destiny_defined->ok() )
+    {
+      bonus += p()->talent.fatebound.destiny_defined->effectN( 3 ).percent();
+    }
+    if ( p()->buffs.fatebound_lucky_coin->check() )
+    {
+      bonus += p()->spell.fatebound_lucky_coin_buff->effectN( 5 ).percent();
+    }
+    const double matching_odds = base_odds * ( 1.0 + bonus );
 
     // TODO: it's an assumption that if you have both buffs (thanks, edge case) the bias prefers the one with more stacks
     // (since the last one you hit before the edge case has to be the one with more stacks)
