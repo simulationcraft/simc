@@ -3932,9 +3932,6 @@ struct blade_flurry_t : public rogue_attack_t
 
       return m;
     }
-
-    bool procs_main_gauche() const override
-    { return true; }
   };
 
   blade_flurry_instant_attack_t* instant_attack;
