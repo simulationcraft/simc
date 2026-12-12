@@ -3774,7 +3774,9 @@ struct dispatch_t: public rogue_attack_t
       if ( p()->talent.fatebound.overflowing_purse->ok() )
       {
         unsigned int num_coins = as<int>( p()->talent.fatebound.overflowing_purse->effectN( 1 ).base_value() );
-        if ( p()->rng().roll( p()->talent.fatebound.overflowing_purse->effectN( 2 ).percent() ) )
+        // 2026-12-12 -- Logs show Dispatch flips the extra coins ~9% of the time, not the 4% in the tooltip
+        double chance = p()->bugs ? 0.09 : p()->talent.fatebound.overflowing_purse->effectN( 2 ).percent();
+        if ( p()->rng().roll( chance ) )
         {
           for ( unsigned i = 1; i < num_coins; i++ )
           {
