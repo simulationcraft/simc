@@ -11984,6 +11984,13 @@ public:
       .operation( hotfix::HOTFIX_SET )
       .modifier( 55 )
       .verification_value( 78 );
+
+    // 2026-12-12 -- Outlaw logs: Dispatch coin flips match at a rate that fits a 30% Mean Streak bias, not 33%
+    hotfix::register_effect( "Rogue", "2026-12-12", "Mean Streak bias is 30% in game", 1155283 )
+      .field( "base_value" )
+      .operation( hotfix::HOTFIX_SET )
+      .modifier( 30 )
+      .verification_value( 33 );
   }
 
   void register_actor_initializers( sim_t* ) const override {}
