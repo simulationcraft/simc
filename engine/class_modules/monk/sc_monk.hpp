@@ -573,6 +573,8 @@ public:
     propagate_const<buff_t *> celestial_conduit;
     propagate_const<buff_t *> courage_of_the_white_tiger;
     propagate_const<buff_t *> heart_of_the_jade_serpent;
+    propagate_const<buff_t *> heart_of_the_jade_serpent_yulons_avatar;
+    propagate_const<buff_t *> heart_of_the_jade_serpent_unity_within;
     propagate_const<buff_t *> inner_compass_crane_stance;
     propagate_const<buff_t *> inner_compass_ox_stance;
     propagate_const<buff_t *> inner_compass_serpent_stance;
@@ -1011,6 +1013,7 @@ public:
       const spell_data_t *strength_of_the_black_ox_damage;
       player_talent_t path_of_the_falling_star;
       player_talent_t yulons_avatar;
+      const spell_data_t *yulons_avatar_buff;
       // Row 4
       player_talent_t niuzaos_protection;
       player_talent_t jade_sanctuary;
@@ -1028,6 +1031,7 @@ public:
       // Row 5
       player_talent_t unity_within;
       const spell_data_t *unity_within_buff;
+      const spell_data_t *unity_within_heart_of_the_jade_serpent_buff;
       const spell_data_t *unity_within_dmg_mult;
       // Row Crackbird
       const spell_data_t *flight_of_the_red_crane_damage;
@@ -1162,6 +1166,7 @@ public:
   void parse_assisted_combat_step( const assisted_combat_step_data_t &step,
                                    action_priority_list_t *assisted_combat ) override;
   std::vector<std::string> action_names_from_spell_id( unsigned int spell_id ) const override;
+  std::string aura_expr_from_spell_id( unsigned int spell_id, bool on_self = true ) const override;
   parsed_assisted_combat_rule_t parse_assisted_combat_rule( const assisted_combat_rule_data_t &rule,
                                                             const assisted_combat_step_data_t &step ) const override;
   bool validate_actor() override;
