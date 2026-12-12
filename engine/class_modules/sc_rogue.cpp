@@ -4822,12 +4822,27 @@ struct killing_spree_t : public rogue_attack_t
     }
   }
 
+  // 2026-12-12 -- Logs show each hit favours the main target: 1/3 chance to hit it outright, otherwise a random pick
+  //               where the main target counts as two enemies.
+  player_t* tick_target( player_t* main_target )
+  {
+    const auto& targets = sim->target_non_sleeping_list;
+    if ( main_target->is_sleeping() || targets.size() <= 1 )
+      return rng().range( targets );
+
+    if ( rng().roll( 1.0 / 3.0 ) )
+      return main_target;
+
+    size_t index = rng().range( targets.size() + 1 );
+    return index < targets.size() ? targets[ index ] : main_target;
+  }
+
   void tick( dot_t* d ) override
   {
     rogue_attack_t::tick( d );
 
-    attack_mh->trigger_secondary_action( rng().range( sim->target_non_sleeping_list ), cast_state( execute_state )->get_combo_points() );
-    attack_oh->trigger_secondary_action( rng().range( sim->target_non_sleeping_list ), cast_state( execute_state )->get_combo_points() );
+    attack_mh->trigger_secondary_action( tick_target( d->target ), cast_state( execute_state )->get_combo_points() );
+    attack_oh->trigger_secondary_action( tick_target( d->target ), cast_state( execute_state )->get_combo_points() );
 
     if ( p()->spec.killing_spree_energize->ok() && d->current_tick > 0 )
     {
