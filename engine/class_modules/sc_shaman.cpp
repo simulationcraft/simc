@@ -1270,6 +1270,7 @@ public:
     action_t* flame_shock;
     action_t* elemental_blast;
     action_t* lava_burst_pf;
+    action_t* void_meteor = nullptr;
 
     action_t* lightning_rod;
 
@@ -1399,6 +1400,8 @@ public:
     buff_t* mid1_ele_2pc;
     buff_t* mid2_ele_4pc_builder;
     buff_t* mid2_ele_4pc_spender;
+    buff_t* void_surge;
+    buff_t* elemental_void;
 
 
     buff_t* storms_eye;
@@ -1896,6 +1899,8 @@ public:
     const spell_data_t* tww3_stormbringer_4pc;
     const spell_data_t* mid2_elemental_2p;
     const spell_data_t* mid2_elemental_4p;
+    const spell_data_t* mid3_elemental_2p;
+    const spell_data_t* mid3_elemental_4p;
   } spell;
 
   struct rng_obj_t
@@ -2064,6 +2069,7 @@ public:
   void trigger_flametongue_weapon( const action_state_t* );
   void trigger_hot_hand( const action_state_t* state );
   void trigger_lava_surge();
+  void trigger_mid3_elemental_4pc( player_t* target );
   void trigger_elemental_assault( const action_state_t* state );
   void trigger_stormflurry( const action_state_t* state );
   void trigger_imbuement_mastery( const action_state_t* state );
@@ -2480,6 +2486,7 @@ public:
   bool affected_by_ans_cast_time;
   bool affected_by_mid2_cost;
   bool affected_by_mid2_dmg;
+  bool affected_by_elemental_void;
 
 
   bool affected_by_stormkeeper_cast_time;
@@ -2517,6 +2524,7 @@ public:
       affected_by_ans_cast_time( false ),
       affected_by_mid2_cost(false),
       affected_by_mid2_dmg(false),
+      affected_by_elemental_void( false ),
       affected_by_stormkeeper_cast_time( false ),
       affected_by_stormkeeper_damage( false ),
       affected_by_stormkeeper_damage_tier( false ),
@@ -2568,6 +2576,9 @@ public:
     affected_by_ans_cast_time = ab::data().affected_by( player->buff.ancestral_swiftness->data().effectN( 2 ) );
     affected_by_mid2_cost    = ab::data().affected_by( player->buff.mid2_ele_4pc_spender->data().effectN( 1 ) );
     affected_by_mid2_dmg     = ab::data().affected_by( player->buff.mid2_ele_4pc_builder->data().effectN( 1 ) );
+    affected_by_elemental_void =
+        ab::data().affected_by( player->find_spell( 1326788 )->effectN( 1 ) ) ||
+        ab::data().affected_by( player->find_spell( 1326788 )->effectN( 2 ) );
 
 
     affected_by_elemental_unity_fe_da = ab::data().affected_by( player->buff.fire_elemental->data().effectN( 4 ) );
@@ -2601,6 +2612,18 @@ public:
 
   shaman_td_t* td( player_t* t ) const
   { return p()->get_target_data( t ); }
+
+  double action_multiplier() const override
+  {
+    double m = ab::action_multiplier();
+
+    if ( affected_by_elemental_void && p()->buff.elemental_void->up() )
+    {
+      m *= 1.0 + p()->buff.elemental_void->check_stack_value();
+    }
+
+    return m;
+  }
 
   static shaman_action_state_t* cast_state( action_state_t* s )
   { return debug_cast<shaman_action_state_t*>( s ); }
@@ -6652,11 +6675,19 @@ struct chain_lightning_t : public chained_base_t
 
   void execute() override
   {
+    bool stormkeeper_empowered = is_variant( spell_variant::NORMAL ) &&
+        p()->specialization() == SHAMAN_ELEMENTAL && p()->buff.stormkeeper->up();
+
     if ( is_variant( spell_variant::NORMAL ) )
     {
       p()->buff.mid2_ele_4pc_builder->decrement();
     }
     chained_base_t::execute();
+
+    if ( stormkeeper_empowered )
+    {
+      p()->trigger_mid3_elemental_4pc( execute_state->target );
+    }
 
     if ( is_variant( spell_variant::NORMAL ) && p()->specialization() == SHAMAN_ELEMENTAL )
     {
@@ -6777,6 +6808,16 @@ struct storms_eye_t : public shaman_spell_t
 };
 
 
+
+struct void_meteor_t : public shaman_spell_t
+{
+  explicit void_meteor_t( shaman_t* player )
+    : shaman_spell_t( "void_meteor", player, player->find_spell( 1326752 ) )
+  {
+    background = true;
+    callbacks = false;
+  }
+};
 
 // Lava Burst Spell =========================================================
 
@@ -7245,9 +7286,15 @@ struct lava_burst_t : public shaman_spell_t
 
   void execute() override
   {
+    bool void_surge_active = is_variant( spell_variant::NORMAL ) && p()->buff.void_surge->up();
     bool had_ancestral_swiftness_buff = p()->buff.ancestral_swiftness->check();
     shaman_spell_t::execute();
     bool ancestral_swiftness_consumed = had_ancestral_swiftness_buff && !p()->buff.ancestral_swiftness->check();
+
+    if ( void_surge_active )
+    {
+      p()->action.void_meteor->execute_on_target( execute_state->target );
+    }
 
     if ( is_variant( spell_variant::NORMAL ) && p()->talent.master_of_the_elements->ok() )
     {
@@ -7260,6 +7307,11 @@ struct lava_burst_t : public shaman_spell_t
          p()->buff.lava_surge->check() )
     {
       p()->buff.lava_surge->decrement();
+    }
+
+    if ( void_surge_active && !p()->lava_surge_during_lvb && p()->buff.void_surge->up() )
+    {
+      p()->buff.void_surge->decrement();
     }
 
     p()->lava_surge_during_lvb = false;
@@ -7282,6 +7334,8 @@ struct lava_burst_t : public shaman_spell_t
         p()->action.lava_burst_pf->execute_on_target( t );
       }
       p()->buff.purging_flames->decrement();
+
+      this->target_cache.is_valid = false;
     }
 
     // [BUG] 2024-08-23 Supercharge works on Lava Burst in-game
@@ -7298,7 +7352,7 @@ struct lava_burst_t : public shaman_spell_t
 
   timespan_t execute_time() const override
   {
-    if ( p()->buff.lava_surge->up() )
+    if ( p()->buff.lava_surge->up() || p()->buff.void_surge->up() )
     {
       return timespan_t::zero();
     }
@@ -7429,6 +7483,9 @@ struct lightning_bolt_t : public shaman_spell_t
 
   void execute() override
   {
+    bool stormkeeper_empowered = is_variant( spell_variant::NORMAL ) &&
+        p()->specialization() == SHAMAN_ELEMENTAL && p()->buff.stormkeeper->up();
+
     shaman_spell_t::execute();
     p()->buff.mid2_ele_4pc_builder->decrement();
     if ( is_variant( spell_variant::NORMAL ) && p()->specialization() == SHAMAN_ELEMENTAL )
@@ -7439,6 +7496,10 @@ struct lightning_bolt_t : public shaman_spell_t
       }
       p()->sk_during_cast = false;
 
+      if ( stormkeeper_empowered )
+      {
+        p()->trigger_mid3_elemental_4pc( execute_state->target );
+      }
 
       if ( p()->talent.routine_communication.ok() && p()->rng_obj.routine_communication->trigger() )
       {
@@ -10614,6 +10675,13 @@ void shaman_t::create_actions()
 {
   parse_player_effects_t::create_actions();
 
+  if ( specialization() == SHAMAN_ELEMENTAL &&
+       ( sets->has_set_bonus( SHAMAN_ELEMENTAL, MID3, B2 ) ||
+         sets->has_set_bonus( SHAMAN_ELEMENTAL, MID3, B4 ) ) )
+  {
+    action.void_meteor = new void_meteor_t( this );
+  }
+
   windfury_mh = new windfury_attack_t( "windfury_attack", this, find_spell( 25504 ), &( main_hand_weapon ) );
   flametongue = new flametongue_weapon_spell_t( "flametongue_attack", this,
       specialization() == SHAMAN_ENHANCEMENT
@@ -11453,6 +11521,8 @@ void shaman_t::init_spells()
   spell.tww3_stormbringer_4pc = conditional_spell_lookup( sets->has_set_bonus( HERO_STORMBRINGER, TWW3, B4 ), 1236409 );
   spell.mid2_elemental_2p = sets->set( SHAMAN_ELEMENTAL, MID2, B2 );
   spell.mid2_elemental_4p            = sets->set( SHAMAN_ELEMENTAL, MID2, B4 );
+  spell.mid3_elemental_2p = sets->set( SHAMAN_ELEMENTAL, MID3, B2 );
+  spell.mid3_elemental_4p = sets->set( SHAMAN_ELEMENTAL, MID3, B4 );
 
   // Misc spell-related init
   max_active_flame_shock   = as<unsigned>( find_spell( 470411 )->max_targets() );
@@ -12007,7 +12077,9 @@ void shaman_t::trigger_lava_surge()
     return;
   }
 
-  if ( buff.lava_surge->check() )
+  bool mid3_2pc = sets->has_set_bonus( SHAMAN_ELEMENTAL, MID3, B2 );
+
+  if ( buff.lava_surge->check() || ( mid3_2pc && buff.void_surge->check() ) )
   {
     proc.wasted_lava_surge->occur();
   }
@@ -12024,7 +12096,25 @@ void shaman_t::trigger_lava_surge()
     lava_surge_during_lvb = true;
   }
 
-  buff.lava_surge->trigger();
+  if ( mid3_2pc )
+  {
+    buff.void_surge->trigger( as<int>( spell.mid3_elemental_2p->effectN( 2 ).base_value() ) );
+  }
+  else
+  {
+    buff.lava_surge->trigger();
+  }
+}
+
+void shaman_t::trigger_mid3_elemental_4pc( player_t* target )
+{
+  if ( !sets->has_set_bonus( SHAMAN_ELEMENTAL, MID3, B4 ) )
+  {
+    return;
+  }
+
+  action.void_meteor->execute_on_target( target );
+  buff.elemental_void->trigger();
 }
 
 void shaman_t::trigger_elemental_assault( const action_state_t* state )
@@ -12700,6 +12790,14 @@ void shaman_t::create_buffs()
   buff.lava_surge = make_buff( this, "lava_surge", find_spell( 77762 ) )
                         ->set_activated( false )
                         ->set_chance( 1.0 );  // Proc chance is handled externally
+  buff.void_surge = make_buff( this, "void_surge", find_spell( 1326728 ) )
+    ->set_activated( false )
+    ->set_max_stack( 2 )
+    ->set_trigger_spell( spell.mid3_elemental_2p );
+  buff.elemental_void = make_buff( this, "elemental_void", find_spell( 1326788 ) )
+    ->set_default_value_from_effect( 1 )
+    ->set_stack_behavior( buff_stack_behavior::ASYNCHRONOUS )
+    ->set_trigger_spell( spell.mid3_elemental_4p );
 
   buff.master_of_the_elements = make_buff( this, "master_of_the_elements", talent.master_of_the_elements->effectN(1).trigger() )
           ->set_default_value( talent.master_of_the_elements->effectN( 2 ).percent() );
