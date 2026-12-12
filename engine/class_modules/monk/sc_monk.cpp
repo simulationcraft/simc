@@ -162,7 +162,10 @@ void monk_action_t<Base>::apply_buff_effects()
   parse_effects( p()->buff.dance_of_chiji );
 
   // Conduit of the Celestials
-  parse_effects( p()->buff.heart_of_the_jade_serpent );
+  parse_effects( p()->buff.heart_of_the_jade_serpent,
+                 [ & ] { return !p()->buff.heart_of_the_jade_serpent_unity_within->check(); } );
+  parse_effects( p()->buff.heart_of_the_jade_serpent_yulons_avatar );
+  parse_effects( p()->buff.heart_of_the_jade_serpent_unity_within );
   parse_effects( p()->buff.jade_sanctuary );
   if ( p()->talent.conduit_of_the_celestials.restore_balance->ok() )
     parse_effects( p()->buff.invoke_xuen, effect_mask_t( false ).enable( 4, 5 ), "Restore Balance" );
@@ -3980,7 +3983,7 @@ struct zenith_t : public monk_spell_t
 
   void execute() override
   {
-    p()->buff.heart_of_the_jade_serpent->trigger(
+    p()->buff.heart_of_the_jade_serpent_yulons_avatar->trigger(
         p()->talent.conduit_of_the_celestials.yulons_avatar->effectN( 1 ).time_value() );
 
     monk_spell_t::execute();
@@ -5303,7 +5306,10 @@ void monk_t::parse_player_effects()
 
   effect_mask_t em = talent.conduit_of_the_celestials.flowing_wisdom->ok() ? effect_mask_t( true )
                                                                            : effect_mask_t( true ).disable( 8 );
-  parse_effects( buff.heart_of_the_jade_serpent, em );
+  parse_effects( buff.heart_of_the_jade_serpent, em,
+                 [ & ] { return !buff.heart_of_the_jade_serpent_unity_within->check(); } );
+  parse_effects( buff.heart_of_the_jade_serpent_yulons_avatar, em );
+  parse_effects( buff.heart_of_the_jade_serpent_unity_within, em );
 
   // Midnight S1 Set Effects
   // Midnight S2 Set Effects
@@ -5881,6 +5887,7 @@ void monk_t::init_spells()
     talent.conduit_of_the_celestials.strength_of_the_black_ox_damage   = find_spell( 443127 );
     talent.conduit_of_the_celestials.path_of_the_falling_star          = _HT( "Path of the Falling Star" );
     talent.conduit_of_the_celestials.yulons_avatar                     = _HT( "Yu'lon's Avatar" );
+    talent.conduit_of_the_celestials.yulons_avatar_buff                = find_spell( 1238904 );
     talent.conduit_of_the_celestials.niuzaos_protection                = _HT( "Niuzao's Protection" );
     talent.conduit_of_the_celestials.jade_sanctuary                    = _HT( "Jade Sanctuary" );
     talent.conduit_of_the_celestials.jade_sanctuary_buff               = find_spell( 448508 );
@@ -5896,8 +5903,9 @@ void monk_t::init_spells()
     talent.conduit_of_the_celestials.flowing_wisdom                    = _HT( "Flowing Wisdom" );
     talent.conduit_of_the_celestials.unity_within                      = _HT( "Unity Within" );
     talent.conduit_of_the_celestials.unity_within_buff                 = find_spell( 443592 );
-    talent.conduit_of_the_celestials.unity_within_dmg_mult             = find_spell( 443591 );
-    talent.conduit_of_the_celestials.flight_of_the_red_crane_damage    = find_spell( 443611 );
+    talent.conduit_of_the_celestials.unity_within_heart_of_the_jade_serpent_buff = find_spell( 443616 );
+    talent.conduit_of_the_celestials.unity_within_dmg_mult                       = find_spell( 443591 );
+    talent.conduit_of_the_celestials.flight_of_the_red_crane_damage              = find_spell( 443611 );
   }
 
   // monk_t::talent::master_of_harmony
@@ -6450,6 +6458,19 @@ void monk_t::create_buffs()
       talent.conduit_of_the_celestials.heart_of_the_jade_serpent->ok(), this, "heart_of_the_jade_serpent",
       talent.conduit_of_the_celestials.heart_of_the_jade_serpent_buff );
 
+  buff.heart_of_the_jade_serpent_yulons_avatar = make_buff_fallback(
+      talent.conduit_of_the_celestials.yulons_avatar->ok(), this, "heart_of_the_jade_serpent_yulons_avatar",
+      talent.conduit_of_the_celestials.yulons_avatar_buff );
+
+  buff.heart_of_the_jade_serpent_unity_within =
+      make_buff_fallback( talent.conduit_of_the_celestials.unity_within->ok(), this,
+                          "heart_of_the_jade_serpent_unity_within",
+                          talent.conduit_of_the_celestials.unity_within_heart_of_the_jade_serpent_buff )
+          ->set_stack_change_callback( [ & ]( buff_t *, int old_, int new_ ) {
+            if ( new_ && !old_ )
+              buff.heart_of_the_jade_serpent->expire();
+          } );
+
   buff.inner_compass_crane_stance =
       make_buff_fallback( talent.conduit_of_the_celestials.inner_compass->ok(), this, "crane_stance",
                           talent.conduit_of_the_celestials.inner_compass_crane_stance_buff );
@@ -6482,7 +6503,7 @@ void monk_t::create_buffs()
                             action.courage_of_the_white_tiger.celestial->execute();
                             action.flight_of_the_red_crane.celestial->execute();
 
-                            buff.heart_of_the_jade_serpent->trigger();
+                            buff.heart_of_the_jade_serpent_unity_within->trigger();
                           } );
 
   buff.aspect_of_harmony.construct_buffs( this );
