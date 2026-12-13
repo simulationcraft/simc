@@ -3081,8 +3081,7 @@ void buff_t::merge( const buff_t& other )
 #ifndef NDEBUG
   if ( stack_uptime.size() != other.stack_uptime.size() )
   {
-    sim->error( "buff_t::merge {} from {} stack_uptime vector not of equal length.\n", *this,
-                 source_name() );
+    sim->error( SEVERE, "buff_t::merge {} from {} stack_uptime vector not of equal length.\n", *this, source_name() );
     assert( false );
   }
 #endif
@@ -4379,6 +4378,25 @@ bool damage_buff_t::is_affecting_crit_chance( const spell_data_t* s )
   }
 
   return false;
+}
+
+double damage_buff_t::get_initial_multiplier( const damage_buff_modifier_t& mod ) const
+{
+  if ( mod.dynamic_buff_multipliers.empty() )
+    return mod.initial_multiplier;
+
+  double multiplier = mod.initial_multiplier - 1.0;
+
+  // Iterate over dynamic buff multipliers, check they are currently active, and apply if they are
+  for ( const std::pair<buff_t*, double>& dynamic_buff_multiplier : mod.dynamic_buff_multipliers )
+  {
+    if ( dynamic_buff_multiplier.first->check() )
+    {
+      multiplier *= 1.0 + dynamic_buff_multiplier.second;
+    }
+  }
+
+  return 1.0 + multiplier;
 }
 
 double damage_buff_t::get_mod_multiplier( const damage_buff_modifier_t& mod ) const

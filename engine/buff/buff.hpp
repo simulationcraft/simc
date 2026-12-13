@@ -591,6 +591,9 @@ struct damage_buff_t : public buff_t
   bool is_affecting_periodic( const spell_data_t* );
   bool is_affecting_crit_chance( const spell_data_t* );
 
+  // Get final initial mod multiplier, taking into consideration any dynamic buff multipliers
+  double get_initial_multiplier( const damage_buff_modifier_t& ) const;
+
   // Get final mod multiplier, taking into consideration any dynamic buff multipliers
   double get_mod_multiplier( const damage_buff_modifier_t& ) const;
 
@@ -605,7 +608,7 @@ struct damage_buff_t : public buff_t
   double stack_value_direct()
   {
     buff_t::stack();
-    return !current_stack ? 1.0 : direct_mod.initial_multiplier + current_stack * ( value_direct() - 1.0 );
+    return !current_stack ? 1.0 : get_initial_multiplier( direct_mod ) + current_stack * ( value_direct() - 1.0 );
   }
 
   // Get current direct damage buff multiplier value + NO benefit tracking.
@@ -614,7 +617,7 @@ struct damage_buff_t : public buff_t
 
   // Get current direct damage buff multiplier value multiplied by current stacks + NO benefit tracking.
   double check_stack_value_direct() const
-  { return !current_stack ? 1.0 : direct_mod.initial_multiplier + current_stack * ( check_value_direct() - 1.0 ); }
+  { return !current_stack ? 1.0 : get_initial_multiplier( direct_mod ) + current_stack * ( check_value_direct() - 1.0 ); }
 
   // Get current periodic damage buff multiplier value + benefit tracking.
   double value_periodic()
@@ -625,7 +628,7 @@ struct damage_buff_t : public buff_t
 
   // Get current periodic damage buff multiplier value multiplied by current stacks + benefit tracking.
   double stack_value_periodic()
-  { return !current_stack ? 1.0 : periodic_mod.initial_multiplier + current_stack * ( value_periodic() - 1.0 ); }
+  { return !current_stack ? 1.0 : get_initial_multiplier( periodic_mod ) + current_stack * ( value_periodic() - 1.0 ); }
 
   // Get current periodic damage buff multiplier value + NO benefit tracking.
   double check_value_periodic() const
@@ -633,7 +636,7 @@ struct damage_buff_t : public buff_t
 
   // Get current periodic damage buff multiplier value multiplied by current stacks + NO benefit tracking.
   double check_stack_value_periodic() const
-  { return !current_stack ? 1.0 : periodic_mod.initial_multiplier + current_stack * ( check_value_periodic() - 1.0 ); }
+  { return !current_stack ? 1.0 : get_initial_multiplier( periodic_mod ) + current_stack * ( check_value_periodic() - 1.0 ); }
 
   // Get current AA damage buff multiplier value + benefit tracking.
   double value_auto_attack()
@@ -644,7 +647,7 @@ struct damage_buff_t : public buff_t
 
   // Get current AA damage buff multiplier value multiplied by current stacks + benefit tracking.
   double stack_value_auto_attack()
-  { return !current_stack ? 1.0 : auto_attack_mod.initial_multiplier + current_stack * ( value_auto_attack() - 1.0 ); }
+  { return !current_stack ? 1.0 : get_initial_multiplier( auto_attack_mod ) + current_stack * ( value_auto_attack() - 1.0 ); }
 
   // Get current AA damage buff multiplier value + NO benefit tracking.
   double check_value_auto_attack() const
@@ -652,7 +655,7 @@ struct damage_buff_t : public buff_t
 
   // Get current AA damage buff multiplier value multiplied by current stacks + NO benefit tracking.
   double check_stack_value_auto_attack() const
-  { return !current_stack ? 1.0 : auto_attack_mod.initial_multiplier + current_stack * ( check_value_auto_attack() - 1.0 ); }
+  { return !current_stack ? 1.0 : get_initial_multiplier( auto_attack_mod ) + current_stack * ( check_value_auto_attack() - 1.0 ); }
 
   // Get current additive crit chance buff value + benefit tracking.
   double value_crit_chance()
