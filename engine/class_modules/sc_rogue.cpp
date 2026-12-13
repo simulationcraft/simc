@@ -467,6 +467,7 @@ public:
     cooldown_t* blade_rush;
     cooldown_t* blind;
     cooldown_t* cloak_of_shadows;
+    cooldown_t* dance_macabre_icd;
     cooldown_t* deathmark;
     cooldown_t* evasion;
     cooldown_t* feint;
@@ -1172,6 +1173,7 @@ public:
     cooldowns.blind                     = get_cooldown( "blind" );
     cooldowns.cloak_of_shadows          = get_cooldown( "cloak_of_shadows" );
     cooldowns.deathmark                 = get_cooldown( "deathmark" );
+    cooldowns.dance_macabre_icd         = get_cooldown( "dance_macabre_icd" );
     cooldowns.evasion                   = get_cooldown( "evasion" );
     cooldowns.feint                     = get_cooldown( "feint" );
     cooldowns.garrote                   = get_cooldown( "garrote" );
@@ -5035,6 +5037,10 @@ struct pistol_shot_t : public rogue_attack_t
     void_bullet_t( util::string_view name, rogue_t* p ) :
       rogue_attack_t( name, p, p->spec.mid3_outlaw_2pc_attack )
     {
+      energize_type = action_energize::ON_CAST;
+      energize_resource = RESOURCE_COMBO_POINT;
+      energize_amount = static_cast<int>( p->spec.mid3_outlaw_2pc_energize->effectN( 1 ).base_value() );
+
       s_data_reporting = p->spec.pistol_shot;
     }
 
@@ -5127,31 +5133,32 @@ struct pistol_shot_t : public rogue_attack_t
 
     p()->buffs.opportunity->decrement();
 
-    timespan_t delay = 0_ms;
-
-    // Fan the Hammer
-    if ( p()->active.fan_the_hammer && !is_secondary_action() )
+    if ( !is_secondary_action() )
     {
-      unsigned int num_shots = std::min( p()->buffs.opportunity->check(),
-                                         as<int>( p()->talent.outlaw.fan_the_hammer->effectN( 1 ).base_value() ) );
-      for ( unsigned i = 0; i < num_shots; ++i )
+      timespan_t trigger_delay = 0_ms;
+
+      // Fan the Hammer
+      if ( p()->active.fan_the_hammer )
       {
-        delay += 0.1_s;
-        p()->active.fan_the_hammer->trigger_secondary_action( execute_state->target, delay );
+        unsigned int num_shots = std::min( p()->buffs.opportunity->check(),
+                                           as<int>( p()->talent.outlaw.fan_the_hammer->effectN( 1 ).base_value() ) );
+        for ( unsigned i = 0; i < num_shots; ++i )
+        {
+          trigger_delay += 0.1_s;
+          p()->active.fan_the_hammer->trigger_secondary_action( execute_state->target, trigger_delay );
+        }
       }
-    }
 
-    if ( p()->active.void_bullet && !is_secondary_action() )
-    {
-      int num_shots = 1;
-      if ( rng().roll( p()->set_bonuses.mid3_outlaw_4pc->effectN( 1 ).percent() ) )
-        num_shots += 1;
-
-      for ( int i = 0; i < num_shots; ++i )
+      // Void Bullet
+      if ( p()->active.void_bullet )
       {
-        // Void Bullets are queued after Fan the Hammer has finished firing
-        delay += 0.1_s;
-        p()->active.void_bullet->trigger_secondary_action( execute_state->target, delay );
+        unsigned int num_shots = rng().roll( p()->set_bonuses.mid3_outlaw_4pc->effectN( 1 ).percent() ) ? 2 : 1;
+        for ( unsigned i = 0; i < num_shots; ++i )
+        {
+          // Void Bullets are queued after Fan the Hammer has finished firing
+          trigger_delay += 0.1_s;
+          p()->active.void_bullet->trigger_secondary_action( execute_state->target, trigger_delay );
+        }
       }
     }
 
@@ -8449,28 +8456,24 @@ void actions::rogue_action_t<Base>::trigger_hand_of_fate( const action_state_t* 
   // Flip the coin, potentially with a bias toward matching the last face flipped
   else
   {
-    double matching_odds = 0.5;
-    if ( biased )
+    // 2026-12-12 -- Logs show matching bonuses are additive to each other and relative to the base 50% chance
+    double matching_odds = 1.0;
+    if ( biased && p()->talent.fatebound.mean_streak->ok() )
     {
-      // TODO: Validate how these stack with the presumed base 50/50 chance and one another
-      if ( p()->talent.fatebound.mean_streak->ok() )
-      {
-        matching_odds += matching_odds * p()->talent.fatebound.mean_streak->effectN( 1 ).percent();
-      }
-      if ( p()->talent.fatebound.destiny_defined->ok() )
-      {
-        matching_odds += p()->talent.fatebound.destiny_defined->effectN( 3 ).percent();
-      }
-      if ( p()->buffs.fatebound_lucky_coin->check() )
-      {
-        // MIDNIGHT TOCHECK -- Is this additive?
-        matching_odds += p()->spell.fatebound_lucky_coin_buff->effectN( 5 ).percent();
-      }
+      matching_odds += p()->talent.fatebound.mean_streak->effectN( 1 ).percent();
+    }
+    if ( p()->talent.fatebound.destiny_defined->ok() )
+    {
+      matching_odds += p()->talent.fatebound.destiny_defined->effectN( 3 ).percent();
+    }
+    if ( p()->buffs.fatebound_lucky_coin->check() )
+    {
+      matching_odds += p()->spell.fatebound_lucky_coin_buff->effectN( 5 ).percent();
     }
 
     // TODO: it's an assumption that if you have both buffs (thanks, edge case) the bias prefers the one with more stacks
     // (since the last one you hit before the edge case has to be the one with more stacks)
-    const bool is_match = p()->rng().roll( matching_odds );
+    const bool is_match = p()->rng().roll( 0.5 * matching_odds );
     const bool current_is_heads = p()->buffs.fatebound_coin_heads->check() > p()->buffs.fatebound_coin_tails->check();
     result = is_match ?
       current_is_heads ? fatebound_t::coinflip_e::HEADS : fatebound_t::coinflip_e::TAILS :
@@ -8704,15 +8707,18 @@ void actions::rogue_action_t<Base>::trigger_danse_macabre( const action_state_t*
   if ( !p()->talent.subtlety.danse_macabre->ok() )
     return;
 
-  if ( ab::background || ab::trigger_gcd == 0_ms )
+  if ( !ab::not_a_proc && ( ab::background || ab::trigger_gcd == 0_ms ) )
     return;
 
   if ( !p()->stealthed( STEALTH_SHADOW_DANCE ) )
     return;
 
-  if ( !( consumes_combo_points() || ( ab::energize_type != action_energize::NONE &&
-                                       ab::energize_resource == RESOURCE_COMBO_POINT &&
-                                       ab::energize_amount > 0 ) ) )
+  if ( !( cast_state( s )->get_combo_points() > 0 || ( ab::energize_type != action_energize::NONE &&
+                                                       ab::energize_resource == RESOURCE_COMBO_POINT &&
+                                                       ab::energize_amount > 0 ) ) )
+    return;
+
+  if ( p()->cooldowns.dance_macabre_icd->down() )
     return;
 
   if ( range::contains( p()->danse_macabre_tracker, ab::data().id() ) )
@@ -8720,6 +8726,7 @@ void actions::rogue_action_t<Base>::trigger_danse_macabre( const action_state_t*
 
   p()->danse_macabre_tracker.push_back( ab::data().id() );
   p()->active.lashe_macabre->execute_on_target( s->target );
+  p()->cooldowns.dance_macabre_icd->start();
 }
 
 template <typename Base>
@@ -9007,7 +9014,13 @@ void actions::rogue_action_t<Base>::trigger_scoundrel_strike( const action_state
   if ( !ab::result_is_hit( state->result ) )
     return;
 
-  const int cp_spend = cast_state( state )->get_combo_points();
+  int cp_spend = cast_state( state )->get_combo_points();
+
+  // 2026-12-12 -- Coup de Grace CP bonus does not appear to work on Apex mechanics
+  if ( p()->bugs && ab::data().id() == p()->spell.coup_de_grace->id() )
+  {
+    cp_spend -= as<int>( p()->talent.trickster.coup_de_grace->effectN( 3 ).base_value() );
+  }
 
   if ( cp_spend >= p()->talent.outlaw.gravedigger_2->effectN( 1 ).base_value() )
   {
@@ -9024,7 +9037,13 @@ void actions::rogue_action_t<Base>::trigger_palmed_bullets( const action_state_t
   if ( !ab::result_is_hit( state->result ) )
     return;
 
-  const int cp_spend = cast_state( state )->get_combo_points();
+  int cp_spend = cast_state( state )->get_combo_points();
+
+  // 2026-12-12 -- Coup de Grace CP bonus does not appear to work on Apex mechanics
+  if ( p()->bugs && ab::data().id() == p()->spell.coup_de_grace->id() )
+  {
+    cp_spend -= as<int>( p()->talent.trickster.coup_de_grace->effectN( 3 ).base_value() );
+  }
 
   if ( p()->rng().roll( p()->talent.outlaw.gravedigger_3->effectN( 1 ).percent() * cp_spend ) )
   {
@@ -10658,9 +10677,6 @@ void rogue_t::init_spells()
   {
     active.void_bullet = get_secondary_trigger_action<actions::pistol_shot_t::void_bullet_t>(
       secondary_trigger::VOID_BULLET, "pistol_shot_void_bullet" );
-    active.void_bullet->energize_type = action_energize::ON_CAST;
-    active.void_bullet->energize_resource = RESOURCE_COMBO_POINT;
-    active.void_bullet->energize_amount = static_cast<int>( spec.mid3_outlaw_2pc_energize->effectN( 1 ).base_value() );
   }
 
   // Subtlety
@@ -10729,6 +10745,7 @@ void rogue_t::init_spells()
   if ( talent.subtlety.danse_macabre->ok() )
   {
     active.lashe_macabre = get_background_action<actions::lashe_macabre_t>( "lashe_macabre" );
+    cooldowns.dance_macabre_icd->duration = talent.subtlety.danse_macabre->internal_cooldown();
   }
 
   if ( talent.subtlety.goremaws_bite->ok() )
