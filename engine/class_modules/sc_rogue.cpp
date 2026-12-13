@@ -8237,11 +8237,9 @@ void actions::rogue_action_t<Base>::trigger_ruthlessness_cp( const action_state_
     if ( cp >= as<int>( p()->talent.outlaw.ruthlessness->effectN( 1 ).base_value() ) )
     {
       cp_gain += 1;
-    }
 
-    if ( p()->rng().roll( p()->talent.outlaw.ruthlessness->effectN( 2 ).percent() ) )
-    {
-      cp_gain += 1;
+      if ( p()->rng().roll( p()->talent.outlaw.ruthlessness->effectN( 2 ).percent() ) )
+        cp_gain += 1;
     }
   }
 
