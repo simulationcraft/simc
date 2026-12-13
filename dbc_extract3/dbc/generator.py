@@ -2139,6 +2139,7 @@ class SpellDataGenerator(DataGenerator):
           ( 408390, 0 ),                                # Elemental Weapons actual
           ( 1239170, 0 ),                               # TWW3 Enhancement 4 piece set bonus buff
           ( 383009, 0 ),                                 # Stormkeeper buff for tier set impl
+          ( 1326728, 0 ),                                # Void Surge (MID3 Elemental 2pc)
           ( 211094, 0 ),                                # Arc Discharge Chain Lightning
         ),
 
