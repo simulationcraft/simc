@@ -1270,7 +1270,7 @@ public:
     action_t* flame_shock;
     action_t* elemental_blast;
     action_t* lava_burst_pf;
-    action_t* void_meteor = nullptr;
+    action_t* void_meteor;
 
     action_t* lightning_rod;
 
