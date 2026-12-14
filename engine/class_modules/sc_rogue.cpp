@@ -7761,8 +7761,23 @@ struct roll_the_bones_t : public buff_t
     if ( rogue->options.fixed_rtb_odds.empty() )
     {
       // RtB uses hardcoded probabilities even after the redesign
-      // Current beta testing appears to show 55%, 30%, 10%, 5% for the four states
-      rogue->options.fixed_rtb_odds = { 55.0, 30.0, 10.0, 5.0 };
+      // Mass log analysis suggests 56% / 28% / 12% / 4% baseline
+      rogue->options.fixed_rtb_odds = { 56.0, 28.0, 12.0, 4.0 };
+
+      // Sleight of Hand appears to increase the odds of 2/3/4 rolls by the value
+      // (multiplicative) and decreases 1 roll according to the new total
+      if ( rogue->talent.outlaw.sleight_of_hand->ok() )
+      {
+        const double bonus = rogue->talent.outlaw.sleight_of_hand->effectN( 1 ).percent();
+
+        for ( int i : { 1, 2, 3 } )
+        {
+          const double shift = rogue->options.fixed_rtb_odds[ i ] * bonus;
+          rogue->options.fixed_rtb_odds[ i ] += shift;
+          rogue->options.fixed_rtb_odds[ 0 ] -= shift;
+        }
+      }
+
       rogue->sim->print_log( "{} {} odds set to {:.1f}% / {:.1f}% / {:.1f}% / {:.1f}% buffs",
                              *rogue, *this, rogue->options.fixed_rtb_odds[ 0 ], rogue->options.fixed_rtb_odds[ 1 ],
                              rogue->options.fixed_rtb_odds[ 2 ], rogue->options.fixed_rtb_odds[ 3 ] );
@@ -7788,15 +7803,7 @@ struct roll_the_bones_t : public buff_t
         }
       }
 
-      // Sleight of Hand appears to be a chance to elevate the rolled state by 1
-      // However, it cannot elevate Triple Threat into Jackpot
-      if ( rogue->talent.outlaw.sleight_of_hand->ok() && num_buffs < 3 && 
-           rogue->rng().roll( rogue->talent.outlaw.sleight_of_hand->effectN( 1 ).percent() ) )
-      {
-        num_buffs += 1;
-      }
-
-      // Loaded Dice always elevates the rolled state by 1 and happens after Sleight
+      // Loaded Dice always elevates the rolled state by 1
       if ( loaded_dice )
       {
         num_buffs += 1;
@@ -7807,7 +7814,6 @@ struct roll_the_bones_t : public buff_t
       {
         num_buffs += 1;
       }
-
     }
 
     num_buffs = std::clamp( num_buffs, 1U, 4U );
