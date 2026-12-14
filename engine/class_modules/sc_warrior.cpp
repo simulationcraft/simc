@@ -9208,7 +9208,7 @@ double warrior_t::composite_attribute( attribute_e attr ) const
 
 double warrior_t::composite_player_target_armor( player_t* target ) const
 {
-  double a = player_t::composite_player_target_armor( target );
+  double a = parse_player_effects_t::composite_player_target_armor( target );
 
   // Master of Warfare's Heroic Strike buff: effect #1 is Modify Target Armor% per stack
   if ( buff.master_of_warfare->check() )
