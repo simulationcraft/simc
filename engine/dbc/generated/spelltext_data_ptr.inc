@@ -1,5 +1,5 @@
 // Spell text, wow build 12.2.0.71371
-static constexpr std::array<spelltext_data_t, 30185> __ptr_spelltext_data { {
+static constexpr std::array<spelltext_data_t, 30191> __ptr_spelltext_data { {
   {      17, "Shields an ally for $d, absorbing $s1 damage.", "Absorbs $w1 damage.", 0 },
   {      53, "Stab the target, causing ${$s2*$<mult>} Physical damage. Damage increased by $s4% when you are behind your target$?s319949[, and critical strikes apply Find Weakness for $319949s1 sec][].\r\n\r\n|cFFFFFFFFAwards $s3 combo $lpoint:points;.|r", 0, 0 },
   {      56, "Stuns target for $d.", "Stunned.", 0 },
@@ -29557,6 +29557,9 @@ static constexpr std::array<spelltext_data_t, 30185> __ptr_spelltext_data { {
   { 1317581, "$@spelldesc1317582", "$?$W1>0[Critical Strike increased by $w1. Haste, Mastery, and Versatility decreased by $w2.]?$W2>0[Haste increased by $w2. Critical Strike, Mastery, and Versatility decreased by $w1.]?$W3>0[Mastery increased by $w3. Critical Strike, Haste, and Versatility decreased by $w1.]?$W4>0[Versatility increased by $w4. Critical Strike, Haste, and Mastery decreased by $w1.][]", 0 },
   { 1317582, "Your spells and abilities have a chance to increase a random secondary stat by $s1 but reduce your other secondary stats by $s2 for $1317581d.", 0, 0 },
   { 1318045, "Create a piece of Twilight Gladiator's equipment appropriate for your loot specialization ($@lootspec).", 0, 0 },
+  { 1318080, "Your spells have a chance to harvest Umbral Infinity from your target, stacking $1318081u times.\r\n\r\n", 0, 0 },
+  { 1318081, "Gather Umbral Infinity from your friends and victims to sate Midnight's Edge, that it may grant you power when you wish.", "Umbral Infinity harvested from a victim, used to fuel Midnight's Edge. Calling upon the power of the blade will devour this essence of the cosmos to grant you immense power.", 0 },
+  { 1318086, "Allow the blade to feast on all Umbral Infinity for $s1 sec and ascend, dealing $1318080s2 Cosmic damage per stack consumed to all enemies within 50 yards. Damage dealt is reduced beyond 8 targets.\r\n\r\nGain $1318080s3 Intellect per Umbral Infinity consumed for $1322111d.", 0, 0 },
   { 1318427, "Your attacks have a chance to uncover shinies to stash in the bucket. You may carry up to $u shinies in your Foreman's Shiny Bucket.", "Your bucket has some shinies in it. It can carry up to $u at a time.", 0 },
   { 1318434, "$@spelldesc1312069", 0, 0 },
   { 1318454, "Lilywhistle Bottledrop improves your consumables and unlocks new ones using Alkahest.", 0, 0 },
@@ -29631,6 +29634,7 @@ static constexpr std::array<spelltext_data_t, 30185> __ptr_spelltext_data { {
   { 1322020, "$@spelldesc1322219", "Your next Living Flame is Void-infused, dealing additional damage or healing$?a1322220[ and granting additional stacks or duration to Rising Fury][].", 0 },
   { 1322029, "Dreamsurge increases your Mastery by $1322030s1% for $1322030d. Casting $?c1[Starsurge or Starfall][Rejuvenation or Regrowth] extends this by ${$s1/1000} sec, up to ${$s2/1000} sec.", 0, 0 },
   { 1322030, "$@spellaura1322029", "Mastery increased by $w1%.", 0 },
+  { 1322111, "Feed Umbral Infinity to Midnight's Edge and Ascend, gaining $pri per Morsel spent.", "Ascended. Intellect is increased by $w1.", 0 },
   { 1322112, "$@spelldesc429420", 0, 0 },
   { 1322158, "$@spelldesc1320127", 0, 0 },
   { 1322163, "$@spelldesc84714", "Movement slowed by $s1%.", 0 },
@@ -29806,6 +29810,7 @@ static constexpr std::array<spelltext_data_t, 30185> __ptr_spelltext_data { {
   { 1323370, "$@spelldesc1262076", 0, 0 },
   { 1323376, "Your damaging spells and abilities have a chance to imbue you with Stellar Might, granting $s1 $?(a137047|a137005|a137026)[Strength]?(a212611|a137009|a137014|a137022|a137034|a137038)[Agility][Strength or Agility] for $1323455d.", 0, 0 },
   { 1323455, "$@spelldesc1323376", "The stars grant you $w1 $?(a137047|a137005|a137026)[Strength]?(a212611|a137009|a137014|a137022|a137034|a137038)[Agility][Strength or Agility].", 0 },
+  { 1323468, "Lingering Infinity is unleashed $s1% more often while Ascended.", 0, 0 },
   { 1323515, "$@spelldesc1322174", 0, 0 },
   { 1323570, "If a Roll the Bones result would have been One of a Kind, you roll Double Trouble instead.", 0, 0 },
   { 1323577, "$@spelldesc1323362", "The infinite darkness of the cosmos tears at your very essence, dealing $w1 Cosmic damage every $t1 sec.", 0 },
@@ -29927,6 +29932,7 @@ static constexpr std::array<spelltext_data_t, 30185> __ptr_spelltext_data { {
   { 1326683, "Spending focus causes your next $@spellname1295429 to drop $s1 mines along your path that last for $1283529d. Mines inflict damage and reduce enemy movement speed for $1283552d.", 0, 0 },
   { 1326688, "$@spelldesc1326683", "Your next $@spellname1295429 drops mines along your path.", 0 },
   { 1326721, "$@spelldesc1326683", 0, 0 },
+  { 1326728, "The Shaman's next Lava Burst casts instantly.", "Your next Lava Burst casts instantly and will call down a Void Meteor on your target.", 0 },
   { 1326743, "$@spellname1224105 costs $s2 less energy and now fires a single shot in a line, piercing enemies for heavy damage.\r\n\r\n$@spellname1224105 stuns the nearest enemy for $1326925d, preferring silver enemies.", 0, 0 },
   { 1326745, "$@spelldesc1322214", 0, 0 },
   { 1326752, "$@spelldesc1322263", 0, 0 },
