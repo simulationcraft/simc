@@ -4878,8 +4878,20 @@ struct killing_spree_t : public rogue_attack_t
   {
     rogue_attack_t::tick( d );
 
-    attack_mh->trigger_secondary_action( rng().range( sim->target_non_sleeping_list ), cast_state( execute_state )->get_combo_points() );
-    attack_oh->trigger_secondary_action( rng().range( sim->target_non_sleeping_list ), cast_state( execute_state )->get_combo_points() );
+    auto select_tick_target = [ this ]( dot_t* d ) {
+      if ( sim->active_enemies == 1 || sim->target_non_sleeping_list.size() <= 1 )
+        return d->target;
+
+      // 2026-12-12 -- Current approximation of primary target preference, starting at 75% for 2T
+      //               May be approaching (1.0 + (1.0 / std::pow(num_targets, 0.75)) / 3.0 instead
+      if ( rng().roll( ( 1.0 + ( 1.0 / sim->target_non_sleeping_list.size() ) ) / 3.0 ) )
+        return d->target;
+
+      return rng().range( sim->target_non_sleeping_list );
+    };
+
+    attack_mh->trigger_secondary_action( select_tick_target( d ), cast_state( execute_state )->get_combo_points() );
+    attack_oh->trigger_secondary_action( select_tick_target( d ), cast_state( execute_state )->get_combo_points() );
 
     if ( p()->spec.killing_spree_energize->ok() && d->current_tick > 0 )
     {
