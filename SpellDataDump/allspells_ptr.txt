@@ -29940,7 +29940,7 @@ Category         : 1536 (Type 0x1): Echo of the Elements (333919 effect#1), Elem
 Labels           : 16: Class Spells
                  : 24: Shaman Spells
                  : 292
-Affecting Spells : Elemental Fury (60188 effect#1), Mastery: Enhanced Elements (77223 effects: #1, #5), Lava Surge (77762 effects: #1, #2), Spiritwalker's Grace (79206 effect#1), Restoration Shaman (137039 effects: #4, #5, #17), Elemental Shaman (137040 effects: #1, #2, #21), Enhancement Shaman (137041 effects: #1, #2), Mastery: Elemental Overload (168534 effects: #3, #4), Power of the Maelstrom (191877 effect#1), Flames of the Forefathers (264113 effect#1), Igneous Potential (279829 effect#2), Windspeaker's Lava Resurgence (336065 effect#1), Maelstrom (343725 effect#3), Fireheart (364523 effect#2), Improved Flametongue Weapon (382028 effect#1), Fire and Ice (382886 effect#1), Elemental Blast (394152 effect#1), Maelstrom of Elements (394677 effects: #1, #3), Elemental Weapons (408390 effects: #1, #2), Initial Shaman (417374 effects: #1, #2), Elemental Reverb (443418 effect#2), Ancestral Swiftness (443454 effects: #1, #2), Amplification Core (456369 effects: #1, #2), Maelstrom Surge (457727 effects: #1, #2), Enhancement Shaman (1214207 effects: #1, #2), Jackpot! (1218612 effect#1), Elemental Shaman (1231772 effects: #1, #2, #5), Elemental Tempo (1250364 effects: #1, #2), Restoration Shaman (1256945 effects: #4, #5, #13), Molten Wrath (1258843 effect#1), Elemental Resonance (1258895 effects: #1, #2), Purging Flames (1259471 effect#1), Feedback Loop (1270061 effects: #2, #3), Feedback Loop (1270062 effect#1), Windspeaker (1270447 effects: #1, #2), Lava Flows (1273485 effect#1), Shaman - Midnight PrePatch - 11.2 Class Set 2pc (1283655 effects: #1, #2), Shaman - Midnight PrePatch - 11.2 Class Set 4pc (1283656 effects: #1, #2), Flowing Elements (1300219 effect#1), Elemental Void (1326788 effects: #1, #2)
+Affecting Spells : Elemental Fury (60188 effect#1), Mastery: Enhanced Elements (77223 effects: #1, #5), Lava Surge (77762 effects: #1, #2), Spiritwalker's Grace (79206 effect#1), Restoration Shaman (137039 effects: #4, #5, #17), Elemental Shaman (137040 effects: #1, #2, #21), Enhancement Shaman (137041 effects: #1, #2), Mastery: Elemental Overload (168534 effects: #3, #4), Power of the Maelstrom (191877 effect#1), Flames of the Forefathers (264113 effect#1), Igneous Potential (279829 effect#2), Windspeaker's Lava Resurgence (336065 effect#1), Maelstrom (343725 effect#3), Fireheart (364523 effect#2), Improved Flametongue Weapon (382028 effect#1), Fire and Ice (382886 effect#1), Elemental Blast (394152 effect#1), Maelstrom of Elements (394677 effects: #1, #3), Elemental Weapons (408390 effects: #1, #2), Initial Shaman (417374 effects: #1, #2), Elemental Reverb (443418 effect#2), Ancestral Swiftness (443454 effects: #1, #2), Amplification Core (456369 effects: #1, #2), Maelstrom Surge (457727 effects: #1, #2), Enhancement Shaman (1214207 effects: #1, #2), Jackpot! (1218612 effect#1), Elemental Shaman (1231772 effects: #1, #2, #5), Elemental Tempo (1250364 effects: #1, #2), Restoration Shaman (1256945 effects: #4, #5, #13), Molten Wrath (1258843 effect#1), Elemental Resonance (1258895 effects: #1, #2), Purging Flames (1259471 effect#1), Feedback Loop (1270061 effects: #2, #3), Feedback Loop (1270062 effect#1), Windspeaker (1270447 effects: #1, #2), Lava Flows (1273485 effect#1), Shaman - Midnight PrePatch - 11.2 Class Set 2pc (1283655 effects: #1, #2), Shaman - Midnight PrePatch - 11.2 Class Set 4pc (1283656 effects: #1, #2), Flowing Elements (1300219 effect#1), Void Surge (1326728 effects: #1, #2), Elemental Void (1326788 effects: #1, #2)
 Family Flags     : 39, 44, 56
 Attributes       : Not Shapeshifted (16), Allow Aura While Dead (116), Doesn't Reset Swing Timer if Instant (217), Allow Class Ability Procs (416)
 Effects          :
@@ -29948,7 +29948,7 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | Trigger Spell: 285452 | Target: Targeted Enemy (6)
 #2 (id=845772)   : Energize Power (30)
                    Base Value: 0 | Scaled Value: 0 | Resource: maelstrom | Target: Self (1)
-                   Modified By: Lava Surge (77762 effect#2), Maelstrom (343725 effect#3)
+                   Modified By: Lava Surge (77762 effect#2), Maelstrom (343725 effect#3), Void Surge (1326728 effect#2)
 Description      : Hurls molten lava at the target, dealing $285452s1 Fire damage. Lava Burst will always critically strike if the target is affected by Flame Shock and its damage is increased by your critical strike chance.$?a343725[
 
 |cFFFFFFFFGenerates $343725s3 Maelstrom.|r][]
@@ -196074,7 +196074,7 @@ Range            : 100 yards
 Labels           : 16: Class Spells
                  : 24: Shaman Spells
                  : 292
-Affecting Spells : Elemental Fury (60188 effect#1), Mastery: Enhanced Elements (77223 effects: #1, #5), Lava Surge (77762 effects: #1, #2), Spiritwalker's Grace (79206 effect#1), Restoration Shaman (137039 effects: #4, #5, #17), Elemental Shaman (137040 effects: #1, #2, #21), Enhancement Shaman (137041 effects: #1, #2), Mastery: Elemental Overload (168534 effects: #3, #4), Fire Elemental (188592 effects: #4, #5), Power of the Maelstrom (191877 effect#1), Molten Weapon (224125 effects: #1, #2), Flames of the Forefathers (264113 effect#1), Igneous Potential (279829 effect#2), Windspeaker's Lava Resurgence (336065 effect#1), Maelstrom (343725 effect#3), Fireheart (364523 effect#2), Improved Flametongue Weapon (382028 effect#1), Fire and Ice (382886 effect#1), Elemental Blast (394152 effect#1), Maelstrom of Elements (394677 effects: #1, #3), Elemental Weapons (408390 effects: #1, #2), Volcanic Strength (409833 effects: #1, #2), Initial Shaman (417374 effects: #1, #2), Elemental Reverb (443418 effect#2), Ancestral Swiftness (443454 effects: #1, #2), Amplification Core (456369 effects: #1, #2), Maelstrom Surge (457727 effects: #1, #2), Lesser Fire Elemental (462992 effects: #4, #5), Enhancement Shaman (1214207 effects: #1, #2), Jackpot! (1218612 effect#1), Elemental Shaman (1231772 effects: #1, #2, #5), Elemental Tempo (1250364 effects: #1, #2), Restoration Shaman (1256945 effects: #4, #5, #13), Molten Wrath (1258843 effect#1), Elemental Resonance (1258895 effects: #1, #2), Purging Flames (1259471 effect#1), Feedback Loop (1270061 effects: #2, #3), Feedback Loop (1270062 effect#1), Windspeaker (1270447 effects: #1, #2), Lava Flows (1273485 effect#1), Shaman - Midnight PrePatch - 11.2 Class Set 2pc (1283655 effects: #1, #2), Shaman - Midnight PrePatch - 11.2 Class Set 4pc (1283656 effects: #1, #2), Flowing Elements (1300219 effect#1), Elemental Void (1326788 effects: #1, #2)
+Affecting Spells : Elemental Fury (60188 effect#1), Mastery: Enhanced Elements (77223 effects: #1, #5), Lava Surge (77762 effects: #1, #2), Spiritwalker's Grace (79206 effect#1), Restoration Shaman (137039 effects: #4, #5, #17), Elemental Shaman (137040 effects: #1, #2, #21), Enhancement Shaman (137041 effects: #1, #2), Mastery: Elemental Overload (168534 effects: #3, #4), Fire Elemental (188592 effects: #4, #5), Power of the Maelstrom (191877 effect#1), Molten Weapon (224125 effects: #1, #2), Flames of the Forefathers (264113 effect#1), Igneous Potential (279829 effect#2), Windspeaker's Lava Resurgence (336065 effect#1), Maelstrom (343725 effect#3), Fireheart (364523 effect#2), Improved Flametongue Weapon (382028 effect#1), Fire and Ice (382886 effect#1), Elemental Blast (394152 effect#1), Maelstrom of Elements (394677 effects: #1, #3), Elemental Weapons (408390 effects: #1, #2), Volcanic Strength (409833 effects: #1, #2), Initial Shaman (417374 effects: #1, #2), Elemental Reverb (443418 effect#2), Ancestral Swiftness (443454 effects: #1, #2), Amplification Core (456369 effects: #1, #2), Maelstrom Surge (457727 effects: #1, #2), Lesser Fire Elemental (462992 effects: #4, #5), Enhancement Shaman (1214207 effects: #1, #2), Jackpot! (1218612 effect#1), Elemental Shaman (1231772 effects: #1, #2, #5), Elemental Tempo (1250364 effects: #1, #2), Restoration Shaman (1256945 effects: #4, #5, #13), Molten Wrath (1258843 effect#1), Elemental Resonance (1258895 effects: #1, #2), Purging Flames (1259471 effect#1), Feedback Loop (1270061 effects: #2, #3), Feedback Loop (1270062 effect#1), Windspeaker (1270447 effects: #1, #2), Lava Flows (1273485 effect#1), Shaman - Midnight PrePatch - 11.2 Class Set 2pc (1283655 effects: #1, #2), Shaman - Midnight PrePatch - 11.2 Class Set 4pc (1283656 effects: #1, #2), Flowing Elements (1300219 effect#1), Void Surge (1326728 effects: #1, #2), Elemental Void (1326788 effects: #1, #2)
 Triggered By     : Lava Burst (51505)
 Family Flags     : 39, 44, 56, 103
 Attributes       : Ignore Line of Sight (66), Allow Class Ability Procs (416)
@@ -523391,6 +523391,62 @@ Effects          :
                    Base Value: 1 | Scaled Value: 1 | Misc Value: 144147 | Misc Value 2: 436 | Target: Self (1)
 Description      : Create a piece of Twilight Gladiator's equipment appropriate for your loot specialization ($@lootspec).
 
+Name             : The Blade Hungers (id=1318080) [Passive] 
+School           : Physical
+Spell Type       : None
+Labels           : 292
+                 : 3959: Item Effects
+Proc Chance      : 101%
+Real PPM         : 10
+Proc Flags       : Generic Helpful, Generic Hostile Spell, Magic Heal, Magic Hostile Spell, Periodic, Helpful Periodic
+Attributes       : Passive (6), No Aura Icon (60), Can Proc From Procs (122), No Aura Log (202), Aura Points On Client (268), Scales with Casting Item's Level (354)
+Effects          :
+#1 (id=1351371)  : Apply Aura (6) | Proc Trigger Spell (42)
+                   Base Value: 0 | Scaled Value: 0 | Target: Self (1)
+#2 (id=1351372)  : Apply Aura (6) | Dummy (4) | Scaling Class: Replace Secondary (-9)
+                   Base Value: 0 | Scaled Value: 1471.562 (coefficient=11.51425) | Target: Self (1)
+#3 (id=1351373)  : Apply Aura (6) | Dummy (4) | Scaling Class: Primary Attribute (-1)
+                   Base Value: 0 | Scaled Value: 17.54289 (coefficient=0.133833) | Target: Self (1)
+Description      : Your spells have a chance to harvest Umbral Infinity from your target, stacking $1318081u times.
+
+
+
+Name             : Umbral Infinity (id=1318081) 
+School           : Physical
+Spell Type       : None
+Duration         : Aura (infinite)
+Labels           : 292
+                 : 3959: Item Effects
+Stacks           : 20 maximum
+Proc Chance      : 101%
+Triggered By     : Umbral Infinity (1322195)
+Attributes       : Do Not Sheath (18), Allow While Mounted (24), Allow While Sitting (27), Not an Action (92), Not a Proc (105), Allow Cast While Casting (135), Aura Is Buff (140), Allow While Stunned (163), Allow While Fleeing (177), Allow While Confused (178), Allow While Charmed (261), Aura Points On Client (268), Allow Cast While Channeling (308), Allow While Stunned By Horror Mechanic (342), Allow While Stunned by Stun Mechanic (378), Allow While Feared By Fear Mechanic (417)
+Aura Interrupt   : Raid Encounter Start or M+ Start (40), Enter Instance (43)
+Effects          :
+#1 (id=1351374)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 0 | Scaled Value: 0 | PvP Coefficient: 0.5 | Target: Self (1)
+Description      : Gather Umbral Infinity from your friends and victims to sate Midnight's Edge, that it may grant you power when you wish.
+Tooltip          : Umbral Infinity harvested from a victim, used to fuel Midnight's Edge. Calling upon the power of the blade will devour this essence of the cosmos to grant you immense power.
+
+Name             : Ascend (id=1318086) 
+School           : Shadow
+Spell Type       : None
+Cast Time        : 2 seconds
+Cooldown         : 20 seconds
+Category         : 1141 (Type 0x0)
+Labels           : 292
+                 : 3959: Item Effects
+Category Cooldown: 20 seconds
+Attributes       : Do Not Sheath (18), No Aura Cancel (31)
+Aura Interrupt   : Raid Encounter Start or M+ Start (40), Enter Instance (43)
+Channel Interrupt: Exit Vehicle (40), Disconnect (43)
+Effects          :
+#1 (id=1351379)  : Dummy (3)
+                   Base Value: 2 | Scaled Value: 2 | Target: Self (1)
+Description      : Allow the blade to feast on all Umbral Infinity for $s1 sec and ascend, dealing $1318080s2 Cosmic damage per stack consumed to all enemies within 50 yards. Damage dealt is reduced beyond 8 targets.
+
+Gain $1318080s3 Intellect per Umbral Infinity consumed for $1322111d.
+
 Name             : Bucketful of Shinies (id=1318427) 
 School           : Physical
 Spell Type       : None
@@ -524997,6 +525053,20 @@ Effects          :
 Description      : $@spellaura1322029
 Tooltip          : Mastery increased by $w1%.
 
+Name             : Ascension (id=1322111) 
+School           : Spellshadow
+Spell Type       : None
+Duration         : 20 seconds
+Labels           : 292
+                 : 3959: Item Effects
+Attributes       : Aura Points On Client (268)
+Aura Interrupt   : Raid Encounter Start or M+ Start (40), Enter Instance (43)
+Effects          :
+#1 (id=1357795)  : Apply Aura (6) | Attribute (29)
+                   Base Value: 0 | Scaled Value: 0 | Stat: Int | Target: Self (1)
+Description      : Feed Umbral Infinity to Midnight's Edge and Ascend, gaining $pri per Morsel spent.
+Tooltip          : Ascended. Intellect is increased by $w1.
+
 Name             : Potent Enchantments (id=1322112) [Spell Family (7)] 
 Class            : Druid
 School           : Nature
@@ -525246,6 +525316,18 @@ Effects          :
                    Base Value: -5 | Scaled Value: -5 | PvP Coefficient: 0.6 | Misc Value: 3 | Misc Value 2: 5248 (Label) | Target: Self (1)
                    Affected Spells (Label): Collapsing Star (1221167)
 Description      : Collapsing Star requires harvesting $S1 fewer Soul Fragments while in Void Metamorphosis.
+
+Name             : Umbral Infinity (id=1322195) [Hidden] 
+School           : Physical
+Spell Type       : None
+Range            : 40 yards
+Velocity         : 30 yards/sec
+Labels           : 292
+                 : 3959: Item Effects
+Attributes       : Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Do Not Sheath (18), Allow While Mounted (24), Allow While Sitting (27), Not an Action (92), Not a Proc (105), Allow Cast While Casting (135), Allow While Stunned (163), Allow While Fleeing (177), Allow While Confused (178), Not an Attack (194), Allow While Charmed (261), Allow Cast While Channeling (308), Allow While Stunned By Horror Mechanic (342), Allow While Stunned by Stun Mechanic (378), Allow While Feared By Fear Mechanic (417)
+Effects          :
+#1 (id=1357884)  : Trigger Missiles (32): Umbral Infinity
+                   Base Value: 0 | Scaled Value: 0 | PvP Coefficient: 0.5 | Trigger Spell: 1318081 | Target: Current Target (25)
 
 Name             : Demon Hunter Devourer 12.2 Class Set 4pc (id=1322200) [Spell Family (107), Passive, Hidden] 
 Class            : Demon Hunter
@@ -527801,6 +527883,17 @@ Effects          :
 Description      : $@spelldesc1323376
 Tooltip          : The stars grant you $w1 $?(a137047|a137005|a137026)[Strength]?(a212611|a137009|a137014|a137022|a137034|a137038)[Agility][Strength or Agility].
 
+Name             : Vestiges of the Void (id=1323468) [Passive] 
+School           : Physical
+Spell Type       : None
+Labels           : 292
+                 : 3959: Item Effects
+Attributes       : Passive (6), No Aura Icon (60), Can Proc From Procs (122), No Aura Log (202), Aura Points On Client (268)
+Effects          :
+#1 (id=1359942)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 100 | Scaled Value: 100 | PvP Coefficient: 0.5 | Target: Self (1)
+Description      : Lingering Infinity is unleashed $s1% more often while Ascended.
+
 Name             : Radiant Slash (id=1323515) 
 School           : Fire
 Spell Type       : Melee
@@ -530043,6 +530136,33 @@ Effects          :
 #1 (id=1364711)  : Dummy (3)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 Description      : $@spelldesc1326683
+
+Name             : Void Surge (id=1326728) [Spell Family (11)] 
+Class            : Shaman
+School           : Fire
+Spell Type       : None
+Spell Level      : 19
+Duration         : 10 seconds
+Labels           : 16: Class Spells
+                 : 24: Shaman Spells
+                 : 292
+                 : 7284
+Stacks           : 2 initial, 2 maximum
+Proc Chance      : 100%
+Proc Flags       : Magic Hostile Spell
+Family Flags     : 67
+Attributes       : Suppress Caster Procs (112), Suppress Target Procs (113), Allow Cast While Casting (135), Allow Class Ability Procs (416)
+Effects          :
+#1 (id=1364721)  : Apply Aura (6) | Add Percent Modifier (108): Spell Cast Time (10)
+                   Base Value: -100 | Scaled Value: -100 | Misc Value: 10 | Target: Self (1)
+                   Affected Spells: Lava Burst (51505), Lava Burst (285452)
+                   Family Flags: 44
+#2 (id=1364722)  : Apply Aura (6) | Add Percent Modifier (108): Spell Effect 2 (12)
+                   Base Value: 0 | Scaled Value: 0 | Misc Value: 12 | Target: Self (1)
+                   Affected Spells: Lava Burst (51505), Lava Burst (285452)
+                   Family Flags: 44
+Description      : The Shaman's next Lava Burst casts instantly.
+Tooltip          : Your next Lava Burst casts instantly and will call down a Void Meteor on your target.
 
 Name             : Infernal Surgeon (id=1326743) 
 Class            : 

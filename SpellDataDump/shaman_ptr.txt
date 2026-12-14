@@ -974,7 +974,7 @@ Category         : 1536 (Type 0x1): Echo of the Elements (333919 effect#1), Elem
 Labels           : 16: Class Spells
                  : 24: Shaman Spells
                  : 292
-Affecting Spells : Elemental Fury (60188 effect#1), Mastery: Enhanced Elements (77223 effects: #1, #5), Lava Surge (77762 effects: #1, #2), Spiritwalker's Grace (79206 effect#1), Restoration Shaman (137039 effects: #4, #5, #17), Elemental Shaman (137040 effects: #1, #2, #21), Enhancement Shaman (137041 effects: #1, #2), Mastery: Elemental Overload (168534 effects: #3, #4), Power of the Maelstrom (191877 effect#1), Flames of the Forefathers (264113 effect#1), Igneous Potential (279829 effect#2), Windspeaker's Lava Resurgence (336065 effect#1), Maelstrom (343725 effect#3), Fireheart (364523 effect#2), Improved Flametongue Weapon (382028 effect#1), Fire and Ice (382886 effect#1), Elemental Blast (394152 effect#1), Maelstrom of Elements (394677 effects: #1, #3), Elemental Weapons (408390 effects: #1, #2), Initial Shaman (417374 effects: #1, #2), Elemental Reverb (443418 effect#2), Ancestral Swiftness (443454 effects: #1, #2), Amplification Core (456369 effects: #1, #2), Maelstrom Surge (457727 effects: #1, #2), Enhancement Shaman (1214207 effects: #1, #2), Jackpot! (1218612 effect#1), Elemental Shaman (1231772 effects: #1, #2, #5), Elemental Tempo (1250364 effects: #1, #2), Restoration Shaman (1256945 effects: #4, #5, #13), Molten Wrath (1258843 effect#1), Elemental Resonance (1258895 effects: #1, #2), Purging Flames (1259471 effect#1), Feedback Loop (1270061 effects: #2, #3), Feedback Loop (1270062 effect#1), Windspeaker (1270447 effects: #1, #2), Lava Flows (1273485 effect#1), Shaman - Midnight PrePatch - 11.2 Class Set 2pc (1283655 effects: #1, #2), Shaman - Midnight PrePatch - 11.2 Class Set 4pc (1283656 effects: #1, #2), Flowing Elements (1300219 effect#1), Elemental Void (1326788 effects: #1, #2)
+Affecting Spells : Elemental Fury (60188 effect#1), Mastery: Enhanced Elements (77223 effects: #1, #5), Lava Surge (77762 effects: #1, #2), Spiritwalker's Grace (79206 effect#1), Restoration Shaman (137039 effects: #4, #5, #17), Elemental Shaman (137040 effects: #1, #2, #21), Enhancement Shaman (137041 effects: #1, #2), Mastery: Elemental Overload (168534 effects: #3, #4), Power of the Maelstrom (191877 effect#1), Flames of the Forefathers (264113 effect#1), Igneous Potential (279829 effect#2), Windspeaker's Lava Resurgence (336065 effect#1), Maelstrom (343725 effect#3), Fireheart (364523 effect#2), Improved Flametongue Weapon (382028 effect#1), Fire and Ice (382886 effect#1), Elemental Blast (394152 effect#1), Maelstrom of Elements (394677 effects: #1, #3), Elemental Weapons (408390 effects: #1, #2), Initial Shaman (417374 effects: #1, #2), Elemental Reverb (443418 effect#2), Ancestral Swiftness (443454 effects: #1, #2), Amplification Core (456369 effects: #1, #2), Maelstrom Surge (457727 effects: #1, #2), Enhancement Shaman (1214207 effects: #1, #2), Jackpot! (1218612 effect#1), Elemental Shaman (1231772 effects: #1, #2, #5), Elemental Tempo (1250364 effects: #1, #2), Restoration Shaman (1256945 effects: #4, #5, #13), Molten Wrath (1258843 effect#1), Elemental Resonance (1258895 effects: #1, #2), Purging Flames (1259471 effect#1), Feedback Loop (1270061 effects: #2, #3), Feedback Loop (1270062 effect#1), Windspeaker (1270447 effects: #1, #2), Lava Flows (1273485 effect#1), Shaman - Midnight PrePatch - 11.2 Class Set 2pc (1283655 effects: #1, #2), Shaman - Midnight PrePatch - 11.2 Class Set 4pc (1283656 effects: #1, #2), Flowing Elements (1300219 effect#1), Void Surge (1326728 effects: #1, #2), Elemental Void (1326788 effects: #1, #2)
 Family Flags     : 39, 44, 56
 Attributes       : Not Shapeshifted (16), Allow Aura While Dead (116), Doesn't Reset Swing Timer if Instant (217), Allow Class Ability Procs (416)
 Effects          :
@@ -982,7 +982,7 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | Trigger Spell: 285452 | Target: Targeted Enemy (6)
 #2 (id=845772)   : Energize Power (30)
                    Base Value: 0 | Scaled Value: 0 | Resource: maelstrom | Target: Self (1)
-                   Modified By: Lava Surge (77762 effect#2), Maelstrom (343725 effect#3)
+                   Modified By: Lava Surge (77762 effect#2), Maelstrom (343725 effect#3), Void Surge (1326728 effect#2)
 Description      : Hurls molten lava at the target, dealing $285452s1 Fire damage. Lava Burst will always critically strike if the target is affected by Flame Shock and its damage is increased by your critical strike chance.$?a343725[
 
 |cFFFFFFFFGenerates $343725s3 Maelstrom.|r][]
@@ -7734,7 +7734,7 @@ Range            : 100 yards
 Labels           : 16: Class Spells
                  : 24: Shaman Spells
                  : 292
-Affecting Spells : Elemental Fury (60188 effect#1), Mastery: Enhanced Elements (77223 effects: #1, #5), Lava Surge (77762 effects: #1, #2), Spiritwalker's Grace (79206 effect#1), Restoration Shaman (137039 effects: #4, #5, #17), Elemental Shaman (137040 effects: #1, #2, #21), Enhancement Shaman (137041 effects: #1, #2), Mastery: Elemental Overload (168534 effects: #3, #4), Fire Elemental (188592 effects: #4, #5), Power of the Maelstrom (191877 effect#1), Molten Weapon (224125 effects: #1, #2), Flames of the Forefathers (264113 effect#1), Igneous Potential (279829 effect#2), Windspeaker's Lava Resurgence (336065 effect#1), Maelstrom (343725 effect#3), Fireheart (364523 effect#2), Improved Flametongue Weapon (382028 effect#1), Fire and Ice (382886 effect#1), Elemental Blast (394152 effect#1), Maelstrom of Elements (394677 effects: #1, #3), Elemental Weapons (408390 effects: #1, #2), Volcanic Strength (409833 effects: #1, #2), Initial Shaman (417374 effects: #1, #2), Elemental Reverb (443418 effect#2), Ancestral Swiftness (443454 effects: #1, #2), Amplification Core (456369 effects: #1, #2), Maelstrom Surge (457727 effects: #1, #2), Lesser Fire Elemental (462992 effects: #4, #5), Enhancement Shaman (1214207 effects: #1, #2), Jackpot! (1218612 effect#1), Elemental Shaman (1231772 effects: #1, #2, #5), Elemental Tempo (1250364 effects: #1, #2), Restoration Shaman (1256945 effects: #4, #5, #13), Molten Wrath (1258843 effect#1), Elemental Resonance (1258895 effects: #1, #2), Purging Flames (1259471 effect#1), Feedback Loop (1270061 effects: #2, #3), Feedback Loop (1270062 effect#1), Windspeaker (1270447 effects: #1, #2), Lava Flows (1273485 effect#1), Shaman - Midnight PrePatch - 11.2 Class Set 2pc (1283655 effects: #1, #2), Shaman - Midnight PrePatch - 11.2 Class Set 4pc (1283656 effects: #1, #2), Flowing Elements (1300219 effect#1), Elemental Void (1326788 effects: #1, #2)
+Affecting Spells : Elemental Fury (60188 effect#1), Mastery: Enhanced Elements (77223 effects: #1, #5), Lava Surge (77762 effects: #1, #2), Spiritwalker's Grace (79206 effect#1), Restoration Shaman (137039 effects: #4, #5, #17), Elemental Shaman (137040 effects: #1, #2, #21), Enhancement Shaman (137041 effects: #1, #2), Mastery: Elemental Overload (168534 effects: #3, #4), Fire Elemental (188592 effects: #4, #5), Power of the Maelstrom (191877 effect#1), Molten Weapon (224125 effects: #1, #2), Flames of the Forefathers (264113 effect#1), Igneous Potential (279829 effect#2), Windspeaker's Lava Resurgence (336065 effect#1), Maelstrom (343725 effect#3), Fireheart (364523 effect#2), Improved Flametongue Weapon (382028 effect#1), Fire and Ice (382886 effect#1), Elemental Blast (394152 effect#1), Maelstrom of Elements (394677 effects: #1, #3), Elemental Weapons (408390 effects: #1, #2), Volcanic Strength (409833 effects: #1, #2), Initial Shaman (417374 effects: #1, #2), Elemental Reverb (443418 effect#2), Ancestral Swiftness (443454 effects: #1, #2), Amplification Core (456369 effects: #1, #2), Maelstrom Surge (457727 effects: #1, #2), Lesser Fire Elemental (462992 effects: #4, #5), Enhancement Shaman (1214207 effects: #1, #2), Jackpot! (1218612 effect#1), Elemental Shaman (1231772 effects: #1, #2, #5), Elemental Tempo (1250364 effects: #1, #2), Restoration Shaman (1256945 effects: #4, #5, #13), Molten Wrath (1258843 effect#1), Elemental Resonance (1258895 effects: #1, #2), Purging Flames (1259471 effect#1), Feedback Loop (1270061 effects: #2, #3), Feedback Loop (1270062 effect#1), Windspeaker (1270447 effects: #1, #2), Lava Flows (1273485 effect#1), Shaman - Midnight PrePatch - 11.2 Class Set 2pc (1283655 effects: #1, #2), Shaman - Midnight PrePatch - 11.2 Class Set 4pc (1283656 effects: #1, #2), Flowing Elements (1300219 effect#1), Void Surge (1326728 effects: #1, #2), Elemental Void (1326788 effects: #1, #2)
 Triggered By     : Lava Burst (51505)
 Family Flags     : 39, 44, 56, 103
 Attributes       : Ignore Line of Sight (66), Allow Class Ability Procs (416)
@@ -19924,6 +19924,33 @@ Effects          :
                    Family Flags: 66, 76
 Description      : $@spelldesc1322267
 Tooltip          : Stormstrike and Lava Lash damage increased by $s1%.
+
+Name             : Void Surge (id=1326728) [Spell Family (11)] 
+Class            : Shaman
+School           : Fire
+Spell Type       : None
+Spell Level      : 19
+Duration         : 10 seconds
+Labels           : 16: Class Spells
+                 : 24: Shaman Spells
+                 : 292
+                 : 7284
+Stacks           : 2 initial, 2 maximum
+Proc Chance      : 100%
+Proc Flags       : Magic Hostile Spell
+Family Flags     : 67
+Attributes       : Suppress Caster Procs (112), Suppress Target Procs (113), Allow Cast While Casting (135), Allow Class Ability Procs (416)
+Effects          :
+#1 (id=1364721)  : Apply Aura (6) | Add Percent Modifier (108): Spell Cast Time (10)
+                   Base Value: -100 | Scaled Value: -100 | Misc Value: 10 | Target: Self (1)
+                   Affected Spells: Lava Burst (51505), Lava Burst (285452)
+                   Family Flags: 44
+#2 (id=1364722)  : Apply Aura (6) | Add Percent Modifier (108): Spell Effect 2 (12)
+                   Base Value: 0 | Scaled Value: 0 | Misc Value: 12 | Target: Self (1)
+                   Affected Spells: Lava Burst (51505), Lava Burst (285452)
+                   Family Flags: 44
+Description      : The Shaman's next Lava Burst casts instantly.
+Tooltip          : Your next Lava Burst casts instantly and will call down a Void Meteor on your target.
 
 Name             : Void Meteor (id=1326752) [Spell Family (11)] 
 Class            : Shaman

@@ -21155,7 +21155,7 @@ Shaman
 1325588  Shadowflame Attack
 1325655  Void Flames
 1325669  Elemental Infusion
-1326728 *Void Surge
+1326728  Void Surge
 1326752  Void Meteor
 1326788  Elemental Void
 1327806 *Shadow Conduit

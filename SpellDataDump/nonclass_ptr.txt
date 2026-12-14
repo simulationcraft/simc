@@ -266496,6 +266496,62 @@ Effects          :
                    Base Value: 1 | Scaled Value: 1 | Misc Value: 144147 | Misc Value 2: 436 | Target: Self (1)
 Description      : Create a piece of Twilight Gladiator's equipment appropriate for your loot specialization ($@lootspec).
 
+Name             : The Blade Hungers (id=1318080) [Passive] 
+School           : Physical
+Spell Type       : None
+Labels           : 292
+                 : 3959: Item Effects
+Proc Chance      : 101%
+Real PPM         : 10
+Proc Flags       : Generic Helpful, Generic Hostile Spell, Magic Heal, Magic Hostile Spell, Periodic, Helpful Periodic
+Attributes       : Passive (6), No Aura Icon (60), Can Proc From Procs (122), No Aura Log (202), Aura Points On Client (268), Scales with Casting Item's Level (354)
+Effects          :
+#1 (id=1351371)  : Apply Aura (6) | Proc Trigger Spell (42)
+                   Base Value: 0 | Scaled Value: 0 | Target: Self (1)
+#2 (id=1351372)  : Apply Aura (6) | Dummy (4) | Scaling Class: Replace Secondary (-9)
+                   Base Value: 0 | Scaled Value: 1471.562 (coefficient=11.51425) | Target: Self (1)
+#3 (id=1351373)  : Apply Aura (6) | Dummy (4) | Scaling Class: Primary Attribute (-1)
+                   Base Value: 0 | Scaled Value: 17.54289 (coefficient=0.133833) | Target: Self (1)
+Description      : Your spells have a chance to harvest Umbral Infinity from your target, stacking $1318081u times.
+
+
+
+Name             : Umbral Infinity (id=1318081) 
+School           : Physical
+Spell Type       : None
+Duration         : Aura (infinite)
+Labels           : 292
+                 : 3959: Item Effects
+Stacks           : 20 maximum
+Proc Chance      : 101%
+Triggered By     : Umbral Infinity (1322195)
+Attributes       : Do Not Sheath (18), Allow While Mounted (24), Allow While Sitting (27), Not an Action (92), Not a Proc (105), Allow Cast While Casting (135), Aura Is Buff (140), Allow While Stunned (163), Allow While Fleeing (177), Allow While Confused (178), Allow While Charmed (261), Aura Points On Client (268), Allow Cast While Channeling (308), Allow While Stunned By Horror Mechanic (342), Allow While Stunned by Stun Mechanic (378), Allow While Feared By Fear Mechanic (417)
+Aura Interrupt   : Raid Encounter Start or M+ Start (40), Enter Instance (43)
+Effects          :
+#1 (id=1351374)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 0 | Scaled Value: 0 | PvP Coefficient: 0.5 | Target: Self (1)
+Description      : Gather Umbral Infinity from your friends and victims to sate Midnight's Edge, that it may grant you power when you wish.
+Tooltip          : Umbral Infinity harvested from a victim, used to fuel Midnight's Edge. Calling upon the power of the blade will devour this essence of the cosmos to grant you immense power.
+
+Name             : Ascend (id=1318086) 
+School           : Shadow
+Spell Type       : None
+Cast Time        : 2 seconds
+Cooldown         : 20 seconds
+Category         : 1141 (Type 0x0)
+Labels           : 292
+                 : 3959: Item Effects
+Category Cooldown: 20 seconds
+Attributes       : Do Not Sheath (18), No Aura Cancel (31)
+Aura Interrupt   : Raid Encounter Start or M+ Start (40), Enter Instance (43)
+Channel Interrupt: Exit Vehicle (40), Disconnect (43)
+Effects          :
+#1 (id=1351379)  : Dummy (3)
+                   Base Value: 2 | Scaled Value: 2 | Target: Self (1)
+Description      : Allow the blade to feast on all Umbral Infinity for $s1 sec and ascend, dealing $1318080s2 Cosmic damage per stack consumed to all enemies within 50 yards. Damage dealt is reduced beyond 8 targets.
+
+Gain $1318080s3 Intellect per Umbral Infinity consumed for $1322111d.
+
 Name             : Bucketful of Shinies (id=1318427) 
 School           : Physical
 Spell Type       : None
@@ -267542,6 +267598,20 @@ Effects          :
 Description      : $@spelldesc1288787
 Tooltip          : $@spelldesc1288787
 
+Name             : Ascension (id=1322111) 
+School           : Spellshadow
+Spell Type       : None
+Duration         : 20 seconds
+Labels           : 292
+                 : 3959: Item Effects
+Attributes       : Aura Points On Client (268)
+Aura Interrupt   : Raid Encounter Start or M+ Start (40), Enter Instance (43)
+Effects          :
+#1 (id=1357795)  : Apply Aura (6) | Attribute (29)
+                   Base Value: 0 | Scaled Value: 0 | Stat: Int | Target: Self (1)
+Description      : Feed Umbral Infinity to Midnight's Edge and Ascend, gaining $pri per Morsel spent.
+Tooltip          : Ascended. Intellect is increased by $w1.
+
 Name             : Radiant Berserker's Spaulders (id=1322171) 
 School           : Physical
 Spell Type       : None
@@ -267606,6 +267676,18 @@ Your helpful spells and abilities have a chance to order the target to perform a
 Tooltip          : The Radiant Warlord's Helm stores $1320946w7% of your overhealing.
 
 Your helpful spells and abilities have a $1320946w9% chance to order the target to perform a Radiant Slash, dealing $1320946w8% of your stored overheals as Fire damage split between nearby enemies.
+
+Name             : Umbral Infinity (id=1322195) [Hidden] 
+School           : Physical
+Spell Type       : None
+Range            : 40 yards
+Velocity         : 30 yards/sec
+Labels           : 292
+                 : 3959: Item Effects
+Attributes       : Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Do Not Sheath (18), Allow While Mounted (24), Allow While Sitting (27), Not an Action (92), Not a Proc (105), Allow Cast While Casting (135), Allow While Stunned (163), Allow While Fleeing (177), Allow While Confused (178), Not an Attack (194), Allow While Charmed (261), Allow Cast While Channeling (308), Allow While Stunned By Horror Mechanic (342), Allow While Stunned by Stun Mechanic (378), Allow While Feared By Fear Mechanic (417)
+Effects          :
+#1 (id=1357884)  : Trigger Missiles (32): Umbral Infinity
+                   Base Value: 0 | Scaled Value: 0 | PvP Coefficient: 0.5 | Trigger Spell: 1318081 | Target: Current Target (25)
 
 Name             : Resonating Worldshards (desc=Rank 1/4) (id=1322379) [Passive, Hidden] 
 School           : Physical
@@ -268688,6 +268770,17 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | Stat: Agi | Target: Self (1)
 Description      : $@spelldesc1323376
 Tooltip          : The stars grant you $w1 $?(a137047|a137005|a137026)[Strength]?(a212611|a137009|a137014|a137022|a137034|a137038)[Agility][Strength or Agility].
+
+Name             : Vestiges of the Void (id=1323468) [Passive] 
+School           : Physical
+Spell Type       : None
+Labels           : 292
+                 : 3959: Item Effects
+Attributes       : Passive (6), No Aura Icon (60), Can Proc From Procs (122), No Aura Log (202), Aura Points On Client (268)
+Effects          :
+#1 (id=1359942)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 100 | Scaled Value: 100 | PvP Coefficient: 0.5 | Target: Self (1)
+Description      : Lingering Infinity is unleashed $s1% more often while Ascended.
 
 Name             : Radiant Slash (id=1323515) 
 School           : Fire
