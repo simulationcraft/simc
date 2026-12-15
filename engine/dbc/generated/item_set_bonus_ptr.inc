@@ -1,5 +1,5 @@
 // Set bonus data, wow build 12.2.0.71371
-static constexpr std::array<item_set_bonus_t, 1263> __ptr_set_bonus_data { {
+static constexpr std::array<item_set_bonus_t, 1276> __ptr_set_bonus_data { {
   // SetBonusName                               , OptName                       , Tier        , EnumID, SetID, Bns, Cls, Spec, TraitTree, SpellID, ItemIDs
   { "Armaments of the Infinite Infantry"        , "shadowlands_season_3"        ,        "SL3",      0,  1506,   2,   1,   73,        -1,  364002, { 188942, 188941, 188940, 188938, 188937,  0 } },
   { "Armaments of the Infinite Infantry"        , "shadowlands_season_3"        ,        "SL3",      0,  1506,   2,   1,   71,        -1,  364553, { 188942, 188941, 188940, 188938, 188937,  0 } },
@@ -1314,4 +1314,18 @@ static constexpr std::array<item_set_bonus_t, 1263> __ptr_set_bonus_data { {
   { "Visage of the Dread Aspect"                , "midnight_season_3"           ,       "MID3",     29,  2119,   4,  13, 1473,        -1, 1322217, { 281805, 281803, 281802, 281801, 281800,  0 } },
   { "Visage of the Dread Aspect"                , "midnight_season_3"           ,       "MID3",     29,  2119,   4,  13, 1467,        -1, 1322220, { 281805, 281803, 281802, 281801, 281800,  0 } },
   { "Visage of the Dread Aspect"                , "midnight_season_3"           ,       "MID3",     29,  2119,   4,  13, 1468,        -1, 1322222, { 281805, 281803, 281802, 281801, 281800,  0 } },
+  { "Vestiges of the Void"                      , "vestiges_of_the_void"        ,   "MID_VOTV",     30,  2137,   2,   1,   -1,        -1, 1323468, { 282104, 282542,  0 } },
+  { "Vestiges of the Void"                      , "vestiges_of_the_void"        ,   "MID_VOTV",     30,  2137,   2,   2,   -1,        -1, 1323468, { 282104, 282542,  0 } },
+  { "Vestiges of the Void"                      , "vestiges_of_the_void"        ,   "MID_VOTV",     30,  2137,   2,   3,   -1,        -1, 1323468, { 282104, 282542,  0 } },
+  { "Vestiges of the Void"                      , "vestiges_of_the_void"        ,   "MID_VOTV",     30,  2137,   2,   4,   -1,        -1, 1323468, { 282104, 282542,  0 } },
+  { "Vestiges of the Void"                      , "vestiges_of_the_void"        ,   "MID_VOTV",     30,  2137,   2,   5,   -1,        -1, 1323468, { 282104, 282542,  0 } },
+  { "Vestiges of the Void"                      , "vestiges_of_the_void"        ,   "MID_VOTV",     30,  2137,   2,   6,   -1,        -1, 1323468, { 282104, 282542,  0 } },
+  { "Vestiges of the Void"                      , "vestiges_of_the_void"        ,   "MID_VOTV",     30,  2137,   2,   7,   -1,        -1, 1323468, { 282104, 282542,  0 } },
+  { "Vestiges of the Void"                      , "vestiges_of_the_void"        ,   "MID_VOTV",     30,  2137,   2,   8,   -1,        -1, 1323468, { 282104, 282542,  0 } },
+  { "Vestiges of the Void"                      , "vestiges_of_the_void"        ,   "MID_VOTV",     30,  2137,   2,   9,   -1,        -1, 1323468, { 282104, 282542,  0 } },
+  { "Vestiges of the Void"                      , "vestiges_of_the_void"        ,   "MID_VOTV",     30,  2137,   2,  10,   -1,        -1, 1323468, { 282104, 282542,  0 } },
+  { "Vestiges of the Void"                      , "vestiges_of_the_void"        ,   "MID_VOTV",     30,  2137,   2,  11,   -1,        -1, 1323468, { 282104, 282542,  0 } },
+  { "Vestiges of the Void"                      , "vestiges_of_the_void"        ,   "MID_VOTV",     30,  2137,   2,  12,   -1,        -1, 1323468, { 282104, 282542,  0 } },
+  // SetBonusName                               , OptName                       , Tier        , EnumID, SetID, Bns, Cls, Spec, TraitTree, SpellID, ItemIDs
+  { "Vestiges of the Void"                      , "vestiges_of_the_void"        ,   "MID_VOTV",     30,  2137,   2,  13,   -1,        -1, 1323468, { 282104, 282542,  0 } },
 } };
