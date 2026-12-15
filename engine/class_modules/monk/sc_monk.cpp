@@ -1183,8 +1183,36 @@ struct rushing_wind_kick_t : monk_melee_attack_t
     }
   };
 
+  struct mid3_ww_2pc_t : monk_spell_t
+  {
+    mid3_ww_2pc_t( monk_t *player ) : monk_spell_t( player, "void_explosion", player->tier.mid3.ww_2pc_damage )
+    {
+      background = dual = true;
+      aoe               = -1;
+      split_aoe_damage  = player->sets->set( MONK_WINDWALKER, MID3, B2 )->effectN( 2 ).base_value();
+
+      add_parse_entry( da_multiplier_effects )
+          .set_func( []() { return false; } )
+          .set_value( player->sets->set( MONK_WINDWALKER, MID3, B2 )->effectN( 1 ).percent() )
+          .set_note( "Primary target scaling" );
+    }
+
+    double composite_aoe_multiplier( const action_state_t *state ) const override
+    {
+      double cam = monk_spell_t::composite_aoe_multiplier( state );
+
+      if ( state->chain_target == 0 )
+        cam *= 1.0 + p()->sets->set( MONK_WINDWALKER, MID3, B2 )->effectN( 1 ).percent();
+
+      return cam;
+    }
+  };
+
+  action_t *mid3_ww_2pc;
+
   rushing_wind_kick_t( monk_t *player, std::string_view options_str )
-    : monk_melee_attack_t( player, "rushing_wind_kick", player->talent.windwalker.rushing_wind_kick_action )
+    : monk_melee_attack_t( player, "rushing_wind_kick", player->talent.windwalker.rushing_wind_kick_action ),
+      mid3_ww_2pc( nullptr )
   {
     parse_options( options_str );
 
@@ -1195,6 +1223,12 @@ struct rushing_wind_kick_t : monk_melee_attack_t
 
     execute_action = new damage_t( player );
     add_child( execute_action );
+
+    if ( !player->sets->has_set_bonus( MONK_WINDWALKER, MID3, B2 ) )
+      return;
+
+    mid3_ww_2pc = new monk_spell_t( player, "void_explosion", player->tier.mid3.ww_2pc_damage );
+    add_child( mid3_ww_2pc );
   }
 
   bool ready() override
@@ -1209,6 +1243,9 @@ struct rushing_wind_kick_t : monk_melee_attack_t
   {
     monk_melee_attack_t::execute();
     p()->buff.rushing_wind_kick->expire();
+
+    if ( mid3_ww_2pc )
+      mid3_ww_2pc->execute_on_target( target );
   }
 };
 
@@ -5986,18 +6023,21 @@ void monk_t::init_spells()
 
     tier.mid2.ww_4pc_buff = sets->set( MONK_WINDWALKER, MID2, B4 )->effectN( 1 ).trigger();
 
-    if ( sets->set( MONK_BREWMASTER, MID2, B2 ) )
+    if ( sets->has_set_bonus( MONK_BREWMASTER, MID2, B2 ) )
     {
       tier.mid2.brm_2pc_buff   = find_spell( 1301477 );
       tier.mid2.brm_2pc_damage = find_spell( 1301619 );
     }
 
-    if ( sets->set( MONK_BREWMASTER, MID2, B4 ) )
+    if ( sets->has_set_bonus( MONK_BREWMASTER, MID2, B4 ) )
     {
       tier.mid2.brm_4pc_action = find_spell( 1301417 );
       tier.mid2.brm_4pc_damage = find_spell( 1301418 );
       tier.mid2.brm_4pc_debuff = find_spell( 1301410 );
     }
+
+    if ( sets->has_set_bonus( MONK_WINDWALKER, MID3, B2 ) )
+      tier.mid3.ww_2pc_damage = find_spell( 1323890 );
   }
 
   // Register passives

@@ -1132,6 +1132,7 @@ public:
 
     struct
     {
+      const spell_data_t *ww_2pc_damage;
     } mid3;
   } tier;
 
