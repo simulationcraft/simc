@@ -453,6 +453,7 @@ public:
     damage_buff_t* mid2_assassination_2pc;
     buff_t* mid2_outlaw_4pc;
     damage_buff_t* mid3_outlaw_4pc;
+    buff_t* mid3_subtlety_2pc;
 
   } buffs;
 
@@ -532,6 +533,7 @@ public:
     gain_t* shrouded_suffocation;
     gain_t* deal_fate;
     
+    gain_t* mid3_assassination_2pc;
     gain_t* mid3_outlaw_2pc;
 
   } gains;
@@ -709,6 +711,9 @@ public:
     const spell_data_t* lingering_shadow_buff;
     const spell_data_t* secret_technique_attack;
     const spell_data_t* secret_technique_clone_attack;
+    const spell_data_t* secret_technique_clone_trigger_1;
+    const spell_data_t* secret_technique_clone_trigger_2;
+    const spell_data_t* secret_technique_clone_trigger_ancient_arts;
     const spell_data_t* shadow_blades_attack;
     const spell_data_t* shadow_focus_buff;
     const spell_data_t* shadow_techniques_energize;
@@ -733,9 +738,14 @@ public:
 
     // Set Bonuses
     const spell_data_t* mid2_outlaw_4pc_buff;
+    const spell_data_t* mid3_assassination_2pc_attack;
+    const spell_data_t* mid3_assassination_2pc_energize;
     const spell_data_t* mid3_outlaw_2pc_attack;
     const spell_data_t* mid3_outlaw_2pc_energize;
     const spell_data_t* mid3_outlaw_4pc_buff;
+    const spell_data_t* mid3_subtlety_2pc_buff;
+    const spell_data_t* mid3_subtlety_4pc_attack;
+    const spell_data_t* mid3_subtlety_4pc_clone_trigger;
   } spec;
 
   // Talents
@@ -1125,8 +1135,12 @@ public:
     const spell_data_t* mid2_subtlety_2pc;
     const spell_data_t* mid2_subtlety_4pc;
 
+    const spell_data_t* mid3_assassination_2pc;
+    const spell_data_t* mid3_assassination_4pc;
     const spell_data_t* mid3_outlaw_2pc;
     const spell_data_t* mid3_outlaw_4pc;
+    const spell_data_t* mid3_subtlety_2pc;
+    const spell_data_t* mid3_subtlety_4pc;
   } set_bonuses;
 
   // Options
@@ -3852,18 +3866,33 @@ struct between_the_eyes_t : public rogue_attack_t
     trigger_restless_blades( execute_state );
     trigger_hand_of_fate( execute_state );
 
-    if ( result_is_hit( execute_state->result ) )
+    p()->buffs.zero_in->expire();
+    p()->buffs.gravedigger->expire();
+
+    if ( p()->is_ptr() )
     {
-      const auto rs = cast_state( execute_state );
-      const int cp_spend = rs->get_combo_points();
+      trigger_cut_to_the_chase( execute_state );
+    }
+  }
 
-      // 2026-01-04 -- Updated from 3x CP spend to 2s base + 2s per CP
-      p()->buffs.between_the_eyes->trigger( data().duration() * ( cp_spend + 1 ) );
+  void impact( action_state_t* state ) override
+  {
+    // 2026-01-04 -- Buff duration formula updated from 3x CP spend to 2s base + 2s per CP
+    const int cp_spend = cast_state( state )->get_combo_points();
+    const timespan_t buff_duration = data().duration() * ( cp_spend + 1 );
 
-      if ( p()->talent.outlaw.gravedigger_1->ok() && rng().roll( p()->talent.outlaw.gravedigger_1->effectN( 1 ).percent() ) )
-      {
-        p()->buffs.between_the_eyes->trigger( data().duration() * ( cp_spend + 1 ) );
-      }
+    // 2026-12-14 -- Testing shows Gravedigger stacks are applied pre-damage and are self-affecting
+    if ( result_is_hit( state->result ) && p()->talent.outlaw.gravedigger_1->ok() &&
+          rng().roll( p()->talent.outlaw.gravedigger_1->effectN( 1 ).percent() ) )
+    {
+      p()->buffs.between_the_eyes->trigger( buff_duration );
+    }
+
+    rogue_attack_t::impact( state );
+
+    if ( result_is_hit( state->result ) )
+    {
+      p()->buffs.between_the_eyes->trigger( buff_duration );
 
       if ( p()->talent.outlaw.ace_up_your_sleeve->ok() )
       {
@@ -3873,22 +3902,16 @@ struct between_the_eyes_t : public rogue_attack_t
                                     p()->gains.ace_up_your_sleeve );
           p()->cooldowns.between_the_eyes->reset( true );
         }
-      }
 
-      if ( p()->buffs.gravedigger->up() )
-      {
-        trigger_combo_point_gain( as<int>( p()->spec.gravedigger_energize->effectN( 1 ).base_value() ),
-                                  p()->gains.gravedigger );
-        p()->cooldowns.between_the_eyes->reset( false );
-        p()->buffs.palmed_bullets->decrement( p()->spec.palmed_bullets_buff->effectN( 1 ).misc_value2() );
+        if ( p()->buffs.gravedigger->up() )
+        {
+          trigger_combo_point_gain( as<int>( p()->spec.gravedigger_energize->effectN( 1 ).base_value() ),
+                                    p()->gains.gravedigger );
+          p()->cooldowns.between_the_eyes->reset( false );
+          p()->buffs.palmed_bullets->decrement( p()->spec.palmed_bullets_buff->effectN( 1 ).misc_value2() );
+        }
       }
     }
-
-    p()->buffs.zero_in->expire();
-    p()->buffs.gravedigger->expire();
-
-    if ( p()->is_ptr() )
-      trigger_cut_to_the_chase( execute_state );
   }
 
   bool procs_poison() const override
@@ -4387,6 +4410,14 @@ struct envenom_t : public rogue_attack_t
           trigger_hand_of_fate( execute_state, true, 200_ms * i );
         }
       }
+    }
+
+    // PTR TOCHECK -- Does this work with Supercharger correctly?
+    if( p()->set_bonuses.mid3_assassination_4pc->ok() &&
+        p()->rng().roll( p()->set_bonuses.mid3_assassination_4pc->effectN( 1 ).percent() *
+                         cast_state( execute_state )->get_combo_points() ))
+    {
+      p()->cooldowns.shiv->reset( true );
     }
   }
 
@@ -5447,6 +5478,18 @@ struct secret_technique_t : public rogue_attack_t
       reduced_aoe_targets = p->spec.secret_technique->effectN( 6 ).base_value() - 1;
     }
 
+    double composite_da_multiplier( const action_state_t* state ) const override
+    {
+      double m = shadow_clone_t::composite_da_multiplier( state );
+
+      if ( p()->buffs.mid3_subtlety_2pc->check() )
+      {
+        m *= p()->spec.mid3_subtlety_2pc_buff->effectN( 1 ).percent(); // Scripted value
+      }
+
+      return m;
+    }
+
     // 02-12-2026 -- The shadow clone attack mirrors the primary vs. AoE damage scaling
     // 08-02-2926 -- This no longer appears to be the case and it is full damage
     double composite_target_multiplier( player_t* target ) const override
@@ -5489,6 +5532,11 @@ struct secret_technique_t : public rogue_attack_t
       {
         // Secret Technique clones count as pets and benefit from pet modifiers
         m *= p()->cache.pet_damage_multiplier( state, true );
+      }
+
+      if ( p()->buffs.mid3_subtlety_2pc->check() )
+      {
+        m *= p()->spec.mid3_subtlety_2pc_buff->effectN( 1 ).percent(); // Scripted value
       }
 
       return m;
@@ -5538,9 +5586,16 @@ struct secret_technique_t : public rogue_attack_t
 
   secret_technique_attack_t* player_attack;
   secret_technique_attack_t* clone_attack;
+  secret_technique_attack_t* mid3_subtlety_4pc_attack;
+
+  timespan_t clone_delay_1;
+  timespan_t clone_delay_2;
+  timespan_t clone_delay_apex;
+  timespan_t clone_delay_mid3_subtlety_4pc;
 
   secret_technique_t( util::string_view name, rogue_t* p, util::string_view options_str = {} ) :
-    rogue_attack_t( name, p, p->spec.secret_technique, options_str )
+    rogue_attack_t( name, p, p->spec.secret_technique, options_str ),
+    mid3_subtlety_4pc_attack( nullptr )
   {
     may_miss = false;
 
@@ -5553,6 +5608,20 @@ struct secret_technique_t : public rogue_attack_t
 
     add_child( player_attack );
     add_child( clone_attack );
+
+    clone_delay_1 = timespan_t::from_seconds( p->spec.secret_technique_clone_trigger_1->missile_speed() );
+    clone_delay_2 = timespan_t::from_seconds( p->spec.secret_technique_clone_trigger_2->missile_speed() );
+    clone_delay_apex = timespan_t::from_seconds( p->spec.secret_technique_clone_trigger_ancient_arts->missile_speed() );
+
+    if ( p->set_bonuses.mid3_subtlety_4pc->ok() )
+    {
+      // 2026-12-14 -- PTR TOCHECK -- Double check apex delay and Cold Blood snapshot
+      mid3_subtlety_4pc_attack = p->get_secondary_trigger_action<secret_technique_attack_t>(
+        secondary_trigger::SECRET_TECHNIQUE_CLONE, "secret_technique_mid3_4pc", p->spec.mid3_subtlety_4pc_attack );
+      mid3_subtlety_4pc_attack->update_flags &= ~STATE_CRIT; // Hotfixed to snapshot in Cold Blood on delayed clone attacks
+      add_child( mid3_subtlety_4pc_attack );
+      clone_delay_mid3_subtlety_4pc = timespan_t::from_seconds( p->spec.mid3_subtlety_4pc_clone_trigger->missile_speed() );
+    }
   }
 
   void execute() override
@@ -5577,10 +5646,23 @@ struct secret_technique_t : public rogue_attack_t
     clone_attack->snapshot_internal( clone_state, clone_attack->snapshot_flags, clone_attack->amount_type( clone_state ) );
     auto clone_state_2 = clone_attack->get_state( clone_state );
 
-    // 2028-08-02 -- When Apex clones are triggered, Secret Technique clones are set to the same delay
-    clone_attack->trigger_secondary_action( clone_state, p()->buffs.ancient_arts->check() ? 500_ms : 1.0_s);
-    clone_attack->trigger_secondary_action( clone_state_2, p()->buffs.ancient_arts->check() ? 500_ms : 1.3_s );
-    p()->buffs.secret_technique->trigger( p()->buffs.ancient_arts->check() ? 500_ms : 1.3_s );
+    // 2026-08-02 -- When Apex clones are triggered, Secret Technique clones are set to the same delay
+    const timespan_t base_delay = 400_ms + ( p()->buffs.ancient_arts->check() * clone_delay_apex );
+    clone_attack->trigger_secondary_action( clone_state, p()->buffs.ancient_arts->check() ? base_delay : base_delay + clone_delay_1);
+    clone_attack->trigger_secondary_action( clone_state_2, p()->buffs.ancient_arts->check() ? base_delay : base_delay + clone_delay_2 );
+    p()->buffs.secret_technique->trigger( p()->buffs.ancient_arts->check() ? base_delay : base_delay + clone_delay_2 );
+
+    // 2026-12-14 -- PTR TOCHECK - Assumed for now to function the same as the other two shadow clone attacks
+    if ( mid3_subtlety_4pc_attack )
+    {
+      auto clone_state_4pc = mid3_subtlety_4pc_attack->get_state();
+      clone_state_4pc->target = execute_state->target;
+      mid3_subtlety_4pc_attack->cast_state( clone_state_4pc )->set_combo_points( cp, cp );
+      mid3_subtlety_4pc_attack->snapshot_internal( clone_state_4pc, mid3_subtlety_4pc_attack->snapshot_flags,
+                                                   mid3_subtlety_4pc_attack->amount_type( clone_state_4pc ) );
+      mid3_subtlety_4pc_attack->trigger_secondary_action( clone_state_4pc, p()->buffs.ancient_arts->check() ?
+                                                          base_delay : base_delay + clone_delay_mid3_subtlety_4pc );
+    }
 
     // Manually expire Cold Blood due to special handling above
     if ( p()->buffs.cold_blood->check() )
@@ -5598,6 +5680,32 @@ struct secret_technique_t : public rogue_attack_t
     {
       p()->buffs.disorienting_strikes->trigger();
     }
+
+    if ( p()->set_bonuses.mid3_subtlety_2pc->ok() )
+    {
+      // Delay both expire and application for Apex clone attack snapshot
+      if ( !p()->buffs.mid3_subtlety_2pc->up() )
+      {
+        make_event( *p()->sim, 1_ms, [ this ] {
+          p()->buffs.mid3_subtlety_2pc->trigger();
+        } );
+      }
+      else
+      {
+        p()->buffs.mid3_subtlety_2pc->expire( 1_ms );
+      }
+    }
+  }
+
+  void update_ready( timespan_t cd_duration ) override
+  {
+    // This buff is done via giving a bonus charge that expires + ignoring the charge cooldown
+    if ( p()->buffs.mid3_subtlety_2pc->up() )
+    {
+      cd_duration = timespan_t::zero();
+    }
+    
+    rogue_attack_t::update_ready( cd_duration );
   }
 
   bool consumes_supercharger() const override
@@ -6193,9 +6301,35 @@ struct sprint_t : public rogue_spell_t
 
 struct shiv_t : public rogue_attack_t
 {
+  struct void_wave_t : public rogue_attack_t
+  {
+    void_wave_t( util::string_view name, rogue_t* p ) :
+      rogue_attack_t( name, p, p->spec.mid3_assassination_2pc_attack )
+    {
+      aoe = -1;
+      reduced_aoe_targets = data().effectN( 2 ).base_value();
+    }
+
+    void impact( action_state_t* state ) override
+    {
+      rogue_attack_t::impact( state );
+
+      if ( state->result == RESULT_CRIT )
+      {
+        trigger_combo_point_gain( as<int>( p()->spec.mid3_assassination_2pc_energize->effectN( 1 ).base_value() ),
+                                  p()->gains.mid3_assassination_2pc );
+      }
+    }
+  };
+
   shiv_t( util::string_view name, rogue_t* p, util::string_view options_str = {} ) :
     rogue_attack_t( name, p, p->talent.rogue.shiv, options_str )
   {
+    if ( p->set_bonuses.mid3_assassination_2pc->ok() )
+    {
+      impact_action = p->get_background_action<void_wave_t>( "void_wave" );
+      add_child( impact_action );
+    }
   }
 
   bool procs_fatal_flourish() const override
@@ -8790,9 +8924,10 @@ void actions::rogue_action_t<Base>::trigger_caustic_spatter( const action_state_
     return;
 
   // 2026-05-04 -- Caustic Spatter no longer reverses out Deathmark as it did previously with Shiv
-  // TOCHECK -- Need to generally see how this works with other damage taken mods
+  // 2026-12-12 -- PTR "Caustic Spatter damage is now increased by damage taken increase modifiers on the initial target,
+  //               such as Chaos Brand, but damage to additional targets is not modified by damage taken increases on them."
   double multiplier = p()->spec.caustic_spatter_buff->effectN( 1 ).percent();
-  p()->active.caustic_spatter->trigger_residual_action( state, multiplier, true, false );
+  p()->active.caustic_spatter->trigger_residual_action( state, multiplier, !p()->is_ptr(), false);
 }
 
 template <typename Base>
@@ -8841,7 +8976,8 @@ void actions::rogue_action_t<Base>::trigger_ancient_arts( const action_state_t* 
     if ( p()->talent.subtlety.ancient_arts_1->ok() )
     {
       const double trigger_chance = p()->talent.subtlety.ancient_arts_1->effectN( 1 ).percent() * consume_stacks;
-      trigger_shadow_clone( ab::execute_state, shadow_clone_attack(), trigger_chance, 500_ms );
+      timespan_t delay = 400_ms + timespan_t::from_seconds( p()->spec.secret_technique_clone_trigger_ancient_arts->missile_speed() );
+      trigger_shadow_clone( ab::execute_state, shadow_clone_attack(), trigger_chance, delay );
     }
 
     p()->buffs.ancient_arts->expire();
@@ -10544,6 +10680,9 @@ void rogue_t::init_spells()
   spec.relentless_strikes_energize = talent.subtlety.relentless_strikes->ok() ? find_spell( 98440 ) : spell_data_t::not_found();
   spec.secret_technique_attack = spec.secret_technique->ok() ? find_spell( 280720 ) : spell_data_t::not_found();
   spec.secret_technique_clone_attack = spec.secret_technique->ok() ? find_spell( 282449 ) : spell_data_t::not_found();
+  spec.secret_technique_clone_trigger_1 = spec.secret_technique->ok() ? find_spell( 282438 ) : spell_data_t::not_found();
+  spec.secret_technique_clone_trigger_2 = spec.secret_technique->ok() ? find_spell( 282439 ) : spell_data_t::not_found();
+  spec.secret_technique_clone_trigger_ancient_arts = spec.secret_technique->ok() && talent.subtlety.ancient_arts_3->ok() ? find_spell( 1269579 ) : spell_data_t::not_found();
   spec.shadowstrike_stealth_buff = spec.shadowstrike->ok() ? find_spell( 245623 ) : spell_data_t::not_found();
   spec.shadow_blades_attack = talent.subtlety.shadow_blades->ok() ? find_spell( 279043 ) : spell_data_t::not_found();
   spec.shadow_focus_buff = talent.subtlety.shadow_focus->ok() ? find_spell( 112942 ) : spell_data_t::not_found();
@@ -10578,13 +10717,23 @@ void rogue_t::init_spells()
   set_bonuses.mid2_subtlety_2pc = sets->set( ROGUE_SUBTLETY, MID2, B2 );
   set_bonuses.mid2_subtlety_4pc = sets->set( ROGUE_SUBTLETY, MID2, B4 );
 
+  set_bonuses.mid3_assassination_2pc = sets->set( ROGUE_ASSASSINATION, MID3, B2 );
+  set_bonuses.mid3_assassination_4pc = sets->set( ROGUE_ASSASSINATION, MID3, B4 );
   set_bonuses.mid3_outlaw_2pc = sets->set( ROGUE_OUTLAW, MID3, B2 );
   set_bonuses.mid3_outlaw_4pc = sets->set( ROGUE_OUTLAW, MID3, B4 );
+  set_bonuses.mid3_subtlety_2pc = sets->set( ROGUE_SUBTLETY, MID3, B2 );
+  set_bonuses.mid3_subtlety_4pc = sets->set( ROGUE_SUBTLETY, MID3, B4 );
 
   spec.mid2_outlaw_4pc_buff = set_bonuses.mid2_outlaw_4pc->effectN( 1 ).trigger();
+
+  spec.mid3_assassination_2pc_attack = set_bonuses.mid3_assassination_2pc->effectN( 2 ).trigger();
+  spec.mid3_assassination_2pc_energize = set_bonuses.mid3_assassination_2pc->ok() ? find_spell( 1325376 ) : spell_data_t::not_found();
   spec.mid3_outlaw_2pc_attack = set_bonuses.mid3_outlaw_2pc->ok() ? find_spell( 1325651 ) : spell_data_t::not_found();
   spec.mid3_outlaw_2pc_energize = spec.mid3_outlaw_2pc_attack->effectN( 2 ).trigger();
   spec.mid3_outlaw_4pc_buff = set_bonuses.mid3_outlaw_4pc->ok() ? find_spell( 1325737 ) : spell_data_t::not_found();
+  spec.mid3_subtlety_2pc_buff = set_bonuses.mid3_subtlety_2pc->ok() ? find_spell( 1330620 ) : spell_data_t::not_found();
+  spec.mid3_subtlety_4pc_attack = set_bonuses.mid3_subtlety_4pc->ok() ? find_spell( 1331102 ) : spell_data_t::not_found();
+  spec.mid3_subtlety_4pc_clone_trigger = set_bonuses.mid3_subtlety_4pc->ok() ? find_spell( 1331026 ) : spell_data_t::not_found();
 
   // Register passives ======================================================
 
@@ -10855,6 +11004,7 @@ void rogue_t::init_gains()
   gains.improved_ambush                 = get_gain( "Improved Ambush" );
   gains.killing_spree                   = get_gain( "Killing Spree" );
   gains.master_of_shadows               = get_gain( "Master of Shadows" );
+  gains.mid3_assassination_2pc          = get_gain( "Void Wave" );
   gains.mid3_outlaw_2pc                 = get_gain( "Void Bullet" );
   gains.poisoners_drive                 = get_gain( "Poisoner's Drive" );
   gains.premeditation                   = get_gain( "Premeditation" );
@@ -11447,6 +11597,12 @@ void rogue_t::create_buffs()
   buffs.mid3_outlaw_4pc = make_buff<damage_buff_t>( this, "void_infusion", spec.mid3_outlaw_4pc_buff );
   buffs.mid3_outlaw_4pc
     ->set_stack_behavior( buff_stack_behavior::ASYNCHRONOUS );
+
+  buffs.mid3_subtlety_2pc = make_buff_fallback( set_bonuses.mid3_subtlety_2pc->ok(), this, "unveiled_secret", spec.mid3_subtlety_2pc_buff )
+    ->set_stack_change_callback( [ this ]( buff_t*, int old, int cur ) {
+      // Adjust the available temporary charge as done in the buff effect #1
+      cooldowns.secret_technique->adjust_max_charges( cur - old );
+    } );
 }
 
 // rogue_t::invalidate_cache =========================================
