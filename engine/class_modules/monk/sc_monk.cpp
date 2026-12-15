@@ -1868,6 +1868,13 @@ struct fists_of_fury_t : monk_melee_attack_t
 
     p()->action.flurry_strikes->execute( flurry_strikes_t::FLURRY_STRIKES );
     p()->buff.whirling_dragon_punch->trigger();
+
+    double rwk_chance = p()->sets->set( MONK_WINDWALKER, MID3, B4 )->effectN( 1 ).percent();
+    if ( p()->rng().roll( rwk_chance ) )
+    {
+      p()->cooldown.rising_sun_kick->reset( true );
+      p()->buff.rushing_wind_kick->trigger();
+    }
   }
 
   void last_tick( dot_t *dot ) override
