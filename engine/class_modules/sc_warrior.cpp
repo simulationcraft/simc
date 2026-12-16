@@ -1660,6 +1660,27 @@ struct warrior_spell_t : public warrior_action_t<spell_t>
   }
 };
 
+// Arms 12.2 4pc Void Detonation ==============================================
+struct void_detonation_t : public warrior_action_t<spell_t>
+{
+  int stacks;
+  double multiplier;
+
+  void_detonation_t( util::string_view name, warrior_t* p, double mult )
+    : warrior_action_t( name, p, p->spell.void_detonation ), stacks( 1 ), multiplier( mult )
+  {
+    background = true;
+    aoe = -1;
+    reduced_aoe_targets = data().effectN( 2 ).base_value();
+    target_filter_callback = secondary_targets_only();
+  }
+
+  double composite_da_multiplier( const action_state_t* state ) const override
+  {
+    return warrior_action_t::composite_da_multiplier( state ) * stacks * multiplier;
+  }
+};
+
 struct warrior_attack_t : public warrior_action_t<melee_attack_t>
 {  // Main Warrior Attack Class
   double slayers_strike_proc_chance;
@@ -1709,9 +1730,15 @@ struct warrior_attack_t : public warrior_action_t<melee_attack_t>
 
     if ( p()->sets->has_set_bonus( WARRIOR_ARMS, MID3, B4 ) && s->proc_type() == PROC1_MELEE_ABILITY &&
          applies_void_burn && s->result == RESULT_CRIT && p()->active.void_detonation_crit &&
-         p()->active.void_burn && p()->active.void_burn->get_dot( s->target )->is_ticking() )
+         p()->active.void_burn )
     {
-      p()->active.void_detonation_crit->execute_on_target( s->target );
+      dot_t* dot = p()->active.void_burn->get_dot( s->target );
+      if ( dot && dot->is_ticking() )
+      {
+        auto detonation   = debug_cast<void_detonation_t*>( p()->active.void_detonation_crit );
+        detonation->stacks = dot->current_stack();
+        detonation->execute_on_target( s->target );
+      }
     }
 
     if ( p()->buff.void_infusion && p()->buff.void_infusion->up() && p()->active.void_burn &&
@@ -3831,26 +3858,6 @@ struct colossus_smash_t : public warrior_attack_t
 };
 
 // Arms 12.2 2pc/4pc ===========================================================
-struct void_detonation_t : public warrior_action_t<spell_t>
-{
-  int stacks;
-  double multiplier;
-
-  void_detonation_t( util::string_view name, warrior_t* p, double mult )
-    : warrior_action_t( name, p, p->spell.void_detonation ), stacks( 1 ), multiplier( mult )
-  {
-    background = true;
-    aoe = -1;
-    reduced_aoe_targets = data().effectN( 2 ).base_value();
-    target_filter_callback = secondary_targets_only();
-  }
-
-  double composite_da_multiplier( const action_state_t* state ) const override
-  {
-    return warrior_action_t::composite_da_multiplier( state ) * stacks * multiplier;
-  }
-};
-
 struct void_burn_t : public warrior_action_t<spell_t>
 {
   void_burn_t( warrior_t* p ) : warrior_action_t( "void_burn", p, p->spell.void_burn )
