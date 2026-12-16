@@ -53,7 +53,7 @@ actions.diabolist+=/summon_doomguard
 actions.diabolist+=/call_dreadstalkers,if=talent.reign_of_tyranny&(cooldown.summon_demonic_tyrant.remains>=20+gcd.max|cooldown.summon_demonic_tyrant.remains<=12-gcd.max)
 actions.diabolist+=/call_dreadstalkers,if=!talent.reign_of_tyranny
 actions.diabolist+=/summon_demonic_tyrant,if=soul_shard=5
-actions.diabolist+=/implosion,if=buff.wild_imps.stack>=6&(active_enemies>2|talent.to_hell_and_back.enabled)
+actions.diabolist+=/implosion,if=available_imps>=6&(active_enemies>2|talent.to_hell_and_back.enabled)
 actions.diabolist+=/ruination
 actions.diabolist+=/hand_of_guldan,if=soul_shard>=3&cooldown.summon_demonic_tyrant.remains>5|soul_shard=5
 actions.diabolist+=/infernal_bolt,if=soul_shard<3
@@ -82,7 +82,7 @@ actions.soulharvest+=/grimoire_fel_ravager
 actions.soulharvest+=/summon_doomguard
 actions.soulharvest+=/call_dreadstalkers
 actions.soulharvest+=/summon_demonic_tyrant
-actions.soulharvest+=/implosion,if=buff.wild_imps.stack>=6&(active_enemies>2|talent.to_hell_and_back.enabled)
+actions.soulharvest+=/implosion,if=available_imps>=6&(active_enemies>2|talent.to_hell_and_back.enabled)
 actions.soulharvest+=/hand_of_guldan
 actions.soulharvest+=/infernal_bolt,if=soul_shard<3
 actions.soulharvest+=/demonbolt,target_if=(!debuff.doom.up),if=soul_shard<4&buff.demonic_core.stack>=1&talent.doom

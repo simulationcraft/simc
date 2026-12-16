@@ -50,7 +50,7 @@ actions.HC_cleave+=/unstable_affliction
 actions.HC_st=haunt
 actions.HC_st+=/agony,if=refreshable
 actions.HC_st+=/wither,if=refreshable
-actions.HC_st+=/dark_harvest,if=execute_time<(dot.agony.remains<?dot.corruption.remains)
+actions.HC_st+=/dark_harvest,if=execute_time<(dot.agony.remains<?dot.wither.remains)
 actions.HC_st+=/malevolence
 actions.HC_st+=/summon_darkglare,if=cooldown.summon_darkglare.duration<fight_remains|fight_remains<(20+5*talent.eye_contract+action.malefic_grasp.execute_time)
 actions.HC_st+=/malefic_grasp,if=buff.nightfall.react>1|pet.darkglare.remains<gcd

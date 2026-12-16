@@ -89,7 +89,14 @@ void affliction( player_t* p )
   default_->add_action( "call_action_list,name=items" );
   default_->add_action( "call_action_list,name=soul_harvester,if=hero_tree.soul_harvester" );
   default_->add_action( "call_action_list,name=hellcaller,if=hero_tree.hellcaller" );
-  default_->add_action( "malefic_grasp,chain=1,early_chain_if=buff.nightfall.react,if=pet.darkglare.active" );
+  if ( p->sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+  {
+    default_->add_action( "malefic_grasp,chain=1,early_chain_if=buff.nightfall.react,if=pet.darkglare.active" );
+  }
+  else
+  {
+    default_->add_action( "malefic_grasp,chain=1,early_chain_if=buff.nightfall.react" );
+  }
   default_->add_action( "drain_soul,chain=1,early_chain_if=buff.nightfall.react,interrupt_if=tick_time>0.5" );
   default_->add_action( "shadow_bolt" );
 
@@ -117,7 +124,14 @@ void affliction( player_t* p )
   SH_st->add_action( "haunt" );
   SH_st->add_action( "agony,if=remains<3" );
   SH_st->add_action( "corruption,if=remains<3" );
-  SH_st->add_action( "dark_harvest,if=soul_shard<3&execute_time<(dot.agony.remains<?dot.corruption.remains)&(!talent.cascading_calamity|buff.cascading_calamity.remains)&(!set_bonus.midnight_season_2_4pc|buff.unstable_empowerment.remains)" );
+  if ( p->sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+  {
+    SH_st->add_action( "dark_harvest,if=soul_shard<3&execute_time<(dot.agony.remains<?dot.corruption.remains)&(!talent.cascading_calamity|buff.cascading_calamity.remains)&(!set_bonus.midnight_season_2_4pc|buff.unstable_empowerment.remains)" );
+  }
+  else
+  {
+    SH_st->add_action( "dark_harvest,if=soul_shard<3&execute_time<(dot.agony.remains<?dot.corruption.remains)&(!set_bonus.midnight_season_2_4pc|buff.unstable_empowerment.remains)" );
+  }
   SH_st->add_action( "summon_darkglare,if=cooldown.dark_harvest.remains" );
   SH_st->add_action( "malefic_grasp,if=buff.nightfall.react>1|pet.darkglare.remains<gcd" );
   SH_st->add_action( "drain_soul,if=buff.nightfall.react>1" );
@@ -133,7 +147,14 @@ void affliction( player_t* p )
   SH_aoe->add_action( "summon_darkglare" );
   SH_aoe->add_action( "malefic_grasp,if=buff.nightfall.react>1&active_enemies<=6" );
   SH_aoe->add_action( "shadow_bolt,if=buff.nightfall.react>1&active_enemies<=7" );
-  SH_aoe->add_action( "seed_of_corruption,if=talent.sow_the_seeds|active_enemies>5" );
+  if ( p->sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+  {
+    SH_aoe->add_action( "seed_of_corruption,if=talent.sow_the_seeds|active_enemies>5" );
+  }
+  else
+  {
+    SH_aoe->add_action( "seed_of_corruption,if=talent.shared_suffering|active_enemies>5" );
+  }
   SH_aoe->add_action( "unstable_affliction" );
   SH_aoe->add_action( "agony,target_if=min:remains,if=remains<duration*0.5" );
   SH_aoe->add_action( "malefic_grasp,if=pet.darkglare.remains<gcd" );
@@ -143,8 +164,16 @@ void affliction( player_t* p )
   SH_cleave->add_action( "agony,target_if=refreshable" );
   SH_cleave->add_action( "dark_harvest" );
   SH_cleave->add_action( "summon_darkglare" );
-  SH_cleave->add_action( "seed_of_corruption,target_if=!dot.unstable_affliction.ticking,if=buff.succulent_soul.remains&talent.sow_the_seeds&!pet.darkglare.active" );
-  SH_cleave->add_action( "seed_of_corruption,if=talent.sow_the_seeds&!pet.darkglare.active" );
+  if ( p->sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+  {
+    SH_cleave->add_action( "seed_of_corruption,target_if=!dot.unstable_affliction.ticking,if=buff.succulent_soul.remains&talent.sow_the_seeds&!pet.darkglare.active" );
+    SH_cleave->add_action( "seed_of_corruption,if=talent.sow_the_seeds&!pet.darkglare.active" );
+  }
+  else
+  {
+    SH_cleave->add_action( "seed_of_corruption,target_if=!dot.unstable_affliction.ticking,if=buff.succulent_soul.remains&talent.shared_suffering&!pet.darkglare.active" );
+    SH_cleave->add_action( "seed_of_corruption,if=talent.shared_suffering&!pet.darkglare.active" );
+  }
   SH_cleave->add_action( "unstable_affliction,cycle_targets=1,if=!ticking&buff.succulent_soul.remains" );
   SH_cleave->add_action( "unstable_affliction" );
   SH_cleave->add_action( "malefic_grasp,if=buff.nightfall.react>1|pet.darkglare.remains<gcd" );
@@ -154,13 +183,20 @@ void affliction( player_t* p )
   HC_st->add_action( "haunt" );
   HC_st->add_action( "agony,if=refreshable" );
   HC_st->add_action( "wither,if=refreshable" );
-  HC_st->add_action( "dark_harvest,if=execute_time<(dot.agony.remains<?dot.corruption.remains)" );
+  HC_st->add_action( "dark_harvest,if=execute_time<(dot.agony.remains<?dot.wither.remains)" );
   HC_st->add_action( "malevolence" );
   HC_st->add_action( "summon_darkglare,if=cooldown.summon_darkglare.duration<fight_remains|fight_remains<(20+5*talent.eye_contract+action.malefic_grasp.execute_time)" );
   HC_st->add_action( "malefic_grasp,if=buff.nightfall.react>1|pet.darkglare.remains<gcd" );
   HC_st->add_action( "drain_soul,if=buff.nightfall.react>1" );
   HC_st->add_action( "shadow_bolt,if=buff.nightfall.react>1" );
-  HC_st->add_action( "unstable_affliction,if=pet.darkglare.remains|buff.malevolence.remains|soul_shard>4|buff.shard_instability.react>2|buff.cascading_calamity.remains<gcd.max" );
+  if ( p->sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+  {
+    HC_st->add_action( "unstable_affliction,if=pet.darkglare.remains|buff.malevolence.remains|soul_shard>4|buff.shard_instability.react>2|buff.cascading_calamity.remains<gcd.max" );
+  }
+  else
+  {
+    HC_st->add_action( "unstable_affliction,if=pet.darkglare.remains|buff.malevolence.remains|soul_shard>4|buff.shard_instability.react>2" );
+  }
 
   HC_aoe->add_action( "haunt" );
   HC_aoe->add_action( "seed_of_corruption,if=(!dot.wither.ticking|dot.wither.refreshable)&!dot.seed_of_corruption.ticking&!prev.seed_of_corruption&!action.seed_of_corruption.in_flight" );
@@ -168,13 +204,27 @@ void affliction( player_t* p )
   HC_aoe->add_action( "agony,target_if=min:remains,if=active_dot.agony<14&remains<5" );
   HC_aoe->add_action( "malevolence" );
   HC_aoe->add_action( "summon_darkglare" );
-  HC_aoe->add_action( "seed_of_corruption,if=talent.sow_the_seeds|active_enemies>5" );
+  if ( p->sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+  {
+    HC_aoe->add_action( "seed_of_corruption,if=talent.sow_the_seeds|active_enemies>5" );
+  }
+  else
+  {
+    HC_aoe->add_action( "seed_of_corruption,if=talent.shared_suffering|active_enemies>5" );
+  }
   HC_aoe->add_action( "unstable_affliction" );
   HC_aoe->add_action( "agony,target_if=min:remains,if=remains<5" );
   HC_aoe->add_action( "malefic_grasp,if=pet.darkglare.remains<gcd" );
 
   HC_cleave->add_action( "haunt" );
-  HC_cleave->add_action( "seed_of_corruption,if=talent.sow_the_seeds&!dot.wither.ticking&!dot.seed_of_corruption.ticking&!prev.seed_of_corruption&!action.seed_of_corruption.in_flight" );
+  if ( p->sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+  {
+    HC_cleave->add_action( "seed_of_corruption,if=talent.sow_the_seeds&!dot.wither.ticking&!dot.seed_of_corruption.ticking&!prev.seed_of_corruption&!action.seed_of_corruption.in_flight" );
+  }
+  else
+  {
+    HC_cleave->add_action( "seed_of_corruption,if=talent.shared_suffering&!dot.wither.ticking&!dot.seed_of_corruption.ticking&!prev.seed_of_corruption&!action.seed_of_corruption.in_flight" );
+  }
   HC_cleave->add_action( "wither,target_if=min:remains,if=remains<5&!(action.seed_of_corruption.in_flight|dot.seed_of_corruption.remains>0)&fight_remains>remains+5" );
   HC_cleave->add_action( "agony,target_if=refreshable" );
   HC_cleave->add_action( "dark_harvest" );
@@ -236,7 +286,7 @@ void demonology( player_t* p )
   diabolist->add_action( "call_dreadstalkers,if=talent.reign_of_tyranny&(cooldown.summon_demonic_tyrant.remains>=20+gcd.max|cooldown.summon_demonic_tyrant.remains<=12-gcd.max)" );
   diabolist->add_action( "call_dreadstalkers,if=!talent.reign_of_tyranny" );
   diabolist->add_action( "summon_demonic_tyrant,if=soul_shard=5" );
-  diabolist->add_action( "implosion,if=buff.wild_imps.stack>=6&(active_enemies>2|talent.to_hell_and_back.enabled)" );
+  diabolist->add_action( "implosion,if=available_imps>=6&(active_enemies>2|talent.to_hell_and_back.enabled)" );
   diabolist->add_action( "ruination" );
   diabolist->add_action( "hand_of_guldan,if=soul_shard>=3&cooldown.summon_demonic_tyrant.remains>5|soul_shard=5" );
   diabolist->add_action( "infernal_bolt,if=soul_shard<3" );
@@ -252,7 +302,7 @@ void demonology( player_t* p )
   soulharvest->add_action( "summon_doomguard" );
   soulharvest->add_action( "call_dreadstalkers" );
   soulharvest->add_action( "summon_demonic_tyrant" );
-  soulharvest->add_action( "implosion,if=buff.wild_imps.stack>=6&(active_enemies>2|talent.to_hell_and_back.enabled)" );
+  soulharvest->add_action( "implosion,if=available_imps>=6&(active_enemies>2|talent.to_hell_and_back.enabled)" );
   soulharvest->add_action( "hand_of_guldan" );
   soulharvest->add_action( "infernal_bolt,if=soul_shard<3" );
   soulharvest->add_action( "demonbolt,target_if=(!debuff.doom.up),if=soul_shard<4&buff.demonic_core.stack>=1&talent.doom" );
