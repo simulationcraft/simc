@@ -2746,9 +2746,9 @@ public:
         trigger_shadow_techniques_cp( ab::execute_state );
       }
 
-      trigger_danse_macabre( ab::execute_state );
       trigger_relentless_strikes( ab::execute_state );
       trigger_ancient_arts( ab::execute_state );
+      trigger_danse_macabre( ab::execute_state );
     }
 
     // Trigger the 1ms delayed breaking of all stealth buffs
@@ -8876,9 +8876,11 @@ void actions::rogue_action_t<Base>::trigger_danse_macabre( const action_state_t*
   if ( range::contains( p()->danse_macabre_tracker, ab::data().id() ) )
     return;
 
+  p()->sim->print_debug( "{} {} triggered Danse Macabre", *p(), *this );
+
   p()->danse_macabre_tracker.push_back( ab::data().id() );
   p()->active.lashe_macabre->execute_on_target( s->target );
-  p()->cooldowns.dance_macabre_icd->start();
+  p()->cooldowns.dance_macabre_icd->start( timespan_t::min(), 1_ms ); // Action execute delay
 }
 
 template <typename Base>
