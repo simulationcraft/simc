@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.2.0.71371 PTR
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71509 PTR
 Name             : Vanguard (id=71) [Spell Family (4), Passive] 
 Class            : Protection Warrior
 School           : Physical
@@ -167,7 +167,7 @@ Labels           : 16: Class Spells
                  : 930
                  : 952
                  : 1284
-                 : 7447
+                 : 7447: Vigilance (1328930 effect#1)
 Affecting Spells : Neltharion's Fury (203524 effect#4), Bladestorm (222634 effect#3), Bladestorm (227847 effect#3), Honed Reflexes (391271 effect#1), Demolish (436358 effect#3), Bladestorm (446035 effect#3)
 Family Flags     : 11, 13
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), No Threat (42), No AutoCast (AI) (49), Aura Points On Client (268), Allow Class Ability Procs (416), Important Spell (491), Big Defensive (512)
@@ -2112,7 +2112,7 @@ Labels           : 16: Class Spells
                  : 930
                  : 952
                  : 1284
-                 : 7447
+                 : 7447: Vigilance (1328930 effect#1)
 Affecting Spells : Bladestorm (227847 effect#3), Honed Reflexes (391271 effect#1), Demolish (436358 effect#3), Bladestorm (446035 effect#3)
 Family Flags     : 11, 97
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), No Skill Increase (36), No Threat (42), Aura Points On Client (268), Reset cooldown upon ending an encounter (333), Allow Class Ability Procs (416), Important Spell (491), Big Defensive (512)
@@ -2781,7 +2781,7 @@ Labels           : 16: Class Spells
                  : 930
                  : 952
                  : 1284
-                 : 7447
+                 : 7447: Vigilance (1328930 effect#1)
 Affecting Spells : Bladestorm (227847 effect#3), Invigorating Fury (383468 effect#1), Honed Reflexes (391271 effect#1), Bladestorm (446035 effect#3)
 Family Flags     : 11, 64
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), Immunity Purges Effect (47), Immunity to Hostile & Friendly Effects (48), Can't Crit (93), Suppress Caster Procs (112), Allow While Stunned (163), Ignore Healing Modifiers (219), Aura Points On Client (268), Not In Spellbook Until Learned (269), Reset cooldown upon ending an encounter (333), Allow Class Ability Procs (416), Nameplate Personal Buffs/Debuffs (423), Periodic Refresh Extends Duration (436), Always Allow Negative Healing Percent Modifiers (442), Important Spell (491), Big Defensive (512)
@@ -16915,7 +16915,7 @@ Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log
 Effects          :
 #1 (id=1357971)  : Apply Aura (6) | Proc Trigger Spell (42)
                    Base Value: 0 | Scaled Value: 0 | PvP Coefficient: 0.5 | Target: Self (1)
-Description      : Colossus Smash infuses your weapon with Void for $1325659d, causing your attacks to burn your targets with Void for $1325676o1 damage over $1325676d, stacking up to $1325676u times.
+Description      : Colossus Smash infuses your weapon with Void for $1325659d, causing your damaging abilities to burn your targets with Void for $1325676o1 damage over $1325676d, stacking up to $1325676u times.
 
 When a Void Burn expires it detonates, dealing $1325806s1 damage per stack to enemies within $1325806A1 yds of the burning target. Deals reduced damage beyond $1325806s2 targets.
 
@@ -16967,8 +16967,8 @@ Effects          :
                    Affected Spells (Label): Void Blast (1325345), Void Blast (1325375)
 #2 (id=1362579)  : Apply Aura (6) | Dummy (4)
                    Base Value: 2000 | Scaled Value: 2000
-Description      : During Recklessness Rampage will always trigger a Void Blast and those Void Blasts reduce Recklessness' cooldown by ${$s2/1000}.1 sec.
-Void Blast damage increased by $s1%
+Description      : During Recklessness, Rampage will always trigger a Void Blast and those Void Blasts reduce Recklessness' cooldown by ${$s2/1000}.1 sec.
+Void Blast damage increased by $s1%.
 
 Name             : Warrior Protection 12.2 Class Set 2pc (id=1322280) [Spell Family (4), Passive, Hidden] 
 Class            : Warrior
@@ -17075,7 +17075,7 @@ Effects          :
 #1 (id=1363133)  : Apply Aura (6) | Proc Trigger Spell (42)
                    Base Value: 0 | Scaled Value: 0 | PvP Coefficient: 0.5 | Target: Self (1)
 Description      : $@spelldesc1322276
-Tooltip          : Your attacks cause targets to burn with infused Void energy.
+Tooltip          : Your damaging abilities cause targets to burn with infused Void energy.
 
 Name             : Void Burn (id=1325676) [Spell Family (4)] 
 Class            : Warrior

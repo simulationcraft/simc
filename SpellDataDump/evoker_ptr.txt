@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.2.0.71371 PTR
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71509 PTR
 Name             : Chi Torpedo (id=115008) [Spell Family (53)] 
 Talent Entry     : Generic [tree=class, row=5, col=6, max_rank=1, req_points=8, select_idx=200, replace="Roll" (id=109132)]
 Class            : Monk, Evoker
@@ -1930,7 +1930,7 @@ Labels           : 16: Class Spells
                  : 1284
                  : 1468: Black Evoker Spells
                  : 1522
-                 : 7447
+                 : 7447: Vigilance (1328930 effect#1)
 Proc Chance      : 101%
 Proc Flags       : White Melee Taken, Yellow Melee Taken, White Ranged Taken, Yellow Ranged Taken, Generic Hostile Spell Taken, Magic Hostile Spell Taken, Periodic Taken
 Affecting Spells : Mastery: Timewalker (406380 effect#2), Hardened Scales (441180 effect#1)
@@ -14326,7 +14326,7 @@ Labels           : 16: Class Spells
                  : 292
                  : 1216: Evoker Spells
                  : 7284
-Attributes       : Can't Crit (93), Do Not Display Range (126), Ignore Caster Damage Modifiers (221), Ignore Positive Damage Taken Modifiers (321)
+Attributes       : Can't Crit (93), Do Not Display Range (126), Always AOE Line of Sight (186), Ignore Caster Damage Modifiers (221), Ignore Positive Damage Taken Modifiers (321)
 Effects          :
 #1 (id=1359121)  : School Damage (2): shadow | Attributes: Always AOE Line of Sight (5), Add Target (Dest) Combat Reach to AOE (11)
                    Base Value: 0 | Scaled Value: 0 | PvP Coefficient: 0.5 | Radius: 0 - 8 yards | Target: At Enemy (53) -> at Enemy in Area (16)
@@ -14342,7 +14342,7 @@ Labels           : 16: Class Spells
                  : 292
                  : 1216: Evoker Spells
                  : 7284
-Attributes       : Can't Crit (93), Do Not Display Range (126), Ignore Healing Modifiers (219), Ignore Caster Healing Modifiers (312), Always Allow Negative Healing Percent Modifiers (442)
+Attributes       : Can't Crit (93), Do Not Display Range (126), Always AOE Line of Sight (186), Ignore Healing Modifiers (219), Ignore Caster Healing Modifiers (312), Always Allow Negative Healing Percent Modifiers (442)
 Effects          :
 #1 (id=1359149)  : Direct Heal (10)
                    Base Value: 0 | Scaled Value: 0 | PvP Coefficient: 0.5 | Radius: 0 - 8 yards | Target: at Targeted Ally (132) -> At Ally in Area (31)
@@ -14440,6 +14440,22 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 (delta=0.05) | SP Coefficient: 0.066286 | Target: Targeted Enemy (6)
 Description      : $@spelldesc361469
 Tooltip          : Burning for $w2 Fire damage every $t2 sec.
+
+Name             : Void Simulacrum (id=1325232) [Spell Family (224)] 
+Class            : Evoker
+School           : Nature
+Spell Type       : None
+Spell Level      : 4
+Range            : 50000 yards
+Duration         : 2 seconds
+Labels           : 16: Class Spells
+                 : 292
+                 : 1216: Evoker Spells
+Attributes       : Allow Class Ability Procs (416)
+Effects          :
+#1 (id=1362440)  : Summon Guardian (28)
+                   Base Value: 0 | Scaled Value: 0 | Summon NPC ID: 277990 | Summon Properties ID: 6372 | Control Type: Guardian (1) | Slot: None (0) | Radius: 5 yards | Target: Random in Area (86)
+Description      : $@spelldesc1322221
 
 Name             : Void Infusion (id=1325670) [Spell Family (224), Hidden] 
 Class            : Evoker

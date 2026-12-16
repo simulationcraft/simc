@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.2.0.71371 PTR
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71509 PTR
 Name             : Eye of Kilrogg (id=126) [Spell Family (5)] 
 Class            : Warlock
 School           : Shadow
@@ -270,15 +270,12 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | Target: Targeted Enemy (6)
                    Affected Spells: Immolate (348), Shadow Bolt (686), Agony (980), Soul Fire (6353), Shadowburn (17877), Conflagrate (17962), Immolation (20153), Infernal Awakening (22703), Seed of Corruption (27243), Seed of Corruption (27285), Incinerate (29722), Rain of Fire (42223), Haunt (48181), Siphon Life (63106), Hand of Gul'dan (86040), Chaos Bolt (116858), Corruption (146739), Cataclysm (152108), Immolate (157736), Grimoire of Sacrifice (196100), Implosion (196278), Channel Demonfire (196448), Drain Soul (198590), Phantom Singularity (205179), Phantom Singularity (205246), Unstable Affliction (233490), Unstable Affliction (233496), Unstable Affliction (233497), Unstable Affliction (233498), Unstable Affliction (233499), Drain Life (234153), Demonbolt (264178), Demonfire Blast (265279), Umbral Blaze (273526), Pandemic Invocation (289367), Scouring Tithe (312321), Impending Catastrophe (322167), Impending Catastrophe (322170), Malefic Rapture (324540), Decimating Bolt (325289), Soul Rot (325640), Decimating Bolt (327059), Decimating Bolt (327070), Decimating Bolt (327072), Soul Rot (331623), Deliberate Corruption (367831), Implosion (370371), Vile Taint (386931), Soul Rot (386997), Chaos Barrage (387985), Shadow Bolt (394238), Chaos Bolt (394246), Channel Demonfire (409890), Searing Bolt (423886), Wicked Cleave (432120), Chaos Salvo (432596), Felseeker (434404), Infernal Bolt (434506), Chaos Bolt (434589), Ruination (434636), Diabolic Bolt (438823), Felseeker (438973), Wither (445468), Wither (445474), Blackened Soul (445736), Malevolence (446285), Demonic Soul (449801), Wicked Reaping (449826), Soul Anathema (450538), Shared Fate (450593), Shadowbolt Volley (453176), Doom (460553), Doom (460555), Channel Demonfire (1217787), Unstable Affliction (1219045), Soul Swipe (1239714), Demonic Soul (1239715), Lake of Fire (1244890), Lake of Fire (1244918), Dark Harvest (1257065), Unstable Affliction (1259790), Malefic Grasp (1261153), Corruption (1261158), Unstable Affliction (1261176), Infernal Grudge (1264017), Echo of Sargeras (1265884), Soul Swipe (1269049), Manifested Avarice (1269050), Demonic Touch (1269221), Eye Explosion (1269800), Diabolic Gaze (1269886), Echo of Sargeras (1277879), Isolated Implosion (1306077), Dark Harvest (1331549), Doom (1334433)
                    Family Flags: 49
-Hotfixed         : Attribute (0 -> 64)
                    Modified By: Mystic Vulnerability (1329231 effect#4)
 #4 (id=1371596)  : Apply Aura (6) | Modify Damage Taken% from Caster Guardian (380) | Attributes: Suppress Points Stacking (6)
                    Base Value: 0 | Scaled Value: 0 | Target: Targeted Enemy (6)
-Hotfixed         : Attribute (0 -> 64)
                    Modified By: Mystic Vulnerability (1329231 effect#5)
 #5 (id=1371597)  : Apply Aura (6) | Modify Damage Taken% from Caster Pet (381) | Attributes: Suppress Points Stacking (6)
                    Base Value: 0 | Scaled Value: 0 | Target: Targeted Enemy (6)
-Hotfixed         : Attribute (0 -> 64)
                    Modified By: Mystic Vulnerability (1329231 effect#6)
 Description      : Inflicts increasing agony on the target, causing up to ${$s1*$d/$t1*$u} Shadow damage over $d. Damage starts low and increases over the duration. Refreshing Agony maintains its current damage level.
 
@@ -1510,7 +1507,7 @@ Labels           : 16: Class Spells
                  : 19: Warlock Spells
                  : 292
                  : 7539: Mystic Vulnerability (1329231 effect#1), Mystic Vulnerability (1329231 effect#2), Mystic Vulnerability (1329231 effect#3), Shatter Soul (1329238 effect#1)
-Affecting Spells : Agony (980 effect#3), Affliction Warlock (137043 effects: #1, #2), Demonology Warlock (137044 effects: #1, #2), Destruction Warlock (137046 effects: #1, #2), Corruption (146739 effect#2), Norgannon's Foresight (236431 effect#1), Soul Fire (281440 effect#1), Reap and Sow (281494 effects: #1, #2), Wakener's Loyalty (281495 effects: #1, #2), Lessons of Space-Time (281496 effects: #1, #2), Relic of Demonic Synergy (337060 effects: #2, #3), Wrath of Consumption (337130 effect#1), Ruin (387103 effect#1), Warlock Destruction Class Set 4pc (393704 effect#1), Infirmity (409765 effect#1), Xalan's Cruelty (440040 effects: #1, #3, #4), Wither (445474 effect#3), Summoner's Embrace (453105 effects: #1, #3), Demonic Brutality (453908 effect#1), Devastation (454735 effect#1), Improved Haunt (458034 effects: #1, #2), Affliction Warlock (1256906 effects: #1, #2), Demonology Warlock (1256907 effects: #1, #2), Destruction Warlock (1256908 effects: #1, #2), Unstable Affliction (1259790 effect#5), Shadow of Nathreza (1261990 effects: #1, #2, #3, #4), Warlock - Midnight PrePatch - 11.2 Class Set 2pc (1283640 effects: #1, #2), Warlock - Midnight PrePatch - 11.2 Class Set 4pc (1283641 effects: #1, #2), Dark Titan's Mark (1305711 effect#1), Unstable Empowerment (1305774 effects: #1, #2)
+Affecting Spells : Agony (980 effect#3), Affliction Warlock (137043 effects: #1, #2), Demonology Warlock (137044 effects: #1, #2), Destruction Warlock (137046 effects: #1, #2), Corruption (146739 effect#2), Norgannon's Foresight (236431 effect#1), Soul Fire (281440 effect#1), Reap and Sow (281494 effects: #1, #2), Wakener's Loyalty (281495 effects: #1, #2), Lessons of Space-Time (281496 effects: #1, #2), Relic of Demonic Synergy (337060 effects: #2, #3), Wrath of Consumption (337130 effect#1), Ruin (387103 effect#1), Warlock Destruction Class Set 4pc (393704 effect#1), Infirmity (409765 effect#1), Xalan's Cruelty (440040 effects: #1, #3, #4), Wither (445474 effect#3), Summoner's Embrace (453105 effects: #1, #3), Demonic Brutality (453908 effect#1), Devastation (454735 effect#1), Improved Haunt (458034 effects: #1, #2), Affliction Warlock (1256906 effects: #1, #2), Demonology Warlock (1256907 effects: #1, #2), Destruction Warlock (1256908 effects: #1, #2), Unstable Affliction (1259790 effect#5), Shadow of Nathreza (1261990 effects: #1, #2, #3, #4), Warlock - Midnight PrePatch - 11.2 Class Set 2pc (1283640 effects: #1, #2), Warlock - Midnight PrePatch - 11.2 Class Set 4pc (1283641 effects: #1, #2), Dark Titan's Mark (1305711 effect#1), Unstable Empowerment (1305774 effects: #1, #2), Shatter Soul (1329238 effect#2)
 Family Flags     : 49, 101
 Attributes       : Not Shapeshifted (16), DoT Stacking Rule (103), Can Proc From Procs (122), Limit N (165), No Caster Aura Icon (187), Allow Class Ability Procs (416), Nameplate Personal Buffs/Debuffs (423), Periodic Refresh Extends Duration (436)
 Effects          :
@@ -2160,7 +2157,7 @@ Labels           : 16: Class Spells
                  : 292
                  : 930
                  : 1284
-                 : 7447
+                 : 7447: Vigilance (1328930 effect#1)
 Affecting Spells : Norgannon's Foresight (236431 effect#1), Strength of Will (317138 effect#1), Dark Accord (386659 effect#1)
 Family Flags     : 54, 67
 Attributes       : Is Ability (4), Not Shapeshifted (16), Do Not Sheath (18), No Threat (42), Allow While Stunned (163), Allow While Fleeing (177), Aura Points On Client (268), Reset cooldown upon ending an encounter (333), Allow Class Ability Procs (416), Nameplate Personal Buffs/Debuffs (423), Important Spell (491), Big Defensive (512)
@@ -6371,7 +6368,6 @@ Attributes       : Not Shapeshifted (16), Aura Points On Client (268), Allow Cla
 Effects          :
 #1 (id=707419)   : School Damage (2): shadowflame
                    Base Value: 0 | Scaled Value: 0 (delta=0.05) | SP Coefficient: 10.3936 | PvP Coefficient: 1.12346 | Target: Targeted Enemy (6)
-Hotfixed         : SP Coefficient (7.99508 -> 10.3936)
 #2 (id=1049817)  : Dummy (3)
                    Base Value: 0 | Scaled Value: 0 | Target: Targeted Enemy (6)
 #3 (id=1173941)  : Trigger Missiles (32): Doom
@@ -15422,7 +15418,6 @@ Effects          :
 Description      : Critical strikes from your Agony, $?a445465[Wither][Corruption], and Unstable Affliction have a chance to grant Nightfall.
 
 Name             : Doom (id=460551) [Spell Family (5), Passive, Hidden] 
-Hotfixed         : Description
 Talent Entry     : Demonology [tree=spec, row=9, col=1, max_rank=1, req_points=20]
 Class            : Warlock
 School           : Shadow
@@ -15478,7 +15473,6 @@ Attributes       : Allow Dead Target (64), Do Not Display Range (126), Do Not Di
 Effects          :
 #1 (id=1168320)  : School Damage (2): shadow
                    Base Value: 0 | Scaled Value: 0 | SP Coefficient: 8.06242 | PvP Coefficient: 0.266667 | Target: Targeted Enemy (6)
-Hotfixed         : SP Coefficient (4.03121 -> 8.06242)
 #2 (id=1376212)  : School Damage (2): shadow
                    Base Value: 0 | Scaled Value: 0 | SP Coefficient: 4.03121 | PvP Coefficient: 0.266667 | Radius: 0 - 10 yards | Target: At Enemy (53) -> at Enemy in Area (16)
 Description      : $@spelldesc460551
@@ -17276,7 +17270,7 @@ Labels           : 16: Class Spells
                  : 19: Warlock Spells
                  : 292
                  : 5671
-Affecting Spells : Norgannon's Foresight (236431 effect#1), Xalan's Cruelty (440040 effects: #1, #3, #4), Improved Haunt (458034 effects: #1, #2), Shadow of Nathreza (1261990 effects: #1, #2, #3, #4)
+Affecting Spells : Norgannon's Foresight (236431 effect#1), Xalan's Cruelty (440040 effects: #1, #3, #4), Improved Haunt (458034 effects: #1, #2), Shadow of Nathreza (1261990 effects: #1, #2, #3, #4), Shatter Soul (1329238 effect#2)
 Family Flags     : 101
 Attributes       : Allow Class Ability Procs (416)
 Effects          :
@@ -19768,13 +19762,13 @@ Labels           : 16: Class Spells
                  : 19: Warlock Spells
                  : 292
                  : 7284
-Proc Chance      : 101%
-Proc Flags       : Cast Successful
 Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
 Effects          :
 #1 (id=1357968)  : Apply Aura (6) | Dummy (4)
-                   Base Value: 2 | Scaled Value: 2 | PvP Coefficient: 0.5 | Target: Self (1)
-Description      : Your summon spells that incur a cooldown increase the stack count of Doom by $s1 on all affected enemies.
+                   Base Value: 3 | Scaled Value: 3 | Target: Self (1)
+#2 (id=1379335)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 200 | Scaled Value: 200 | PvP Coefficient: 0.5 | Target: Self (1)
+Description      : When Doom reaches $s1 stacks, it immediately detonates at $s2% effectiveness.
 
 Name             : Warlock Destruction 12.2 Class Set 2pc (id=1322274) [Spell Family (5), Passive, Hidden] 
 Class            : Warlock
@@ -19915,18 +19909,16 @@ Spell Type       : None
 Labels           : 16: Class Spells
                  : 19: Warlock Spells
                  : 292
-Proc Chance      : 101%
-Proc Flags       : Cast Successful
 Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Do Not Log on Learn (355)
 Effects          :
 #1 (id=1368616)  : Apply Aura (6) | Apply Percent Modifier w/ Label (218): Spell Direct Amount (0)
                    Base Value: 30 | Scaled Value: 30 | Misc Value 2: 7539 (Label) | Target: Self (1)
                    Affected Spells (Label): Haunt (48181)
-#2 (id=1368617)  : Apply Aura (6) | Dummy (4)
-                   Base Value: 2000 | Scaled Value: 2000 | Target: Self (1)
-Description      : Increases the initial damage of Haunt by $s1%. 
-
-Casting Unstable Affliction or Seed of Corruption reduces the duration of your active Haunt by ${$s2/1000} sec. When Haunt is removed, its cooldown is reset.
+#2 (id=1368617)  : Apply Aura (6) | Add Flat Modifier (107): Spell Cooldown (11)
+                   Base Value: -5000 | Scaled Value: -5000 | Misc Value: 11 | Target: Self (1)
+                   Affected Spells: Haunt (48181), Shadow of Nathreza (1262710)
+                   Family Flags: 101
+Description      : Increases the initial damage of Haunt by $s1% and reduces its cooldown by ${$s2/-1000} sec.
 
 Name             : Shadow Mastery (id=1329239) [Spell Family (5), Passive, Hidden] 
 Talent Entry     : Affliction [tree=spec, row=6, col=3, max_rank=1, req_points=8]
