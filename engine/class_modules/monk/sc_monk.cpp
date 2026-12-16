@@ -1191,10 +1191,12 @@ struct rushing_wind_kick_t : monk_melee_attack_t
       aoe               = -1;
       split_aoe_damage  = player->sets->set( MONK_WINDWALKER, MID3, B2 )->effectN( 2 ).base_value();
 
-      add_parse_entry( da_multiplier_effects )
-          .set_func( []() { return false; } )
-          .set_value( player->sets->set( MONK_WINDWALKER, MID3, B2 )->effectN( 1 ).percent() )
-          .set_note( "Primary target scaling" );
+      if ( const auto &effect = player->sets->set( MONK_WINDWALKER, MID3, B2 )->effectN( 1 ); effect.ok() )
+        add_parse_entry( da_multiplier_effects )
+            .set_func( []() { return false; } )
+            .set_value( effect.percent() )
+            .set_note( "Primary target scaling" )
+            .set_eff( &effect );
     }
 
     double composite_aoe_multiplier( const action_state_t *state ) const override
@@ -1227,7 +1229,7 @@ struct rushing_wind_kick_t : monk_melee_attack_t
     if ( !player->sets->has_set_bonus( MONK_WINDWALKER, MID3, B2 ) )
       return;
 
-    mid3_ww_2pc = new monk_spell_t( player, "void_explosion", player->tier.mid3.ww_2pc_damage );
+    mid3_ww_2pc = new mid3_ww_2pc_t( player );
     add_child( mid3_ww_2pc );
   }
 
@@ -3617,8 +3619,7 @@ struct courage_of_the_white_tiger_t : conduit_of_the_celestials_container_t
       time_to_travel = 2_s;
 
       if ( source == CELESTIAL )
-        if ( const auto &effect = player->talent.conduit_of_the_celestials.unity_within_dmg_mult->effectN( 1 );
-             effect.ok() )
+        if ( const auto &effect = player->talent.conduit_of_the_celestials.unity_within->effectN( 1 ); effect.ok() )
           add_parse_entry( da_multiplier_effects ).set_value( effect.percent() - 1.0 ).set_eff( &effect );
     }
 
@@ -3722,8 +3723,7 @@ struct strength_of_the_black_ox_t : conduit_of_the_celestials_container_t
           player->talent.conduit_of_the_celestials.strength_of_the_black_ox->effectN( 2 ).base_value();
 
       if ( source == CELESTIAL )
-        if ( const auto &effect = player->talent.conduit_of_the_celestials.unity_within_dmg_mult->effectN( 1 );
-             effect.ok() )
+        if ( const auto &effect = player->talent.conduit_of_the_celestials.unity_within->effectN( 1 ); effect.ok() )
           add_parse_entry( da_multiplier_effects ).set_value( effect.percent() - 1.0 ).set_eff( &effect );
     }
 
@@ -3772,8 +3772,7 @@ struct flight_of_the_red_crane_t : conduit_of_the_celestials_container_t
       aoe        = data().effectN( 1 ).chain_target();
 
       if ( source == CELESTIAL )
-        if ( const auto &effect = player->talent.conduit_of_the_celestials.unity_within_dmg_mult->effectN( 1 );
-             effect.ok() )
+        if ( const auto &effect = player->talent.conduit_of_the_celestials.unity_within->effectN( 1 ); effect.ok() )
           add_parse_entry( da_multiplier_effects ).set_value( effect.percent() - 1.0 ).set_eff( &effect );
     }
   };
@@ -3959,14 +3958,27 @@ struct zenith_stomp_t : monk_spell_t
       trigger_gcd       = 0_ms;
     }
 
-    aoe = -1;
-    // 2026-07-11 Zenith Stomp is erroneously referencing effect 1 for sqrt scaling
-    // in tooltip, which instead is used to set up the Zenith Stomp buff that controls
-    // whether or not the action is available.
-    // reduced_aoe_targets = player->talent.monk.zenith_stomp->effectN( 1 ).base_value();
-    reduced_aoe_targets = 5.0;
+    aoe                 = -1;
+    reduced_aoe_targets = player->talent.monk.zenith_stomp->effectN( 1 ).base_value();
     may_combo_strike = ww_mastery = true;
     CAST_DURING( SPINNING_CRANE_KICK_IDS, CELESTIAL_CONDUIT_IDS );
+
+    if ( const auto &effect = p()->talent.windwalker.tigereye_brew_3->effectN( 2 ); effect.ok() )
+      add_parse_entry( da_multiplier_effects )
+          .set_func( []() { return false; } )
+          .set_value( effect.percent() )
+          .set_note( "One target scaling" )
+          .set_eff( &effect );
+  }
+
+  double composite_da_multiplier( const action_state_t *state ) const override
+  {
+    double cdm = monk_spell_t::composite_da_multiplier( state );
+
+    if ( state->n_targets == 1 )
+      cdm *= 1.0 + p()->talent.windwalker.tigereye_brew_3->effectN( 2 ).percent();
+
+    return cdm;
   }
 
   void init() override
@@ -4043,9 +4055,10 @@ struct zenith_t : public monk_spell_t
 
     monk_spell_t::execute();
 
-    p()->buff.zenith_stomp->trigger();
+    if ( p()->buff.zenith->cooldown->up() )
+      p()->buff.zenith_stomp->trigger();
+    p()->buff.zenith->execute();
 
-    p()->buff.zenith->trigger();
     p()->cooldown.rising_sun_kick->reset( true );
     p()->buff.stand_ready->trigger();
 
@@ -7495,10 +7508,8 @@ public:
     ReportIssue( "The ETL cache for both tigers resets to 0 when either spawn", "2023-08-03", true );
     ReportIssue( "Chi Burst consumes both stacks of the buff on use", "2024-08-09", true );
     ReportIssue( "Press the Advantage Tiger Palm does not trigger Overwhelming Force", "2026-02-09", true );
-    ReportIssue(
-        "Zenith Stomp erroneously references effect 1 for sqrt scaling in tooltip, which is instead used to modify the "
-        "Zenith Stomp charge buff.",
-        "2026-07-11", true );
+    ReportIssue( "Zenith does not grant Zenith Stomp charges when reused before the Zenith buff cooldown elapses.",
+                 "2026-12-16", true );
 
     os << "<div class=\"player-section\">\n";
     os << "<h3 class=\"toggle\">Known Bugs and Issues</h3>\n";
