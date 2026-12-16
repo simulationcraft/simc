@@ -1,5 +1,5 @@
-// Summon Properties data, wow build 12.2.0.71371
-static constexpr std::array<summon_properties_data_t, 3711> __ptr_summon_properties_data { {
+// Summon Properties data, wow build 12.2.0.71509
+static constexpr std::array<summon_properties_data_t, 3714> __ptr_summon_properties_data { {
   {   41, 1, 0, 5, 5, 0x0000000000000000ULL },
   {   61, 1, 0, 2, 0, 0x0000000000000002ULL },
   {   63, 1, 0, 4, 1, 0x0000000000100002ULL },
@@ -3622,7 +3622,7 @@ static constexpr std::array<summon_properties_data_t, 3711> __ptr_summon_propert
   { 6723, 0, 1972, 0, 0, 0x0000080000000000ULL },
   { 6724, 0, 0, 0, 0, 0x0000000000000010ULL },
   { 6731, 0, 1972, 0, 0, 0x0000000000000200ULL },
-  { 6732, 1, 0, 0, 0, 0x0000000000020818ULL },
+  { 6732, 1, 0, 0, 0, 0x0000000000120818ULL },
   { 6733, 0, 0, 0, 0, 0x0000000000020818ULL },
   { 6734, 1, 0, 0, 0, 0x0000000300021a0aULL },
   { 6735, 5, 0, 0, 0, 0x0000000000020008ULL },
@@ -3711,5 +3711,8 @@ static constexpr std::array<summon_properties_data_t, 3711> __ptr_summon_propert
   { 6973, 1, 35, 0, 0, 0x0000000304020a18ULL },
   { 6977, 1, 0, 3, 0, 0x0000000000401202ULL },
   { 6984, 1, 0, 0, 0, 0x00000000008a1a0aULL },
+  { 6985, 0, 35, 0, 0, 0x0000000000000000ULL },
+  { 6987, 1, 0, 0, 0, 0x0000000000010000ULL },
+  { 6988, 1, 0, 0, 0, 0x0000000000010000ULL },
 } };
 
