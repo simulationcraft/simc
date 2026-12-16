@@ -12,7 +12,7 @@ namespace warlock
     // find_class_spell - active_spells.inc
     // find_specialization_spell - specialization_spells.inc
     // find_mastery_spell - mastery_spells.inc
-    // find_talent_spell - ??
+    // find_talent_spell - trait_data.inc
     //
     // If there is no need to check whether a spell is known by the actor, can fall back on find_spell, otherwise use conditional_spell_lookup
 
@@ -87,6 +87,10 @@ namespace warlock
 
     // Soul Swipe affected by Wicked Reaping but not in the spell data whitelist
     register_passive_affect_list( hero.wicked_reaping, affect_list_t( 1 ).add_spell( 1269049 ) );
+
+    // NOTE: 2026-12-08 Drain Soul is not included in either of Shadow Mastery's effect whitelists despite the talent description (bug?)
+    if ( affliction() && !bugs )
+      register_passive_affect_list( talents.shadow_mastery, affect_list_t( 1, 2 ).add_spell( 198590 ) );
 
     // NOTE: 2026-02-20 Agony (Malefic Grasp extra tick) is not affected by Shared Agony, Sudden Onset or Mark of Xavius
     // because these do not have an effect that affects direct damage (they only affect periodic damage) (bug?)
@@ -164,11 +168,22 @@ namespace warlock
     talents.dark_harvest = find_talent_spell( talent_tree::SPECIALIZATION, "Dark Harvest" ); // Should be ID 1257052
     talents.dark_harvest_dmg = conditional_spell_lookup( talents.dark_harvest.ok(), 1257065 );
 
-    talents.practiced_pestilence = find_talent_spell( talent_tree::SPECIALIZATION, "Practiced Pestilence" ); // Should be ID 1259811
+    if ( sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+      talents.practiced_pestilence = find_talent_spell( talent_tree::SPECIALIZATION, "Practiced Pestilence" ); // Should be ID 1259811
 
     talents.summon_darkglare = find_talent_spell( talent_tree::SPECIALIZATION, "Summon Darkglare" ); // Should be ID 205180
-    talents.eye_beam = conditional_spell_lookup( talents.summon_darkglare.ok(), 205231 );
-    talents.darkglare_presence_buff = conditional_spell_lookup( talents.summon_darkglare.ok(), 1280663 );
+    if ( sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+    {
+      talents.darkglare_summon = conditional_spell_lookup( talents.summon_darkglare.ok(), 205180 );
+      talents.eye_beam = conditional_spell_lookup( talents.summon_darkglare.ok(), 205231 );
+      talents.darkglare_presence_buff = conditional_spell_lookup( talents.summon_darkglare.ok(), 1280663 );
+    }
+    else
+    {
+      talents.darkglare_summon = conditional_spell_lookup( talents.summon_darkglare.ok() || active_4pc<MID3>(), 205180 );
+      talents.eye_beam = conditional_spell_lookup( talents.darkglare_summon->ok(), 205231 );
+      talents.darkglare_presence_buff = conditional_spell_lookup( talents.darkglare_summon->ok(), 1280663 );
+    }
 
     talents.cull_the_weak = find_talent_spell( talent_tree::SPECIALIZATION, "Cull the Weak" ); // Should be ID 1259886
 
@@ -180,20 +195,24 @@ namespace warlock
 
     talents.malefic_grasp = find_talent_spell( talent_tree::SPECIALIZATION, "Malefic Grasp" ); // Should be ID 1261149
     talents.malefic_grasp_2 = conditional_spell_lookup( talents.malefic_grasp.ok(), 1261153 );
-    talents.malefic_grasp_3 = conditional_spell_lookup( talents.malefic_grasp.ok(), 1279659 );
+    talents.malefic_grasp_override_buff = conditional_spell_lookup( talents.malefic_grasp.ok(), 1279659 );
     talents.agony_mg = conditional_spell_lookup( talents.malefic_grasp.ok() && talents.agony.ok(), 1261166 );
     talents.unstable_affliction_mg = conditional_spell_lookup( talents.malefic_grasp.ok() && talents.unstable_affliction.ok(), 1261176 );
     talents.corruption_mg = conditional_spell_lookup( talents.malefic_grasp.ok(), 1261158 );
     talents.wither_mg = conditional_spell_lookup( talents.malefic_grasp.ok(), 1279686 );
 
-    talents.nether_plating = find_talent_spell( talent_tree::SPECIALIZATION, "Nether Plating" ); // Should be ID 1280733
+    if ( sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+      talents.nether_plating = find_talent_spell( talent_tree::SPECIALIZATION, "Nether Plating" ); // Should be ID 1280733
 
     talents.sacrolashs_dark_strike = find_talent_spell( talent_tree::SPECIALIZATION, "Sacrolash's Dark Strike" ); // Should be ID 386986
 
     talents.contagion = find_talent_spell( talent_tree::SPECIALIZATION, "Contagion" ); // Should be ID 453096
 
     talents.shard_instability = find_talent_spell( talent_tree::SPECIALIZATION, "Shard Instability" ); // Should be ID 1260264
-    talents.shard_instability_buff = conditional_spell_lookup( warlock_base.affliction_warlock->ok(), 1260269 );
+    if ( sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+      talents.shard_instability_buff = conditional_spell_lookup( warlock_base.affliction_warlock->ok(), 1260269 );
+    else
+      talents.shard_instability_buff = conditional_spell_lookup( talents.shard_instability.ok(), 1260269 );
 
     talents.niskaran_methods = find_talent_spell( talent_tree::SPECIALIZATION, "Niskaran Methods" ); // Should be ID 1279510
 
@@ -205,18 +224,48 @@ namespace warlock
 
     talents.ravenous_afflictions = find_talent_spell( talent_tree::SPECIALIZATION, "Ravenous Afflictions" ); // Should be ID 459440
 
-    talents.seeds_of_destruction = find_talent_spell( talent_tree::SPECIALIZATION, "Seeds of Destruction" ); // Should be ID 1259838
+    if ( sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+      talents.seeds_of_destruction = find_talent_spell( talent_tree::SPECIALIZATION, "Seeds of Destruction" ); // Should be ID 1259838
 
     talents.fatal_echoes = find_talent_spell( talent_tree::SPECIALIZATION, "Fatal Echoes" ); // Should be ID 1260229
 
-    talents.cascading_calamity = find_talent_spell( talent_tree::SPECIALIZATION, "Cascading Calamity" ); // Should be ID 1261124
-    talents.cascading_calamity_buff = conditional_spell_lookup( talents.cascading_calamity.ok(), 1261125 );
+    if ( sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+    {
+      talents.cascading_calamity = find_talent_spell( talent_tree::SPECIALIZATION, "Cascading Calamity" ); // Should be ID 1261124
+      talents.cascading_calamity_buff = conditional_spell_lookup( talents.cascading_calamity.ok(), 1261125 );
+    }
 
     talents.deaths_embrace = find_talent_spell( talent_tree::SPECIALIZATION, "Death's Embrace" ); // Should be ID 234876
 
     talents.hedonic_gorging = find_talent_spell( talent_tree::SPECIALIZATION, "Hedonic Gorging" ); // Should be ID 1311969
 
-    talents.sow_the_seeds = find_talent_spell( talent_tree::SPECIALIZATION, "Sow the Seeds" ); // Should be ID 196226
+    if ( sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+      talents.sow_the_seeds = find_talent_spell( talent_tree::SPECIALIZATION, "Sow the Seeds" ); // Should be ID 196226
+
+    if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+    {
+      // 12.2.0 new talent spells
+      talents.pure_agony = find_talent_spell( talent_tree::SPECIALIZATION, "Pure Agony" ); // Should be ID 1329241
+
+      talents.shadow_mastery = find_talent_spell( talent_tree::SPECIALIZATION, "Shadow Mastery" ); // Should be ID 1329239
+
+      talents.compounding_horror = find_talent_spell( talent_tree::SPECIALIZATION, "Compounding Horror" ); // Should be ID 1329246
+      talents.compounding_horror_buff = conditional_spell_lookup( talents.compounding_horror.ok(), 1329946 );
+      talents.compounding_horror_ua_dmg = conditional_spell_lookup( talents.compounding_horror.ok(), 1331294 );
+
+      talents.mystic_vulnerability = find_talent_spell( talent_tree::SPECIALIZATION, "Mystic Vulnerability" ); // Should be ID 1329231
+
+      talents.soul_mastery = find_talent_spell( talent_tree::SPECIALIZATION, "Soul Mastery" ); // Should be ID 1329237
+      talents.soul_mastery_buff = conditional_spell_lookup( talents.soul_mastery.ok(), 1331087 );
+
+      talents.shared_suffering = find_talent_spell( talent_tree::SPECIALIZATION, "Shared Suffering" ); // Should be ID 1329235
+
+      talents.shatter_soul = find_talent_spell( talent_tree::SPECIALIZATION, "Shatter Soul" ); // Should be ID 1329238
+
+      cooldowns.cull_the_weak_icd->duration = talents.cull_the_weak->internal_cooldown();
+
+      cooldowns.shared_suffering_ua->duration = 500_ms; // Not in the spell data
+    }
 
     // Affliction Apex
     talents.shadow_of_nathreza_1 = find_talent_spell( talent_tree::SPECIALIZATION, "Shadow of Nathreza", 1 ); // Should be ID 1261984 (I)
@@ -233,9 +282,15 @@ namespace warlock
     tier.wl_affliction_12_1_class_set_2pc = sets->set( WARLOCK_AFFLICTION, MID2, B2 ); // Should be ID 1296568
     tier.wl_affliction_12_1_class_set_4pc = sets->set( WARLOCK_AFFLICTION, MID2, B4 ); // Should be ID 1296569
     tier.unstable_empowerment_buff = conditional_spell_lookup( tier.wl_affliction_12_1_class_set_4pc->ok(), 1305774 );
+    if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+    {
+      tier.wl_affliction_12_2_class_set_2pc = sets->set( WARLOCK_AFFLICTION, MID3, B2 ); // Should be ID 1322270
+      tier.wl_affliction_12_2_class_set_4pc = sets->set( WARLOCK_AFFLICTION, MID3, B4 ); // Should be ID 1322271
+      tier.summoning_sickness_buff = conditional_spell_lookup( tier.wl_affliction_12_2_class_set_4pc->ok(), 1331540 );
+    }
 
     // Initialize some default values for pet spawners
-    warlock_pet_list.darkglares.set_default_duration( talents.summon_darkglare->duration() );
+    warlock_pet_list.darkglares.set_default_duration( talents.darkglare_summon->duration() );
     warlock_pet_list.desperate_souls.set_default_duration( talents.summon_desperate_soul->duration() );
   }
 
@@ -295,6 +350,7 @@ namespace warlock
     talents.blighted_maw_dmg = conditional_spell_lookup( talents.blighted_maw.ok(), 1276960 );
 
     talents.improved_demonic_tactics = find_talent_spell( talent_tree::SPECIALIZATION, "Improved Demonic Tactics" ); // Should be ID 453800
+    talents.improved_demonic_tactics_2 = conditional_spell_lookup( talents.improved_demonic_tactics.ok(), 449961 );
 
     talents.empowered_felstorm = find_talent_spell( talent_tree::SPECIALIZATION, "Empowered Felstorm" ); // Should be ID 1279575
 
@@ -371,6 +427,11 @@ namespace warlock
     tier.wl_demonology_12_1_class_set_4pc = sets->set( WARLOCK_DEMONOLOGY, MID2, B4 ); // Should be ID 1296574
     tier.isolated_implosion = conditional_spell_lookup( tier.wl_demonology_12_1_class_set_4pc->ok(), 1309535 );
     tier.isolated_implosion_aoe = conditional_spell_lookup( tier.wl_demonology_12_1_class_set_4pc->ok(), 1306077 );
+    if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+    {
+      tier.wl_demonology_12_2_class_set_2pc = sets->set( WARLOCK_DEMONOLOGY, MID3, B2 ); // Should be ID 1322272
+      tier.wl_demonology_12_2_class_set_4pc = sets->set( WARLOCK_DEMONOLOGY, MID3, B4 ); // Should be ID 1322273
+    }
 
     // Initialize some default values for pet spawners
     warlock_pet_list.wild_imps.set_default_duration( warlock_base.wild_imp->duration() );
@@ -512,7 +573,8 @@ namespace warlock
     talents.embers_of_nihilam_1 = find_talent_spell( talent_tree::SPECIALIZATION, "Embers of Nihilam", 1 ); // Should be ID 1265770 (I)
     talents.embers_of_nihilam_2 = find_talent_spell( talent_tree::SPECIALIZATION, "Embers of Nihilam", 2 ); // Should be ID 1265772 (II)
     talents.embers_of_nihilam_3 = find_talent_spell( talent_tree::SPECIALIZATION, "Embers of Nihilam", 3 ); // Should be ID 1265774 (III)
-    talents.echo_of_sargeras = conditional_spell_lookup( talents.embers_of_nihilam_1.ok(), 1265884 );
+    talents.echo_of_sargeras = conditional_spell_lookup( talents.embers_of_nihilam_1.ok(), 1277879 );
+    talents.echo_of_sargeras_dmg = conditional_spell_lookup( talents.embers_of_nihilam_1.ok(), 1265884 );
     talents.vision_of_nihilam = conditional_spell_lookup( talents.embers_of_nihilam_2.ok(), 1265939 );
 
     cooldowns.echo_of_sargeras->duration = talents.embers_of_nihilam_3->internal_cooldown();
@@ -523,6 +585,16 @@ namespace warlock
     tier.wl_destruction_12_1_class_set_2pc = sets->set( WARLOCK_DESTRUCTION, MID2, B2 ); // Should be ID 1296571
     tier.wl_destruction_12_1_class_set_4pc = sets->set( WARLOCK_DESTRUCTION, MID2, B4 ); // Should be ID 1296572
     tier.dark_titans_mark_debuff = conditional_spell_lookup( tier.wl_destruction_12_1_class_set_4pc->ok(), 1305711 );
+    if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+    {
+      tier.wl_destruction_12_2_class_set_2pc = sets->set( WARLOCK_DESTRUCTION, MID3, B2 ); // Should be ID 1322274
+      tier.void_fire = conditional_spell_lookup( tier.wl_destruction_12_2_class_set_2pc->ok(), 1333851 );
+      tier.wl_destruction_12_2_class_set_4pc = sets->set( WARLOCK_DESTRUCTION, MID3, B4 ); // Should be ID 1322275
+      tier.wild_magic_chaos_bolt_buff = conditional_spell_lookup( tier.wl_destruction_12_2_class_set_4pc->ok(), 1334009 );
+      tier.wild_magic_rain_of_fire_buff = conditional_spell_lookup( tier.wl_destruction_12_2_class_set_4pc->ok(), 1334013 );
+      tier.wild_magic_shadowburn_buff = conditional_spell_lookup( tier.wl_destruction_12_2_class_set_4pc->ok(), 1334014 );
+      tier.wild_magic_soul_fire_buff = conditional_spell_lookup( tier.wl_destruction_12_2_class_set_4pc->ok(), 1334015 );
+    }
 
     // Initialize some default values for pet spawners
     warlock_pet_list.infernals.set_default_duration( talents.summon_infernal_main->duration() );
@@ -622,6 +694,8 @@ namespace warlock
     hero.mark_of_xavius = find_talent_spell( talent_tree::HERO, "Mark of Xavius" ); // Should be ID 440046
 
     hero.seeds_of_their_demise = find_talent_spell( talent_tree::HERO, "Seeds of Their Demise" ); // Should be ID 440055
+    if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      hero.seeds_of_their_demise_energize = conditional_spell_lookup( hero.seeds_of_their_demise.ok(), 1331302 );
 
     hero.mark_of_perotharn = find_talent_spell( talent_tree::HERO, "Mark of Peroth'arn" ); // Should be ID 440045
 
@@ -683,6 +757,8 @@ namespace warlock
     proc_data_entries.demonbolt_energize = talents.demonbolt_energize;
     proc_data_entries.incinerate_energize = warlock_base.incinerate_energize;
     proc_data_entries.marked_soul = hero.marked_soul;
+    if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      proc_data_entries.seeds_of_their_demise_energize = hero.seeds_of_their_demise_energize;
   }
 
   void warlock_t::init_base_stats()
@@ -744,11 +820,28 @@ namespace warlock
 
     buffs.darkglare_presence = make_buff( this, "darkglare_presence", talents.darkglare_presence_buff );
 
+    if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+    {
+      buffs.malefic_grasp_override = make_buff( this, "malefic_grasp_override", talents.malefic_grasp_override_buff );
+    }
+
     buffs.shard_instability = make_buff( this, "shard_instability", talents.shard_instability_buff );
 
-    buffs.cascading_calamity = make_buff( this, "cascading_calamity", talents.cascading_calamity_buff )
-                                   ->set_default_value_from_effect( 1 )
-                                   ->set_pct_buff_type( STAT_PCT_BUFF_HASTE );
+    if ( sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+    {
+      buffs.cascading_calamity = make_buff( this, "cascading_calamity", talents.cascading_calamity_buff )
+                                     ->set_default_value_from_effect( 1 )
+                                     ->set_pct_buff_type( STAT_PCT_BUFF_HASTE );
+    }
+
+    if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+    {
+      buffs.soul_mastery = make_buff( this, "soul_mastery", talents.soul_mastery_buff )
+                                    ->set_default_value_from_effect( 1 )
+                                    ->set_pct_buff_type( STAT_PCT_BUFF_MASTERY );
+
+      buffs.compounding_horror = make_buff( this, "compounding_horror", talents.compounding_horror_buff );
+    }
 
     buffs.seed_of_corruption_is_out_dnt = make_buff( this, "seed_of_corruption_is_out_dnt", talents.seed_of_corruption_is_out_dnt )
                                               ->set_quiet( true );
@@ -766,6 +859,7 @@ namespace warlock
     buffs.inner_demons = make_buff( this, "inner_demons", talents.inner_demons )
                              ->set_period( talents.inner_demons->effectN( 1 ).period() )
                              ->set_tick_time_behavior( buff_tick_time_behavior::UNHASTED )
+                             ->set_tick_behavior( buff_tick_behavior::REFRESH )
                              ->set_tick_zero( true )
                              ->set_tick_callback( [ this ]( buff_t*, int, timespan_t ) {
                                summons.wild_imp_2->execute();
@@ -851,8 +945,20 @@ namespace warlock
     buffs.summon_overfiend = make_buff( this, "summon_overfiend", talents.overfiend_buff )
                                  ->set_tick_time_behavior( buff_tick_time_behavior::UNHASTED )
                                  ->set_period( talents.overfiend_buff->effectN( 1 ).period() )
+                                 ->set_tick_behavior( buff_tick_behavior::REFRESH )
                                  ->set_tick_callback( [ this ]( buff_t*, int, timespan_t )
-                                   { resource_gain( RESOURCE_SOUL_SHARD, talents.overfiend_buff->effectN( 1 ).base_value() / 10.0, gains.summon_overfiend ); } );
+                                   { resource_gain( RESOURCE_SOUL_SHARD, talents.overfiend_buff->effectN( 1 ).resource(), gains.summon_overfiend ); } );
+
+    if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+    {
+      buffs.wild_magic_chaos_bolt = make_buff( this, "wild_magic_chaos_bolt", tier.wild_magic_chaos_bolt_buff );
+
+      buffs.wild_magic_rain_of_fire = make_buff( this, "wild_magic_rain_of_fire", tier.wild_magic_rain_of_fire_buff );
+
+      buffs.wild_magic_shadowburn = make_buff( this, "wild_magic_shadowburn", tier.wild_magic_shadowburn_buff );
+
+      buffs.wild_magic_soul_fire = make_buff( this, "wild_magic_soul_fire", tier.wild_magic_soul_fire_buff );
+    }
   }
 
   struct diabolic_ritual_buff_t : public buff_t
@@ -871,7 +977,7 @@ namespace warlock
         if ( cur == 0 )
         {
           // The trigger of the Demonic Art buff has a certain delay that can be modeled fairly closely using a normal distribution
-          const timespan_t buff_delay = timespan_t::from_millis( rng().gauss( 200, 15 ) );
+          const timespan_t buff_delay = timespan_t::from_millis( rng().gauss( 200.0, 15.0 ) );
           make_event( sim, buff_delay, [ this, p ] {
             if ( p->buffs.art_mother->check() || p->buffs.art_pit_lord->check() || p->buffs.art_overlord->check() )
             {
@@ -941,6 +1047,7 @@ namespace warlock
                               ->set_period( hero.demonic_oculi_buff->effectN( 2 ).period() )
                               ->set_freeze_stacks( true )
                               ->set_tick_time_behavior( buff_tick_time_behavior::UNHASTED )
+                              ->set_tick_behavior( buff_tick_behavior::REFRESH )
                               ->set_tick_callback( [ this ]( buff_t* b, int, timespan_t ) {
                                 if ( hero.looks_that_kill.ok() )
                                 {
@@ -1049,6 +1156,10 @@ namespace warlock
   {
     gains.wither = get_gain( "wither" );
     gains.wither_crits = get_gain( "wither_crits" );
+    if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+    {
+      gains.seeds_of_their_demise = get_gain( "seeds_of_their_demise" );
+    }
   }
 
   void warlock_t::init_gains_soul_harvester()
@@ -1076,10 +1187,18 @@ namespace warlock
   void warlock_t::init_procs_affliction()
   {
     procs.nightfall = get_proc( "nightfall" );
-    procs.shadowbolt_volley = get_proc( "shadowbolt_volley" );
-    procs.ravenous_afflictions = get_proc( "ravenous_afflictions" );
     procs.shard_instability = get_proc( "shard_instability" );
+    procs.shadowbolt_volley = get_proc( "shadowbolt_volley" );
+    if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+    {
+      procs.pure_agony = get_proc( "pure_agony" );
+    }
     procs.fatal_echoes = get_proc( "fatal_echoes" );
+    if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+    {
+      procs.compounding_horror = get_proc( "compounding_horror" );
+    }
+    procs.ravenous_afflictions = get_proc( "ravenous_afflictions" );
     procs.wrath_of_nathreza = get_proc( "wrath_of_nathreza" );
   }
 
@@ -1240,9 +1359,19 @@ namespace warlock
     if ( talents.shard_instability.ok() )
     {
       double c_ds = prd::find_constant( talents.shard_instability->effectN( 1 ).percent() );
-      prd_rng.shard_instability_ds = get_accumulated_rng( "shard_instability_ds", c_ds );
       double c_sb = prd::find_constant( talents.shard_instability->effectN( 2 ).percent() );
-      prd_rng.shard_instability_sb = get_accumulated_rng( "shard_instability_sb", c_sb );
+      prd_rng.shard_instability = get_accumulated_rng( "shard_instability", c_ds, 0,
+        [ this, c_sb ]( double c, unsigned trigger_count, action_state_t* s ) -> double
+        {
+          assert( s );
+          if ( s->action->id == warlock_base.shadow_bolt->id() )
+            c = c_sb;
+          else
+            assert( s->action->id == talents.drain_soul_dot->id() || s->action->id == talents.malefic_grasp_2->id() );
+
+          return c * trigger_count;
+        }
+      );
     }
 
     // Modeling Fatal Echoes as a pseudo-random distribution (PRD) with a nominal
@@ -1251,6 +1380,25 @@ namespace warlock
     {
       double c_fe = prd::find_constant( talents.fatal_echoes->effectN( 1 ).percent() );
       prd_rng.fatal_echoes = get_accumulated_rng( "fatal_echoes", c_fe );
+    }
+
+    if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+    {
+      if ( talents.pure_agony.ok() )
+      {
+        // Modeling Pure Agony as a global pseudo-random distribution (PRD) with a nominal
+        // rate of 20%, which corresponds to PRD constant C = 0.055704042949781852.
+        double pure_agony_stack_gain_chance = prd::find_constant( talents.pure_agony->effectN( 2 ).percent() );
+        prd_rng.pure_agony = get_accumulated_rng( "pure_agony", pure_agony_stack_gain_chance );
+      }
+
+      if ( talents.compounding_horror.ok() )
+      {
+        // Modeling Compounding Horror as a global pseudo-random distribution (PRD) with a nominal
+        // rate of 10%, which corresponds to PRD constant C = 0.014745844781072676.
+        double compounding_horror_chance = prd::find_constant( talents.compounding_horror->effectN( 1 ).percent() );
+        prd_rng.compounding_horror = get_accumulated_rng( "compounding_horror", compounding_horror_chance );
+      }
     }
   }
 
@@ -1266,7 +1414,7 @@ namespace warlock
 
       // NOTE: 2026-04-05 It has been tested that Demoniac (Wild Imp implosion) follows a Flat % chance model for each wild imp imploded
       double demoniac_imp_implosion_chance = talents.demonic_core_spell->effectN( 1 ).percent() + hero.sataiels_volition->effectN( 3 ).percent();
-      flat_rng.demoniac_imp_implosion = get_simple_proc_rng( "demoniac_imp_implosion", demoniac_imp_implosion_chance);
+      flat_rng.demoniac_imp_implosion = get_simple_proc_rng( "demoniac_imp_implosion", demoniac_imp_implosion_chance );
     }
 
     // NOTE: 2026-03-06 It has been tested that Carnivorous Stalkers follows a Flat % chance model for each individual melee hit
@@ -1275,7 +1423,7 @@ namespace warlock
 
     // Modeling Infernal Rapidity as a pseudo-random distribution (PRD) with a nominal rate of 10%, which corresponds to PRD constant
     // C = 0.014745844781072676. Each Wild Imp uses its own independent accumulator PRD, reset to 0 on spawn. Since a single Wild Imp
-    // can cast at most 6 Fel Firebolts, the PRD never has time to fully ramp up, resulting in an average proc chance of ~4.80%.
+    // can cast at most 6 Fel Firebolts, the PRD never has time to fully ramp up, resulting in an average proc chance of ~4.90%.
     if ( talents.infernal_rapidity.ok() )
     {
       prd_rng.infernal_rapidity_prd_c_value = prd::find_constant( talents.infernal_rapidity->effectN( 1 ).percent() );
@@ -1451,25 +1599,47 @@ namespace warlock
       prd_rng.bleakheart_tactics = get_accumulated_rng( "bleakheart_tactics", c_bt );
     }
 
-    // Seeds of their Demise proc
+    // Seeds of Their Demise proc
     if ( hero.seeds_of_their_demise.ok() )
     {
-      double base_inc_max = rng_settings.seeds_of_their_demise.setting_value;
+      if ( sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+      {
+        double base_inc_max = rng_settings.seeds_of_their_demise.setting_value;
 
-      progress_rng.seeds_of_their_demise = get_threshold_rng( "seeds_of_their_demise", base_inc_max,
-        [ this ]( double increment_max, action_state_t* s ) {
-          assert( hero.wither.ok() );
-          assert( s );
-          auto tdata = get_target_data( s->target );
-          assert( tdata );
-          dot_t* wither_dot = tdata->dots.wither;
-          assert( wither_dot && wither_dot->is_ticking() );
-          const double stacks_before = wither_dot->current_stack() + 1.0;
-          unsigned active_withers = get_active_dots( wither_dot );
-          assert( active_withers > 0 );
-          const double weight = std::pow( stacks_before, -2.0 / 3.0 ) * std::pow( active_withers, -3.0 / 4.0 );
-          return rng().range( increment_max * weight );
-        }, true, true );
+        progress_rng.seeds_of_their_demise = get_threshold_rng( "seeds_of_their_demise", base_inc_max,
+          [ this ]( double increment_max, action_state_t* s ) {
+            assert( hero.wither.ok() );
+            assert( s );
+            auto tdata = get_target_data( s->target );
+            assert( tdata );
+            dot_t* wither_dot = tdata->dots.wither;
+            assert( wither_dot && wither_dot->is_ticking() );
+            const double stacks_before = wither_dot->current_stack() + 1.0;
+            unsigned active_withers = get_active_dots( wither_dot );
+            assert( active_withers > 0 );
+            const double weight = std::pow( stacks_before, -2.0 / 3.0 ) * std::pow( active_withers, -3.0 / 4.0 );
+            return rng().range( increment_max * weight );
+          }, true, true );
+      }
+      else
+      {
+        assert( destruction() ^ affliction() );
+        const double base_inc_max = hero.seeds_of_their_demise->effectN( destruction() ? 5 : 4 ).percent() * 2.0;
+
+        progress_rng.seeds_of_their_demise = get_threshold_rng( "seeds_of_their_demise", base_inc_max,
+          [ this ]( double increment_max, action_state_t* s ) {
+            assert( hero.wither.ok() );
+            assert( s );
+            auto tdata = get_target_data( s->target );
+            assert( tdata );
+            dot_t* wither_dot = tdata->dots.wither;
+            assert( wither_dot && wither_dot->is_ticking() );
+            unsigned active_withers = get_active_dots( wither_dot );
+            assert( active_withers > 0 );
+            const double weight = std::pow( active_withers, -2.0 / 3.0 );
+            return rng().range( increment_max * weight );
+          }, true, true );
+      }
     }
 
     rppm_rng.devil_fruit = get_rppm( "devil_fruit", hero.devil_fruit );
@@ -1606,8 +1776,19 @@ namespace warlock
       if ( destruction() )
         return { "infernal_bolt", "incinerate" };
 
+      if ( affliction() )
+      {
+        if ( sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+          return { "malefic_grasp", "drain_soul", "shadow_bolt" };
+
+        return { "drain_soul", "shadow_bolt" };
+      }
+
       return { "infernal_bolt", "shadow_bolt" };
     }
+
+    if ( spell_id == 205180 && sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )  // Summon Darkglare
+      return { "malefic_grasp", "summon_darkglare" };
 
     if ( spell_id == 105174 )  // Hand of guldan
       return { "ruination", "hand_of_guldan" };
@@ -1653,27 +1834,27 @@ namespace warlock
     }
 
     // cooldown overrides
-    action_priority_list_t* cooldowns = get_action_priority_list( "cooldowns" );
+    action_priority_list_t* cds = get_action_priority_list( "cooldowns" );
     // reset this from player.cpp
-    cooldowns->action_list.clear();
+    cds->action_list.clear();
 
-    cooldowns->add_action( "potion" );
-    cooldowns->add_action( "blood_fury" );
-    cooldowns->add_action( "berserking" );
-    cooldowns->add_action( "fireblood" );
-    cooldowns->add_action( "ancestral_call" );
-    cooldowns->add_action( "use_items" );
+    cds->add_action( "potion" );
+    cds->add_action( "blood_fury" );
+    cds->add_action( "berserking" );
+    cds->add_action( "fireblood" );
+    cds->add_action( "ancestral_call" );
+    cds->add_action( "use_items" );
 
     switch ( specialization() )
     {
       case WARLOCK_DEMONOLOGY:
-        cooldowns->add_action( "summon_demonic_tyrant,if=buff.dreadstalkers.up" );
+        cds->add_action( "summon_demonic_tyrant,if=buff.dreadstalkers.up" );
         break;
       case WARLOCK_DESTRUCTION:
-        cooldowns->add_action( "summon_infernal" );
+        cds->add_action( "summon_infernal" );
         break;
       case WARLOCK_AFFLICTION:
-        cooldowns->add_action( "summon_darkglare" );
+        cds->add_action( "summon_darkglare" );
         break;
       default:
         break;
@@ -1746,8 +1927,10 @@ namespace warlock
     warlock_pet_list.active = nullptr;
     havoc_target = nullptr;
     haunt_target = nullptr;
+    last_soc_compounding_horror_stacks = 0;
     wild_imp_spawns.clear();
     diabolic_ritual = rng().range( 0, 3 );
     demonic_art_buff_replaced = false;
+    pet_periodic_update_shared_offset = 0_ms;
   }
 }
