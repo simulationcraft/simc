@@ -3963,7 +3963,8 @@ struct zenith_stomp_t : monk_spell_t
     may_combo_strike = ww_mastery = true;
     CAST_DURING( SPINNING_CRANE_KICK_IDS, CELESTIAL_CONDUIT_IDS );
 
-    if ( const auto &effect = p()->talent.windwalker.tigereye_brew_3->effectN( 2 ); effect.ok() )
+    if ( const auto &effect = p()->talent.windwalker.tigereye_brew_3->effectN( 2 );
+         effect.ok() && p()->dbc->wowv() >= "12.2" )
       add_parse_entry( da_multiplier_effects )
           .set_func( []() { return false; } )
           .set_value( effect.percent() )
@@ -3975,7 +3976,7 @@ struct zenith_stomp_t : monk_spell_t
   {
     double cdm = monk_spell_t::composite_da_multiplier( state );
 
-    if ( state->n_targets == 1 )
+    if ( p()->dbc->wowv() >= "12.2" && state->n_targets == 1 )
       cdm *= 1.0 + p()->talent.windwalker.tigereye_brew_3->effectN( 2 ).percent();
 
     return cdm;
@@ -4055,9 +4056,17 @@ struct zenith_t : public monk_spell_t
 
     monk_spell_t::execute();
 
-    if ( p()->buff.zenith->cooldown->up() )
+    if ( p()->dbc->wowv() >= "12.2" )
+    {
+      if ( p()->buff.zenith->cooldown->up() )
+        p()->buff.zenith_stomp->trigger();
+      p()->buff.zenith->execute();
+    }
+    else
+    {
       p()->buff.zenith_stomp->trigger();
-    p()->buff.zenith->execute();
+      p()->buff.zenith->execute();
+    }
 
     p()->cooldown.rising_sun_kick->reset( true );
     p()->buff.stand_ready->trigger();
