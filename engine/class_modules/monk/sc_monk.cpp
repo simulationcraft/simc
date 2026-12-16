@@ -3963,8 +3963,10 @@ struct zenith_stomp_t : monk_spell_t
     may_combo_strike = ww_mastery = true;
     CAST_DURING( SPINNING_CRANE_KICK_IDS, CELESTIAL_CONDUIT_IDS );
 
-    if ( const auto &effect = p()->talent.windwalker.tigereye_brew_3->effectN( 2 );
-         effect.ok() && p()->dbc->wowv() >= "12.2" )
+    if ( p()->dbc->wowv() < "12.2" )
+      return;
+
+    if ( const auto &effect = p()->talent.windwalker.tigereye_brew_3->effectN( 2 ); effect.ok() )
       add_parse_entry( da_multiplier_effects )
           .set_func( []() { return false; } )
           .set_value( effect.percent() )
