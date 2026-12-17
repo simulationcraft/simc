@@ -154,6 +154,8 @@ public:
 
     action_t* afterimage;
     action_t* guided_prayer;
+
+    action_t* void_infused_echo;
   } active;
 
   // Buffs
@@ -267,7 +269,7 @@ public:
     buff_t* winning_streak; // Ret TWW2 2pc
     buff_t* all_in; // Ret TWW2 4pc
 
-    buff_t* light_blessed_shield; // Prot Midnight 4p
+    buff_t* light_blessed_shield; // Prot MID1 4pc
   } buffs;
 
   // Gains
@@ -392,6 +394,7 @@ public:
     proc_t* as_grand_crusader_cs;
     proc_t* as_grand_crusader_ror_sw;
     proc_t* as_grand_crusader_ror_hb;
+    proc_t* as_mid3_4pc;
 
     proc_t* divine_inspiration;
 
@@ -464,6 +467,7 @@ public:
 
     // Tier stuff
     const spell_data_t* unrelenting_edict;
+    const spell_data_t* void_infused_echo;
   } spells;
 
   struct rppms_t {
@@ -1764,9 +1768,16 @@ struct delayed_execute_event_t : public event_t
 {
   action_t* action;
   player_t* target;
+  double mul = 1.0;
 
   delayed_execute_event_t( paladin_t* p, action_t* a, player_t* t, timespan_t delay )
     : event_t( *p->sim, delay ), action( a ), target( t )
+  {
+    assert( action->background );
+  }
+
+  delayed_execute_event_t( paladin_t* p, action_t* a, player_t* t, timespan_t delay, double m )
+    : event_t( *p->sim, delay ), action( a ), target( t ), mul( m )
   {
     assert( action->background );
   }
@@ -1781,6 +1792,7 @@ struct delayed_execute_event_t : public event_t
     if ( !target->is_sleeping() )
     {
       action->set_target( target );
+      action->base_dd_multiplier *= mul;
       action->execute();
     }
   }

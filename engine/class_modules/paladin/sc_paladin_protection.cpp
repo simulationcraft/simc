@@ -282,9 +282,12 @@ struct avengers_shield_base_t : public paladin_spell_t
 
   void execute() override
   {
+    auto vs = p()->buffs.vanguard->stack();
+    vs      = std::min( vs, 2 );
+
     paladin_spell_t::execute();
 
-     if ( p()->talents.strength_in_adversity->ok() )
+    if ( p()->talents.strength_in_adversity->ok() )
     {
       // Buff overwrites previous buff, even if it was stronger
       p()->buffs.strength_in_adversity->expire();
@@ -293,6 +296,12 @@ struct avengers_shield_base_t : public paladin_spell_t
     if ( p()->talents.searing_sunlight->ok() && p()->all_active_consecrations.size() > 0 )
     {
       consecration_tick->execute_on_target( target );
+    }
+    if ( p()->sets->has_set_bonus(PALADIN_PROTECTION, MID3, B2) )
+    {
+      auto additionalDamage = pow( 1.0 + p()->buffs.vanguard->data().effectN( 2 ).percent(), vs );
+      make_event<delayed_execute_event_t>( *sim, p(), p()->active.void_infused_echo, execute_state->target, 1_s,
+                                           additionalDamage );
     }
   }
 };
@@ -312,6 +321,14 @@ struct avengers_shield_dt_t : public avengers_shield_base_t
     // Gain 1 Holy Power for each target hit (Protection only) - Not sure if Effect 5 with a value of 1 belongs to this
     p()->resource_gain( RESOURCE_HOLY_POWER, as<int>( p()->talents.divine_toll->effectN( 5 ).base_value() ),
                         p()->gains.hp_divine_toll );
+  }
+};
+
+struct void_infused_echo_t : public paladin_spell_t
+{
+  void_infused_echo_t(paladin_t* p):paladin_spell_t("void_infused_echo", p, p->spells.void_infused_echo)
+  {
+    background = true;
   }
 };
 
@@ -750,8 +767,8 @@ struct sentinel_t : public paladin_spell_t
 
     if ( p()->talents.lightsmith.blessing_of_the_forge->ok() )
       p()->buffs.lightsmith.blessing_of_the_forge->execute();
-
-    p()->buffs.hammer_of_wrath->trigger();
+    if ( p()->talents.hammer_of_wrath->ok() )
+      p()->buffs.hammer_of_wrath->trigger();
   }
 };
 
@@ -963,9 +980,11 @@ void paladin_t::adjust_health_percent( )
 // Initialization
 void paladin_t::create_prot_actions()
 {
-  active.divine_toll = new avengers_shield_dt_t( this );
+  active.divine_toll           = new avengers_shield_dt_t( this );
   active.divine_resonance      = new avengers_shield_dr_t( this );
   active.divine_exaction_prot  = new avengers_shield_divine_exaction_t( this );
+
+  active.void_infused_echo     = new void_infused_echo_t(this);
 }
 
 action_t* paladin_t::create_action_protection( util::string_view name, util::string_view options_str )
@@ -1114,6 +1133,7 @@ void paladin_t::init_spells_protection()
 
   spells.glory_of_the_vanguard = find_spell( 1269175 );
   spells.blaze_of_glory        = find_spell( 1269224 );
+  spells.void_infused_echo     = find_spell( 1325325 );
 }
 
 // Action Priority List Generation

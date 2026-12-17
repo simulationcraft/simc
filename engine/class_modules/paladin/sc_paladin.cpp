@@ -1519,6 +1519,11 @@ void judgment_t::execute()
   if ( p()->talents.glory_of_the_vanguard_1->ok() && p()->rng().roll( 0.2 ) )
   {
     p()->buffs.vanguard->trigger();
+    if ( p()->sets->has_set_bonus(PALADIN_PROTECTION, MID3, B4) )
+    {
+      p()->cooldowns.avengers_shield->reset( true );
+      p()->procs.as_mid3_4pc->occur();
+    }
   }
   if ( crit_any_target )
   {
@@ -1681,6 +1686,8 @@ hammer_of_wrath_t::hammer_of_wrath_t( paladin_t* p, util::string_view name, util
                                       const spell_data_t* s )
   : judgment_base_t( p, name, options_str, s ), echo( nullptr )
 {
+  background = !p->talents.hammer_of_wrath->ok();
+
   if ( p->talents.adjudication->ok() )
   {
     add_child( p->active.background_blessed_hammer );
@@ -3358,6 +3365,12 @@ void paladin_t::create_actions()
   active.guided_prayer = new word_of_glory_guided_prayer_t( this );
 
   player_t::create_actions();
+
+  if (specialization() == PALADIN_PROTECTION)
+  {
+    action_t* avs                  = find_action( "avengers_shield" );
+    active.void_infused_echo->aoe  = avs->aoe;
+  }
 }
 
 // paladin_t::create_action =================================================
@@ -3555,6 +3568,7 @@ void paladin_t::init_procs()
   procs.as_grand_crusader_ror_hb = get_proc( "Grand Crusader: Reflection of Radiance Holy Bulwark" );
   procs.as_grand_crusader_avoid   = get_proc( "Grand Crusader: Parry/Dodge/Miss" );
   procs.as_grand_crusader_cs      = get_proc( "Grand Crusader: CS/BH/HotR" );
+  procs.as_mid3_4pc               = get_proc( "Avenger's Shield: MID3 4pc" );
 
   procs.divine_inspiration = get_proc( "Divine Inspiration" );
 
