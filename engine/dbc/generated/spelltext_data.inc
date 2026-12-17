@@ -29698,7 +29698,7 @@ static constexpr std::array<spelltext_data_t, 29720> __spelltext_data { {
   { 1331597, "Every $s1 energy spent while in combat causes a Focus Orb to appear for a short time. Collecting this orb restores ${$s3/10} focus.", 0, 0 },
   { 1331600, "$@spelldesc1331597", 0, 0 },
   { 1331603, "$@spelldesc1331597", 0, 0 },
-  { 1331772, "You may now find class-specific powers in the Tales of the Storyteller that you have learned from the Scribe.\r\n\r\nAdditionally, you begin the Tales of the Storyteller with an extra power.", 0, 0 },
+  { 1331772, "You may now find class-specific powers in the Tales of the Storyteller that you have learned from the Scribe.\r\n\r\nWhen you are offered a class-power you will see three choices instead of two.\r\n\r\nWhen you have learned every class-power for your class, power selections will always offer three choices.\r\n\r\nAdditionally, you begin the Tales of the Storyteller with an extra power.", 0, 0 },
   { 1332154, "$@spelldesc1328985", 0, 0 },
   { 1332166, "$@spelldesc1328985", 0, 0 },
   { 1332167, "$@spellname1285455 lasts ${$s1/1000} sec longer, and your energy regeneration is increased by $1332166s1% while you are within $1332154A1 yards of a $@spellname1285455.", 0, 0 },
@@ -29723,7 +29723,8 @@ static constexpr std::array<spelltext_data_t, 29720> __spelltext_data { {
 } };
 
 // spelltext hotfix entries, wow build 12.1.7.71423
-static constexpr std::array<hotfix::client_hotfix_entry_t, 0> __spelltext_hotfix_data { {
+static constexpr std::array<hotfix::client_hotfix_entry_t, 1> __spelltext_hotfix_data { {
+  { 1331772,  0, "You may now find class-specific powers in the Tales of the Storyteller that you have learned from the Scribe.\r\n\r\nAdditionally, you begin the Tales of the Storyteller with an extra power.", "You may now find class-specific powers in the Tales of the Storyteller that you have learned from the Scribe.\r\n\r\nWhen you are offered a class-power you will see three choices instead of two.\r\n\r\nWhen you have learned every class-power for your class, power selections will always offer three choices.\r\n\r\nAdditionally, you begin the Tales of the Storyteller with an extra power." },
 } };
 
 // Spell description variables, wow build 12.1.7.71423
