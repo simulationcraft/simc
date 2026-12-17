@@ -2201,6 +2201,10 @@ public:
   virtual bool procs_shadow_blades_damage() const
   { return true; }
 
+  // Generic rules for proccing Danse Macabre, used by rogue_t::trigger_danse_macabre()
+  virtual bool procs_danse_macabre() const
+  { return ab::not_a_proc || !( ab::background || ab::trigger_gcd == 0_ms ); }
+
   // Generic rules for proccing Caustic Spatter, used by rogue_t::trigger_caustic_spatter()
   virtual bool procs_caustic_spatter() const
   { return dbc::has_common_school( ab::get_school(), SCHOOL_NATURE ); }
@@ -3693,6 +3697,10 @@ struct shadow_clone_t : public rogue_attack_t
   {
     return cast_state( s )->get_combo_points() == 0;
   }
+
+  // 2026-12-16 -- Eviscerate Apex clone does not appear to proc this, including Coup de Grace
+  bool procs_danse_macabre() const override
+  { return !p()->bugs || data().id() != p()->spec.shadow_clone_eviscerate_attack->id(); }
 };
 
 // Lashe Macabre ============================================================
@@ -7017,6 +7025,9 @@ struct coup_de_grace_t : public rogue_attack_t
 
     bool procs_nimble_flurry() const override
     { return true; }
+
+    bool procs_danse_macabre() const override
+    { return false; }
   };
 
   struct coup_de_grace_damage_t : public rogue_attack_t
@@ -7063,6 +7074,9 @@ struct coup_de_grace_t : public rogue_attack_t
 
     bool procs_nimble_flurry() const override
     { return true; }
+
+    bool procs_danse_macabre() const override
+    { return false; }
   };
 
   std::vector<coup_de_grace_damage_t*> attacks;
@@ -8859,10 +8873,13 @@ void actions::rogue_action_t<Base>::trigger_danse_macabre( const action_state_t*
   if ( !p()->talent.subtlety.danse_macabre->ok() )
     return;
 
-  if ( !ab::not_a_proc && ( ab::background || ab::trigger_gcd == 0_ms ) )
+  if ( !procs_danse_macabre() )
     return;
 
   if ( !p()->stealthed( STEALTH_SHADOW_DANCE ) )
+    return;
+
+  if ( p()->cooldowns.dance_macabre_icd->down() )
     return;
 
   if ( !( cast_state( s )->get_combo_points() > 0 || ( ab::energize_type != action_energize::NONE &&
@@ -8870,17 +8887,14 @@ void actions::rogue_action_t<Base>::trigger_danse_macabre( const action_state_t*
                                                        ab::energize_amount > 0 ) ) )
     return;
 
-  if ( p()->cooldowns.dance_macabre_icd->down() )
-    return;
-
   if ( range::contains( p()->danse_macabre_tracker, ab::data().id() ) )
     return;
 
-  p()->sim->print_debug( "{} {} triggered Danse Macabre", *p(), *this );
+  p()->sim->print_log( "{} {} triggered Danse Macabre", *p(), *this );
 
   p()->danse_macabre_tracker.push_back( ab::data().id() );
   p()->active.lashe_macabre->execute_on_target( s->target );
-  p()->cooldowns.dance_macabre_icd->start( timespan_t::min(), 1_ms ); // Action execute delay
+  p()->cooldowns.dance_macabre_icd->start( timespan_t::min() );
 }
 
 template <typename Base>
