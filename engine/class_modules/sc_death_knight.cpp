@@ -1297,7 +1297,7 @@ public:
       player_talent_t obliteration;
       player_talent_t icy_death_torrent;
       player_talent_t shattering_blade;
-      player_talent_t hyperpyrexia;
+      player_talent_t hypopyrexia;
       // Row 10
       player_talent_t killing_streak;
       player_talent_t the_long_winter;
@@ -9281,10 +9281,10 @@ struct breath_of_sindragosa_tick_t final : public death_knight_spell_t
       base_multiplier *= 0.98;
     }
 
-    if ( p->talent.frost.hyperpyrexia.ok() )
+    if ( p->talent.frost.hypopyrexia.ok() )
     {
-      hyperpyrexia_mod    = p->talent.frost.hyperpyrexia->effectN( 1 ).percent();
-      hyperpyrexia_chance = p->talent.frost.hyperpyrexia->proc_chance();
+      hyperpyrexia_mod    = p->talent.frost.hypopyrexia->effectN( 1 ).percent();
+      hyperpyrexia_chance = p->talent.frost.hypopyrexia->proc_chance();
     }
   }
 
@@ -9297,7 +9297,7 @@ struct breath_of_sindragosa_tick_t final : public death_knight_spell_t
   {
     death_knight_spell_t::impact( state );
 
-    if ( p()->talent.frost.hyperpyrexia->ok() && state->result_amount > 0 && p()->rng().roll( hyperpyrexia_chance ) )
+    if ( p()->talent.frost.hypopyrexia->ok() && state->result_amount > 0 && p()->rng().roll( hyperpyrexia_chance ) )
     {
       residual_action::trigger( p()->background_actions.hyperpyrexia_damage, state->target,
                                 state->result_amount * hyperpyrexia_mod );
@@ -10878,11 +10878,11 @@ struct frost_strike_strike_t final : public death_knight_melee_attack_t
   {
     death_knight_melee_attack_t::impact( s );
 
-    if ( p()->talent.frost.hyperpyrexia->ok() && s->result_amount > 0 &&
-         p()->rng().roll( p()->talent.frost.hyperpyrexia->proc_chance() ) )
+    if ( p()->talent.frost.hypopyrexia->ok() && s->result_amount > 0 &&
+         p()->rng().roll( p()->talent.frost.hypopyrexia->proc_chance() ) )
     {
       residual_action::trigger( p()->background_actions.hyperpyrexia_damage, s->target,
-                                s->result_amount * p()->talent.frost.hyperpyrexia->effectN( 1 ).percent() );
+                                s->result_amount * p()->talent.frost.hypopyrexia->effectN( 1 ).percent() );
     }
   }
 
@@ -10927,11 +10927,11 @@ struct frostbane_strike_t final : public death_knight_melee_attack_t
   {
     death_knight_melee_attack_t::impact( s );
 
-    if ( p()->talent.frost.hyperpyrexia->ok() && s->result_amount > 0 &&
-         p()->rng().roll( p()->talent.frost.hyperpyrexia->proc_chance() ) )
+    if ( p()->talent.frost.hypopyrexia->ok() && s->result_amount > 0 &&
+         p()->rng().roll( p()->talent.frost.hypopyrexia->proc_chance() ) )
     {
       residual_action::trigger( p()->background_actions.hyperpyrexia_damage, s->target,
-                                s->result_amount * p()->talent.frost.hyperpyrexia->effectN( 1 ).percent() );
+                                s->result_amount * p()->talent.frost.hypopyrexia->effectN( 1 ).percent() );
     }
   }
 };
@@ -11214,11 +11214,11 @@ struct glacial_advance_damage_t final : public death_knight_spell_t
       p()->procs.razorice_from_glacial_advance->occur();
     }
 
-    if ( p()->talent.frost.hyperpyrexia->ok() && state->result_amount > 0 &&
-         p()->rng().roll( p()->talent.frost.hyperpyrexia->proc_chance() ) )
+    if ( p()->talent.frost.hypopyrexia->ok() && state->result_amount > 0 &&
+         p()->rng().roll( p()->talent.frost.hypopyrexia->proc_chance() ) )
     {
       residual_action::trigger( p()->background_actions.hyperpyrexia_damage, state->target,
-                                state->result_amount * p()->talent.frost.hyperpyrexia->effectN( 1 ).percent() );
+                                state->result_amount * p()->talent.frost.hypopyrexia->effectN( 1 ).percent() );
     }
 
     if ( razorice->at_max_stacks() )
@@ -13605,7 +13605,7 @@ void death_knight_t::consume_killing_machine( proc_t* proc, timespan_t total_del
     }
 
     if ( sets->has_set_bonus( DEATH_KNIGHT_FROST, MID3, B2) )
-      cooldown.empower_rune_weapon->adjust( sets->set( DEATH_KNIGHT_FROST, MID3, B2 )->effectN( 1 ).time_value());
+      cooldown.empower_rune_weapon->adjust( -sets->set( DEATH_KNIGHT_FROST, MID3, B2 )->effectN( 1 ).time_value() );
   } );
 }
 
@@ -14535,9 +14535,9 @@ void death_knight_t::create_actions()
       {
         background_actions.icy_death_torrent_damage = get_action<icy_death_torrent_t>( "icy_death_torrent", this );
       }
-      if ( talent.frost.hyperpyrexia.ok() )
+      if ( talent.frost.hypopyrexia.ok() )
       {
-        background_actions.hyperpyrexia_damage = get_action<hyperpyrexia_damage_t>( "hyperpyrexia", this );
+        background_actions.hyperpyrexia_damage = get_action<hyperpyrexia_damage_t>( "hypopyrexia", this );
       }
     }
 
@@ -15256,7 +15256,9 @@ void death_knight_t::init_spells()
   talent.frost.obliteration      = find_talent_spell( talent_tree::SPECIALIZATION, "Obliteration" );
   talent.frost.icy_death_torrent = find_talent_spell( talent_tree::SPECIALIZATION, "Icy Death Torrent" );
   talent.frost.shattering_blade  = find_talent_spell( talent_tree::SPECIALIZATION, "Shattering Blade" );
-  talent.frost.hyperpyrexia      = find_talent_spell( talent_tree::SPECIALIZATION, "Hyperpyrexia" );
+  talent.frost.hypopyrexia      = sim->dbc->wowv() >= "12.2.0"
+                                       ? find_talent_spell( talent_tree::SPECIALIZATION, "Hypopyrexia" )
+                                       : find_talent_spell( talent_tree::SPECIALIZATION, "Hyperpyrexia" );
   // Row 10
   talent.frost.killing_streak       = find_talent_spell( talent_tree::SPECIALIZATION, "Killing Streak" );
   talent.frost.the_long_winter      = find_talent_spell( talent_tree::SPECIALIZATION, "The Long Winter" );
@@ -15540,7 +15542,7 @@ void death_knight_t::spell_lookups()
   spell.cryogenic_chamber_damage     = conditional_spell_lookup( talent.frost.cryogenic_chamber.ok(), 456371 );
   spell.cryogenic_chamber_buff       = conditional_spell_lookup( talent.frost.cryogenic_chamber.ok(), 456370 );
   spell.rime_buff                    = conditional_spell_lookup( spec.rime->ok(), 59052 );
-  spell.hyperpyrexia_damage          = conditional_spell_lookup( talent.frost.hyperpyrexia.ok(), 458169 );
+  spell.hyperpyrexia_damage          = conditional_spell_lookup( talent.frost.hypopyrexia.ok(), 458169 );
   spell.empower_rune_weapon_buff     = conditional_spell_lookup( talent.frost.empower_rune_weapon.ok(), 1230959 );
   spell.frostreaper_debuff           = conditional_spell_lookup( talent.frost.frostreaper.ok(), 1233351 );
   spell.frostreaper_damage           = conditional_spell_lookup( talent.frost.frostreaper.ok(), 1233619 );
@@ -17320,10 +17322,6 @@ void death_knight_t::parse_player_effects()
   parse_target_effects( d_fn( &death_knight_td_t::debuffs_t::apocalypse_war ), runeforge_spell.apocalypse_war_debuff );
   parse_target_effects( d_fn( &death_knight_td_t::debuffs_t::apocalypse_famine ), runeforge_spell.apocalypse_famine_debuff );
 
-  effect_mask_t frost_mid3_mask( true );
-  if ( !sets->has_set_bonus( DEATH_KNIGHT_FROST, MID3, B2 ) )
-    frost_mid3_mask.disable( 2 );
-
   switch ( specialization() )
   {
     case DEATH_KNIGHT_BLOOD:
@@ -17351,10 +17349,15 @@ void death_knight_t::parse_player_effects()
       parse_effects( buffs.enduring_strength );
       parse_effects( buffs.swift_and_painful );
       parse_effects( buffs.freezing_tempest );      
-      parse_effects( buffs.killing_streak, frost_mid3_mask, []( double v ) {
-        v *= 0.1;  // 0.5% in game, instead of 5% found in spelldata
+      parse_effects( buffs.killing_streak, effect_mask_t( false ).enable( 1 ), []( double v ) {
+        v *= 0.1;
         return v;
       } );
+      if ( sets->has_set_bonus( DEATH_KNIGHT_FROST, MID3, B2 ) )
+        parse_effects( buffs.killing_streak, effect_mask_t( false ).enable( 2 ), []( double v ) {
+          v *= 0.01;
+          return v;
+        } );
       break;
     case DEATH_KNIGHT_UNHOLY:
       parse_effects( mastery.dreadblade );
