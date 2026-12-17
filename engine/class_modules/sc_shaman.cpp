@@ -4764,7 +4764,6 @@ struct windlash_t : public shaman_attack_t
     background = repeating = may_miss = may_dodge = may_parry = ignores_armor = true;
     may_proc_ability_procs = may_glance = special = false;
     weapon                                        = w;
-    weapon_multiplier                             = 1.0;
     base_execute_time                             = w->swing_time;
     trigger_gcd                                   = timespan_t::zero();
   }
@@ -4773,6 +4772,16 @@ struct windlash_t : public shaman_attack_t
   proc_types proc_type() const override
   {
     return PROC1_MELEE;
+  }
+
+  double action_multiplier() const override
+  {
+    double m = shaman_attack_t::action_multiplier();
+
+    // Cancel out autoattack multiplier, use "weapon damage%" instead
+    m /= player->auto_attack_multiplier;
+
+    return m;
   }
 
   timespan_t execute_time() const override
