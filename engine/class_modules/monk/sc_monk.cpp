@@ -4031,6 +4031,8 @@ struct zenith_t : public monk_spell_t
     parse_options( options_str );
     may_combo_strike = true;
 
+    CAST_DURING( SPINNING_CRANE_KICK_IDS, CELESTIAL_CONDUIT_IDS, p()->talent.windwalker.fists_of_fury->id() );
+
     if ( player->talent.monk.zenith_stomp->ok() )
     {
       zenith_stomp = new zenith_stomp_t( player, zenith_stomp_t::ZENITH_STOMP_TRIGGER, "" );
@@ -4663,15 +4665,15 @@ struct zenith_t : monk_buff_t<>
       set_pct_buff_type( STAT_PCT_BUFF_CRIT );
   }
 
-  bool trigger( int stacks = -1, double = DEFAULT_VALUE(), double chance = -1.0,
-                timespan_t duration = timespan_t::min() ) override
+  void execute( int stacks = -1, double = DEFAULT_VALUE(), timespan_t duration = timespan_t::min() ) override
   {
     double value = 0;
     int stack    = std::min( p().buff.tigereye_brew_1->stack(),
                              as<int>( p().talent.windwalker.tigereye_brew_1->effectN( 3 ).base_value() ) );
     value        = p().buff.tigereye_brew_1->value() * stack;
     p().buff.tigereye_brew_1->decrement( stack );
-    return monk_buff_t::trigger( stacks, value, chance, duration );
+
+    monk_buff_t::execute( stacks, value, duration );
   }
 };
 
