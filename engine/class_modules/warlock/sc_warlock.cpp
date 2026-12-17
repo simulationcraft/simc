@@ -14,6 +14,7 @@ namespace warlock
 warlock_td_t::warlock_td_t( player_t* target, warlock_t& p )
   : actor_target_data_t( target, &p ),
     soc_threshold( 0.0 ),
+    soc_effectiveness( 1.0 ),
     ua_stacks(),
     ua_stack_drop_events(),
     warlock( p )
@@ -37,7 +38,8 @@ warlock_td_t::warlock_td_t( player_t* target, warlock_t& p )
                         p.haunt_target = ( cur == 0 ) ? nullptr : b->player;
                         if ( p.sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
                         {
-                          if ( p.talents.shatter_soul.ok() )
+                          // NOTE: 2026-12-16 Haunt resets its cooldown when removed with Shatter Soul (bug?)
+                          if ( p.bugs && p.talents.shatter_soul.ok() )
                           {
                             if ( cur == 0 )
                               make_event( p.sim, 0_ms, [ &p ] { p.cooldowns.haunt->reset( true ); } );
@@ -62,15 +64,23 @@ warlock_td_t::warlock_td_t( player_t* target, warlock_t& p )
   debuffs.doom = make_buff( *this, "doom", p.talents.doom_debuff )
                      ->set_refresh_behavior( buff_refresh_behavior::DISABLED )
                      ->set_stack_change_callback( [ &p ]( buff_t* b, int old, int cur ) {
-                       if ( cur == 0 && !p.sim->event_mgr.canceled )
+                       if ( p.sim->event_mgr.canceled )
+                         return;
+
+                       if ( p.sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
                        {
-                         if ( p.sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
-                         {
+                         if ( cur == 0 )
                            p.proc_actions.doom_proc->execute_on_target( b->player );
-                         }
-                         else
+                       }
+                       else
+                       {
+                         if ( cur == 0 )
                          {
                            helpers::trigger_doom_proc( &p, b->player, old );
+                         }
+                         else if ( p.active_4pc<MID3>() && cur >= as<int>( p.tier.wl_demonology_12_2_class_set_4pc->effectN( 1 ).base_value() ) )
+                         {
+                           b->expire( 15_ms );
                          }
                        }
                      } );

@@ -1622,16 +1622,6 @@ using namespace helpers;
       // stack, but without triggering the Demonic Soul damage effect (bug)
       if ( soul_harvester() && p()->bugs )
         helpers::consume_succulent_soul( p(), nullptr );
-
-      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
-      {
-        if ( p()->talents.shatter_soul.ok() )
-        {
-          // NOTE: 2026-12-08 Compounding Horror damage spell triggers Shatter Soul (bug?)
-          if ( p()->bugs )
-            helpers::trigger_shatter_soul( p() );
-        }
-      }
     }
 
     double composite_da_multiplier( const action_state_t* s ) const override
@@ -1735,7 +1725,6 @@ using namespace helpers;
       // - Hellcaller Blackened Soul: increments Wither stacks on impact
       // - Shard Instability: unaffected; Fatal Echoes does not consume a stack of this buff
       // - Compounding Horror: unaffected; Fatal Echoes does not consume the stacks of this buff
-      // - Shatter Soul: reduces the remaining duration of Haunt
 
       warlock_spell_t::execute();
 
@@ -1798,8 +1787,9 @@ using namespace helpers;
         const ua_application_e application = s->chain_target > 0 ? UA_APPLICATION_SHARED_SUFFERING : ( is_seed_applied ? UA_APPLICATION_SEED : UA_APPLICATION_REGULAR );
         tdata->ua_stack_applied( application );
 
-        // NOTE: 2026-09-01 UA increments Wither stacks on impact, including Fatal Echoes and seed-applied UA from the 12.1 4pc tier bonus
-        if ( hellcaller() && p()->hero.blackened_soul.ok() )
+        // NOTE: 2026-12-16 UA increments Wither stacks on impact, including Fatal Echoes and seed-applied UA from
+        // the 12.1 4pc tier bonus, but not the extra UAs from Shared Suffering
+        if ( hellcaller() && p()->hero.blackened_soul.ok() && application != UA_APPLICATION_SHARED_SUFFERING )
           helpers::trigger_blackened_soul( p(), false, s->target );
 
         if ( active_4pc<MID2>() )
@@ -1807,12 +1797,6 @@ using namespace helpers;
 
         if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
         {
-          if ( p()->talents.shatter_soul.ok() )
-          {
-            // Shatter Soul reduces Haunt's remaining duration for each UA application, including the 12.1 4pc seed-applied UA and the Shared Suffering copies
-            helpers::trigger_shatter_soul( p() );
-          }
-
           // Neither Shared Suffering copies, Fatal Echoes nor the 12.1 4pc seed-applied UA consume Compounding Horror
           if ( p()->buffs.compounding_horror->check() && s->chain_target == 0 && !is_fatal_echoes_execute && !is_seed_applied )
           {
@@ -2202,6 +2186,20 @@ using namespace helpers;
       return tl.size();
     }
 
+    void schedule_travel( action_state_t* s ) override
+    {
+      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      {
+        // NOTE: 2026-12-16 SoC effectiveness appears to be stored per target rather than per
+        // application (bug). Each cast overwrites the effectiveness of its selected targets,
+        // including the primary target, even if a previous seed is still in flight or active.
+        if ( p()->bugs && p()->talents.shared_suffering.ok() )
+          td( s->target )->soc_effectiveness = debug_cast<seed_of_corruption_state_t*>( s )->effectiveness;
+      }
+
+      warlock_spell_t::schedule_travel( s );
+    }
+
     void execute() override
     {
       target_cache.is_valid = false;
@@ -2249,14 +2247,6 @@ using namespace helpers;
       }
 
       helpers::trigger_cull_the_weak( p() );
-
-      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
-      {
-        if ( p()->talents.shatter_soul.ok() )
-        {
-          helpers::trigger_shatter_soul( p() );
-        }
-      }
     }
 
     void impact( action_state_t* s ) override
@@ -2288,13 +2278,24 @@ using namespace helpers;
 
     void last_tick( dot_t* d ) override
     {
+      double effectiveness = debug_cast<seed_of_corruption_state_t*>( d->state )->effectiveness;
+
+      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      {
+        // NOTE: 2026-12-16 Each seed detonation uses the effectiveness currently stored on its host
+        // and resets it to 100%, even if another seed is still in flight (bug)
+        if ( p()->bugs && p()->talents.shared_suffering.ok() )
+        {
+          effectiveness = td( d->target )->soc_effectiveness;
+          td( d->target )->soc_effectiveness = 1.0;
+        }
+      }
+
       // This function can be called while executing other actions by the assessor in charge of the Seed
       // of Corruption damage accumulator that triggers the end of the dot (and thus the explosion).
       // Each explosion is encapsulated in an event to ensure there are no nested explosion actions.
       // Explosion parameters must be captured here in the lambda by value for that same reason.
-      make_event( sim, 0_ms, [ this,
-                               t = d->target,
-                               effectiveness = debug_cast<seed_of_corruption_state_t*>( d->state )->effectiveness ]
+      make_event( sim, 0_ms, [ this, t = d->target, effectiveness ]
       {
         explosion->effectiveness = effectiveness;
         explosion->set_target( t );
@@ -2437,23 +2438,6 @@ using namespace helpers;
       unstable_affliction_mg_t( warlock_t* p )
         : mg_extra_tick_base_t( "Unstable Affliction (Malefic Grasp)", p, ( p->talents.malefic_grasp.ok() && p->talents.unstable_affliction.ok() ) ? p->talents.unstable_affliction_mg : spell_data_t::not_found() )
       { }
-
-      void impact( action_state_t* s ) override
-      {
-        mg_extra_tick_base_t::impact( s );
-
-        if ( result_is_hit( s->result ) )
-        {
-          if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
-          {
-            if ( p()->talents.shatter_soul.ok() )
-            {
-              // Unstable Affliction (Malefic Grasp) ticks also appear to trigger Shatter Soul
-              helpers::trigger_shatter_soul( p() );
-            }
-          }
-        }
-      }
 
       double composite_da_multiplier( const action_state_t* s ) const override
       {
@@ -4067,12 +4051,6 @@ using namespace helpers;
 
       if ( p()->talents.summon_vilefiend.ok() )
         p()->summons.vilefiend->execute_on_target( call_dread_target );
-
-      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
-      {
-        if ( active_4pc<MID3>() )
-          helpers::trigger_12_2_4pc_demonology_tier_effect( p() );
-      }
     }
   };
 
@@ -4328,12 +4306,6 @@ using namespace helpers;
 
       if ( p()->talents.dominion_of_argus_1.ok() )
         p()->buffs.dominion_of_argus->trigger();
-
-      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
-      {
-        if ( active_4pc<MID3>() )
-          helpers::trigger_12_2_4pc_demonology_tier_effect( p() );
-      }
     }
   };
 
@@ -4353,12 +4325,6 @@ using namespace helpers;
 
       const timespan_t dur_adjust = rng().range( 0_ms, 1100_ms );
       p()->warlock_pet_list.grimoire_imp_lords.spawn( data().duration() + dur_adjust );
-
-      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
-      {
-        if ( active_4pc<MID3>() )
-          helpers::trigger_12_2_4pc_demonology_tier_effect( p() );
-      }
 
       // Grimoire: Imp Lord summon spell triggers procs
       p()->trigger_aura_applied_callbacks( proc_data, p() );
@@ -4381,12 +4347,6 @@ using namespace helpers;
 
       const timespan_t dur_adjust = timespan_t::from_millis( rng().gauss( 280.0, 270.0 ) );
       p()->warlock_pet_list.grimoire_fel_ravagers.spawn( data().duration() + dur_adjust );
-
-      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
-      {
-        if ( active_4pc<MID3>() )
-          helpers::trigger_12_2_4pc_demonology_tier_effect( p() );
-      }
 
       // Grimoire: Fel Ravager summon spell triggers procs
       p()->trigger_aura_applied_callbacks( proc_data, p() );
@@ -4414,12 +4374,6 @@ using namespace helpers;
 
       // Summon Doomguard summon spell triggers procs
       p()->trigger_aura_applied_callbacks( proc_data, p() );
-
-      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
-      {
-        if ( active_4pc<MID3>() )
-          helpers::trigger_12_2_4pc_demonology_tier_effect( p() );
-      }
     }
   };
 
@@ -4466,10 +4420,13 @@ using namespace helpers;
       {
         if ( active_2pc<MID3>() )
         {
-          // NOTE: 2026-12-08 Doom's MID3 2pc does not increase damage to secondary targets (bug)
+          // NOTE: 2026-12-16 Doom's MID3 2pc does not increase damage to secondary targets (bug)
           if ( !p()->bugs )
             m *= 1.0 + ( p()->tier.wl_demonology_12_2_class_set_2pc->effectN( 2 ).percent() * stacks_on_expire );
         }
+        // NOTE: 2026-12-16 Doom's MID3 4pc does not increase damage to secondary targets (bug)
+        if ( !p()->bugs && active_4pc<MID3>() && stacks_on_expire >= as<int>( p()->tier.wl_demonology_12_2_class_set_4pc->effectN( 1 ).base_value() ) )
+          m *= p()->tier.wl_demonology_12_2_class_set_4pc->effectN( 2 ).percent();
       }
 
       return m;
@@ -4521,14 +4478,16 @@ using namespace helpers;
       {
         if ( active_2pc<MID3>() )
         {
-          // NOTE: 2026-12-08 With the MID3 2pc, Doom's host damage uses a 15% bonus on the PTR instead of the tooltip's 30% (bug)
-          // In addition, Doom multiplies the entire host damage multiplier by the stack count:
-          //   '( ( 1.0 + bonus ) * stacks )' instead of '1.0 + ( ( bonus * stacks ) )' (bug).
+          // NOTE: 2026-12-16 With the MID3 2pc, Doom's host damage uses a 15% bonus on the PTR instead of the tooltip's 30% (bug)
+          // In addition, Doom multiplies the entire host damage multiplier by the stack count (bug):
+          //   '( ( 1.0 + bonus ) * stacks )' instead of '1.0 + ( ( bonus * stacks ) )'
           if ( p()->bugs )
             m *= ( 1.0 + p()->tier.wl_demonology_12_2_class_set_2pc->effectN( 2 ).percent() ) * stacks_on_expire;
           else
             m *= 1.0 + ( p()->tier.wl_demonology_12_2_class_set_2pc->effectN( 1 ).percent() * stacks_on_expire );
         }
+        if ( active_4pc<MID3>() && stacks_on_expire >= as<int>( p()->tier.wl_demonology_12_2_class_set_4pc->effectN( 1 ).base_value() ) )
+          m *= p()->tier.wl_demonology_12_2_class_set_4pc->effectN( 2 ).percent();
       }
 
       return m;
@@ -6731,18 +6690,6 @@ using namespace helpers;
     }
   }
 
-  void helpers::trigger_shatter_soul( warlock_t* p )
-  {
-    if ( !p->haunt_target )
-      return;
-
-    auto& haunt_debuff = p->get_target_data( p->haunt_target )->debuffs.haunt;
-    // Leave 1 ms when exhausting Haunt, so it expires almost immediately as in-game (instead of after world_lag)
-    // while keeping the expiration event that triggers the final Shadow of Nathreza tick
-    if ( haunt_debuff->remains() > 1_ms )
-      haunt_debuff->extend_duration( -std::min( p->talents.shatter_soul->effectN( 2 ).time_value(), haunt_debuff->remains() - 1_ms ) );
-  }
-
   void helpers::trigger_wrath_of_nathreza( warlock_t* p, player_t* target )
   {
     if ( !p->talents.shadow_of_nathreza_3.ok() )
@@ -6798,19 +6745,6 @@ using namespace helpers;
   {
     debug_cast<doom_t*>( p->proc_actions.doom_proc )->stacks_on_expire = stacks;
     p->proc_actions.doom_proc->execute_on_target( target );
-  }
-
-  void helpers::trigger_12_2_4pc_demonology_tier_effect( warlock_t* p )
-  {
-    for ( const auto t : p->sim->target_non_sleeping_list )
-    {
-      warlock_td_t* tdata = p->get_target_data( t );
-      if ( !tdata )
-        continue;
-
-      if ( tdata->debuffs.doom->check() )
-        tdata->debuffs.doom->bump( as<int>( p->tier.wl_demonology_12_2_class_set_4pc->effectN( 1 ).base_value() ) );
-    }
   }
 
   // Event for spawning Wild Imps for Demonology

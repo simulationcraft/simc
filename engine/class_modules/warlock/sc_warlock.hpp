@@ -102,6 +102,7 @@ struct warlock_td_t : public actor_target_data_t
   } dots;
 
   double soc_threshold; // Aff - Seed of Corruption counts damage from cross-spec spells such as Drain Life
+  double soc_effectiveness; // Aff - Seed of Corruption effectiveness is tracked per target
 
   // UA stacks tracking for different application types
   std::array<int, UA_APPLICATION_MAX> ua_stacks;
@@ -114,6 +115,7 @@ struct warlock_td_t : public actor_target_data_t
   void reset()
   {
     soc_threshold = 0;
+    soc_effectiveness = 1.0;
     reset_ua_stack_tracking();
   }
 
@@ -1381,8 +1383,6 @@ namespace helpers
 
   void trigger_compounding_horror( warlock_t* p );
 
-  void trigger_shatter_soul( warlock_t* p );
-
   void trigger_wrath_of_nathreza( warlock_t* p, player_t* target );
 
   void trigger_isolated_implosion( warlock_t* p, pets::demonology::wild_imp_pet_t* imp, player_t* target );
@@ -1390,7 +1390,5 @@ namespace helpers
   void update_unstable_empowerment_buff( warlock_t* p );
 
   void trigger_doom_proc( warlock_t* p, player_t* target, int stacks );
-
-  void trigger_12_2_4pc_demonology_tier_effect( warlock_t* p );
 }
 }  // namespace warlock
