@@ -524674,15 +524674,19 @@ Effects          :
 Description      : $@spelldesc1331597
 
 Name             : Unlocked Potential (id=1331772) [Passive] 
+Hotfixed         : Description
 Class            : 
 School           : Physical
 Spell Type       : None
-Duration         : Aura (infinite)
 Attributes       : Passive (6), Do Not Display Range (126), Not In Spellbook (143), Do Not Display Duration (170), No Cooldown On Tooltip (192), Don't Cause Spell Pushback (230), Do Not Display Power Cost (303), Do Not Log on Learn (355), Displayed Outside Of Spellbook (432), Do Not Display Cast Time (441), Hide Passive From Tooltip (451), Unknown (454), Unknown (501)
 Effects          :
 #1 (id=1372513)  : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 Description      : You may now find class-specific powers in the Tales of the Storyteller that you have learned from the Scribe.
+
+When you are offered a class-power you will see three choices instead of two.
+
+When you have learned every class-power for your class, power selections will always offer three choices.
 
 Additionally, you begin the Tales of the Storyteller with an extra power.
 
