@@ -1,4 +1,4 @@
-Class Spell ID List, wow build 12.2.0.71371
+Class Spell ID List, wow build 12.2.0.71509
 
 Death Knight
 3714     Path of Frost
@@ -3290,7 +3290,7 @@ Demon Hunter
 1334329  Void Beam
 1334336  Void Strike
 1334955  Void Beam
-1334994  Azerite Beam
+1336210  Fiery Brand
 
 Druid
 99       Incapacitating Roar
@@ -6376,11 +6376,12 @@ Evoker
 1323874  Living Flame
 1323911  Void Infusion
 1324591  Living Flame
-1325232 *Void Simulacrum
+1325232  Void Simulacrum
 1325382 *Verdant Embrace
 1325670  Void Infusion
 1326182 *Winged Guardian
 1326257 *Winged Guardian
+1335883 *[DNT] Activate GCD
 
 Hunter
 75       Auto Shot
@@ -11342,6 +11343,7 @@ Mage
 1331029 *Mirror Image
 1331086 *Mirror Image
 1331093 *Mirror Image
+1335894 *Counterspell
 
 Monk
 8647     Mystic Touch
@@ -13233,6 +13235,7 @@ Monk
 1323908  Void Detonation
 1325195  Void Cocoon
 1325225  Void Shatter
+1336182  Monk Brewmaster 12.2 Class Set 4pc
 
 Paladin
 465      Devotion Aura
@@ -15456,7 +15459,7 @@ Paladin
 1325727  Void Orb
 1326253  Corrupted Judgment
 1326256  Corrupted
-1327275  [DNT] Corrupted (Empowered)
+1327275  Corrupted (Empowered)
 1327278  Empyrean Judgment
 1328057 *Sunblessed War Raptor
 
@@ -17454,6 +17457,7 @@ Priest
 1324102  Swarm of Tentacles
 1327376 *Flash of Light
 1327391 *Flash of Light
+1327562  Deathspeaker
 1329141  Void Tear
 1329143 *Illuminate
 1329147 *Illuminate

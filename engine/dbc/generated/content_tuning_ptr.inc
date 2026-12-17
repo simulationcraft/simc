@@ -1,5 +1,5 @@
-// Content Tuning data, wow build 12.2.0.71371
-static constexpr std::array<content_tuning_data_t, 2988> __ptr_content_tuning_data { {
+// Content Tuning data, wow build 12.2.0.71509
+static constexpr std::array<content_tuning_data_t, 2989> __ptr_content_tuning_data { {
   {    1, 0, -3, 1, 0, 0 },
   {    2, 0, 0, 5, 30, 0 },
   {    3, 0, 0, 5, 30, 0 },
@@ -2988,5 +2988,6 @@ static constexpr std::array<content_tuning_data_t, 2988> __ptr_content_tuning_da
   { 7562, 0, 11, 90, 90, 0 },
   { 7563, 0, 11, 90, 90, 0 },
   { 7564, 0, 11, 90, 90, 0 },
+  { 7580, 64, 7, 50, 1, 0 },
 } };
 

@@ -1,5 +1,5 @@
-// Item effects, wow build 12.2.0.71371
-static constexpr std::array<item_effect_t, 11174> __ptr_item_effect_data { {
+// Item effects, wow build 12.2.0.71509
+static constexpr std::array<item_effect_t, 11176> __ptr_item_effect_data { {
   { 116657, 317388,      0,   0,   1,    0,      -1,      -1 }, // Shroud of Resolve
   { 116658, 317389,      0,   0,   1,    0,      -1,      -1 }, // Shroud of Resolve
   { 116661, 317407,      0,   0,   1,    0,      -1,      -1 }, // Shroud of Resolve
@@ -11174,9 +11174,11 @@ static constexpr std::array<item_effect_t, 11174> __ptr_item_effect_data { {
   { 240057, 1324489, 289941,   1,   0,    0,      -1,      -1 }, // Arcane Anguish
   { 240316, 1330568, 290267,   0,   1,    0,      -1,      -1 }, // Shattered Graft of the Host
   { 240398, 1331073, 290445,   0,   1,    0,      -1,      -1 }, // Signet of Anguish
+  { 241806, 345229, 293709,   0,   1,    0,      -1,      -1 }, // Gladiator's Insignia
+  { 241807, 336126, 293710,   0,   0,    0,      -1,      -1 }, // Gladiator's Medallion
 } };
 
-static const std::array<uint16_t, 11174> __ptr_item_effect_id_index { {
+static const std::array<uint16_t, 11176> __ptr_item_effect_id_index { {
    1183,  1184,  1185,  1186,  1187,  1188,  1189,  1192,
    1193,  1194,  1195,  1196,  1197,  1198,  1199,  1200,
    1201,  1202,  1203,  1204,  1207,  1208,  1209,  1210,
@@ -12573,6 +12575,6 @@ static const std::array<uint16_t, 11174> __ptr_item_effect_id_index { {
   11155, 11156, 11157, 11108, 11158, 11159, 11160, 11161,
   11162, 11113, 11123,  1098,  1099,  1100,  1101,  1102,
    1103,  1104,  1105, 11163, 11164, 11165, 11166, 11167,
-  11168, 11169, 11170, 11171, 11172, 11173,
+  11168, 11169, 11170, 11171, 11172, 11173, 11174, 11175,
 } };
 
