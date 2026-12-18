@@ -1336,6 +1336,8 @@ struct druid_t final : public parse_player_effects_t
   // hide player_t::is_ptr()
   bool is_ptr() const { return dbc->wowv() > dbc::client_data_version( false ); }
 
+  bool wild_guardian_extends() const { return dbc->wowv() >= "12.2.0"; }
+
   // Character Definition
   void activate() override;
   void init() override;
@@ -5018,6 +5020,7 @@ private:
 
 protected:
   using base_t = rage_spender_t<BASE>;
+  bool consumes_dream_conduit = false;
 
 public:
   rage_spender_t( std::string_view n, druid_t* p, const spell_data_t* s, flag_e f )
@@ -5119,7 +5122,7 @@ public:
 
   void consume_rage_wild_guardian( double chance )
   {
-    if ( !chance || p_->buff.answered_calling_summon->check() || !p_->rng().roll( chance ) )
+    if ( !chance || ( !p_->wild_guardian_extends() && p_->buff.answered_calling_summon->check() ) || !p_->rng().roll( chance ) )
       return;
 
     // trigger wild guardian 1, if possible
@@ -5147,7 +5150,10 @@ public:
     consume_rage_lunar_wrath( BASE::last_resource_cost );
     consume_rage_memory_of_ysera( BASE::last_resource_cost );
     consume_rage_ursocs_guidance( BASE::last_resource_cost );
-    consume_rage_wild_guardian( wg_pct );
+    // Dream Conduit guarantees one awakening after the cast, including free casts.
+    if ( !p_->wild_guardian_extends() || !consumes_dream_conduit || !p_->buff.dream_conduit->check() ||
+         !p_->buff.dream_conduit->can_consume( this ) )
+      consume_rage_wild_guardian( wg_pct );
     accumulate_dark_shards( BASE::last_resource_cost );
   }
 };
@@ -5658,6 +5664,7 @@ struct maul_base_t : public trigger_vicious_brambles_t<
       hr_rage_threshold( p->talent.harnessed_rage->effectN( 1 ).base_value() ),
       hr_gore_chance_pct( p->talent.harnessed_rage->effectN( 2 ).percent() )
   {
+    consumes_dream_conduit = true;
     add_option( opt_bool( "max_rage", max_rage ) );
 
     if ( p->talent.killing_blow.ok() )
@@ -11442,12 +11449,20 @@ void druid_t::create_buffs()
       ->set_max_stack( 1 );
 
   buff.answered_calling_summon = make_fallback( talent.wild_guardian_1.ok(),
-    this, "answered_calling_summon", find_trigger( talent.wild_guardian_1 ).trigger() )
+    this, "answered_calling_summon",
+    wild_guardian_extends() ? find_spell( 1308399 ) : find_trigger( talent.wild_guardian_1 ).trigger() )
       // chance to proc handled in rage_spender_t
       ->set_name_reporting( "Summon" )
       ->set_trigger_spell( talent.wild_guardian_1 );
 
   buff.answered_calling = make_fallback( talent.wild_guardian_3.ok(), this, "answered_calling", find_spell( 1308647 ) );
+
+  // 12.2: each awakening adds a full spirit duration and still resets both cooldowns.
+  if ( wild_guardian_extends() )
+  {
+    buff.answered_calling_summon->set_refresh_behavior( buff_refresh_behavior::EXTEND );
+    buff.answered_calling->set_refresh_behavior( buff_refresh_behavior::EXTEND );
+  }
 
   buff.berserk_bear = make_fallback( talent.berserk_bear.ok(), this, "berserk_bear", talent.berserk_bear )
     ->set_name_reporting( "berserk" )
