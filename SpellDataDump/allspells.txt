@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.1.7.71535 Live
+SimulationCraft 1210-01 for World of Warcraft 12.1.7.71586 Live
 Name             : Power Word: Shield (id=17) [Spell Family (6)] 
 Class            : Priest
 School           : Holy
@@ -523884,7 +523884,8 @@ Range            : 100 yards
 Attributes       : Allow While Mounted (24), Aura Is Debuff (26), Allow While Sitting (27), No Redirection (35), Allow While Stealthed (37), No Reflection (39), Allow While Invisible (78), Not an Action (92), Suppress Caster Procs (112), Do Not Display Range (126), No Cast Log (128), Allow Cast While Casting (135), Allow While Stunned (163), Extra Initial Period (169), Do Not Display Duration (170), Allow While Fleeing (177), Allow While Confused (178), AI Doesn't Face Target (179), Allow While Charmed (261), Allow Cast While Channeling (308), Charge/JumpCharge - Use Absolute Speed (329), Do Not Display Cast Time (441)
 Effects          :
 #1 (id=1367091)  : Jump to Destiantion (213)
-                   Base Value: 0 | Scaled Value: 0 | Value Multiplier: 45 | Misc Value 2: 15 | Radius: 0 - 1 yards | Mechanic: Knockback | Target: at Area (87) -> Random in Area (86)
+                   Base Value: 0 | Scaled Value: 0 | Value Multiplier: 45 | Misc Value 2: 15 | Radius: 0 - 1 yards | Mechanic: Stun | Target: at Area (87) -> Random in Area (86)
+Hotfixed         : Mechanic (6 -> 12)
 Description      : $@spelldesc1328184
 
 Name             : Perdition (id=1328250) [Hidden] 
@@ -524660,7 +524661,6 @@ Effects          :
 Description      : $@spelldesc1331597
 
 Name             : Unlocked Potential (id=1331772) [Passive] 
-Hotfixed         : Description
 Class            : 
 School           : Physical
 Spell Type       : None
@@ -524902,6 +524902,7 @@ Effects          :
 Description      : The primary target of $@spellname1328661 suffers damage every $1332954t1 sec until they die. The longer you empowered $@spellname1328661, the stronger this effect is.
 
 Name             : Scour Thy Soul (id=1332954) 
+Hotfixed         : Attributes
 Class            : 
 School           : Fire
 Spell Type       : Magic
@@ -524909,7 +524910,7 @@ Range            : 100 yards
 Duration         : 600 seconds
 Stacks           : 5 maximum
 Proc Chance      : 101%
-Attributes       : Do Not Sheath (18), No Aura Icon (60), Do Not Display Duration (170), Periodic Can Crit (265), Aura Points On Client (268)
+Attributes       : Do Not Sheath (18), Do Not Display Duration (170), Periodic Can Crit (265), Aura Points On Client (268)
 Aura Interrupt   : Leave Combat (31)
 Effects          :
 #1 (id=1374226)  : Apply Aura (6) | Periodic Damage (3): fire every 2 seconds
