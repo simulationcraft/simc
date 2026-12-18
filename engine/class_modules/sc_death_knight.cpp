@@ -13605,7 +13605,8 @@ void death_knight_t::consume_killing_machine( proc_t* proc, timespan_t total_del
     }
 
     if ( sets->has_set_bonus( DEATH_KNIGHT_FROST, MID3, B2) )
-      cooldown.empower_rune_weapon->adjust( -sets->set( DEATH_KNIGHT_FROST, MID3, B2 )->effectN( 1 ).time_value() );
+      cooldown.empower_rune_weapon->adjust( -sets->set( DEATH_KNIGHT_FROST, MID3, B2 )->effectN( 1 ).time_value() *
+                                            decrement_count );
   } );
 }
 
