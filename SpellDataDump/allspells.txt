@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.1.7.71423 Live
+SimulationCraft 1210-01 for World of Warcraft 12.1.7.71535 Live
 Name             : Power Word: Shield (id=17) [Spell Family (6)] 
 Class            : Priest
 School           : Holy
@@ -487274,7 +487274,6 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | Radius: 0 - 45 yards | Target: Source (22) -> Ally in Area (30)
 #2 (id=1305384)  : Dummy (3)
                    Base Value: 6153 | Scaled Value: 6153 | Target: Targeted Ally (21)
-Hotfixed         : Base Value (2051 -> 6153)
 Description      : $@spelldesc1279599
 
 Name             : Amani Extract (id=1263074) 
@@ -508287,7 +508286,6 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | Target: Targeted Enemy (6)
 #2 (id=1303770)  : Dummy (3)
                    Base Value: 2931 | Scaled Value: 2931 | Target: Self (1)
-Hotfixed         : Base Value (977 -> 2931)
 #3 (id=1305330)  : Trigger Spell (64): Rune of Lingering
                    Base Value: 0 | Scaled Value: 0 | Trigger Spell: 1287663 | Target: Targeted Enemy (6)
 Description      : $@spelldesc1279596
@@ -508303,7 +508301,6 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | Target: Targeted Ally (21)
 #2 (id=1303771)  : Dummy (3)
                    Base Value: 6153 | Scaled Value: 6153 | Target: Self (1)
-Hotfixed         : Base Value (2051 -> 6153)
 #3 (id=1305331)  : Trigger Spell (64): Rune of Lingering
                    Base Value: 0 | Scaled Value: 0 | Trigger Spell: 1287665 | Target: Targeted Ally (21)
 Description      : $@spelldesc1279596
@@ -508320,7 +508317,6 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | Radius: 0 - 45 yards | Target: Source (22) -> Enemy in Area (15)
 #2 (id=1305382)  : Dummy (3)
                    Base Value: 2931 | Scaled Value: 2931 | Radius: 0 - 45 yards | Target: Source (22) -> Enemy in Area (15)
-Hotfixed         : Base Value (977 -> 2931)
 Description      : $@spelldesc1279599
 
 Name             : Rune of Void-Touched Orbs (desc=Core Rune) (id=1287255) [Hidden] 
@@ -508437,7 +508433,6 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | Target: Targeted Enemy (6)
 #2 (id=1305316)  : Dummy (3)
                    Base Value: 2931.5 | Scaled Value: 2931.5 | Target: Self (1)
-Hotfixed         : Base Value (977 -> 2931.5)
 Description      : $@spelldesc1287555
 Tooltip          : Suffering $w1 Cosmic damage every $t1 sec.
 
@@ -508454,7 +508449,6 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | Target: Targeted Ally (21)
 #2 (id=1305320)  : Dummy (3)
                    Base Value: 6153 | Scaled Value: 6153 | Target: Self (1)
-Hotfixed         : Base Value (2051 -> 6153)
 Description      : $@spelldesc1287555
 Tooltip          : Healing $w1 every $t1 sec.
 
@@ -508528,7 +508522,6 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 #2 (id=1305706)  : Dummy (3)
                    Base Value: 6153 | Scaled Value: 6153 | Target: Self (1)
-Hotfixed         : Base Value (2051 -> 6153)
 Description      : $@spelldesc1279603
 
 Name             : Eye Beam (id=1287949) [Spell Family (107)] 
@@ -508560,12 +508553,10 @@ Effects          :
                    Affected School(s): All
 #2 (id=1305780)  : Dummy (3)
                    Base Value: 19776 | Scaled Value: 19776 | Target: Self (1)
-Hotfixed         : Base Value (6592 -> 19776)
 #3 (id=1305789)  : Apply Aura (6) | Periodic Damage (3): cosmic every 1 seconds
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 #4 (id=1305790)  : Dummy (3)
                    Base Value: 9888 | Scaled Value: 9888 | Target: Self (1)
-Hotfixed         : Base Value (3296 -> 9888)
 Description      : $@spelldesc1279604
 Tooltip          : $?$w1>1[Absorbs $w1 damage.
 ][]Suffering $w3 Cosmic damage every $t3 sec.
@@ -523136,7 +523127,6 @@ Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log
 Effects          :
 #1 (id=1361883)  : Apply Aura (6) | Dummy (4)
                    Base Value: 50 | Scaled Value: 50 | Target: Self (1)
-Hotfixed         : Base Value (20 -> 50)
 Description      : Your Rune of $?a1279610[Burning Haste]?a1279609[Critical Power]?a1279612[Masterful Cunning][the Versatile Warrior] grants $s1% more $?a1279610[Haste]?a1279609[Critical Strike]?a1279612[Mastery][Versatility].
 
 Name             : Rune of Critical Mass (id=1324904) [Passive, Hidden] 
@@ -523174,7 +523164,6 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | Radius: 0 - 10 yards | Target: Current Target (25) -> at Enemy in Area (16)
 #2 (id=1362945)  : Dummy (3)
                    Base Value: 13188 | Scaled Value: 13188 | Target: Current Target (25)
-Hotfixed         : Base Value (4396.5 -> 13188)
 Description      : Your Rune of Unleashed Fire has a chance to trigger an inferno dealing $<fireAOEDmg> Fire damage split among enemies within $a1 yards. 
 Variables        : $basePoints=$?a1288183[${((1/100*$1288183w1))}][${((1/100*$1288183s1))}]
 $voidDmg=${$<basePoints>*$1286716s2}
@@ -523221,7 +523210,6 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | Misc Value: 3 | Radius: 0 - 5 yards | Target: at Target (63) -> at Enemy in Area (16)
 #2 (id=1362799)  : Dummy (3)
                    Base Value: 13188.5 | Scaled Value: 13188.5 | Target: Current Target (25)
-Hotfixed         : Base Value (4396.5 -> 13188.5)
 Description      : Your Rune of Void-Touched Orbs calls down a series of $q1 unstable void orbs that deal $<voidAOEDmg> Void damage split among enemies within $a1 yards. 
 Variables        : $basePoints=$?a1288183[${((1/100*$1288183w1))}][${((1/100*$1288183s1))}]
 $voidDmg=${$<basePoints>*$1286716s2}
@@ -523244,7 +523232,6 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | Misc Value: 3 | Radius: 0 - 5 yards | Target: at Target (63) -> At Ally in Area (31)
 #2 (id=1362809)  : Dummy (3)
                    Base Value: 27687 | Scaled Value: 27687 | Target: Current Target (25)
-Hotfixed         : Base Value (9229.5 -> 27687)
 Description      : Your Rune of Void-Touched Orbs calls down a series of $q1 unstable void orbs that restore $<voidAOEHealing> health split among allies within $a1 yards.
 Variables        : $basePoints=$?a1288183[${((1/100*$1288183w1))}][${((1/100*$1288183s1))}]
 $voidDmg=${$<basePoints>*$1286716s2}
@@ -523281,7 +523268,6 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | Radius: 0 - 15 yards | Target: at Target (63) -> At Ally in Area (31)
 #2 (id=1362947)  : Dummy (3)
                    Base Value: 27687 | Scaled Value: 27687 | Target: Current Target (25)
-Hotfixed         : Base Value (9229.5 -> 27687)
 Description      : Your Rune of Unleashed Fire has a chance to trigger a healing inferno restoring $<fireAOEHealing> health split among allies within $a1 yards.
 Variables        : $basePoints=$?a1288183[${((1/100*$1288183w1))}][${((1/100*$1288183s1))}]
 $voidDmg=${$<basePoints>*$1286716s2}
@@ -524674,15 +524660,19 @@ Effects          :
 Description      : $@spelldesc1331597
 
 Name             : Unlocked Potential (id=1331772) [Passive] 
+Hotfixed         : Description
 Class            : 
 School           : Physical
 Spell Type       : None
-Duration         : Aura (infinite)
 Attributes       : Passive (6), Do Not Display Range (126), Not In Spellbook (143), Do Not Display Duration (170), No Cooldown On Tooltip (192), Don't Cause Spell Pushback (230), Do Not Display Power Cost (303), Do Not Log on Learn (355), Displayed Outside Of Spellbook (432), Do Not Display Cast Time (441), Hide Passive From Tooltip (451), Unknown (454), Unknown (501)
 Effects          :
 #1 (id=1372513)  : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 Description      : You may now find class-specific powers in the Tales of the Storyteller that you have learned from the Scribe.
+
+When you are offered a class-power you will see three choices instead of two.
+
+When you have learned every class-power for your class, power selections will always offer three choices.
 
 Additionally, you begin the Tales of the Storyteller with an extra power.
 
