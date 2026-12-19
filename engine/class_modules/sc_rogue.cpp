@@ -3910,14 +3910,14 @@ struct between_the_eyes_t : public rogue_attack_t
                                     p()->gains.ace_up_your_sleeve );
           p()->cooldowns.between_the_eyes->reset( true );
         }
+      }
 
-        if ( p()->buffs.gravedigger->up() )
-        {
-          trigger_combo_point_gain( as<int>( p()->spec.gravedigger_energize->effectN( 1 ).base_value() ),
-                                    p()->gains.gravedigger );
-          p()->cooldowns.between_the_eyes->reset( false );
-          p()->buffs.palmed_bullets->decrement( p()->spec.palmed_bullets_buff->effectN( 1 ).misc_value2() );
-        }
+      if ( p()->buffs.gravedigger->up() )
+      {
+        trigger_combo_point_gain( as<int>( p()->spec.gravedigger_energize->effectN( 1 ).base_value() ),
+                                  p()->gains.gravedigger );
+        p()->cooldowns.between_the_eyes->reset( false );
+        p()->buffs.palmed_bullets->decrement( p()->spec.palmed_bullets_buff->effectN( 1 ).misc_value2() );
       }
     }
   }
