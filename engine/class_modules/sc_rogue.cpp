@@ -12338,6 +12338,13 @@ public:
       .operation( hotfix::HOTFIX_SET )
       .modifier( 55 )
       .verification_value( 78 );
+
+    // 2026-12-12 -- Logs show Dispatch flips the extra Overflowing Purse coins ~9% of the time, not 4%
+    hotfix::register_effect( "Rogue", "2026-12-12", "Overflowing Purse Outlaw chance", 1252530 )
+      .field( "base_value" )
+      .operation( hotfix::HOTFIX_SET )
+      .modifier( 9 )
+      .verification_value( 4 );
   }
 
   void register_actor_initializers( sim_t* ) const override {}
