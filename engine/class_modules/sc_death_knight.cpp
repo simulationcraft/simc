@@ -9343,6 +9343,9 @@ struct breath_of_sindragosa_t final : public death_knight_spell_t
     p()->cooldown.empower_rune_weapon->reset(
         false, as<int>( p()->spell.breath_of_sindragosa_erw_refund->effectN( 1 ).base_value() ) );
 
+    if ( p()->buffs.breath_of_sindragosa->check() ) // recasting while active triggers the rune refund normally triggered from expiration
+      p()->replenish_rune( rune_gen, p()->gains.breath_of_sindragosa );
+
     p()->background_actions.breath_of_sindragosa_tick->execute_on_target( target );
   }
 
