@@ -5542,6 +5542,60 @@ void overloaded_titancore( special_effect_t& effect )
   new dbc_proc_callback_t( effect.player, effect );
 }
 
+// Oblivion's Severed Claw
+// 1319843 Driver
+//  e1: damage
+//  e2: mastery
+//  e3: single target damage bonus
+// 1324592 Abyssal Crush (aoe dmg)
+// 1324601 Abyssal Might (mastery buff)
+void oblivions_severed_claw( special_effect_t& effect )
+{
+  struct abyssal_crush_t : public generic_proc_t
+  {
+    buff_t* abyssal_might;
+    double single_target_mult;
+
+    abyssal_crush_t( const special_effect_t& e, buff_t* buff )
+      : generic_proc_t( e, "abyssal_crush", 1324592 ),
+        abyssal_might( buff ),
+        single_target_mult( e.driver()->effectN( 3 ).percent() )
+    {
+      base_dd_min = base_dd_max = e.driver()->effectN( 1 ).average( e );
+      // the tooltip has no $rolemult, but in game tank and healer specs deal 66% damage
+      base_multiplier *= role_mult( e.player );
+      aoe = -1;
+    }
+
+    // BUG: the tooltip says single target damage increases by 300% (x4), but in game a single target hit
+    // deals 3x damage, i.e. e3 acts as a multiplier rather than a bonus.
+    double composite_aoe_multiplier( const action_state_t* s ) const override
+    {
+      double m = generic_proc_t::composite_aoe_multiplier( s );
+
+      if ( s->n_targets == 1 )
+        m *= single_target_mult;
+
+      return m;
+    }
+
+    void execute() override
+    {
+      generic_proc_t::execute();
+
+      if ( num_targets_hit == 1 )
+        abyssal_might->trigger();
+    }
+  };
+
+  auto buff = create_buff<stat_buff_t>( effect.player, effect.player->find_spell( 1324601 ) )
+                  ->set_stat_from_effect_type( A_MOD_RATING, effect.driver()->effectN( 2 ).average( effect ) );
+
+  effect.execute_action = create_proc_action<abyssal_crush_t>( "abyssal_crush", effect, buff );
+
+  new dbc_proc_callback_t( effect.player, effect );
+}
+
 }  // namespace trinkets
 
 namespace weapons
@@ -7239,6 +7293,7 @@ void register_special_effects()
   register_special_effect( 1312060, trinkets::flickering_azerite_corestone );
   register_special_effect( 1319600, trinkets::worldsong_emitter );
   register_special_effect( 1319654, trinkets::overloaded_titancore );
+  register_special_effect( 1319843, trinkets::oblivions_severed_claw );
   reset_version_check();
   // Weapons
   register_special_effect( { 1253357, 1253359 }, weapons::torments_duality );  // umbral sabre & radiant foil
