@@ -11717,9 +11717,9 @@ struct howling_blast_t final : public death_knight_spell_t
     {
       if ( !p()->buffs.cryogenic_chamber->at_max_stacks() )
       {
+        p()->buffs.cryogenic_chamber->trigger();
         debug_cast<buffs::cryogenic_chamber_buff_t*>( p()->buffs.cryogenic_chamber )->damage +=
             state->result_amount * p()->talent.frost.cryogenic_chamber->effectN( 1 ).percent();
-        p()->buffs.cryogenic_chamber->trigger();
       }
       else if ( p()->buffs.cryogenic_chamber->check() )
       {
