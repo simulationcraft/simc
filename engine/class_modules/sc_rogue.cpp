@@ -3867,6 +3867,26 @@ struct between_the_eyes_t : public rogue_attack_t
     return c;
   }
 
+  timespan_t buff_duration( action_state_t* state )
+  {
+    // 2026-01-04 -- Buff duration formula updated from 3x CP spend to 2s base + 2s per CP
+    const int cp_spend = cast_state( state )->get_combo_points();
+    const timespan_t buff_duration = data().duration() * ( cp_spend + 1 );
+    return buff_duration;
+  }
+
+  void snapshot_internal( action_state_t* s, unsigned flags, result_amount_type rt ) override
+  {
+    // 2026-12-14 -- Testing shows Gravedigger stacks are applied pre-damage and are self-affecting
+    if ( result_is_hit( s->result ) && p()->talent.outlaw.gravedigger_1->ok() &&
+         rng().roll( p()->talent.outlaw.gravedigger_1->effectN( 1 ).percent() ) )
+    {
+      p()->buffs.between_the_eyes->trigger( buff_duration( s ) );
+    }
+
+    rogue_attack_t::snapshot_internal( s, flags, rt );
+  }
+
   void execute() override
   {
     rogue_attack_t::execute();
@@ -3874,36 +3894,13 @@ struct between_the_eyes_t : public rogue_attack_t
     trigger_restless_blades( execute_state );
     trigger_hand_of_fate( execute_state );
 
-    p()->buffs.zero_in->expire();
-    p()->buffs.gravedigger->expire();
-
-    if ( p()->is_ptr() )
+    if ( result_is_hit( execute_state->result ) )
     {
-      trigger_cut_to_the_chase( execute_state );
-    }
-  }
-
-  void impact( action_state_t* state ) override
-  {
-    // 2026-01-04 -- Buff duration formula updated from 3x CP spend to 2s base + 2s per CP
-    const int cp_spend = cast_state( state )->get_combo_points();
-    const timespan_t buff_duration = data().duration() * ( cp_spend + 1 );
-
-    // 2026-12-14 -- Testing shows Gravedigger stacks are applied pre-damage and are self-affecting
-    if ( result_is_hit( state->result ) && p()->talent.outlaw.gravedigger_1->ok() &&
-          rng().roll( p()->talent.outlaw.gravedigger_1->effectN( 1 ).percent() ) )
-    {
-      p()->buffs.between_the_eyes->trigger( buff_duration );
-    }
-
-    rogue_attack_t::impact( state );
-
-    if ( result_is_hit( state->result ) )
-    {
-      p()->buffs.between_the_eyes->trigger( buff_duration );
+      p()->buffs.between_the_eyes->trigger( buff_duration( execute_state ) );
 
       if ( p()->talent.outlaw.ace_up_your_sleeve->ok() )
       {
+        const int cp_spend = cast_state( execute_state )->get_combo_points();
         if ( rng().roll( p()->talent.outlaw.ace_up_your_sleeve->effectN( 1 ).percent() * cp_spend ) )
         {
           trigger_combo_point_gain( as<int>( p()->spec.ace_up_your_sleeve_energize->effectN( 1 ).base_value() ),
@@ -3919,6 +3916,14 @@ struct between_the_eyes_t : public rogue_attack_t
         p()->cooldowns.between_the_eyes->reset( false );
         p()->buffs.palmed_bullets->decrement( p()->spec.palmed_bullets_buff->effectN( 1 ).misc_value2() );
       }
+    }
+
+    p()->buffs.zero_in->expire();
+    p()->buffs.gravedigger->expire();
+
+    if ( p()->is_ptr() )
+    {
+      trigger_cut_to_the_chase( execute_state );
     }
   }
 
@@ -11181,7 +11186,8 @@ void rogue_t::create_buffs()
     ->set_periodic_mod( spec.between_the_eyes, 3 );
   buffs.between_the_eyes
     ->set_cooldown( timespan_t::zero() )
-    ->set_stack_behavior( buff_stack_behavior::ASYNCHRONOUS );
+    ->set_stack_behavior( buff_stack_behavior::ASYNCHRONOUS )
+    ->set_activated( true );
 
   buffs.adrenaline_rush = new buffs::adrenaline_rush_t( this );
   buffs.blade_flurry = new buffs::blade_flurry_t( this );
