@@ -7940,9 +7940,6 @@ void register_special_effects()
   register_special_effect( 1326533, DISABLED_EFFECT ); // Enigmatic Constellation Carver's Effect Driver
   register_special_effect( 1319385, trinkets::enigmatic_constellation_carver );
   register_special_effect( 1319363, trinkets::harbingers_eclipsing_onyx );
-  register_special_effect( 1312057, DISABLED_EFFECT );  // Flickering Azerite Corestone's Effect Driver
-  register_special_effect( 1312060, trinkets::flickering_azerite_corestone );
-  register_special_effect( 1319600, trinkets::worldsong_emitter );
   register_special_effect( 1319472, DISABLED_EFFECT ); // Prism of the Endless Cosmos equip driver
   register_special_effect( 1327566, trinkets::prism_of_the_endless_cosmos );
   register_special_effect( 1319405, trinkets::prototype_pocket_forge );
@@ -7950,7 +7947,6 @@ void register_special_effects()
   register_special_effect( 1319390, trinkets::cosmic_communicator );
   register_special_effect( 1328445, DISABLED_EFFECT ); // Cosmic Communicator values
   register_special_effect( 1319422, trinkets::repurposed_realmguard_canister );
-  register_special_effect( 1319654, trinkets::overloaded_titancore );
   register_special_effect( 1319408, trinkets::fragment_of_ephemeral_futures );
   register_special_effect( 1319932, DISABLED_EFFECT ); // Purified Heart of Madness storage driver
   register_special_effect( 1325769, trinkets::purified_heart_of_madness );
@@ -7962,6 +7958,10 @@ void register_special_effects()
   register_special_effect( 1327980, DISABLED_EFFECT ); // Keeper's Forgebeacon damage values
   register_special_effect( 1312036, trinkets::foremans_shiny_bucket_equip );
   register_special_effect( 1319137, trinkets::foremans_shiny_bucket );
+  register_special_effect( 1312057, DISABLED_EFFECT );  // Flickering Azerite Corestone's Effect Driver
+  register_special_effect( 1312060, trinkets::flickering_azerite_corestone );
+  register_special_effect( 1319600, trinkets::worldsong_emitter );
+  register_special_effect( 1319654, trinkets::overloaded_titancore );
   reset_version_check();
   // Weapons
   register_special_effect( { 1253357, 1253359 }, weapons::torments_duality );  // umbral sabre & radiant foil
