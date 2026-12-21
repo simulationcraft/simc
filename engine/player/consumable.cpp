@@ -1096,23 +1096,5 @@ void create_consumeable_actions( player_t* p )
   p->consumables.food_action = new food_t( p );
   p->consumables.flask_action = new flask_t( p );
   p->consumables.augmentation_action = new augmentation_t( p );
-
-  // Opting in assumes the player is already attuned to this encounter.
-  const auto& rune = p->vantus_rune_str;
-  if ( !rune.empty() && rune != "disabled" )
-  {
-    if ( rune != "shadow_1" && rune != "shadow_2" )
-      throw std::invalid_argument( "Unsupported Vantus rune: " + rune );
-
-    // Shadow (288939/288940) references the Tides scaling effects in its tooltip.
-    bool rank_one = rune == "shadow_1";
-    auto use = p->find_spell( rank_one ? 1327852 : 1327853 );
-    auto aura = p->find_spell( rank_one ? 1303170 : 1303171 );
-    if ( !use->ok() || !aura->ok() )
-      throw std::invalid_argument( "Unavailable Vantus rune: " + rune );
-
-    p->consumables.vantus_rune = make_buff<stat_buff_t>( p, "vantus_rune_shadow" )
-        ->add_stat( STAT_VERSATILITY_RATING, std::round( aura->effectN( 1 ).average( p ) ) );
-  }
 }
 }  // namespace consumable

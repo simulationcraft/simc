@@ -7123,8 +7123,6 @@ void player_t::arise()
     consumables.food_action->execute();
   if ( consumables.augmentation && consumables.augmentation_action )
     consumables.augmentation_action->execute();
-  if ( consumables.vantus_rune )
-    consumables.vantus_rune->trigger();
 
   // Requires index-based lookup since on-arise callbacks may
   // insert new on-arise callbacks to the vector.
@@ -12951,8 +12949,7 @@ std::string player_t::create_profile( save_e stype )
     std::string rune_option   = rune_str.empty() ? default_rune() : rune_str;
     std::string tench_option  = temporary_enchant_str.empty() ? default_temporary_enchant() : temporary_enchant_str;
 
-    if ( !potion_option.empty() || !flask_option.empty() || !food_option.empty() || !rune_option.empty() ||
-         !vantus_rune_str.empty() )
+    if ( !potion_option.empty() || !flask_option.empty() || !food_option.empty() || !rune_option.empty() )
     {
       profile_str += term;
       profile_str += "# Default consumables" + term;
@@ -12965,8 +12962,6 @@ std::string player_t::create_profile( save_e stype )
         profile_str += "food=" + food_option + term;
       if ( !rune_option.empty() )
         profile_str += "augmentation=" + rune_option + term;
-      if ( !vantus_rune_str.empty() )
-        profile_str += "vantus_rune=" + vantus_rune_str + term;
       if ( !tench_option.empty() )
         profile_str += "temporary_enchant=" + tench_option + term;
     }
@@ -13239,7 +13234,6 @@ void player_t::copy_from( player_t* source )
   flask_str  = source->flask_str;
   food_str   = source->food_str;
   rune_str   = source->rune_str;
-  vantus_rune_str = source->vantus_rune_str;
   temporary_enchant_str = source->temporary_enchant_str;
 
   external_buffs = source->external_buffs;
@@ -13315,7 +13309,6 @@ void player_t::create_options()
   add_option( opt_string( "phial", flask_str ) );
   add_option( opt_string( "food", food_str ) );
   add_option( opt_string( "augmentation", rune_str ) );
-  add_option( opt_string( "vantus_rune", vantus_rune_str ) );
   add_option( opt_string( "temporary_enchant", temporary_enchant_str ) );
 
   // Positioning

@@ -446,7 +446,7 @@ struct player_t : public actor_t
   void sequence_add( const action_t* a, const player_t* target );
 
   // Gear
-  std::string potion_str, flask_str, food_str, rune_str, vantus_rune_str;
+  std::string potion_str, flask_str, food_str, rune_str;
   std::string temporary_enchant_str;
   std::vector<item_t> items;
   gear_stats_t gear, enchant; // Option based stats
@@ -477,7 +477,6 @@ struct player_t : public actor_t
     stat_buff_t* battle_elixir;
     buff_t* food;
     buff_t* augmentation;
-    buff_t* vantus_rune;
 
     action_t* flask_action;
     action_t* food_action;
