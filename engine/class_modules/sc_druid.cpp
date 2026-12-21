@@ -6802,7 +6802,7 @@ struct frenzied_regeneration_t final : public bear_attacks::rage_spender_t<
     if ( p->talent.reinvigoration.ok() )
     {
       regrowth = get_reinvigoration_action<regrowth_t>( "regrowth" );
-      rejuvenation = get_reinvigoration_action<rejuvenation_t>( "rejuvenation" );
+      rejuvenation = get_reinvigoration_action<rejuvenation_t>( "rejuvenation", p->find_spell( 774 ) );
     }
 
     // verdant heart from FR doesn't apply to FR itself
@@ -6811,9 +6811,9 @@ struct frenzied_regeneration_t final : public bear_attacks::rage_spender_t<
   }
 
   template <typename T>
-  T* get_reinvigoration_action( std::string n )
+  T* get_reinvigoration_action( std::string n, const spell_data_t* s = nullptr )
   {
-    auto a = p()->get_secondary_action<T>( n );
+    auto a = p()->get_secondary_action<T>( n, s );
     a->name_str_reporting = n;
     a->dot_name = n;
     a->base_multiplier = p()->talent.reinvigoration->effectN( 3 ).percent();
