@@ -5469,118 +5469,6 @@ void worldsong_emitter( special_effect_t& effect )
   new worldsong_emitter_t( effect, buff );
 }
 
-// Overloaded Titancore
-// 1319654 Driver
-// 1327463 ???
-// 1327217 Damage
-// 1327171 Buff & crit driver
-void overloaded_titancore( special_effect_t& effect )
-{
-  struct overheat_buff_t : public stat_buff_t
-  {
-    action_t* titanic_strike;
-    int titanic_strike_stacks;
-    int titanic_strikes_cast;
-
-    overheat_buff_t( const special_effect_t& e )
-      : stat_buff_t( e.player, "overheat", e.player->find_spell( 1327171 ) ),
-        titanic_strike( nullptr ),
-        titanic_strike_stacks( 0 ),
-        titanic_strikes_cast( 0 )
-    {
-      set_stat_from_effect_type( A_MOD_RATING, e.driver()->effectN( 1 ).average( e ) );
-      set_refresh_behavior( buff_refresh_behavior::DISABLED );
-      set_cooldown( 0_ms );  // Handled by the special effect 
-
-      titanic_strike = create_proc_action<generic_proc_t>( "titanic_strike", e, e.player->find_spell( 1327217 ) );
-      titanic_strike->base_dd_min = titanic_strike->base_dd_max = e.driver()->effectN( 2 ).average( e );
-
-      titanic_strike_stacks = as<int>( e.driver()->effectN( 3 ).base_value() );
-    }
-
-    void bump( int s, double v ) override
-    {
-      // First proc isnt til the 11th stack. then it seems to increase.
-      if( check() <= titanic_strike_stacks )
-        stat_buff_t::bump( s, v );
-
-      else
-      {
-        // Resets back to 1 stack after the proc.
-        stat_buff_t::bump( check() - 1, v );
-
-        titanic_strikes_cast++;
-        titanic_strike_stacks++; // Oddly increases the stacks required by 1 every time.
-        titanic_strike->execute_on_target( player->target );
-      }
-    }
-
-    void expire_override( int s, timespan_t r ) override
-    {
-      stat_buff_t::expire_override( s, r );
-      if ( titanic_strikes_cast > 0 )
-      {
-        titanic_strike_stacks -= titanic_strikes_cast;
-        titanic_strikes_cast = 0;
-      }
-    }
-  };
-
-  auto buff = make_buff<overheat_buff_t>( effect );
-
-  auto crit_effect = new special_effect_t( effect.player );
-  crit_effect->name_str = "overheat_crit";
-  crit_effect->spell_id = 1327171;
-  crit_effect->custom_buff  = buff;
-  crit_effect->proc_flags_  = PF2_ALL_HIT;
-  crit_effect->proc_flags2_ = PF2_CRIT;
-
-  effect.player->special_effects.push_back( crit_effect );
-  auto overheat_cb = new dbc_proc_callback_t( effect.player, *crit_effect );
-  overheat_cb->activate_with_buff( buff );
-
-  effect.custom_buff = buff;
-  new dbc_proc_callback_t( effect.player, effect );
-}
-
-
-// 1319843 driver (damage, mastery, single-target damage bonus)
-// 1324592 damage, 1324601 mastery
-void oblivions_severed_claw( special_effect_t& effect )
-{
-  struct abyssal_crush_t : public generic_aoe_proc_t
-  {
-    buff_t* mastery;
-    double single_target_bonus;
-
-    abyssal_crush_t( const special_effect_t& e )
-      : generic_aoe_proc_t( e, "abyssal_crush", 1324592, false ),
-        mastery( create_buff<stat_buff_t>( e.player, e.player->find_spell( 1324601 ) )
-                    ->add_stat( STAT_MASTERY_RATING, e.driver()->effectN( 2 ).average( e ) ) ),
-        single_target_bonus( e.driver()->effectN( 3 ).percent() )
-    {
-      split_aoe_damage = false;
-      base_dd_min = base_dd_max = e.driver()->effectN( 1 ).average( e );
-    }
-
-    double composite_aoe_multiplier( const action_state_t* s ) const override
-    {
-      return generic_aoe_proc_t::composite_aoe_multiplier( s ) *
-             ( s->n_targets == 1 ? 1.0 + single_target_bonus : 1.0 );
-    }
-
-    void impact( action_state_t* s ) override
-    {
-      generic_aoe_proc_t::impact( s );
-      if ( s->n_targets == 1 && result_is_hit( s->result ) )
-        mastery->trigger();
-    }
-  };
-
-  effect.execute_action = create_proc_action<abyssal_crush_t>( "abyssal_crush", effect );
-  new dbc_proc_callback_t( effect.player, effect );
-}
-
 // 1327566 use, 1319472 values, 1327596 damage, 1327671 primary stat
 void prism_of_the_endless_cosmos( special_effect_t& effect )
 {
@@ -6260,6 +6148,80 @@ void purified_heart_of_madness( special_effect_t& effect )
   effect.player->callbacks.register_callback_execute_function( equip->spell_id,
     [ release ]( auto, auto, auto, action_state_t* s ) { release->store( s ); } );
   new dbc_proc_callback_t( effect.player, *equip );
+}
+
+// Overloaded Titancore
+// 1319654 Driver
+// 1327463 ???
+// 1327217 Damage
+// 1327171 Buff & crit driver
+void overloaded_titancore( special_effect_t& effect )
+{
+  struct overheat_buff_t : public stat_buff_t
+  {
+    action_t* titanic_strike;
+    int titanic_strike_stacks;
+    int titanic_strikes_cast;
+
+    overheat_buff_t( const special_effect_t& e )
+      : stat_buff_t( e.player, "overheat", e.player->find_spell( 1327171 ) ),
+        titanic_strike( nullptr ),
+        titanic_strike_stacks( 0 ),
+        titanic_strikes_cast( 0 )
+    {
+      set_stat_from_effect_type( A_MOD_RATING, e.driver()->effectN( 1 ).average( e ) );
+      set_refresh_behavior( buff_refresh_behavior::DISABLED );
+      set_cooldown( 0_ms );  // Handled by the special effect 
+
+      titanic_strike = create_proc_action<generic_proc_t>( "titanic_strike", e, e.player->find_spell( 1327217 ) );
+      titanic_strike->base_dd_min = titanic_strike->base_dd_max = e.driver()->effectN( 2 ).average( e );
+
+      titanic_strike_stacks = as<int>( e.driver()->effectN( 3 ).base_value() );
+    }
+
+    void bump( int s, double v ) override
+    {
+      // First proc isnt til the 11th stack. then it seems to increase.
+      if( check() <= titanic_strike_stacks )
+        stat_buff_t::bump( s, v );
+
+      else
+      {
+        // Resets back to 1 stack after the proc.
+        stat_buff_t::bump( check() - 1, v );
+
+        titanic_strikes_cast++;
+        titanic_strike_stacks++; // Oddly increases the stacks required by 1 every time.
+        titanic_strike->execute_on_target( player->target );
+      }
+    }
+
+    void expire_override( int s, timespan_t r ) override
+    {
+      stat_buff_t::expire_override( s, r );
+      if ( titanic_strikes_cast > 0 )
+      {
+        titanic_strike_stacks -= titanic_strikes_cast;
+        titanic_strikes_cast = 0;
+      }
+    }
+  };
+
+  auto buff = make_buff<overheat_buff_t>( effect );
+
+  auto crit_effect = new special_effect_t( effect.player );
+  crit_effect->name_str = "overheat_crit";
+  crit_effect->spell_id = 1327171;
+  crit_effect->custom_buff  = buff;
+  crit_effect->proc_flags_  = PF2_ALL_HIT;
+  crit_effect->proc_flags2_ = PF2_CRIT;
+
+  effect.player->special_effects.push_back( crit_effect );
+  auto overheat_cb = new dbc_proc_callback_t( effect.player, *crit_effect );
+  overheat_cb->activate_with_buff( buff );
+
+  effect.custom_buff = buff;
+  new dbc_proc_callback_t( effect.player, effect );
 }
 
 }  // namespace trinkets
@@ -7981,7 +7943,6 @@ void register_special_effects()
   register_special_effect( 1312057, DISABLED_EFFECT );  // Flickering Azerite Corestone's Effect Driver
   register_special_effect( 1312060, trinkets::flickering_azerite_corestone );
   register_special_effect( 1319600, trinkets::worldsong_emitter );
-  register_special_effect( 1319843, trinkets::oblivions_severed_claw );
   register_special_effect( 1319472, DISABLED_EFFECT ); // Prism of the Endless Cosmos equip driver
   register_special_effect( 1327566, trinkets::prism_of_the_endless_cosmos );
   register_special_effect( 1319405, trinkets::prototype_pocket_forge );
