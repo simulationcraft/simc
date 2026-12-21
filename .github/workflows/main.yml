@@ -15,6 +15,9 @@ env:
   SIMC_PROFILE: profiles/CI.simc
   CCACHE_GENERATION: 0 # bump if you need to "clean" ccache
 
+permissions:
+  contents: read
+
 # Most CI jobs only run if you are either:
 # - committing PR against default_branch
 # - committing or merging into default_branch
@@ -218,10 +221,15 @@ jobs:
   ubuntu-test:
     needs: [build]
     if: github.base_ref == github.event.repository.default_branch || github.ref_name == github.event.repository.default_branch
+    permissions:
+      contents: read
+      actions: write # gh cache delete on push, in ubuntu_test.yml
     uses: ./.github/workflows/ubuntu_test.yml
 
   # this job will do bad things if enabled for non-default branch without additional work
   update-generated-files:
     needs: [build, spec-test] # requires spec-test as this job downloads files generated from spec-test
     if: github.event_name == 'push' && ( success() || failure() ) && github.repository == 'simulationcraft/simc' && github.ref_name == github.event.repository.default_branch
+    permissions:
+      contents: write # add-and-commit pushes the generated files, in generate_files.yml
     uses: ./.github/workflows/generate_files.yml

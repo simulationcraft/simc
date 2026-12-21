@@ -13,6 +13,9 @@ on:
         type: string
         required: true
 
+permissions:
+  contents: read
+
 jobs:
   spec-test:
     name: spec-test-${{ matrix.spec }}
