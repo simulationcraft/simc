@@ -251,8 +251,43 @@ struct mana_potion_t : public action_t
 };
 
 // ==========================================================================
-// Health Stone
+// Health Potions and Health Stones
 // ==========================================================================
+
+struct health_potion_t : public heal_t
+{
+  health_potion_t( player_t* p, std::string_view options_str )
+    : heal_t( "health_potion", p, p->find_spell( 1328021 ) )
+  {
+    std::string type;
+    add_option( opt_string( "type", type ) );
+    parse_options( options_str );
+
+    if ( !data().ok() || ( type != "transcendent_silvermoon_health_potion_1" &&
+                           type != "transcendent_silvermoon_health_potion_2" ) )
+      throw std::invalid_argument( "Unsupported health potion: " + type );
+
+    // Items 288945 and 288946 are absent from the consumable item table.
+    unsigned ilevel = type.back() == '1' ? 278 : 295;
+    base_dd_min = base_dd_max = std::round( data().effectN( 1 ).average_no_item( p, ilevel ) );
+    cooldown->duration = data().cooldown();
+    trigger_gcd = 0_ms;
+    target = player;
+    harmful = false;
+    callbacks = false;
+    may_crit = false;
+  }
+
+  bool ready() override
+  {
+    const auto& resources = player->resources;
+    if ( !sim->allow_potions || ( !if_expr && resources.max[ RESOURCE_HEALTH ] -
+                                              resources.current[ RESOURCE_HEALTH ] < base_dd_min ) )
+      return false;
+
+    return heal_t::ready();
+  }
+};
 
 struct health_stone_t : public heal_t
 {
@@ -1039,6 +1074,8 @@ action_t* create_action( player_t* p, std::string_view name, std::string_view op
     return new potion_t( p, options_str );
   if ( name == "elixir" )
     return new elixir_t( p, options_str );
+  if ( name == "health_potion" )
+    return new health_potion_t( p, options_str );
   if ( name == "health_stone" )
     return new health_stone_t( p, options_str );
   if ( name == "mana_potion" )
@@ -1059,5 +1096,23 @@ void create_consumeable_actions( player_t* p )
   p->consumables.food_action = new food_t( p );
   p->consumables.flask_action = new flask_t( p );
   p->consumables.augmentation_action = new augmentation_t( p );
+
+  // Opting in assumes the player is already attuned to this encounter.
+  const auto& rune = p->vantus_rune_str;
+  if ( !rune.empty() && rune != "disabled" )
+  {
+    if ( rune != "shadow_1" && rune != "shadow_2" )
+      throw std::invalid_argument( "Unsupported Vantus rune: " + rune );
+
+    // Shadow (288939/288940) references the Tides scaling effects in its tooltip.
+    bool rank_one = rune == "shadow_1";
+    auto use = p->find_spell( rank_one ? 1327852 : 1327853 );
+    auto aura = p->find_spell( rank_one ? 1303170 : 1303171 );
+    if ( !use->ok() || !aura->ok() )
+      throw std::invalid_argument( "Unavailable Vantus rune: " + rune );
+
+    p->consumables.vantus_rune = make_buff<stat_buff_t>( p, "vantus_rune_shadow" )
+        ->add_stat( STAT_VERSATILITY_RATING, std::round( aura->effectN( 1 ).average( p ) ) );
+  }
 }
 }  // namespace consumable
