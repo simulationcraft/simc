@@ -1592,6 +1592,9 @@ class SpellDataGenerator(DataGenerator):
          1324165, 1324190, 1324177, 1324191, # Prototype Pocket Forge
          1323699, # Echoes of Midnight
          1318080, 1318081, 1318086, 1322111, 1322195, # Midnight's Edge
+         1325466, # Purified Heart of Madness absorb
+         1328474, # Cosmic Communicator Combat Mastery
+         1325133, 1325136, # Mending and Burning Soul-Splinter rewards
         ),
 
         # Warrior:

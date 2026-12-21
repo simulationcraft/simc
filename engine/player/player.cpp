@@ -13723,6 +13723,10 @@ void player_t::create_options()
                             midnight_opts.permafrost_essence_use_health_threshold ) );
   add_option(    opt_float( "midnight.worldsong_emitter_uptime", 
                             midnight_opts.worldsong_emitter_uptime, 0.0, 1.0 ) );
+  add_option( opt_bool( "midnight.prototype_pocket_forge_aoe", midnight_opts.prototype_pocket_forge_aoe ) );
+  add_option( opt_string( "midnight.cosmic_communicator_experiment", midnight_opts.cosmic_communicator_experiment ) );
+  add_option( opt_timespan( "midnight.cosmic_communicator_completion_delay",
+                           midnight_opts.cosmic_communicator_completion_delay, 0_ms, 20_s ) );
 }
 
 player_t* player_t::create( sim_t*, const player_description_t& )

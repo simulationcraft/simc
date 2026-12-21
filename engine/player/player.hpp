@@ -831,6 +831,11 @@ struct player_t : public actor_t
     bool permafrost_essence_use_health_threshold = false;
     // Worldsong Emitter average uptime. Default 70% based on feels.
     double worldsong_emitter_uptime = 0.7;
+    // Calibrate Prototype Pocket Forge for its area damage mode.
+    bool prototype_pocket_forge_aoe = false;
+    // Cosmic Communicator movement experiments can be modeled with a user-specified time to completion.
+    default_value_t<std::string> cosmic_communicator_experiment = "mastery";
+    timespan_t cosmic_communicator_completion_delay = -1_s;
   } midnight_opts;
 
 private:
