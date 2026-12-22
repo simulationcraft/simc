@@ -53,3 +53,7 @@ SimulationCraft development environment.
 Platform specific building instructions can be found on the [How-To-Build wiki](../../wiki/HowToBuild).
 
 Please check out our [CodingGuidelines](../../wiki/CodingGuidelines) before you start.
+
+## GitHub Actions workflows
+The actions used in `.github/workflows` are locked in `.github/workflows/actions.lock`, GitHub's [workflow dependency lockfile](https://docs.github.com/en/actions/how-tos/secure-your-work/lock-workflow-dependencies).
+After adding or changing a `uses:` line, run `gh actions-lock` at the repository root (a GitHub CLI extension, installed once with `gh extension install github/gh-actions-lock`) and commit the updated lockfile with your change.
