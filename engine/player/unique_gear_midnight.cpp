@@ -5070,6 +5070,29 @@ void coiled_fangstone( special_effect_t& effect )
   effect.execute_action = create_proc_action<coiled_fangstone_t>( "coiled_fangstone", effect );
 }
 
+// 1312093 -> 1312095 Extermination Authorization
+// 1323754 -> 1323753 Blood of the Accursed
+void dungeon_rating_proc( special_effect_t& effect )
+{
+  // Only the driver rolls for the rating. The non-elite execute on 1312095 is not modeled.
+  effect.custom_buff = create_buff<stat_buff_t>( effect.player, effect.trigger() )
+                           ->set_stat_from_effect_type( A_MOD_RATING, effect.driver()->effectN( 1 ).average( effect ) )
+                           ->set_rppm( RPPM_DISABLE );
+
+  new dbc_proc_callback_t( effect.player, effect );
+}
+
+// 1324896 has no trigger spell in the 12.2 PTR data. 1325134 links back to it.
+void world_souls_fleeting_splinter( special_effect_t& effect )
+{
+  // TODO: Trigger the other equipped Soul-Splinter and apply Dormant (1325815).
+  effect.proc_flags2_ = PF2_ALL_CAST;
+  effect.custom_buff = create_buff<stat_buff_t>( effect.player, effect.player->find_spell( 1325134 ) )
+                           ->set_stat_from_effect_type( A_MOD_RATING, effect.driver()->effectN( 1 ).average( effect ) );
+
+  new dbc_proc_callback_t( effect.player, effect );
+}
+
 // 1319397 Everything???
 // TODO: is this 50/50 primary/secondary? or 1 in 5 for each stat? 
 void experimental_azerite_infuser( special_effect_t& effect )
@@ -5779,6 +5802,17 @@ void lights_justice( special_effect_t& effect )
   damage_cb->activate_with_buff( buff );
 
   effect.custom_buff = buff;
+
+  new dbc_proc_callback_t( effect.player, effect );
+}
+
+// 1323376 driver, 1323455 Stellar Might
+void celestial_earthshaper( special_effect_t& effect )
+{
+  // Stellar Might has both stat effects, but only grants the wearer's primary stat.
+  auto stat = effect.player->convert_hybrid_stat( STAT_STR_AGI );
+  effect.custom_buff = create_buff<stat_buff_t>( effect.player, effect.trigger() )
+                           ->add_stat( stat, effect.driver()->effectN( 1 ).average( effect ) );
 
   new dbc_proc_callback_t( effect.player, effect );
 }
@@ -7230,6 +7264,9 @@ void register_special_effects()
   register_special_effect( 1310404, trinkets::twisted_horrors_tendril );
   register_special_effect( 1310446, DISABLED_EFFECT );  // twisted horror's tendril new target driver
   set_min_version( "12.2.0" );
+  register_special_effect( 1312093, trinkets::dungeon_rating_proc );  // Extermination Authorization
+  register_special_effect( 1323754, trinkets::dungeon_rating_proc );  // Blood of the Accursed
+  register_special_effect( 1324896, trinkets::world_souls_fleeting_splinter );
   register_special_effect( 1319397, trinkets::experimental_azerite_infuser );
   register_special_effect( 1319731, trinkets::scyphozoan_proliferator );
   register_special_effect( 1326533, DISABLED_EFFECT ); // Enigmatic Constellation Carver's Effect Driver
@@ -7252,6 +7289,8 @@ void register_special_effects()
   register_special_effect( 1291718, bite_of_zuljan::venomfang );
   set_min_version( "12.1.5" );
   register_special_effect( 1309762, weapons::lights_justice );
+  set_min_version( "12.2.0" );
+  register_special_effect( 1323376, weapons::celestial_earthshaper );
   reset_version_check();
   // Armor
   register_special_effect( 1271211, armors::eternal_voidsong_chain );
