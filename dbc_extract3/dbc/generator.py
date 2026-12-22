@@ -1591,6 +1591,7 @@ class SpellDataGenerator(DataGenerator):
          1329460, # Reaping
          1324165, 1324190, 1324177, 1324191, # Prototype Pocket Forge
          1323699, # Echoes of Midnight
+         1328468, 1328473, 1328474, # Cosmic Communicator
          1318080, 1318081, 1318086, 1322111, 1322195, # Midnight's Edge
         ),
 

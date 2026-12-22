@@ -5,6 +5,8 @@
 
 #include "unique_gear_midnight.hpp"
 
+#include <charconv>
+
 #include "action/absorb.hpp"
 #include "action/action.hpp"
 #include "action/dot.hpp"
@@ -5468,6 +5470,162 @@ void worldsong_emitter( special_effect_t& effect )
   new worldsong_emitter_t( effect, buff );
 }
 
+// 1319390 experiment, 1328445 rating, 1328449 jumps, 1328450 area trigger
+void cosmic_communicator( special_effect_t& effect )
+{
+  if ( unique_gear::create_fallback_buffs( effect, { "cosmic_communicator_experiment", "cosmic_communicator_mastery",
+                                                    "cosmic_communicator_crit", "cosmic_communicator_haste" } ) )
+    return;
+
+  struct experiment_t : public buff_t
+  {
+    struct movement_t
+    {
+      unsigned use;
+      timespan_t delay;
+      bool jump;
+    };
+
+    std::vector<movement_t> movement;
+    buff_t* mastery;
+    buff_t* crit = nullptr;
+    buff_t* haste = nullptr;
+    cooldown_t* item_cd;
+    unsigned uses = 0;
+    unsigned hits = 0;
+    unsigned jumps = 0;
+
+    experiment_t( player_t* p, std::string_view n, special_effect_t& e )
+      : buff_t( p, n, e.driver() ), item_cd( p->get_cooldown( e.cooldown_name() ) )
+    {
+      auto amount = p->find_spell( 1328445 )->effectN( 1 ).average( e );
+      auto reward = [&]( stat_e stat, const char* name, unsigned id ) {
+        // The reward spells are missing from PTR build 71569. The tooltip uses the driver's duration.
+        auto spell = p->find_spell( id );
+        auto b = create_buff<stat_buff_t>( p, name, spell->ok() ? spell : spell_data_t::nil() );
+        b->add_stat( stat, amount );
+        if ( !spell->ok() )
+          b->set_duration( e.driver()->duration() );
+        e.buff_list.push_back( b );
+        return b;
+      };
+
+      mastery = reward( STAT_MASTERY_RATING, "cosmic_communicator_mastery", 1328474 );
+
+      // SimC doesn't simulate the player's jumps or the destination. Times are seconds after use.
+      // 1:jump:0.2/1:jump:1/2:move:1.5 schedules two jumps on the first use and a move on the second.
+      for ( const auto& entry : util::string_split( p->midnight_opts.cosmic_communicator_events, "/" ) )
+      {
+        auto parts = util::string_split( entry, ":", false );
+        if ( parts.size() != 3 || entry.back() == ':' || ( parts[ 1 ] != "jump" && parts[ 1 ] != "move" ) )
+          throw std::invalid_argument( "Expected midnight.cosmic_communicator_events=1:jump:0.2/2:move:1.5" );
+
+        unsigned use;  // 0 applies to every use.
+        auto end = parts[ 0 ].data() + parts[ 0 ].size();
+        auto result = std::from_chars( parts[ 0 ].data(), end, use );
+        if ( result.ec != std::errc{} || result.ptr != end )
+          throw std::invalid_argument( "Invalid Cosmic Communicator use number." );
+
+        size_t parsed = 0;
+        double seconds = std::stod( parts[ 2 ], &parsed );
+        double ms = std::round( seconds * 1000 );
+        if ( parsed != parts[ 2 ].size() || !( seconds >= 0 && ms < e.driver()->duration().total_millis() ) )
+          throw std::invalid_argument( "Cosmic Communicator movement must occur within the experiment window." );
+
+        bool jump = parts[ 1 ] == "jump";
+        movement.push_back( { use, timespan_t::from_millis( ms ), jump } );
+        if ( jump && !crit )
+          crit = reward( STAT_CRIT_RATING, "cosmic_communicator_crit", 1328473 );
+        if ( !jump && !haste )
+          haste = reward( STAT_HASTE_RATING, "cosmic_communicator_haste", 1328468 );
+      }
+
+      if ( !crit )
+        buff_t::make_fallback( p, "cosmic_communicator_crit", p );
+      if ( !haste )
+        buff_t::make_fallback( p, "cosmic_communicator_haste", p );
+    }
+
+    void reset() override
+    {
+      buff_t::reset();
+      uses = hits = jumps = 0;
+    }
+
+    // Completing one task appears to preserve progress on the others (12.2 PTR, 2026-12-22).
+    // Assume the same for an incomplete window.
+    void finish( buff_t* reward )
+    {
+      if ( reward == mastery )
+        hits = 0;
+      if ( reward == crit )
+        jumps = 0;
+      expire();
+      reward->trigger();
+    }
+
+    void start( int stacks, double value, timespan_t duration ) override
+    {
+      buff_t::start( stacks, value, duration );
+      ++uses;
+      for ( auto m : movement )
+      {
+        if ( m.use && m.use != uses )
+          continue;
+
+        make_event( *sim, m.delay, [ this, m, use = uses ] {
+          if ( !check() || uses != use )
+            return;
+          if ( !m.jump )
+            finish( haste );
+          else if ( ++jumps == 2 )
+            finish( crit );
+        } );
+      }
+    }
+
+    void impact( const action_state_t* s )
+    {
+      // Median time from the fifth hit to Mastery in 12.2 PTR logs (2026-12-22).
+      // A hit just before activation can count if the experiment is active when processed.
+      constexpr auto delay = 28_ms;
+      if ( ( !check() && item_cd->remains() > delay ) || s->result_amount <= 0 ||
+           s->action->player != player || !s->target->is_enemy() )
+        return;
+
+      // Counting Lightning Rod copies or Guillotine predicts early Mastery in PTR logs (2026-12-22).
+      if ( s->action->id == 197568 || s->action->id == 1306604 )
+        return;
+
+      // SimC treats Immolation Aura's triggered hits as periodic. Some abilities (e.g. Doom Winds)
+      // are Magic in DBC but still count alongside the driver's melee, ranged and generic hits.
+      auto type = s->action->id == 258922 ? s->action->proc_type() : s->proc_type();
+      bool ability = type == PROC1_MAGIC_SPELL && s->action->data().flags( spell_attribute::SX_ABILITY );
+      if ( type == PROC1_INVALID || ( !ability && !( data().proc_flags() & ( uint64_t( 1 ) << type ) ) ) )
+        return;
+
+      make_event( *sim, delay, [ this ] {
+        if ( check() && ++hits == 5 )
+          finish( mastery );
+      } );
+    }
+  };
+
+  auto window = create_buff<experiment_t>( effect.player, "cosmic_communicator_experiment", effect );
+  effect.custom_buff = window;
+  // With movement enabled the winning stat can change between uses.
+  if ( window->movement.empty() )
+    effect.stat = STAT_MASTERY_RATING;
+  else
+    effect.has_use_buff_override = true;
+
+  // Count each impact, including triggered attacks that suppress ordinary proc callbacks.
+  effect.player->assessor_out_damage.add( assessor::CALLBACKS, [ window ]( result_amount_type, action_state_t* s ) {
+    window->impact( s );
+    return assessor::CONTINUE;
+  } );
+}
+
 // Overloaded Titancore
 // 1319654 Driver
 // 1327463 ???
@@ -7235,6 +7393,8 @@ void register_special_effects()
   register_special_effect( 1326533, DISABLED_EFFECT ); // Enigmatic Constellation Carver's Effect Driver
   register_special_effect( 1319385, trinkets::enigmatic_constellation_carver );
   register_special_effect( 1319363, trinkets::harbingers_eclipsing_onyx );
+  register_special_effect( 1319390, trinkets::cosmic_communicator, true );
+  register_special_effect( 1328445, DISABLED_EFFECT );  // Cosmic Communicator values
   register_special_effect( 1312057, DISABLED_EFFECT );  // Flickering Azerite Corestone's Effect Driver
   register_special_effect( 1312060, trinkets::flickering_azerite_corestone );
   register_special_effect( 1319600, trinkets::worldsong_emitter );
