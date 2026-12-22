@@ -6189,10 +6189,78 @@ struct soul_immolation_heal_t : public demon_hunter_heal_t
                                                                               p->spec.soul_immolation_energize );
   }
 
+  void advance_precombat_dot( dot_t* d )
+  {
+    timespan_t elapsed         = gcd();
+    bool after_soul_immolation = false;
+
+    for ( action_t* action : player->precombat_action_list )
+    {
+      if ( action == this )
+      {
+        after_soul_immolation = true;
+        continue;
+      }
+
+      if ( !after_soul_immolation )
+        continue;
+
+      elapsed += action->execute_time();
+
+      if ( action->harmful )
+        break;
+    }
+
+    // If the elapsed time exceeds the duration of Soul Immolation, revert to prior behavior. This *shouldn't* happen in
+    // any reasonable APL but just in case.
+    if ( elapsed >= d->duration() )
+      return;
+
+    const timespan_t first_tick       = d->time_to_next_full_tick();
+    const timespan_t tick_interval    = d->current_action->tick_time( d->state );
+    const timespan_t original_remains = d->remains();
+
+    timespan_t next_tick = first_tick;
+
+    while ( next_tick <= elapsed && next_tick < original_remains )
+    {
+      ++d->current_tick;
+      d->tick();
+
+      if ( !d->is_ticking() )
+        return;
+
+      next_tick += tick_interval;
+    }
+
+    dh()->cooldown.soul_immolation->adjust( -elapsed, false );
+
+    d->adjust_duration( -elapsed );
+
+    if ( d->is_ticking() && d->tick_event )
+    {
+      forced_tick_time = next_tick - elapsed;
+      d->reschedule_tick();
+      forced_tick_time = 0_ms;
+    }
+  }
+
+  // For pulling the first post-pull tick earlier when elapsed isn't a whole number of periods. reschedule_tick() can
+  // move a tick earlier, but it takes the new interval from tick_time(), and the dot's own tick_time member is private.
+  // The override is the only way I found to pass it a custom interval.
+  timespan_t forced_tick_time = 0_ms;
+  timespan_t tick_time( const action_state_t* s ) const override
+  {
+    return forced_tick_time > 0_ms ? forced_tick_time : demon_hunter_heal_t::tick_time( s );
+  }
+
   void execute() override
   {
     target = dh();
     demon_hunter_heal_t::execute();
+
+    if ( is_precombat )
+      advance_precombat_dot( get_dot( dh() ) );
   }
 
   void impact( action_state_t* s ) override
