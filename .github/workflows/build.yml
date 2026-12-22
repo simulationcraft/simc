@@ -31,11 +31,11 @@ jobs:
             os: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6.1.0
         with:
           persist-credentials: false
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v5.1.0
         env:
           CCACHE_PREFIX: "ubuntu-${{ matrix.compiler }}-cpp-${{ matrix.cppVersion }}-ccache-${{ env.CCACHE_GENERATION }}"
         with:
@@ -66,7 +66,7 @@ jobs:
           ninja -C '${{ runner.workspace }}/b/ninja'
           ccache -s
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v5.1.0
         with:
           path: |
             ${{ runner.workspace }}/b/ninja/simc
@@ -99,11 +99,11 @@ jobs:
             os: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6.1.0
         with:
           persist-credentials: false
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v5.1.0
         env:
           CCACHE_PREFIX: "ubuntu-${{ matrix.compiler }}-cpp-${{ matrix.cppVersion }}-ccache-${{ env.CCACHE_GENERATION }}"
         with:
@@ -140,7 +140,7 @@ jobs:
           ninja -C '${{ runner.workspace }}/b/ninja'
           ccache -s
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v5.1.0
         with:
           path: |
             ${{ runner.workspace }}/b/ninja/simc
@@ -153,11 +153,11 @@ jobs:
     name: macos-latest
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6.1.0
         with:
           persist-credentials: false
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v5.1.0
         env:
           CCACHE_PREFIX: "macos-cpp-ccache-${{ env.CCACHE_GENERATION }}"
         with:
@@ -191,11 +191,11 @@ jobs:
       CMAKE_BUILD_DIR: ${{ github.workspace }}/builddir/
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6.1.0
         with:
           persist-credentials: false
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v5.1.0
         env:
           CCACHE_PREFIX: "windows-${{ matrix.arch }}-cpp-ccache-${{ env.CCACHE_GENERATION }}"
         with:
@@ -204,7 +204,7 @@ jobs:
           restore-keys: ${{ env.CCACHE_PREFIX }}-
 
       # On Windows runners, let's ensure to have the Developer Command Prompt environment setup correctly. As used here the Developer Command Prompt created is targeting x64 and using the default the Windows SDK.
-      - uses: step-security/msvc-dev-cmd@v1
+      - uses: step-security/msvc-dev-cmd@v1.13.1
         with:
           arch: ${{ matrix.arch }}
 

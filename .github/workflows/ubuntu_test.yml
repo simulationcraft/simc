@@ -33,7 +33,7 @@ jobs:
           - { compiler: gcc-15,     os: ubuntu-latest }
 
     steps:
-      - uses: actions/cache@v5
+      - uses: actions/cache@v5.1.0
         with:
           path: |
             ${{ runner.workspace }}/b/ninja/simc

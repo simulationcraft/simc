@@ -36,7 +36,7 @@ jobs:
       DS_ARGS: fight_style=DungeonSlice
 
     steps:
-      - uses: actions/cache@v5
+      - uses: actions/cache@v5.1.0
         with:
           path: |
             ${{ runner.workspace }}/b/ninja/simc
@@ -365,7 +365,7 @@ jobs:
       - name: Upload APL
         if: steps.check_apl_changes.outputs.changed == 'true'
         continue-on-error: true
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v6.0.0
         with:
           name: apl-${{ github.sha }}-${{ matrix.spec }}
           path: |
@@ -423,7 +423,7 @@ jobs:
       - name: Upload Profiles
         if: steps.check_profile_changes.outputs.changed == 'true'
         continue-on-error: true
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v6.0.0
         with:
           name: profiles-${{ github.sha }}-${{ matrix.spec }}
           path: /tmp/changed_profiles/profiles/

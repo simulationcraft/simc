@@ -35,7 +35,7 @@ jobs:
     outputs:
       spec-matrix: ${{ steps.select.outputs.spec-matrix }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6.1.0
         with:
           sparse-checkout: |
             engine

@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/cache@v5
+      - uses: actions/cache@v5.1.0
         id: cache
         with:
           path: |
@@ -18,7 +18,7 @@ jobs:
             .git
           key: ubuntu-clang++-20-for_run-${{ github.sha }}-cpp-20
 
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6.1.0
 
       - name: Setup
         run: echo "SHORT_SHA=$(git rev-parse --short ${{ github.sha }})" >> $GITHUB_ENV
@@ -30,14 +30,14 @@ jobs:
         run: ${{ github.workspace }}/generate_apl_modules_ci.sh
 
       - name: Download APL Dumps
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@v8.0.2
         with:
           path: ActionPriorityLists
           pattern: apl-${{ github.sha }}-*
           merge-multiple: true
 
       - name: Download Profiles
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@v8.0.2
         with:
           path: profiles
           pattern: profiles-${{ github.sha }}-*
@@ -57,7 +57,7 @@ jobs:
 
       - name: Commit Updated Files
         continue-on-error: true
-        uses: EndBug/add-and-commit@v10
+        uses: EndBug/add-and-commit@v10.0.0
         with:
           message: "Update Generated Files ${{ env.SHORT_SHA }}"
           default_author: github_actions
@@ -68,7 +68,7 @@ jobs:
             - "*.txt"
 
       - name: Cleanup Artifacts
-        uses: geekyeggo/delete-artifact@v6
+        uses: geekyeggo/delete-artifact@v6.0.0
         with:
           name: |
             apl-${{ github.sha }}-*
