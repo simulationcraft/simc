@@ -4399,12 +4399,6 @@ void player_t::create_actions()
       nothing_opts.push_back( { exec_ctx, avail_wait } );
     }
 
-    // TODO: This is bit of a hack to get expressions that depend on having an action working (e.g. debuffs).
-    // There isn't a player-scope "debuff" (or similar) expression so we use the first action as the context.
-    // This can obviously blow up if that action has some targetting stuff (e.g., target_if=)
-    for ( const auto& input : parsed_policy->inputs )
-      policy_input.push_back( expr_t::parse( policy_actions.front(), input.expression ) );
-
     if ( trajectory_out.size() )
     {
       trajectory = std::make_unique<nn_trajectory_t>( parsed_policy->input_size(), parsed_policy->output_size() );
@@ -4514,6 +4508,18 @@ void player_t::init_actions()
   else
   {
     sim->error( "No Default Action List available." );
+  }
+
+  if ( parsed_policy )
+  {
+  // TODO: This is bit of a hack to get expressions that depend on having an action working (e.g. debuffs).
+  // There isn't a player-scope "debuff" (or similar) expression so we use the first action as the context.
+  // This can obviously blow up if that action has some targetting stuff (e.g., target_if=)
+  // 
+  // Policy inputs are parsed here instead of in create_actions(), because action init and the
+  // second-phase special-effect initialization above may create buffs that the inputs reference.
+  for ( const auto& input : parsed_policy->inputs )
+    policy_input.push_back( expr_t::parse( policy_actions.front(), input.expression ) );
   }
 }
 
