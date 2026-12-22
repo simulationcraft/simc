@@ -6189,6 +6189,11 @@ struct soul_immolation_heal_t : public demon_hunter_heal_t
                                                                               p->spec.soul_immolation_energize );
   }
 
+  dot_t* get_dot( player_t* ) override
+  {
+    return demon_hunter_heal_t::get_dot( dh() );
+  }
+
   void execute() override
   {
     target = dh();
