@@ -821,6 +821,11 @@ void priest_t::create_buffs_discipline()
   buffs.dark_transference =
       make_buff_fallback( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ), this, "dark_transference", find_spell( 1307795 ) );
 
+  buffs.atonement_tracker = make_buff( this, "atonement_tracker" )
+                                ->set_max_stack( 99 )
+                                ->set_proc_callbacks( false )
+                                ->set_constant_behavior( buff_constant_behavior::NEVER_CONSTANT );
+
   buffs.deathspeaker =
       make_buff_fallback( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) && sets->has_set_bonus( PRIEST_DISCIPLINE, MID3, B4 ),
                           this, "deathspeaker", find_spell( 1327562 ) )

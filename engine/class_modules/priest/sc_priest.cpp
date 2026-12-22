@@ -2610,10 +2610,12 @@ priest_td_t::priest_td_t( player_t* target, priest_t& p ) : actor_target_data_t(
                           if ( n )
                           {
                             p.allies_with_atonement.push_back( target );
+                            p.buffs.atonement_tracker->trigger();
                           }
                           else
                           {
                             p.allies_with_atonement.find_and_erase_unordered( target );
+                            p.buffs.atonement_tracker->decrement();
                           }
                           // size_t idx = std::clamp( as<int>( p.allies_with_atonement.size() ) - 1, 0, 19 );
                         } );
