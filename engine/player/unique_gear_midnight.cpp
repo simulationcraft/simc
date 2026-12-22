@@ -22,6 +22,7 @@
 #include "player/pet_spawner.hpp"
 #include "set_bonus.hpp"
 #include "sim/cooldown.hpp"
+#include "sim/proc.hpp"
 #include "sim/proc_rng.hpp"
 #include "sim/sim.hpp"
 #include "unique_gear.hpp"
@@ -5480,8 +5481,7 @@ void prism_of_the_endless_cosmos( special_effect_t& effect )
     prism_t( const special_effect_t& e )
       : generic_aoe_proc_t( e, "prism_of_the_endless_cosmos", 1327596, false ),
         lingering_power( create_buff<stat_buff_t>( e.player, e.player->find_spell( 1327671 ) )
-                          ->add_stat( e.player->convert_hybrid_stat( STAT_STR_AGI_INT ),
-                                     e.player->find_spell( 1319472 )->effectN( 2 ).average( e ) ) ),
+                          ->add_stat( e.stat, e.player->find_spell( 1319472 )->effectN( 2 ).average( e ) ) ),
         stat_target_limit( as<unsigned>( e.player->find_spell( 1319472 )->effectN( 4 ).base_value() ) )
     {
       base_td = e.player->find_spell( 1319472 )->effectN( 1 ).average( e );
@@ -5499,34 +5499,44 @@ void prism_of_the_endless_cosmos( special_effect_t& effect )
     }
   };
 
-  effect.execute_action = create_proc_action<prism_t>( "prism_of_the_endless_cosmos", effect );
+  effect.disable_buff();  // Only the orb's impact can grant Lingering Power.
+  effect.stat = effect.player->convert_hybrid_stat( STAT_STR_AGI_INT );
+  auto prism = debug_cast<prism_t*>( create_proc_action<prism_t>( "prism_of_the_endless_cosmos", effect ) );
+  effect.execute_action = prism;
+  effect.buff_list.push_back( prism->lingering_power );
 }
 
 
 // 1319405 equip driver, 1321195 mode toggle
-// 1324165 focused beam, 1324190 arcane forgeblast
+// 1324177 -> 1324165 focused beam, 1324191 -> 1324190 arcane forgeblast
 void prototype_pocket_forge( special_effect_t& effect )
 {
-  effect.player->sim->error( UNVERIFIED_VALUE,
-    "Prototype Pocket Forge: uses the focused beam spell's four-second duration, which differs from the tooltip." );
-  // Mode is selected before combat. The focused beam is the default in the tooltip.
-  if ( effect.player->midnight_opts.prototype_pocket_forge_aoe )
+  auto p = effect.player;
+  const bool aoe = p->midnight_opts.prototype_pocket_forge_aoe;
+  // Approximate the drone's firing position with the wearer's position.
+  auto missile = create_proc_action<generic_proc_t>( "prototype_pocket_forge_missile", effect,
+                                                     aoe ? 1324191 : 1324177 );
+  auto damage_spell = missile->data().effectN( 1 ).trigger();
+  if ( aoe )
   {
-    auto blast = create_proc_action<generic_aoe_proc_t>( "arcane_forgeblast", effect, 1324190, false );
+    auto blast = create_proc_action<generic_aoe_proc_t>( "arcane_forgeblast", effect, damage_spell, false );
     blast->split_aoe_damage = false;
     blast->reduced_aoe_targets = 8;
     blast->base_dd_min = blast->base_dd_max = effect.driver()->effectN( 2 ).average( effect );
-    blast->base_multiplier *= role_mult( effect.player );
-    effect.execute_action = blast;
+    missile->impact_action = blast;
   }
   else
   {
-    auto beam = create_proc_action<generic_proc_t>( "focused_beam", effect, 1324165 );
+    p->sim->error( UNVERIFIED_VALUE,
+      "Prototype Pocket Forge: uses Focused Beam's spell school and duration, which differ from the tooltip." );
+    auto beam = create_proc_action<generic_proc_t>( "focused_beam", effect, damage_spell );
     beam->base_td = effect.driver()->effectN( 1 ).average( effect );
-    beam->base_multiplier *= role_mult( effect.player );
-    effect.execute_action = beam;
+    missile->impact_action = beam;
   }
 
+  missile->impact_action->base_multiplier *= role_mult( p, p->find_spell( aoe ? 1324097 : 1324090 ) );
+  missile->add_child( missile->impact_action );
+  effect.execute_action = missile;
   new dbc_proc_callback_t( effect.player, effect );
 }
 
@@ -5558,10 +5568,13 @@ void cosmic_communicator( special_effect_t& effect )
               stat == STAT_CRIT_RATING ? "cosmic_communicator_crit" : "cosmic_communicator_haste";
   auto reward = create_buff<stat_buff_t>( p, name, reward_spell )
                   ->add_stat( stat, p->find_spell( 1328445 )->effectN( 1 ).average( effect ) )
+                  ->set_cooldown( 0_ms )  // Only the item use starts the cooldown.
                   ->set_duration( effect.driver()->duration() )
                   ->set_chance( 1.0 );
 
   effect.custom_buff = window;
+  effect.stat = stat;
+  effect.buff_list.push_back( reward );
   effect.disable_action();
 
   if ( stat != STAT_MASTERY_RATING )
@@ -5605,11 +5618,32 @@ void cosmic_communicator( special_effect_t& effect )
   cb->activate_with_buff( window );
 }
 
-// 1319422 periodic charge and mitigation values
+// These items require a tank specialization even when a profile overrides its role.
+bool has_tank_specialization( const player_t* p )
+{
+  static constexpr specialization_e tanks[] = { DEATH_KNIGHT_BLOOD, DEMON_HUNTER_VENGEANCE, DRUID_GUARDIAN,
+                                                MONK_BREWMASTER, PALADIN_PROTECTION, WARRIOR_PROTECTION };
+  return range::contains( tanks, p->specialization() );
+}
+
+// The encounter reset clears stored charges and marks, but the first periodic tick varies with the pull.
+template <typename F>
+void register_periodic_item_tick( const special_effect_t& effect, F tick )
+{
+  auto period = effect.driver()->effectN( 1 ).period();
+  effect.player->register_combat_begin( [ period, tick ]( player_t* p ) {
+    make_event( *p->sim, p->rng().range( 1_ms, period ), [ p, period, tick ] {
+      tick();
+      make_repeating_event( *p->sim, period, tick );
+    } );
+  } );
+}
+
+// 1319422 periodic charge and mitigation values, 1324876 Realmguard Shielding
 void repurposed_realmguard_canister( special_effect_t& effect )
 {
   auto p = effect.player;
-  if ( p->primary_role() != ROLE_TANK )
+  if ( !has_tank_specialization( p ) )
     return;
 
   auto charges = create_buff<stat_buff_t>( p, "realmguard_shielding", effect.driver() )
@@ -5620,14 +5654,10 @@ void repurposed_realmguard_canister( special_effect_t& effect )
                    ->set_refresh_behavior( buff_refresh_behavior::DISABLED )
                    ->set_chance( 1.0 );
 
-  auto period = effect.driver()->effectN( 1 ).period();
   p->sim->error( UNVERIFIED_VALUE,
-    "Repurposed Realmguard Canister: assumes six stored charges at combat start and applies mitigation through instant absorbs." );
-  // Assume the canister has filled its six charges before the encounter.
-  p->register_combat_begin( [ charges, period ]( player_t* p ) {
-    charges->trigger( charges->max_stack() );
-    make_repeating_event( *p->sim, period, [ charges ] { charges->trigger(); } );
-  } );
+    "Repurposed Realmguard Canister: assumes a uniform first tick and models mitigation as an instant absorb." );
+  effect.buff_list.push_back( charges );
+  register_periodic_item_tick( effect, [ charges ] { charges->trigger(); } );
 
   double cap = effect.driver()->effectN( 2 ).average( effect );
   double reduction = effect.driver()->effectN( 3 ).percent();
@@ -5635,13 +5665,14 @@ void repurposed_realmguard_canister( special_effect_t& effect )
 
   p->instant_absorb_list.try_emplace( effect.spell_id, p, effect.driver(), "realmguard_shielding",
     [ p, charges, cap, reduction, threshold ]( const action_state_t* s ) {
-      if ( !charges->check() || s->result_amount <= p->resources.max[ RESOURCE_HEALTH ] * threshold )
+      // Keeper's Forgebeacon did not consume Realmguard charges on its self-hit in PTR logs.
+      if ( !charges->check() || ( s->action && s->action->id == 1328196 ) ||
+           s->result_amount <= p->max_health() * threshold )
         return 0.0;
 
       charges->decrement();
       return std::min( cap, s->result_amount * reduction );
     } );
-  p->absorb_priority.push_back( effect.spell_id );
 }
 
 
@@ -5650,7 +5681,7 @@ void keepers_forgebeacon( special_effect_t& effect )
 {
   auto p = effect.player;
   effect.disable_action();
-  if ( p->primary_role() != ROLE_TANK )
+  if ( !has_tank_specialization( p ) )
   {
     effect.disable_buff();
     return;
@@ -5662,29 +5693,56 @@ void keepers_forgebeacon( special_effect_t& effect )
 
   auto shield = create_buff<buff_t>( p, "titanforged", effect.driver() )
                   ->set_period( effect.driver()->effectN( 2 ).period() )
+                  ->set_freeze_stacks( true )
                   ->set_tick_callback( [ lightning, p ]( buff_t*, int, timespan_t ) {
                     if ( p->target && !p->target->is_sleeping() )
                       lightning->execute_on_target( p->target );
                   } );
 
-  double health_fraction = effect.driver()->effectN( 3 ).percent();
-  shield->set_stack_change_callback( [ p, health_fraction ]( buff_t*, int old_stacks, int new_stacks ) {
-    if ( old_stacks == 0 && new_stacks > 0 )
+  struct forgebeacon_self_t : public generic_proc_t
+  {
+    forgebeacon_self_t( const special_effect_t& e ) : generic_proc_t( e, "keepers_forgebeacon_self", 1328196 )
     {
-      double amount = p->resources.current[ RESOURCE_HEALTH ] -
-                      p->resources.max[ RESOURCE_HEALTH ] * health_fraction;
-      if ( amount > 0 )
-        p->resource_loss( RESOURCE_HEALTH, amount );
+      stats->type = STATS_NEUTRAL;
+      caster_callbacks = false;
+      may_miss = false;
+      target = player;
+      // Take Max Health% Damage is not parsed as direct damage. Snapshot the wearer's mitigation.
+      snapshot_flags |= STATE_TGT_MITG_DA;
     }
+
+    double composite_leech( const action_state_t* ) const override
+    {
+      return 0.0;
+    }
+  };
+
+  auto self_damage = create_proc_action<forgebeacon_self_t>( "keepers_forgebeacon_self", effect );
+
+  // 1328196 cannot kill its target. Apply the floor after mitigation and all absorbs.
+  p->assessor_out_damage.add( assessor::TARGET_DAMAGE - 1, [ self_damage ]( result_amount_type, action_state_t* s ) {
+    if ( s->action == self_damage )
+      s->result_amount = std::min( s->result_amount, std::max( 0.0, s->target->current_health() - 1.0 ) );
+    return assessor::CONTINUE;
   } );
 
+  shield->set_stack_change_callback( [ p, self_damage ]( buff_t*, int old_stacks, int new_stacks ) {
+    if ( !old_stacks && new_stacks )
+      self_damage->execute_on_target( p, p->max_health() * self_damage->data().effectN( 1 ).percent() );
+  } );
+
+  double self_absorb = effect.driver()->effectN( 3 ).percent();
   double threshold = effect.driver()->effectN( 4 ).percent();
   p->instant_absorb_list.try_emplace( effect.spell_id, p, effect.driver(), "titanforged",
-    [ p, shield, threshold ]( const action_state_t* state ) {
+    [ p, shield, threshold, self_damage, self_absorb ]( const action_state_t* state ) {
       if ( !shield->check() )
         return 0.0;
 
-      if ( state->result_amount > p->resources.max[ RESOURCE_HEALTH ] * threshold )
+      // On activation Titanforged absorbs 1% of maximum health, even on a mitigated hit.
+      if ( state->action == self_damage )
+        return p->max_health() * self_absorb;
+
+      if ( state->result_amount > p->max_health() * threshold )
       {
         shield->expire();
         return 0.0;
@@ -5692,7 +5750,6 @@ void keepers_forgebeacon( special_effect_t& effect )
 
       return state->result_amount;
     } );
-  p->absorb_priority.push_back( effect.spell_id );
   effect.custom_buff = shield;
 }
 
@@ -5707,6 +5764,22 @@ void foremans_shiny_bucket_equip( special_effect_t& effect )
 // 1319137 use, 1329774 guardian aura, 1312069 summon, 1318434 attack
 void foremans_shiny_bucket( special_effect_t& effect )
 {
+  struct shining_cragcleave_t : public generic_aoe_proc_t
+  {
+    shining_cragcleave_t( const special_effect_t& e )
+      : generic_aoe_proc_t( e, "shining_cragcleave", 1318434, false )
+    {
+      // The guardian's attacks should not trigger the wearer's procs or Leech.
+      caster_callbacks = false;
+      split_aoe_damage = false;
+    }
+
+    double composite_leech( const action_state_t* ) const override
+    {
+      return 0.0;
+    }
+  };
+
   struct shiny_bucket_t : public generic_proc_t
   {
     buff_t* shinies;
@@ -5720,16 +5793,16 @@ void foremans_shiny_bucket( special_effect_t& effect )
       : generic_proc_t( e, "foremans_shiny_bucket", e.driver() ),
         shinies( create_buff<buff_t>( e.player, e.player->find_spell( 1318427 ) ) ),
         guardian( create_buff<buff_t>( e.player, "foremans_gronnling", e.player->find_spell( 1329774 ) ) ),
-        cragcleave( create_proc_action<generic_aoe_proc_t>( "shining_cragcleave", e, 1318434, false ) ),
+        cragcleave( create_proc_action<shining_cragcleave_t>( "shining_cragcleave", e ) ),
         health_per_shiny( e.player->find_spell( 1312036 )->effectN( 1 ).average( e ) ),
         damage_per_shiny( e.player->find_spell( 1312036 )->effectN( 2 ).average( e ) ),
         summon_delay( timespan_t::from_seconds( e.driver()->missile_speed() ) )
     {
       harmful = false;
-      cragcleave->split_aoe_damage = false;
       // Model the guardian's documented Cragcleave cast continuously for its lifetime.
       // Its independent health and other attacks are not present in the client data.
       guardian->set_period( cragcleave->data().cast_time() )
+        ->set_freeze_stacks( true )  // Preserve the guardian's remaining health between attacks.
         ->set_tick_callback( [ this ]( buff_t*, int, timespan_t ) {
           if ( player->target && !player->target->is_sleeping() )
             cragcleave->execute_on_target( player->target );
@@ -5777,18 +5850,19 @@ void foremans_shiny_bucket( special_effect_t& effect )
 
       return amount;
     } );
-  p->absorb_priority.push_back( effect.spell_id );
+  effect.has_use_damage_override = true;
   effect.execute_action = use;
 }
 
 
 // Soul-Splinters: 1324896, 1324898, 1324899, 1324900.
-stat_buff_t* soul_splinter_reward( player_t* recipient, player_t* source, unsigned driver )
+stat_buff_t* soul_splinter_reward( player_t* recipient, const special_effect_t& effect )
 {
+  auto source = effect.player;
   unsigned id;
   stat_e stat;
   const char* name;
-  switch ( driver )
+  switch ( effect.spell_id )
   {
     case 1324898: id = 1325133; stat = STAT_HASTE_RATING; name = "mending_soul_splinter_haste"; break;
     case 1324899: id = 1325135; stat = STAT_VERSATILITY_RATING; name = "warding_soul_splinter_versatility"; break;
@@ -5799,14 +5873,15 @@ stat_buff_t* soul_splinter_reward( player_t* recipient, player_t* source, unsign
   if ( auto buff = buff_t::find( recipient, name, source ) )
     return debug_cast<stat_buff_t*>( buff );
 
-  // The missing 1325133/1325136 records are requested from the generator.
-  // Both are 10-second rating auras, per the PTR spell records.
   auto spell = source->find_spell( id );
-  auto reward = make_buff<stat_buff_t>( actor_pair_t( recipient, source ), name, spell )
-    ->add_stat( stat, 0.0 )
-    ->set_duration( 10_s )
-    ->set_chance( 1.0 );
-  return debug_cast<stat_buff_t*>( reward );
+  auto reward = make_buff<stat_buff_t>( actor_pair_t( recipient, source ), name, spell );
+  if ( recipient == source )
+    effect.buff_list.push_back( reward );
+  reward->add_stat( stat, 0.0 );
+  reward->set_chance( 1.0 );
+  if ( !spell->ok() )
+    reward->set_duration( 10_s );  // PTR 71569, until 1325133 and 1325136 are extracted.
+  return reward;
 }
 
 void grant_soul_splinter_reward( stat_buff_t* reward, double value )
@@ -5827,7 +5902,7 @@ void burning_soul_splinter( special_effect_t& effect )
 
     burning_soul_splinter_t( const special_effect_t& e )
       : generic_proc_t( e, "burning_soul_splinter", 1325774 ),
-        reward( soul_splinter_reward( e.player, e.player, e.spell_id ) ),
+        reward( soul_splinter_reward( e.player, e ) ),
         max_reward( e.driver()->effectN( 2 ).average( e ) )
     {
       base_dd_min = base_dd_max = e.driver()->effectN( 1 ).average( e );
@@ -5846,10 +5921,22 @@ void burning_soul_splinter( special_effect_t& effect )
     }
   };
 
+  struct burning_cb_t : public dbc_proc_callback_t
+  {
+    using dbc_proc_callback_t::dbc_proc_callback_t;
+
+    player_t* get_target( player_t* target, action_state_t*, action_t* ) const override
+    {
+      // The tooltip specifies the current target, even on a different target's periodic tick.
+      auto current = listener->target;
+      return current && current->is_enemy() && !current->is_sleeping() ? current : target;
+    }
+  };
+
   effect.player->sim->error( UNVERIFIED_VALUE,
     "Burning Soul-Splinter: the excess damage is assumed to scale linearly as a fraction of the full hit." );
   effect.execute_action = create_proc_action<burning_soul_splinter_t>( "burning_soul_splinter", effect );
-  new dbc_proc_callback_t( effect.player, effect );
+  new burning_cb_t( effect.player, effect );
 }
 
 void mending_soul_splinter( special_effect_t& effect )
@@ -5861,7 +5948,7 @@ void mending_soul_splinter( special_effect_t& effect )
 
     mending_soul_splinter_t( const special_effect_t& e )
       : generic_heal_t( e, "mending_soul_splinter", 1325048 ),
-        reward( soul_splinter_reward( e.player, e.player, e.spell_id ) ),
+        reward( soul_splinter_reward( e.player, e ) ),
         max_reward( e.driver()->effectN( 2 ).average( e ) )
     {
       base_dd_min = base_dd_max = e.driver()->effectN( 1 ).average( e );
@@ -5883,14 +5970,31 @@ void mending_soul_splinter( special_effect_t& effect )
   effect.player->sim->error( UNVERIFIED_VALUE,
     "Mending Soul-Splinter: the Haste reward is assumed to scale linearly with the overheal fraction." );
   effect.execute_action = create_proc_action<mending_soul_splinter_t>( "mending_soul_splinter", effect );
-  // Incoming attacks from NPCs also qualify, even though the driver has the class-ability attribute.
+  // NPC attacks lack the class-ability flag. Restrict the exception to hostile attackers.
   effect.set_can_only_proc_from_class_abilities( false );
-  // Incoming attacks may be sourced from an enemy; Mending always heals the wearer.
-  effect.player->callbacks.register_callback_execute_function( effect.spell_id,
-    [ heal = effect.execute_action ]( auto cb, auto, auto, auto ) {
-      heal->execute_on_target( cb->listener );
+  effect.player->callbacks.register_callback_trigger_function(
+    effect.spell_id, dbc_proc_callback_t::trigger_fn_type::CONDITION,
+    []( auto, const auto&, player_t*, action_state_t* s, auto ) {
+      return s && s->action->player->is_enemy();
     } );
   new dbc_proc_callback_t( effect.player, effect );
+}
+
+// Include eligible fights without a proc on each worker. Actor activation clears list callbacks,
+// so register once at the first pre-pull and defer new pets until their construction is complete.
+void init_pet_shields( player_t* source, std::function<void( player_t* )> init )
+{
+  source->register_precombat_begin( [ init ]( player_t* p ) {
+    if ( p->sim->current_iteration != 0 )
+      return;
+
+    for ( auto pet : p->sim->healing_pet_list )
+      init( pet );
+
+    p->sim->healing_pet_list.register_callback( [ init ]( player_t* pet ) {
+      pet->register_init_finished_callback( init );
+    } );
+  } );
 }
 
 void warding_soul_splinter( special_effect_t& effect )
@@ -5903,7 +6007,7 @@ void warding_soul_splinter( special_effect_t& effect )
 
     warding_shield_t( player_t* t, const special_effect_t& e )
       : absorb_buff_t( actor_pair_t( t, e.player ), "warding_soul_splinter_shield", e.player->find_spell( 1325218 ) ),
-        reward( soul_splinter_reward( t, e.player, e.spell_id ) ),
+        reward( soul_splinter_reward( t, e ) ),
         shield_amount( e.driver()->effectN( 1 ).average( e ) ),
         max_reward( e.driver()->effectN( 2 ).average( e ) )
     {
@@ -5923,19 +6027,25 @@ void warding_soul_splinter( special_effect_t& effect )
 
   effect.player->sim->error( UNVERIFIED_VALUE,
     "Warding Soul-Splinter: the Versatility reward is assumed to scale linearly with remaining absorb." );
+  // Collect zero samples before the first proc, including on workers with no procs.
+  for ( auto ally : effect.player->sim->healing_no_pet_list )
+    make_buff<warding_shield_t>( ally, effect );
+  init_pet_shields( effect.player, [ &effect ]( player_t* pet ) { make_buff<warding_shield_t>( pet, effect ); } );
+
+  // Pet buff means use the pet's active iterations. Count grants on the wearer across all fights.
+  auto grants = effect.player->get_proc( "Warding Soul-Splinter Shields" );
   effect.player->callbacks.register_callback_trigger_function(
     effect.spell_id, dbc_proc_callback_t::trigger_fn_type::CONDITION,
     []( auto, const auto&, player_t* target, auto, auto ) {
       return target && !target->is_enemy() && !target->is_sleeping();
     } );
   effect.player->callbacks.register_callback_execute_function( effect.spell_id,
-    [ &effect ]( auto, auto, player_t* target, auto ) {
+    [ &effect, grants ]( auto, auto, player_t* target, auto ) {
       if ( !target || target->is_enemy() || target->is_sleeping() )
         return;
       auto shield = buff_t::find( target, "warding_soul_splinter_shield", effect.player );
-      if ( !shield )
-        shield = make_buff<warding_shield_t>( target, effect );
-      shield->trigger();
+      if ( shield && shield->trigger() )
+        grants->occur();
     } );
   new dbc_proc_callback_t( effect.player, effect );
 }
@@ -5960,7 +6070,7 @@ void world_souls_fleeting_splinter( special_effect_t& effect )
       {
         if ( auto companion = find_special_effect( effect.player, id ) )
         {
-          auto reward = soul_splinter_reward( effect.player, effect.player, id );
+          auto reward = soul_splinter_reward( effect.player, *companion );
           grant_soul_splinter_reward( reward, companion->driver()->effectN( 2 ).average( *companion ) );
           cooldown->start();
           break;
@@ -5972,77 +6082,84 @@ void world_souls_fleeting_splinter( special_effect_t& effect )
 }
 
 
-// 1319408 driver, 1325985 Shattered Fears.
+// 1319408 driver, 1325869 Innermost Fears Revealed, 1325985 Shattered Fears.
 void fragment_of_ephemeral_futures( special_effect_t& effect )
 {
   struct fragment_cb_t : public dbc_proc_callback_t
   {
-    player_t* marked = nullptr;
+    target_specific_t<buff_t> marks{ false };
     target_specific_t<std::unordered_map<stat_e, buff_t*>> buffs;
-    double owner_rating;
-    double ally_rating;
 
-    fragment_cb_t( const special_effect_t& e )
-      : dbc_proc_callback_t( e.player, e ),
-        owner_rating( e.driver()->effectN( 1 ).average( e ) ),
-        ally_rating( e.driver()->effectN( 2 ).average( e ) )
-    {}
+    fragment_cb_t( const special_effect_t& e ) : dbc_proc_callback_t( e.player, e )
+    {
+      // Both marked allies and their highest ratings can vary between iterations.
+      for ( auto p : listener->sim->healing_no_pet_list )
+      {
+        // 1325869 is missing from the generated PTR data. Marks persist across subsequent ticks.
+        if ( p != listener )
+          marks[ p ] = make_buff( actor_pair_t{ p, listener }, "innermost_fears_revealed" );
+
+        auto amount = e.driver()->effectN( p == listener ? 1 : 2 ).average( e );
+        buffs[ p ] = new std::unordered_map<stat_e, buff_t*>();
+        for ( auto stat : secondary_ratings )
+        {
+          auto name = fmt::format( "shattered_fears_{}", util::stat_type_abbrev( stat ) );
+          auto buff = make_buff<stat_buff_t>( actor_pair_t{ p, listener }, name, listener->find_spell( 1325985 ) )
+                        ->add_stat( stat, amount )
+                        ->set_chance( 1.0 );
+          ( *buffs[ p ] )[ stat ] = buff;
+          if ( p == listener )
+            e.buff_list.push_back( buff );
+        }
+      }
+    }
 
     void mark_ally()
     {
+      if ( listener->is_sleeping() )
+        return;
+
       std::vector<player_t*> allies;
-      for ( auto p : listener->sim->player_non_sleeping_list )
-        if ( p != listener && !p->is_pet() && !p->is_sleeping() )
+      for ( auto p : listener->sim->healing_no_pet_list )
+        if ( p != listener && !p->is_sleeping() && !marks[ p ]->check() )
           allies.push_back( p );
 
-      marked = allies.empty() ? nullptr : rng().range( allies );
+      if ( !allies.empty() )
+        marks[ rng().range( allies ) ]->trigger();
     }
 
-    void reward( player_t* recipient, stat_e stat, double amount )
+    void grant_reward( player_t* recipient )
     {
-      if ( !buffs[ recipient ] )
-        buffs[ recipient ] = new std::unordered_map<stat_e, buff_t*>();
-      auto& buff = ( *buffs[ recipient ] )[ stat ];
-      if ( !buff )
-      {
-        auto name = fmt::format( "shattered_fears_{}", util::stat_type_abbrev( stat ) );
-        buff = make_buff<stat_buff_t>( actor_pair_t{ recipient, listener }, name,
-                                      listener->find_spell( 1325985 ) )
-                 ->add_stat( stat, amount )
-                 ->set_chance( 1.0 );
-      }
-      buff->trigger();
-    }
-
-    void reset() override
-    {
-      dbc_proc_callback_t::reset();
-      marked = nullptr;
+      // Shattered Fears is a single aura per source, even if the highest rating changes.
+      auto& rewards = *buffs[ recipient ];
+      auto highest = util::highest_stat( recipient, secondary_ratings );
+      for ( auto [ stat, buff ] : rewards )
+        if ( stat != highest )
+          buff->expire();
+      rewards.at( highest )->trigger();
     }
 
     void execute( const spell_data_t*, player_t*, action_state_t* s ) override
     {
-      if ( !s || s->result_type != result_amount_type::HEAL_DIRECT ||
-           !marked || marked->is_sleeping() || s->target != marked )
+      if ( !s || s->result_type != result_amount_type::HEAL_DIRECT || !s->target || s->target->is_sleeping() )
         return;
 
-      auto ally = marked;
-      marked = nullptr;
-      auto owner_stat = util::highest_stat( listener, secondary_ratings );
-      auto ally_stat = util::highest_stat( ally, secondary_ratings );
-      reward( listener, owner_stat, owner_rating );
-      reward( ally, ally_stat, ally_rating );
+      auto ally = s->target;
+      auto mark = marks[ ally ];
+      if ( !mark || !mark->check() )
+        return;
+
+      // A multi-target heal can clear several marks, including on fully overhealed targets.
+      mark->expire();
+      grant_reward( listener );
+      grant_reward( ally );
     }
   };
 
   effect.player->sim->error( UNVERIFIED_VALUE,
-    "Fragment of Ephemeral Futures: the marked ally is selected randomly from active non-pet raid allies." );
+    "Fragment of Ephemeral Futures: assumes a uniform first tick and random selection among unmarked non-pet allies." );
   auto cb = new fragment_cb_t( effect );
-  auto period = effect.driver()->effectN( 1 ).period();
-  // Treat nearby active non-pet raid allies as the eligible targets.
-  effect.player->register_combat_begin( [ cb, period ]( player_t* p ) {
-    make_repeating_event( *p->sim, period, [ cb ] { cb->mark_ally(); } );
-  } );
+  register_periodic_item_tick( effect, [ cb ] { cb->mark_ally(); } );
 }
 
 
@@ -6062,39 +6179,46 @@ void purified_heart_of_madness( special_effect_t& effect )
   struct purified_heart_t : public proc_heal_t
   {
     target_specific_t<absorb_buff_t> shields{ false };
-    const spell_data_t* shield;
+    proc_t* grants;
     double stored = 0.0;
     double cap;
     double fraction;
 
     purified_heart_t( const special_effect_t& e, const special_effect_t& equip, const spell_data_t* shield_data )
-      : proc_heal_t( "purified_heart_of_madness", e.player, e.driver(), e.item ),
-        shield( shield_data ),
+      : proc_heal_t( "purified_heart_of_madness", e.player, shield_data, e.item ),
+        grants( e.player->get_proc( "Purified Heart of Madness Shields" ) ),
         cap( equip.driver()->effectN( 1 ).average( e ) ),
         fraction( equip.driver()->effectN( 2 ).percent() )
     {
       harmful = false;
+      callbacks = false;
+      may_crit = false;
       target = player;
+      for ( auto ally : sim->healing_no_pet_list )
+        if ( ally != player )
+          get_shield( ally );
+      init_pet_shields( player, [ this ]( player_t* pet ) { get_shield( pet ); } );
+    }
+
+    absorb_buff_t* get_shield( player_t* ally )
+    {
+      // Pets can be created after item initialization.
+      if ( !shields[ ally ] )
+      {
+        auto buff = make_buff<absorb_buff_t>( actor_pair_t{ ally, player }, "purified_heart_of_madness", &data() );
+        buff->set_absorb_source( stats );
+        if ( data().id() != 1325466 )
+          buff->set_duration( 20_s ); // SpellDuration ID 18 in the 71569 client.
+        buff->set_cooldown( 0_ms ); // The use action owns the cooldown, not the recipient's shield.
+        shields[ ally ] = buff;
+      }
+      return shields[ ally ];
     }
 
     void reset() override
     {
       proc_heal_t::reset();
       stored = 0.0;
-    }
-
-    absorb_buff_t* get_shield( player_t* recipient )
-    {
-      auto& buff = shields[ recipient ];
-      if ( !buff )
-      {
-        buff = make_buff<absorb_buff_t>( actor_pair_t{ recipient, player }, "purified_heart_of_madness", shield )
-                 ->set_absorb_source( player->get_stats( "purified_heart_of_madness", this ) );
-        if ( shield->id() != 1325466 )
-          buff->set_duration( 20_s ); // SpellDuration ID 18 in the 71569 client.
-        buff->set_cooldown( 0_ms ); // The use action owns the cooldown, not the recipient's shield.
-      }
-      return buff;
     }
 
     void store( action_state_t* s )
@@ -6106,25 +6230,28 @@ void purified_heart_of_madness( special_effect_t& effect )
 
     bool ready() override
     {
-      return stored > 0.0 && proc_heal_t::ready() &&
-             range::any_of( sim->healing_no_pet_list, []( player_t* p ) {
-               return !p->is_sleeping() && p->health_percentage() < 100.0;
-             } );
+      return stored > 0.0 && proc_heal_t::ready() && sim->player_non_sleeping_list.size() > 1;
     }
+
+    // Only the motes contribute absorption. The release itself does not heal the wearer.
+    void impact( action_state_t* ) override {}
 
     void execute() override
     {
       std::vector<player_t*> allies;
-      for ( auto p : sim->healing_no_pet_list )
-        if ( !p->is_sleeping() && p->health_percentage() < 100.0 )
+      for ( auto p : sim->player_non_sleeping_list )
+        if ( p != player )
           allies.push_back( p );
 
-      // Use the most wounded allies in the absence of an observed targeting rule.
-      range::sort( allies, []( player_t* a, player_t* b ) {
-        return a->health_percentage() < b->health_percentage();
-      } );
+      // PTR logs include pets and full-health allies. Prefer injured allies and break ties randomly.
       if ( allies.size() > 4 )
+      {
+        rng().shuffle( allies.begin(), allies.end() );
+        range::sort( allies, []( player_t* a, player_t* b ) {
+          return a->health_percentage() < b->health_percentage();
+        } );
         allies.resize( 4 );
+      }
 
       if ( allies.empty() )
         return;
@@ -6136,11 +6263,20 @@ void purified_heart_of_madness( special_effect_t& effect )
       target = player;
       proc_heal_t::execute();
 
+      // PTR +18, 64 motes: mean delay 676 ms, observed range 302-1423 ms.
       for ( auto ally : allies )
-        get_shield( ally )->trigger( -1, amount );
+      {
+        auto delay = rng().gauss_ab( 675_ms, 220_ms, 300_ms, 1450_ms );
+        make_event( *sim, delay, [ this, ally, spawn = ally->actor_spawn_index, amount ] {
+          if ( !ally->is_sleeping() && ally->actor_spawn_index == spawn && get_shield( ally )->trigger( -1, amount ) )
+            grants->occur();
+        } );
+      }
     }
   };
 
+  effect.player->sim->error( UNVERIFIED_VALUE,
+    "Purified Heart of Madness: assumes lowest health first, excludes the wearer and estimates mote travel times." );
   auto release = debug_cast<purified_heart_t*>(
     create_proc_action<purified_heart_t>( "purified_heart_of_madness", effect, *equip, shield ) );
   effect.execute_action = release;
@@ -6468,10 +6604,8 @@ void lights_justice( special_effect_t& effect )
 // 1312105 driver, 1319620 chained damage
 void extirpators_ruinous_greatspear( special_effect_t& effect )
 {
-  auto strike = create_proc_action<generic_proc_t>( "reorigination_strike", effect, effect.trigger() );
+  auto strike = create_proc_action<generic_proc_t>( effect.name(), effect, effect.trigger() );
   strike->base_dd_min = strike->base_dd_max = effect.driver()->effectN( 1 ).average( effect );
-  strike->aoe = effect.trigger()->effectN( 1 ).chain_target();
-  strike->chain_multiplier = effect.trigger()->effectN( 1 ).chain_multiplier();
   strike->base_multiplier *= role_mult( effect );
 
   effect.execute_action = strike;
@@ -8037,8 +8171,16 @@ void register_special_effects()
 void register_target_data_initializers( sim_t& )
 {}
 
-void register_actor_initializers( sim_t& )
-{}
+void register_actor_initializers( sim_t& sim )
+{
+  // Assume Canister's reduction precedes Bucket's redirect and Keeper's shield.
+  // Keep the original position before class absorbs without depending on slot order.
+  sim.register_actor_initializer( "absorb_priority", -1, []( player_t* p ) {
+    for ( auto id : { 1319422u, 1319137u, 1319398u } )
+      if ( p->instant_absorb_list.count( id ) )
+        p->absorb_priority.push_back( id );
+  } );
+}
 
 void register_hotfixes()
 {}

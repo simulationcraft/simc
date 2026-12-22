@@ -864,7 +864,8 @@ void paladin_t::target_mitigation( school_e school, result_amount_type dt, actio
   // Ardent Defender
   if ( buffs.ardent_defender->check() )
   {
-    if ( s->result_amount > 0 && s->result_amount >= resources.current[ RESOURCE_HEALTH ] )
+    if ( s->result_amount > 0 && s->result_amount >= resources.current[ RESOURCE_HEALTH ] &&
+         ( !s->action || !s->action->data().flags( spell_attribute::SX_CANNOT_KILL_TARGET ) ) )
     {
       // Ardent defender is a little odd - it doesn't heal you *for* 20%, it heals you *to* 12%.
       // It does this by either absorbing all damage and healing you for the difference between 20% and your current health (if current < 20%)

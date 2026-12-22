@@ -1897,6 +1897,7 @@ enum spell_attribute : unsigned
   SX_MASTERY_AFFECTS_POINTS         = 285u,
   SX_FIXED_TRAVEL_TIME              = 292u,
   SX_DISABLE_PLAYER_HEALING_MULT    = 312u,
+  SX_CANNOT_KILL_TARGET             = 316u,
   SX_DISABLE_TARGET_POSITIVE_MULT   = 321u,
   SX_TARGET_SPECIFIC_COOLDOWN       = 330u,
   SX_ROLLING_PERIODIC               = 334u,
