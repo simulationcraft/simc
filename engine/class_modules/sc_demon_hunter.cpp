@@ -6233,6 +6233,8 @@ struct soul_immolation_heal_t : public demon_hunter_heal_t
       next_tick += tick_interval;
     }
 
+    dh()->cooldown.soul_immolation->adjust( -elapsed, false );
+
     d->adjust_duration( -elapsed );
 
     if ( d->is_ticking() && d->tick_event )
