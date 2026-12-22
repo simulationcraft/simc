@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.2.0.71569 PTR
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71601 PTR
 bonus_id={ 1 }, desc={ Heroic }, stats={ 100% Sta [1.5789] }
 bonus_id={ 2 }, desc={ Crafting Material }, quality={ epic }
 bonus_id={ 3 }, base_ilevel={ 30 }, req_ilevel={ 25 }, ilevel_adjust={ 20 }, crafting_quality={ 11 }
@@ -8396,3 +8396,4 @@ bonus_id={ 14106 }, base_ilevel={ 7 }
 bonus_id={ 14107 }, base_ilevel={ 4 }, quality={ rare }
 bonus_id={ 14108 }, base_ilevel={ 4 }, quality={ rare }
 bonus_id={ 14109 }, base_ilevel={ 389 }, req_ilevel={ 90 }, quality={ legendary }
+bonus_id={ 14139 }, base_ilevel={ 308 }, req_ilevel={ 90 }

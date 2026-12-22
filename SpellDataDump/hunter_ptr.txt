@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.2.0.71569 PTR
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71601 PTR
 Name             : Auto Shot (id=75) [Spell Family (9)] 
 Class            : Hunter
 School           : Physical
@@ -21117,11 +21117,11 @@ Effects          :
 #1 (id=1357919)  : Apply Aura (6) | Proc Trigger Spell (42): Deathblow
                    Base Value: 0 | Scaled Value: 0 | PvP Coefficient: 0.5 | Trigger Spell: 378770 | Target: Self (1)
 #2 (id=1364497)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
-                   Base Value: 30 | Scaled Value: 30 | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 20 | Scaled Value: 20 | PvP Coefficient: 0.5 | Target: Self (1)
                    Affected Spells: Kill Shot (53351), Kill Shot (320976), Black Arrow (466930), Black Arrow (468037)
                    Family Flags: 11
 #3 (id=1364498)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
-                   Base Value: 30 | Scaled Value: 30 | PvP Coefficient: 0.5 | Misc Value: 22 | Target: Self (1)
+                   Base Value: 20 | Scaled Value: 20 | PvP Coefficient: 0.5 | Misc Value: 22 | Target: Self (1)
                    Affected Spells: Black Arrow (466930), Black Arrow (468037), Black Arrow (468572)
                    Family Flags: 91
 Description      : $?s466930[Black Arrow][Kill Shot] damage increased by $s2%. Void Shot now always grants the Deathblow effect.
@@ -21134,9 +21134,6 @@ Labels           : 16: Class Spells
                  : 23: Hunter Spells
                  : 292
                  : 7284
-Internal Cooldown: 1 seconds
-Proc Chance      : 101%
-Proc Flags       : Yellow Melee, Generic Hostile Spell, Magic Hostile Spell
 Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
 Effects          :
 #1 (id=1357920)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
@@ -21147,8 +21144,6 @@ Effects          :
                    Base Value: 30 | Scaled Value: 30 | PvP Coefficient: 0.5 | Misc Value: 22 | Target: Self (1)
                    Affected Spells: Takedown (1250646), Takedown (1253859), Takedown (1253862), Boomstick (1261193), Boomstick (1261215)
                    Family Flags: 84, 116
-#3 (id=1365329)  : Apply Aura (6) | Proc Trigger Spell (42): Twilight Rot
-                   Base Value: 0 | Scaled Value: 0 | PvP Coefficient: 0.5 | Trigger Spell: 1327054 | Target: Self (1)
 Description      : Boomstick and Takedown deal $s1% increased damage and inflict Twilight Rot on your primary target, dealing $1327054o Shadow damage over $1327054d.
 
 Name             : Hunter Survival 12.2 Class Set 4pc (id=1322229) [Spell Family (9), Passive, Hidden] 
@@ -21162,10 +21157,12 @@ Labels           : 16: Class Spells
 Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
 Effects          :
 #1 (id=1357921)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
-                   Base Value: 30 | Scaled Value: 30 | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 50 | Scaled Value: 50 | PvP Coefficient: 0.5 | Target: Self (1)
                    Affected Spells: Kill Command (259277)
                    Family Flags: 37
-Description      : Kill Command damage increased by $s1%. When Kill Command or Raptor Swipe strike a target influcted by Twilight Rot, your primary target and up to ${$1327047I -1} nearby enemies take $1327047s1 Shadow damage.
+#2 (id=1379829)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 1 | Scaled Value: 1 | Target: Self (1)
+Description      : Kill Command damage increased by $s1%. Raptor Swipe now spreads Twilight Rot to up to $s2 $ltarget:targets; struck. When Kill Command or Raptor Swipe strike a target affected by Twilight Rot, your primary target and up to ${$1327047I -1} nearby enemies take $1327047s1 Shadow damage.
 
 Name             : Shadow Hunter (id=1326250) [Spell Family (9)] 
 Class            : Hunter
@@ -21183,7 +21180,7 @@ Attributes       : Allow Aura While Dead (116), Allow Entering Arena (149), Disa
 Aura Interrupt   : Raid Encounter Start or M+ Start (40)
 Effects          :
 #1 (id=1364053)  : Apply Aura (6) | Override Action Spell (Misc w/ Base) (332): Void Shot overrides Aimed Shot
-                   Base Value: 1326251 | Scaled Value: 1326251 | PvP Coefficient: 0 | Misc Value: 19434 | Target: Self (1)
+                   Base Value: 1326251 | Scaled Value: 1326251 | Misc Value: 19434 | Target: Self (1)
 Description      : $@spelldesc1322226
 Tooltip          : Your next Aimed Shot will be replaced with Void Shot
 
@@ -21287,11 +21284,10 @@ Labels           : 16: Class Spells
                  : 23: Hunter Spells
                  : 292
                  : 7284
-Triggered By     : Hunter Survival 12.2 Class Set 2pc (1322228)
 Attributes       : DoT Stacking Rule (103), Periodic Can Crit (265)
 Effects          :
 #1 (id=1365304)  : Apply Aura (6) | Periodic Damage (3): shadow every 2 seconds
-                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 2 | PvP Coefficient: 0.5 | Target: Targeted Enemy (6)
+                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 4 | PvP Coefficient: 0.5 | Target: Targeted Enemy (6)
 Description      : Boomstick and Takedown deal $s1% increased damage and inflict Twilight Rot on your primary target, dealing $1327047o Shadow over $1327047d.
 Tooltip          : Suffering $s1 Shadow damage every $t1 sec.
 
@@ -21308,10 +21304,10 @@ Attributes       : Allow Aura While Dead (116), Allow Entering Arena (149), Disa
 Aura Interrupt   : Raid Encounter Start or M+ Start (40)
 Effects          :
 #1 (id=1365621)  : Apply Aura (6) | Modify Charge Cooldown Recharge Rate% (Category) (148)
-                   Base Value: 30 | Scaled Value: 30 | PvP Coefficient: 0 | Misc Value: 1715 (Category) | Target: Self (1)
+                   Base Value: 30 | Scaled Value: 30 | PvP Coefficient: 0.5 | Misc Value: 1715 (Category) | Target: Self (1)
                    Affected Spells (Category): Aimed Shot (19434), Void Shot (1326251)
 #2 (id=1365622)  : Apply Aura (6) | Modify Cooldown Recharge Rate% (286)
-                   Base Value: 30 | Scaled Value: 30 | PvP Coefficient: 0 | Target: Self (1)
+                   Base Value: 30 | Scaled Value: 30 | PvP Coefficient: 0.5 | Target: Self (1)
                    Affected Spells: Rapid Fire (257044)
                    Family Flags: 118
 Description      : $@spelldesc1322226

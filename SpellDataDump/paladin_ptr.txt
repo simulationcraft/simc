@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.2.0.71569 PTR
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71601 PTR
 Name             : Block (desc=Passive) (id=107) [Passive] 
 Class            : Warrior, Paladin, Shaman
 School           : Physical
@@ -22891,7 +22891,7 @@ Labels           : 16: Class Spells
                  : 7284
 Affecting Spells : Protection Paladin (137028 effects: #7, #8), Sacred Dawn (243174 effect#1), Holy Paladin (1258016 effects: #1, #2), Paladin - Midnight PrePatch - 11.2 Class Set 2pc - Healing (1283662 effect#2)
 Family Flags     : 41, 57
-Attributes       : Can't Crit (93), Aura Points On Client (268), Ignore Caster Healing Modifiers (312)
+Attributes       : Can't Crit (93), Ignore Healing Modifiers (219), Aura Points On Client (268), Ignore Caster Healing Modifiers (312), Always Allow Negative Healing Percent Modifiers (442)
 Effects          :
 #1 (id=1363241)  : Direct Heal (10)
                    Base Value: 0 | Scaled Value: 0 | Target: Targeted Ally (21)

@@ -1,4 +1,4 @@
-Class Spell ID List, wow build 12.2.0.71569
+Class Spell ID List, wow build 12.2.0.71601
 
 Death Knight
 3714     Path of Frost
@@ -6373,6 +6373,7 @@ Evoker
 1323043  Void-Infused Living Flame
 1323064  Void-Infused Living Flame
 1323183  Void Infusion
+1323338  Void Strike
 1323874  Living Flame
 1323911  Void Infusion
 1324591  Living Flame
@@ -6382,6 +6383,7 @@ Evoker
 1326182 *Winged Guardian
 1326257 *Winged Guardian
 1335883 *[DNT] Activate GCD
+1336722 *Source of Magic Highlight
 
 Hunter
 75       Auto Shot
@@ -21165,6 +21167,7 @@ Shaman
 1327806 *Shadow Conduit
 1328080 *Shadow Conduit
 1335245 *Shadow Conduit
+1337232  Thorim's Invocation
 
 Warlock
 126      Eye of Kilrogg

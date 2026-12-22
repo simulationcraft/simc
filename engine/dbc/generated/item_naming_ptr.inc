@@ -1,5 +1,5 @@
-// Item name descriptions, wow build 12.2.0.71569
-static constexpr std::array<item_name_description_t, 1099> __ptr_item_name_description_data { {
+// Item name descriptions, wow build 12.2.0.71601
+static constexpr std::array<item_name_description_t, 1101> __ptr_item_name_description_data { {
   {     2, "Now with extra description"                  },
   {    20, "Season 10"                                   },
   {   226, "Season 10 Elite"                             },
@@ -1099,5 +1099,7 @@ static constexpr std::array<item_name_description_t, 1099> __ptr_item_name_descr
   { 14593, "Wrath of the Lich King Season 4"             },
   { 14594, "Wrath of the Lich King Season 2, 3 & 4"      },
   { 14595, "Warlords of Draenor Season 3"                },
+  { 14625, "Frost"                                       },
+  { 14626, "Fire"                                        },
 } };
 

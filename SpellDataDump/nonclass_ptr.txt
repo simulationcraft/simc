@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.2.0.71569 PTR
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71601 PTR
 Name             : Stun (id=56) 
 School           : Physical
 Spell Type       : Magic
@@ -50335,12 +50335,13 @@ Tooltip          : Stealthed.
 Name             : Mastery (id=165485) 
 School           : Physical
 Spell Type       : None
-GCD              : 20 seconds
 Duration         : 20 seconds
 Cooldown         : 120 seconds
+Category         : 1141 (Type 0x0)
 Labels           : 292
                  : 3959: Item Effects
                  : 7448: Readiness (1328946 effect#1)
+Category Cooldown: 20 seconds
 Stacks           : 1 maximum
 Proc Chance      : 101%
 Attributes       : Is Ability (4), Reset cooldown upon ending an encounter (333), Scales with Casting Item's Level (354)
@@ -93885,7 +93886,7 @@ Labels           : 3959: Item Effects
 Attributes       : Do Not Display Range (126), Aura Points On Client (268), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=715143)   : School Damage (2): nature | Scaling Class: Replace Secondary (-9)
-                   Base Value: 0 | Scaled Value: 3347.666 (coefficient=26.19386) | Radius: 0 - 8 yards | Target: at Self (18) -> at Enemy in Area (16)
+                   Base Value: 0 | Scaled Value: 6427.622 (coefficient=50.29301) | Radius: 0 - 8 yards | Target: at Self (18) -> at Enemy in Area (16)
 Description      : $@spelldesc268035
 
 Name             : Briny Barnacle (id=268191) [Passive] 
@@ -96755,7 +96756,7 @@ Triggered By     : Rotcrusted Voodoo Doll (271462)
 Attributes       : Do Not Display Range (126), Extra Initial Period (169), Spell Haste Affects Periodic (173), Periodic Can Crit (265), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=721738)   : Apply Aura (6) | Periodic Damage (3): shadow every 1 seconds | Scaling Class: Replace Secondary (-9)
-                   Base Value: 0 | Scaled Value: 2785.986 (coefficient=21.79898) | PvP Coefficient: 0.4 | Target: Targeted Enemy (6)
+                   Base Value: 0 | Scaled Value: 4011.82 (coefficient=31.39054) | PvP Coefficient: 0.4 | Target: Targeted Enemy (6)
 Description      : $@spelldesc271462
 Tooltip          : Dealing $271465s1 Shadow damage every $271465t1 sec for $271465d, and an additional $271468s1 Shadow damage after $271465d.
 
@@ -96767,7 +96768,7 @@ Labels           : 3959: Item Effects
 Attributes       : Do Not Sheath (18), Can Proc From Procs (122), Do Not Display Range (126), Aura Points On Client (268), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=721741)   : School Damage (2): shadow | Scaling Class: Replace Secondary (-9)
-                   Base Value: 0 | Scaled Value: 25072.59 (coefficient=196.1808) | PvP Coefficient: 0.4 | Target: Targeted Enemy (6)
+                   Base Value: 0 | Scaled Value: 36104.45 (coefficient=282.4998) | PvP Coefficient: 0.4 | Target: Targeted Enemy (6)
 Description      : $@spelldesc271462
 
 Name             : Crystalline Carapace (id=271536) [Passive] 
@@ -101282,7 +101283,7 @@ Labels           : 3959: Item Effects
 Attributes       : Do Not Display Range (126), Aura Points On Client (268), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=734577)   : Direct Heal (10) | Scaling Class: Replace Secondary (-9)
-                   Base Value: 0 | Scaled Value: 13189.88 (coefficient=103.2044) | PvP Coefficient: 0.3 | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 14245.03 (coefficient=111.4605) | PvP Coefficient: 0.3 | Target: Self (1)
 Description      : $@spelldesc268035
 
 Name             : Call of Wa'mundi (id=278712) [Hidden] 
@@ -138805,7 +138806,7 @@ Triggered By     : Splash of Anima-Charged Wind (342427)
 Attributes       : Do Not Display Range (126), AI Face Target (283), Scales with Casting Item's Level (354), Do Not Display Cast Time (441)
 Effects          :
 #1 (id=843525)   : School Damage (2): arcane | Scaling Class: Replace Secondary (-9) | Attributes: Area Effects Use Target Radius (17)
-                   Base Value: 0 | Scaled Value: 6699.495 (coefficient=52.42029) | Radius: 0 - 10 yards | Target: Source (22) -> Enemies in Cone to Targeted Enemy (104)
+                   Base Value: 0 | Scaled Value: 9647.197 (coefficient=75.48462) | Radius: 0 - 10 yards | Target: Source (22) -> Enemies in Cone to Targeted Enemy (104)
 Description      : $@spelldesc342427
 
 Name             : Lingering Sunmote (id=342432) 
@@ -138838,7 +138839,7 @@ Labels           : 3959: Item Effects
 Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Aura Points On Client (268), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=843531)   : Apply Aura (6) | Dummy (4) | Scaling Class: Replace Secondary (-9)
-                   Base Value: 0 | Scaled Value: 26345.18 (coefficient=206.1382) | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 37937.12 (coefficient=296.8395) | Target: Self (1)
 
 Name             : Sun's Embrace (id=342435) 
 School           : Holy
@@ -191332,9 +191333,9 @@ Effects          :
 #1 (id=1122031)  : Apply Aura (6) | Trigger Spell Based on Health% (468): Inexorable Resonator
                    Base Value: 75 | Scaled Value: 75 | Misc Value: 1 | Trigger Spell: 433759 | Target: Self (1)
 #2 (id=1122032)  : Apply Aura (6) | Dummy (4) | Scaling Class: Replace Secondary (-9)
-                   Base Value: 0 | Scaled Value: 1755.812 (coefficient=13.73837) | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 2528.522 (coefficient=19.78446) | Target: Self (1)
 #3 (id=1122033)  : Apply Aura (6) | Dummy (4) | Scaling Class: Replace Secondary (-9)
-                   Base Value: 0 | Scaled Value: 101807 (coefficient=796.59) | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 146602.1 (coefficient=1147.09) | Target: Self (1)
 Description      : Falling below $s1% health activates the defense matrix for up to $433770d, absorbing $433770s2% of damage taken up to a maximum of $s3. While the matrix holds, the resonator pulses every $433770t3 sec to deal $s2 Fire damage to all nearby enemies. Damage is reduced beyond 8 enemies.
 
 This may only occur once every $433759d.
@@ -245666,7 +245667,7 @@ Triggered By     : Echo of the Evercurse (1264613)
 Attributes       : Passive (6), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=1254635)  : Apply Aura (6) | Dummy (4) | Scaling Class: Replace Secondary (-9)
-                   Base Value: 0 | Scaled Value: 361.8579 (coefficient=2.831362) | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 521.0114 (coefficient=4.076661) | Target: Self (1)
 #2 (id=1254636)  : Apply Aura (6) | Dummy (4)
                    Base Value: 150 | Scaled Value: 150 | Target: Self (1)
 Description      : Your damaging spells have a chance to haunt the target, dealing ${$s1*$1264613d} Shadow damage over $1264613d.
@@ -245833,11 +245834,11 @@ Proc Flags       : White Melee Taken, Yellow Melee Taken, White Ranged Taken, Ye
 Attributes       : Passive (6), DoT Stacking Rule (103), Only On Player (104), Aura Points On Client (268), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=1254720)  : Apply Aura (6) | Proc Trigger Spell (42): Gelatinous Protection | Scaling Class: Replace Secondary (-9)
-                   Base Value: 0 | Scaled Value: 68256.98 (coefficient=534.0776) | Trigger Spell: 1254520 | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 87368.84 (coefficient=683.6187) | Trigger Spell: 1254520 | Target: Self (1)
 #2 (id=1262168)  : Apply Aura (6) | Trigger Spell Based on Health% (468): Coalesced Jelly
                    Base Value: 35 | Scaled Value: 35 | Misc Value: 1 | Trigger Spell: 1254514 | Target: Self (1)
 #3 (id=1279159)  : Apply Aura (6) | Dummy (4) | Scaling Class: Replace Secondary (-9)
-                   Base Value: 0 | Scaled Value: 22752.22 (coefficient=178.025)
+                   Base Value: 0 | Scaled Value: 65526.71 (coefficient=512.7146)
 Description      : $@spelldesc1254520
 
 $@spelldesc1254514
@@ -245960,7 +245961,7 @@ Triggered By     : Eye of the Drowning Void (1255476)
 Attributes       : Passive (6), No Aura Icon (60), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=1254751)  : Apply Aura (6) | Proc Trigger Spell (42): Eye of the Drowning Void | Scaling Class: Replace Secondary (-9)
-                   Base Value: 0 | Scaled Value: 6699.496 (coefficient=52.4203) | Trigger Spell: 1255476 | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 9647.197 (coefficient=75.48462) | Trigger Spell: 1255476 | Target: Self (1)
 Description      : Your damaging spells and abilities have a chance to tear open a rift of the Void within your target, erupting for ${$<rolemult>*$s1} Shadow damage split among nearby enemies.
 Variables        : $rolemult=$?a137048|a137028|a137023|a137010|a212613|a137008|a137039|a137031|a137032|a137029|a137024|a137024|a356810|a137012[${0.66}.2][${1}]
 
@@ -247712,7 +247713,7 @@ Effects          :
 #3 (id=1274923)  : Apply Aura (6) | Dummy (4)
                    Base Value: 50 | Scaled Value: 50 | Target: Self (1)
 #4 (id=1274925)  : Apply Aura (6) | Dummy (4) | Scaling Class: Replace Secondary (-9)
-                   Base Value: 0 | Scaled Value: 3885.97 (coefficient=30.40583) | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 5595.669 (coefficient=43.78339) | Target: Self (1)
 Description      : Your spells and abilities have a chance to release an energy orb that bounces between up to $1254534x nearby allies, increasing their Versatility by $s2 for $1254577d. If an ally is below $s3% health, the orb heals them for $s4 instead.
 
 Name             : Reshii Grace (id=1254904) [Passive] 
@@ -264326,7 +264327,7 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 Description      : $@spelldesc1285139
 
-Name             : Venomous Jeweler's Setting (id=1309139) 
+Name             : Twilight Jeweler's Setting (id=1309139) 
 School           : Physical
 Spell Type       : None
 Attributes       : Allow Item Spell In PvP (13), Not In Combat (Only Peaceful) (28), Not an Action (92), Not a Proc (105), Suppress Caster Procs (112), Suppress Target Procs (113), Casting Cancels Autorepeat (Mainline: Do Not Trigger Target Stand) (118), Suppress Weapon Procs (151), Not an Attack (194), Visible only to caster (conversations only) (343)
@@ -264802,7 +264803,7 @@ Duration         : 10 seconds
 Labels           : 292
                  : 3959: Item Effects
 Proc Chance      : 101%
-Real PPM         : 4 (/w Visored Helm of Decimation (id=1312102): 8)
+Real PPM         : 3 (/w Visored Helm of Decimation (id=1312102): 6)
 Proc Flags       : White Melee, Yellow Melee, White Ranged, Yellow Ranged, Generic Hostile Spell, Magic Hostile Spell
 Triggered By     : Extermination Authorization (1312093)
 Attributes       : Aura Points On Client (268), Do Not Consume Aura Stack On Proc (428), Periodic Refresh Extends Duration (436)
@@ -266510,9 +266511,9 @@ Effects          :
 #1 (id=1351371)  : Apply Aura (6) | Proc Trigger Spell (42)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 #2 (id=1351372)  : Apply Aura (6) | Dummy (4) | Scaling Class: Replace Secondary (-9)
-                   Base Value: 0 | Scaled Value: 1471.562 (coefficient=11.51425) | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 2092.947 (coefficient=16.37629) | Target: Self (1)
 #3 (id=1351373)  : Apply Aura (6) | Dummy (4) | Scaling Class: Primary Attribute (-1)
-                   Base Value: 0 | Scaled Value: 17.54289 (coefficient=0.133833) | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 16.89313 (coefficient=0.128876) | Target: Self (1)
 Description      : Your spells have a chance to harvest Umbral Infinity from your target, stacking $1318081u times.
 
 
@@ -266808,9 +266809,9 @@ Triggered By     : Void Essence (1326770), Void Infusion (1326778)
 Attributes       : Passive (6), No Aura Icon (60), Can Proc From Procs (122), No Aura Log (202), Aura Points On Client (268), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=1353288)  : Apply Aura (6) | Dummy (4) | Scaling Class: Primary Attribute (-1)
-                   Base Value: 0 | Scaled Value: 17.85028 (coefficient=0.136178) | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 17.18911 (coefficient=0.131134) | PvP Coefficient: 0.5 | Target: Self (1)
 #2 (id=1355690)  : Apply Aura (6) | Dummy (4) | Scaling Class: Secondary Rating (-7)
-                   Base Value: 0 | Scaled Value: 53.09428 (coefficient=0.405051) | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 50.92713 (coefficient=0.388518) | PvP Coefficient: 0.5 | Target: Self (1)
 Description      : Your spells have a high chance to coalesce a stack of Void Essence, granting $s1 Intellect. Coalescing 6 Void Essence converts it into Void Infusion which grants you ${6*$s1+$s2} Intellect for 10 sec.
 
 Name             : Sliver of Resonating Echoes (id=1319367) 
@@ -266826,7 +266827,7 @@ Category Cooldown: 20 seconds
 Attributes       : Aura Points On Client (268), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=1353293)  : Apply Aura (6) | Modify Rating (189) | Scaling Class: Secondary Rating (-7)
-                   Base Value: 0 | Scaled Value: 125.866 (coefficient=0.960219) | Rating: Crit, Haste, Mastery | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 115.3772 (coefficient=0.880201) | Rating: Crit, Haste, Mastery | Target: Self (1)
 Description      : Commune with the Worldsoul and gain $s1 Mastery, Critical Strike, and Haste for $d.
 Tooltip          : Communed with the Worldsoul, gaining $w1 Mastery, Critical Strike, and Haste.
 
@@ -266902,17 +266903,17 @@ Proc Flags       : White Melee, Yellow Melee, White Ranged, Yellow Ranged, Gener
 Attributes       : No Aura Cancel (31), Aura Is Buff (140), Aura Points On Client (268), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=1353334)  : Apply Aura (6) | Attribute (29) | Scaling Class: Primary Attribute (-1)
-                   Base Value: 0 | Scaled Value: 257.6243 (coefficient=1.96539) | Stat: Str | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 248.1601 (coefficient=1.893189) | Stat: Str | Target: Self (1)
 #2 (id=1355288)  : Apply Aura (6) | Attribute (29) | Scaling Class: Primary Attribute (-1)
-                   Base Value: 0 | Scaled Value: 257.6243 (coefficient=1.96539) | Stat: Agi | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 248.1601 (coefficient=1.893189) | Stat: Agi | Target: Self (1)
 #3 (id=1361301)  : Apply Aura (6) | Modify Rating (189) | Scaling Class: Secondary Rating (-7)
-                   Base Value: 0 | Scaled Value: 671.8045 (coefficient=5.12513) | Rating: Haste | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 616.002 (coefficient=4.699418) | Rating: Haste | Target: Self (1)
 #4 (id=1361302)  : Apply Aura (6) | Modify Rating (189) | Scaling Class: Secondary Rating (-7)
-                   Base Value: 0 | Scaled Value: 671.8045 (coefficient=5.12513) | Rating: Crit | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 616.002 (coefficient=4.699418) | Rating: Crit | Target: Self (1)
 #5 (id=1361303)  : Apply Aura (6) | Modify Rating (189) | Scaling Class: Secondary Rating (-7)
-                   Base Value: 0 | Scaled Value: 671.8045 (coefficient=5.12513) | Rating: Mastery | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 616.002 (coefficient=4.699418) | Rating: Mastery | Target: Self (1)
 #6 (id=1361304)  : Apply Aura (6) | Modify Rating (189) | Scaling Class: Secondary Rating (-7)
-                   Base Value: 0 | Scaled Value: 671.8045 (coefficient=5.12513) | Rating: Vers | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 616.002 (coefficient=4.699418) | Rating: Vers | Target: Self (1)
 Description      : Ingest worldsoul energy and gain Unstable Infusion for $d, granting $s3 of a random secondary stat or $s1 $?(a137047|a137005|a137026)[Strength]?(a212611|a137009|a137014|a137022|a137034|a137038)[Agility][Strength or Agility]. Inflicting damage may cause the chosen effect to change.
 Tooltip          : Unstable Azerite flows through you, granting $?e0[$w1 $pri.][]$?e2[$w3 Haste.][]$?e3[$w4 Critical Strike.][]$?e4[$w5 Mastery.][]$?e5[$w6 Versatility.][]
 
@@ -266959,9 +266960,9 @@ Triggered By     : Focused Beam (1324165), Arcane Forgeblast (1324190)
 Attributes       : Passive (6), No Aura Icon (60), Can Proc From Procs (122), No Aura Log (202), Aura Points On Client (268), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=1353355)  : Apply Aura (6) | Dummy (4) | Scaling Class: Replace Secondary (-9)
-                   Base Value: 0 | Scaled Value: 878.3861 (coefficient=6.872944) | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 1217.999 (coefficient=9.530253) | PvP Coefficient: 0.5 | Target: Self (1)
 #2 (id=1356086)  : Apply Aura (6) | Dummy (4) | Scaling Class: Replace Secondary (-9)
-                   Base Value: 0 | Scaled Value: 2413.24 (coefficient=18.88243) | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 3346.25 (coefficient=26.18278) | PvP Coefficient: 0.5 | Target: Self (1)
 Description      : $?a1324090[$@spelldesc1324090]?a1324097[$@spelldesc1324097][$@spelldesc1324090]
 
 Name             : Fragment of Ephemeral Futures (id=1319408) [Passive] 
@@ -266974,7 +266975,7 @@ Proc Flags       : Generic Helpful, Magic Heal
 Attributes       : Passive (6), No Aura Icon (60), Can Proc From Procs (122), No Aura Log (202), Aura Points On Client (268), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=1353359)  : Apply Aura (6) | Periodic Dummy (226): every 20 seconds | Scaling Class: Secondary Rating (-7)
-                   Base Value: 0 | Scaled Value: 111.4652 (coefficient=0.850357) | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 102.1765 (coefficient=0.779494) | PvP Coefficient: 0.5 | Target: Self (1)
 #2 (id=1363642)  : Apply Aura (6) | Dummy (4) | Scaling Class: Secondary Rating (-7)
                    Base Value: 0 | Scaled Value: 39.32415 (coefficient=0.3) | Target: Self (1)
 Description      : Every $t1 sec the fragment shows you the innermost fears of a nearby ally. 
@@ -266991,7 +266992,7 @@ Effects          :
 #1 (id=1353380)  : Apply Aura (6) | Periodic Dummy (226): every 20 seconds | Scaling Class: Primary Attribute (-1)
                    Base Value: 0 | Scaled Value: 13.1441 (coefficient=0.100275) | PvP Coefficient: 0.5 | Target: Self (1)
 #2 (id=1355369)  : Apply Aura (6) | Dummy (4) | Scaling Class: Replace Primary (-8)
-                   Base Value: 0 | Scaled Value: 97530.77 (coefficient=763.1308) | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 122947.9 (coefficient=962.0073) | PvP Coefficient: 0.5 | Target: Self (1)
 #3 (id=1355370)  : Apply Aura (6) | Dummy (4)
                    Base Value: 50 | Scaled Value: 50 | Target: Self (1)
 #4 (id=1355371)  : Apply Aura (6) | Dummy (4)
@@ -267013,9 +267014,9 @@ Triggered By     : Prism of the Endless Cosmos (1327596), Lingering Power (13276
 Attributes       : Passive (6), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=1353446)  : Apply Aura (6) | Dummy (4) | Scaling Class: Replace Primary (-8)
-                   Base Value: 0 | Scaled Value: 6997.245 (coefficient=54.75003) | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 9736.669 (coefficient=76.1847) | Target: Self (1)
 #2 (id=1355622)  : Apply Aura (6) | Dummy (4) | Scaling Class: Primary Attribute (-1)
-                   Base Value: 0 | Scaled Value: 141.956 (coefficient=1.082968) | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 136.6983 (coefficient=1.042858) | Target: Self (1)
 #3 (id=1355623)  : Apply Aura (6) | Dummy (4)
                    Base Value: 5 | Scaled Value: 5 | Target: Self (1)
 #4 (id=1366087)  : Apply Aura (6) | Dummy (4)
@@ -267079,7 +267080,7 @@ Triggered By     : Worldsong Blessing (1323899)
 Attributes       : Passive (6), No Aura Icon (60), Can Proc From Procs (122), No Aura Log (202), Aura Points On Client (268), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=1353667)  : Apply Aura (6) | Proc Trigger Spell (42): Worldsong Emitter | Scaling Class: Primary Attribute (-1)
-                   Base Value: 0 | Scaled Value: 37.26343 (coefficient=0.284279) | PvP Coefficient: 0.5 | Trigger Spell: 1323882 | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 35.75181 (coefficient=0.272747) | PvP Coefficient: 0.5 | Trigger Spell: 1323882 | Target: Self (1)
 Description      : Your spells and abilities have a chance to let out a resonating hymn which uproots a nearby Azerite crystal. These crystals last for $1323882d, and standing within 10 yards of them grants a stacking $s1 $pri.
 
 Name             : Reorigination Strike (id=1319620) 
@@ -267109,9 +267110,9 @@ Triggered By     : Overheat (1327171), Titanic Strike (1327217)
 Attributes       : Passive (6), No Aura Icon (60), Can Proc From Procs (122), No Aura Log (202), Aura Points On Client (268), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=1353800)  : Apply Aura (6) | Dummy (4) | Scaling Class: Secondary Rating (-7)
-                   Base Value: 0 | Scaled Value: 8.846491 (coefficient=0.067489) | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 8.109294 (coefficient=0.061865) | PvP Coefficient: 0.5 | Target: Self (1)
 #2 (id=1355409)  : Apply Aura (6) | Dummy (4) | Scaling Class: Replace Secondary (-9)
-                   Base Value: 0 | Scaled Value: 6976.561 (coefficient=54.58819) | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 10232.29 (coefficient=80.06268) | Target: Self (1)
 #3 (id=1355410)  : Dummy (3)
                    Base Value: 10 | Scaled Value: 10 | Target: Self (1)
 #4 (id=1356359)  : Dummy (3)
@@ -267133,9 +267134,9 @@ Triggered By     : Stolen Essence (1328290)
 Attributes       : Passive (6), No Aura Icon (60), Can Proc From Procs (122), No Aura Log (202), Aura Points On Client (268), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=1353922)  : Apply Aura (6) | Dummy (4) | Scaling Class: Replace Secondary (-9)
-                   Base Value: 0 | Scaled Value: 49.95237 (coefficient=0.390853) | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 73.2636 (coefficient=0.573252) | PvP Coefficient: 0.5 | Target: Self (1)
 #2 (id=1355393)  : Apply Aura (6) | Dummy (4) | Scaling Class: Secondary Rating (-7)
-                   Base Value: 0 | Scaled Value: 6.307986 (coefficient=0.048123) | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 5.782353 (coefficient=0.044113) | Target: Self (1)
 Description      : Your attacks have a chance to make you proliferate, creating a double who attacks your foes for 20 sec.
 
 Your double's attacks return some of the target's essence to you, granting a stacking $s2 Haste which remains as long as your double still stands.
@@ -267152,9 +267153,9 @@ Triggered By     : Abyssal Crush (1324592), Abyssal Might (1324601)
 Attributes       : Passive (6), No Aura Icon (60), Can Proc From Procs (122), No Aura Log (202), Aura Points On Client (268), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=1354085)  : Apply Aura (6) | Dummy (4) | Scaling Class: Replace Secondary (-9)
-                   Base Value: 0 | Scaled Value: 3700.18 (coefficient=28.95211) | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 2713.465 (coefficient=21.23155) | PvP Coefficient: 0.5 | Target: Self (1)
 #2 (id=1355284)  : Apply Aura (6) | Dummy (4) | Scaling Class: Secondary Rating (-7)
-                   Base Value: 0 | Scaled Value: 103.2086 (coefficient=0.787368) | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 27.08896 (coefficient=0.206659) | Target: Self (1)
 #3 (id=1355285)  : Dummy (3)
                    Base Value: 300 | Scaled Value: 300 | Target: Self (1)
 Description      : Dealing damage has a chance to slam your target and all nearby enemies with an Abyssal Crush, inflicting $s1 Shadow damage.
@@ -267171,7 +267172,7 @@ Proc Flags       : Magic Heal, Helpful Periodic
 Attributes       : Passive (6), No Aura Icon (60), Can Proc From Procs (122), No Aura Log (202), Aura Points On Client (268), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=1354277)  : Apply Aura (6) | Dummy (4) | Scaling Class: Replace Primary (-8)
-                   Base Value: 0 | Scaled Value: 461598.3 (coefficient=3611.782) | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 640082.9 (coefficient=5008.337) | PvP Coefficient: 0.5 | Target: Self (1)
 #2 (id=1362693)  : Apply Aura (6) | Dummy (4)
                    Base Value: 5 | Scaled Value: 5 | Target: Self (1)
 Description      : $s2% of your healing is stored within the heart. Up to $s1 healing can be stored.
@@ -268719,10 +268720,10 @@ Triggered By     : Titanflux Shield (1323841)
 Attributes       : Passive (6), No Aura Icon (60), Can Proc From Procs (122), No Aura Log (202), Aura Points On Client (268), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=1359664)  : Apply Aura (6) | Dummy (4) | Scaling Class: Replace Secondary (-9)
-                   Base Value: 0 | Scaled Value: 10677.05 (coefficient=83.54273) | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 14805.57 (coefficient=115.8464) | PvP Coefficient: 0.5 | Target: Self (1)
 Description      : Your healing spells have a high chance to grant your target a Titanflux Shield for 20 sec which absorbs $s1 damage.
 
-Name             : Droplets of the Cosmos (id=1323362) [Passive] 
+Name             : Echoes of Midnight (id=1323362) [Passive] 
 School           : Physical
 Spell Type       : None
 Labels           : 292
@@ -268734,7 +268735,7 @@ Triggered By     : Lingering Infinity (1323577)
 Attributes       : Passive (6), No Aura Icon (60), Can Proc From Procs (122), No Aura Log (202), Aura Points On Client (268), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=1359688)  : Apply Aura (6) | Dummy (4) | Scaling Class: Replace Secondary (-9)
-                   Base Value: 0 | Scaled Value: 125.2093 (coefficient=0.979702) | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 173.6279 (coefficient=1.358554) | PvP Coefficient: 0.5 | Target: Self (1)
 Description      : Your damaging spells have a chance to unleash Lingering Infinity at your target, dealing ${$s1*6} Cosmic damage over 6 sec.
 
 Name             : Radiant Berserker's Recklessness (id=1323370) 
@@ -268759,7 +268760,7 @@ Triggered By     : Stellar Might (1323455)
 Attributes       : Passive (6), No Aura Icon (60), Can Proc From Procs (122), No Aura Log (202), Aura Points On Client (268), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=1359708)  : Apply Aura (6) | Proc Trigger Spell (42): Stellar Might | Scaling Class: Primary Attribute (-1)
-                   Base Value: 0 | Scaled Value: 124.6058 (coefficient=0.950605) | PvP Coefficient: 0.5 | Trigger Spell: 1323455 | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 120.3997 (coefficient=0.918517) | PvP Coefficient: 0.5 | Trigger Spell: 1323455 | Target: Self (1)
 Description      : Your damaging spells and abilities have a chance to imbue you with Stellar Might, granting $s1 $?(a137047|a137005|a137026)[Strength]?(a212611|a137009|a137014|a137022|a137034|a137038)[Agility][Strength or Agility] for $1323455d.
 
 Name             : Stellar Might (id=1323455) 
@@ -268809,7 +268810,7 @@ Duration         : 6 seconds
 Labels           : 3959: Item Effects
 Stacks           : 1 maximum
 Proc Chance      : 101%
-Triggered By     : Droplets of the Cosmos (1323699)
+Triggered By     : Echoes of Midnight (1323699)
 Attributes       : Aura Is Debuff (26), No Redirection (35), No Reflection (39), Not an Action (92), DoT Stacking Rule (103), Suppress Caster Procs (112), Aura Points On Client (268), Scales with Casting Item's Level (354), Periodic Refresh Extends Duration (436)
 Effects          :
 #1 (id=1360104)  : Apply Aura (6) | Periodic Damage (3): physical every 1 seconds
@@ -268819,7 +268820,7 @@ Effects          :
 Description      : $@spelldesc1323362
 Tooltip          : The infinite darkness of the cosmos tears at your very essence, dealing $w1 Cosmic damage every $t1 sec.
 
-Name             : Droplets of the Cosmos (id=1323699) [Hidden] 
+Name             : Echoes of Midnight (id=1323699) [Hidden] 
 School           : Physical
 Spell Type       : None
 Range            : 100 yards
@@ -268899,9 +268900,9 @@ Triggered By     : Fleshrender's Burning Arrow (1323750), The Last Hit (1323751)
 Attributes       : Passive (6), No Aura Icon (60), No Aura Log (202), Aura Points On Client (268), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=1360317)  : Apply Aura (6) | Dummy (4) | Scaling Class: Replace Secondary (-9)
-                   Base Value: 0 | Scaled Value: 15670.05 (coefficient=122.6105) | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 22564.89 (coefficient=176.5592) | PvP Coefficient: 0.5 | Target: Self (1)
 #2 (id=1360318)  : Apply Aura (6) | Dummy (4) | Scaling Class: Replace Secondary (-9)
-                   Base Value: 0 | Scaled Value: 2611.782 (coefficient=20.43592) | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 3761.081 (coefficient=29.42863) | PvP Coefficient: 0.5 | Target: Self (1)
 
 Name             : Blood of the Accursed (id=1323753) 
 School           : None
@@ -268973,7 +268974,7 @@ Triggered By     : Soulflayer's Relic (1323755), Soulflayer's Relic (1323756)
 Attributes       : Passive (6), No Aura Icon (60), No Aura Log (202), Aura Points On Client (268), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=1360326)  : Apply Aura (6) | Dummy (4) | Scaling Class: Replace Secondary (-9)
-                   Base Value: 0 | Scaled Value: 52234.36 (coefficient=408.7084) | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 75217.45 (coefficient=588.54) | PvP Coefficient: 0.5 | Target: Self (1)
 #2 (id=1360327)  : Apply Aura (6) | Dummy (4) | Scaling Class: Secondary Rating (-7)
                    Base Value: 0 | Scaled Value: 94.26942 (coefficient=0.719172) | PvP Coefficient: 0.5 | Target: Self (1)
 
@@ -269016,7 +269017,7 @@ Triggered By     : Stonevault Resonator (1323758)
 Attributes       : Passive (6), No Aura Icon (60), No Aura Log (202), Aura Points On Client (268), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=1360332)  : Apply Aura (6) | Dummy (4) | Scaling Class: Replace Secondary (-9)
-                   Base Value: 0 | Scaled Value: 21954.21 (coefficient=171.781) | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 31614.21 (coefficient=247.3658) | PvP Coefficient: 0.5 | Target: Self (1)
 
 Name             : Bladedancer's Armor Kit (id=1323761) 
 School           : Physical
@@ -269045,7 +269046,7 @@ Labels           : 3959: Item Effects
 Attributes       : Passive (6), No Aura Icon (60), No Aura Log (202), Aura Points On Client (268), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=1360335)  : Apply Aura (6) | Dummy (4) | Scaling Class: Replace Secondary (-9)
-                   Base Value: 0 | Scaled Value: 85696.29 (coefficient=670.5317) | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 123402.5 (coefficient=965.5647) | PvP Coefficient: 0.5 | Target: Self (1)
 
 Name             : Titanflux Shield (id=1323841) 
 School           : None
@@ -269813,9 +269814,9 @@ Triggered By     : Light Speed (1326645)
 Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=1364426)  : Apply Aura (6) | Dummy (4) | Scaling Class: Secondary Rating (-7)
-                   Base Value: 0 | Scaled Value: 290.935 (coefficient=2.219514) | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 266.5008 (coefficient=2.033108) | PvP Coefficient: 0.5 | Target: Self (1)
 #2 (id=1364427)  : Apply Aura (6) | Dummy (4) | Scaling Class: Secondary Rating (-7)
-                   Base Value: 0 | Scaled Value: 128.4015 (coefficient=0.979562) | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 114.2069 (coefficient=0.871273) | PvP Coefficient: 0.5 | Target: Self (1)
 
 Name             : Light Speed (id=1326645) 
 School           : Physical
@@ -270480,7 +270481,7 @@ Attributes       : Do Not Log (8), No Threat (42), Allow Dead Target (64), Ignor
 Effects          :
 #1 (id=1366519)  : Dummy (3)
                    Base Value: 0 | Scaled Value: 0 | Target: Targeted Enemy (6)
-Description      : Once per week, attune yourself to the energies of the targeted Assault on the Worldsoul raid boss and gain the following aura:
+Description      : Once per week, attune yourself to the energies of the targeted Worldcore raid boss and gain the following aura:
 
 $@spellicon1327852$@spellname1327852
 Increase your Versatility by $1303170s1 when fighting the targeted raid boss. This effect lasts the entire week.
@@ -270494,7 +270495,7 @@ Attributes       : Do Not Log (8), No Threat (42), Allow Dead Target (64), Ignor
 Effects          :
 #1 (id=1366521)  : Dummy (3)
                    Base Value: 0 | Scaled Value: 0 | Target: Targeted Enemy (6)
-Description      : Once per week, attune yourself to the energies of the targeted Assault on the Worldsoul raid boss and gain the following aura:
+Description      : Once per week, attune yourself to the energies of the targeted Worldcore raid boss and gain the following aura:
 
 $@spellicon1303166$@spellname1303166
 Increase your Versatility by $1303171s1 when fighting the targeted raid boss. This effect lasts the entire week.
@@ -270508,7 +270509,7 @@ Triggered By     : Keeper's Forgebeacon (1328148)
 Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=1366745)  : Apply Aura (6) | Dummy (4) | Scaling Class: Replace Secondary (-9)
-                   Base Value: 0 | Scaled Value: 8358.598 (coefficient=65.40196) | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 12259.1 (coefficient=95.9215) | PvP Coefficient: 0.5 | Target: Self (1)
 
 Name             : Transcendent Silvermoon Health Potion (id=1328021) 
 School           : Holy
@@ -270650,7 +270651,7 @@ Range            : 100 yards
 Attributes       : Allow While Mounted (24), Aura Is Debuff (26), Allow While Sitting (27), No Redirection (35), Allow While Stealthed (37), No Reflection (39), Allow While Invisible (78), Not an Action (92), Suppress Caster Procs (112), Do Not Display Range (126), No Cast Log (128), Allow Cast While Casting (135), Allow While Stunned (163), Extra Initial Period (169), Do Not Display Duration (170), Allow While Fleeing (177), Allow While Confused (178), AI Doesn't Face Target (179), Allow While Charmed (261), Allow Cast While Channeling (308), Charge/JumpCharge - Use Absolute Speed (329), Do Not Display Cast Time (441)
 Effects          :
 #1 (id=1367091)  : Jump to Destiantion (213)
-                   Base Value: 0 | Scaled Value: 0 | Value Multiplier: 45 | Misc Value 2: 15 | Radius: 0 - 1 yards | Mechanic: Knockback | Target: at Area (87) -> Random in Area (86)
+                   Base Value: 0 | Scaled Value: 0 | Value Multiplier: 45 | Misc Value 2: 15 | Radius: 0 - 1 yards | Mechanic: Stun | Target: at Area (87) -> Random in Area (86)
 Description      : $@spelldesc1328184
 
 Name             : Scyphozoan Proliferator (id=1328230) 
@@ -270817,7 +270818,7 @@ Labels           : 292
 Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Scales with Casting Item's Level (354)
 Effects          :
 #1 (id=1367468)  : Apply Aura (6) | Dummy (4) | Scaling Class: Secondary Rating (-7)
-                   Base Value: 0 | Scaled Value: 377.6195 (coefficient=2.880822) | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 0 | Scaled Value: 346.1964 (coefficient=2.641098) | PvP Coefficient: 0.5 | Target: Self (1)
 
 Name             : Cosmic Communicator (id=1328449) [Hidden] 
 School           : Physical
@@ -271171,7 +271172,7 @@ Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log
 Effects          :
 #1 (id=1368221)  : Apply Aura (6) | Modify Cooldown Recharge Rate% (Label) (143)
                    Base Value: 10 | Scaled Value: 10 | PvP Coefficient: 0.25 | Misc Value: 7448 (Label) | Target: Self (1)
-                   Affected Spells (Label): Lay on Hands (633), Tranquility (740), Summon Infernal (1122), Recklessness (1719), Holy Word: Serenity (2050), Bloodlust (2825), Tiger's Fury (5217), Shiv (5938), Soul Fire (6353), Power Infusion (10060), Evocation (12051), Adrenaline Rush (13750), Blade Flurry (13877), Vampiric Embrace (15286), Bestial Wrath (19574), Avenging Wrath (31884), Heroism (32182), Incarnation: Tree of Life (33891), Holy Word: Sanctify (34861), Army of the Dead (42650), Death and Decay (43265), Flurry (44614), Raise Dead (46584), Raise Dead (46585), Empower Rune Weapon (47568), Guardian Spirit (47788), Dancing Rune Weapon (49028), Berserk (50334), Pillar of Frost (51271), Killing Spree (51690), Mirror Image (55342), Shattering Throw (64382), Divine Hymn (64843), Havoc (80240), Time Warp (80353), Frozen Orb (84714), Wild Mushroom (88747), Spirit Mend (90361), Incarnation: Avatar of Ashamane (102543), Incarnation: Guardian of Ursoc (102558), Incarnation: Chosen of Elune (102560), Berserk (106951), Avatar (107574), Healing Tide Totem (108280), Grimoire of Sacrifice (108503), Ascendance (114050), Ascendance (114051), Ascendance (114052), Holy Prism (114165), Revival (115310), Thunder Focus Tea (116680), Life Cocoon (116849), Meteor (117588), Shadow Blades (121471), Touch of Karma (122470), Invoke Xuen, the White Tiger (123904), Chi Burst (123986), Nature's Swiftness (132158), Invoke Niuzao, the Black Ox (132578), Cataclysm (152108), Whirling Dragon Punch (152175), Meteor (153561), Stormfury (157375), Mastery (165485), Colossus Smash (167105), Combustion (190319), Metamorphosis (191427), Stormkeeper (191634), Celestial Alignment (194223), Eye Beam (198013), Ice Form (198144), Apotheosis (200183), Fury of Elune (202770), Lunar Beam (204066), Sigil of Flame (204596), Ray of Frost (205021), Presence of Mind (205025), Summon Darkglare (205180), Force of Nature (205636), Soul Carver (207407), Fel Devastation (212084), Explosive Shot (212431), Avenging Crusader (216331), Bladestorm (227847), Voidform (228260), Ravager (228920), Wake of Ashes (255937), Essence Break (258860), Immolation Aura (258920), Volley (260243), Sweeping Strikes (260708), Void Torrent (263165), Power Siphon (264130), Primal Rage (264667), Summon Demonic Tyrant (265187), Ritual Wraps (265946), Noxious Venom Gland (267402), Blood of My Enemies (268828), Golden Luster (271107), Rotcrusted Voodoo Doll (271462), Blade Rush (271877), Feral Frenzy (274837), Frostwyrm's Fury (279302), Trueshot (288613), Chill Streak (305392), Between the Eyes (315341), Touch of the Magi (321507), Touch of Death (322109), Invoke Yu'lon, the Jade Serpent (322118), Exploding Keg (325153), Invoke Chi-Ji, the Red Crane (325197), Lingering Sunmote (342432), Overflowing Anima Cage (343385), Execution Sentence (343527), Emerald Blossom (355913), Dream Breath (355936), Fire Breath (357208), Deep Breath (357210), Eternity Surge (359073), Dream Flight (359816), Deathmark (360194), Blistering Scales (360827), Rewind (363534), Arcane Surge (365350), Stasis (370537), Tip the Scales (370553), The Hunt (370965), Dragonrage (375087), Divine Toll (375576), Mindgames (375901), Champion's Spear (376079), Nature's Swiftness (378081), Thistle Tea (381623), Bound by Fire and Blaze (383926), Wrecking Throw (384110), Doom Winds (384352), Odyn's Fury (385059), Kingsbane (385627), Time-Breaching Talon (385884), Shield Charge (385952), Restoral (388615), Sentinel (389539), Sigil of Spite (390163), Fury of the Aspects (390386), Convoke the Spirits (391528), Strike of the Windlord (392983), Ebon Might (395152), Upheaval (396286), Breath of Eons (403631), Time Skip (404977), Ultimate Penitence (421453), Goremaw's Bite (426591), Holy Bulwark (432459), Reaper's Mark (439843), Malevolence (442726), Celestial Conduit (443028), Ancestral Swiftness (443454), Harrier's Cry (466904), Evangelism (472433), Ancient of Lore (473909), Roll the Bones (1214909), Slicing Winds (1217413), Solar Eclipse (1233346), Dark Transformation (1233448), Soul Immolation (1241937), Frantic Frenzy (1243807), Voidblade (1245412), The Hunt (1246167), Putrefy (1247378), Zenith (1249625), Breath of Sindragosa (1249658), Freightrunner's Flask (1250533), Void Execution Mandate (1250557), Seed of the Devouring Wild (1250580), Binding Flame (1250587), Takedown (1250646), Red Moon (1252871), Ever-collapsing Void Fissure (1253114), Sundering Roar (1253799), Unstable Felheart Crystal (1254339), Dark Harvest (1257052), Boomstick (1261193), Heart of the Wild (1261867), Seed of Radiant Hope (1263644), Ultradon Cuirass (1272460), Cosmic Bell (1272482), Grimoire: Imp Lord (1276452), Grimoire: Fel Ravager (1276467), Summon Doomguard (1276672), Preparation (1277933), Soulcoiler Ritual Vessel (1291894), Coiled Fangstone (1293311), Empowering Venom (1293316), Tattered Amani War Banner (1293326), Chiral Marrowgraft (1294323), Spirit Ward (1294330), Curse of the Wound (1294746), The King's Unyielding Wind (1295275), First Mate's Shellward (1295328), Vexhul's Everflowing Gland (1295833), Spirit-Rending Poison (1297145), Voracious Heart of Ula'tek (1297761), Font of Venomous Rage (1297908), Thistle Tea (1298826), Ophidian Bone Whistle (1306743), Feathered Bell (1307582), Latent Purifier (1307641), Shadow Shard Sliver (1308559), Breath of Jan'alai (1308728), Flickering Azerite Torus (1312060), Sliver of Resonating Echoes (1319367), Enigmatic Constellation Carver (1319385), Cosmic Communicator (1319390), Unstable Infusion (1319397), Titanforged (1319398), Neesa's Jumper Cables (1323746), Fleshrender's Burning Arrow (1323750), Soulflayer's Relic (1323755), Stonevault Resonator (1323759), Bladedancer's Armor Kit (1323761), Abyssal Might (1324601), Prism of the Endless Cosmos (1327566)
+                   Affected Spells (Label): Lay on Hands (633), Tranquility (740), Summon Infernal (1122), Recklessness (1719), Holy Word: Serenity (2050), Bloodlust (2825), Tiger's Fury (5217), Shiv (5938), Soul Fire (6353), Power Infusion (10060), Evocation (12051), Adrenaline Rush (13750), Blade Flurry (13877), Vampiric Embrace (15286), Bestial Wrath (19574), Avenging Wrath (31884), Heroism (32182), Incarnation: Tree of Life (33891), Holy Word: Sanctify (34861), Army of the Dead (42650), Death and Decay (43265), Flurry (44614), Raise Dead (46584), Raise Dead (46585), Empower Rune Weapon (47568), Guardian Spirit (47788), Dancing Rune Weapon (49028), Berserk (50334), Pillar of Frost (51271), Killing Spree (51690), Mirror Image (55342), Shattering Throw (64382), Divine Hymn (64843), Havoc (80240), Time Warp (80353), Frozen Orb (84714), Wild Mushroom (88747), Spirit Mend (90361), Incarnation: Avatar of Ashamane (102543), Incarnation: Guardian of Ursoc (102558), Incarnation: Chosen of Elune (102560), Berserk (106951), Avatar (107574), Healing Tide Totem (108280), Grimoire of Sacrifice (108503), Ascendance (114050), Ascendance (114051), Ascendance (114052), Holy Prism (114165), Revival (115310), Thunder Focus Tea (116680), Life Cocoon (116849), Meteor (117588), Shadow Blades (121471), Touch of Karma (122470), Invoke Xuen, the White Tiger (123904), Chi Burst (123986), Nature's Swiftness (132158), Invoke Niuzao, the Black Ox (132578), Cataclysm (152108), Whirling Dragon Punch (152175), Meteor (153561), Stormfury (157375), Mastery (165485), Colossus Smash (167105), Combustion (190319), Metamorphosis (191427), Stormkeeper (191634), Celestial Alignment (194223), Eye Beam (198013), Ice Form (198144), Apotheosis (200183), Fury of Elune (202770), Lunar Beam (204066), Sigil of Flame (204596), Ray of Frost (205021), Presence of Mind (205025), Summon Darkglare (205180), Force of Nature (205636), Soul Carver (207407), Fel Devastation (212084), Explosive Shot (212431), Avenging Crusader (216331), Bladestorm (227847), Voidform (228260), Ravager (228920), Wake of Ashes (255937), Essence Break (258860), Immolation Aura (258920), Volley (260243), Sweeping Strikes (260708), Void Torrent (263165), Power Siphon (264130), Primal Rage (264667), Summon Demonic Tyrant (265187), Ritual Wraps (265946), Noxious Venom Gland (267402), Blood of My Enemies (268828), Golden Luster (271107), Rotcrusted Voodoo Doll (271462), Blade Rush (271877), Feral Frenzy (274837), Frostwyrm's Fury (279302), Trueshot (288613), Chill Streak (305392), Between the Eyes (315341), Touch of the Magi (321507), Touch of Death (322109), Invoke Yu'lon, the Jade Serpent (322118), Exploding Keg (325153), Invoke Chi-Ji, the Red Crane (325197), Lingering Sunmote (342432), Overflowing Anima Cage (343385), Execution Sentence (343527), Emerald Blossom (355913), Dream Breath (355936), Fire Breath (357208), Deep Breath (357210), Eternity Surge (359073), Dream Flight (359816), Deathmark (360194), Blistering Scales (360827), Rewind (363534), Arcane Surge (365350), Stasis (370537), Tip the Scales (370553), The Hunt (370965), Dragonrage (375087), Divine Toll (375576), Mindgames (375901), Champion's Spear (376079), Nature's Swiftness (378081), Thistle Tea (381623), Bound by Fire and Blaze (383926), Wrecking Throw (384110), Doom Winds (384352), Odyn's Fury (385059), Kingsbane (385627), Time-Breaching Talon (385884), Shield Charge (385952), Restoral (388615), Sentinel (389539), Sigil of Spite (390163), Fury of the Aspects (390386), Convoke the Spirits (391528), Strike of the Windlord (392983), Ebon Might (395152), Upheaval (396286), Breath of Eons (403631), Time Skip (404977), Ultimate Penitence (421453), Goremaw's Bite (426591), Holy Bulwark (432459), Reaper's Mark (439843), Malevolence (442726), Celestial Conduit (443028), Ancestral Swiftness (443454), Harrier's Cry (466904), Evangelism (472433), Ancient of Lore (473909), Roll the Bones (1214909), Slicing Winds (1217413), Solar Eclipse (1233346), Dark Transformation (1233448), Soul Immolation (1241937), Frantic Frenzy (1243807), Voidblade (1245412), The Hunt (1246167), Putrefy (1247378), Zenith (1249625), Breath of Sindragosa (1249658), Freightrunner's Flask (1250533), Void Execution Mandate (1250557), Seed of the Devouring Wild (1250580), Binding Flame (1250587), Takedown (1250646), Red Moon (1252871), Ever-collapsing Void Fissure (1253114), Sundering Roar (1253799), Unstable Felheart Crystal (1254339), Dark Harvest (1257052), Boomstick (1261193), Heart of the Wild (1261867), Seed of Radiant Hope (1263644), Ultradon Cuirass (1272460), Cosmic Bell (1272482), Grimoire: Imp Lord (1276452), Grimoire: Fel Ravager (1276467), Summon Doomguard (1276672), Preparation (1277933), Soulcoiler Ritual Vessel (1291894), Coiled Fangstone (1293311), Empowering Venom (1293316), Tattered Amani War Banner (1293326), Chiral Marrowgraft (1294323), Spirit Ward (1294330), Curse of the Wound (1294746), The King's Unyielding Wind (1295275), First Mate's Shellward (1295328), Vexhul's Everflowing Gland (1295833), Spirit-Rending Poison (1297145), Voracious Heart of Ula'tek (1297761), Font of Venomous Rage (1297908), Thistle Tea (1298826), Ophidian Bone Whistle (1306743), Feathered Bell (1307582), Latent Purifier (1307641), Shadow Shard Sliver (1308559), Breath of Jan'alai (1308728), Flickering Azerite Torus (1312060), Sliver of Resonating Echoes (1319367), Enigmatic Constellation Carver (1319385), Cosmic Communicator (1319390), Unstable Infusion (1319397), Titanforged (1319398), Neesa's Jumper Cables (1323746), Fleshrender's Burning Arrow (1323750), Soulflayer's Relic (1323755), Stonevault Resonator (1323759), Bladedancer's Armor Kit (1323761), Abyssal Might (1324601), Prism of the Endless Cosmos (1327566), Kihra's Adrenaline Injector (1336774)
 #2 (id=1368739)  : Apply Aura (6) | Modify Charge Cooldown Recharge Rate% (Category) (148)
                    Base Value: 10 | Scaled Value: 10 | PvP Coefficient: 0.25 | Misc Value: 1887 (Category) | Target: Self (1)
                    Affected Spells (Category): Elysian Decree (306830), Elysian Decree (327839), Sigil of Spite (390163)
@@ -272045,12 +272046,15 @@ Name             : Unlocked Potential (id=1331772) [Passive]
 Class            : 
 School           : Physical
 Spell Type       : None
-Duration         : Aura (infinite)
 Attributes       : Passive (6), Do Not Display Range (126), Not In Spellbook (143), Do Not Display Duration (170), No Cooldown On Tooltip (192), Don't Cause Spell Pushback (230), Do Not Display Power Cost (303), Do Not Log on Learn (355), Displayed Outside Of Spellbook (432), Do Not Display Cast Time (441), Hide Passive From Tooltip (451), Unknown (454), Unknown (501)
 Effects          :
 #1 (id=1372513)  : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
 Description      : You may now find class-specific powers in the Tales of the Storyteller that you have learned from the Scribe.
+
+When you are offered a class-power you will see three choices instead of two.
+
+When you have learned every class-power for your class, power selections will always offer three choices.
 
 Additionally, you begin the Tales of the Storyteller with an extra power.
 
@@ -272315,7 +272319,7 @@ Range            : 100 yards
 Duration         : 600 seconds
 Stacks           : 5 maximum
 Proc Chance      : 101%
-Attributes       : Do Not Sheath (18), No Aura Icon (60), Do Not Display Duration (170), Periodic Can Crit (265), Aura Points On Client (268)
+Attributes       : Do Not Sheath (18), Do Not Display Duration (170), Periodic Can Crit (265), Aura Points On Client (268)
 Aura Interrupt   : Leave Combat (31)
 Effects          :
 #1 (id=1374226)  : Apply Aura (6) | Periodic Damage (3): fire every 2 seconds
@@ -273134,4 +273138,35 @@ Attributes       : Do Not Log (8), Allow Cast While Dead (23), Allow While Mount
 Effects          :
 #3 (id=1376521)  : Apply Aura (6) | Unknown(299)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
+
+Name             : Kihra's Adrenaline Injector (id=1336774) 
+School           : Physical
+Spell Type       : None
+Duration         : 20 seconds
+Cooldown         : 120 seconds
+Category         : 1141 (Type 0x0)
+Labels           : 292
+                 : 3959: Item Effects
+                 : 7448: Readiness (1328946 effect#1)
+Category Cooldown: 20 seconds
+Stacks           : 1 maximum
+Proc Chance      : 101%
+Attributes       : Aura Points On Client (268), Scales with Casting Item's Level (354)
+Effects          :
+#1 (id=1380190)  : Apply Aura (6) | Modify Rating (189) | Scaling Class: Secondary Rating (-7)
+                   Base Value: 0 | Scaled Value: 314.7733 (coefficient=2.401374) | SP Coefficient: 1 | Rating: Mastery | Target: Self (1)
+Description      : Grants $s1 Mastery for $d.
+Tooltip          : Mastery increased by $s1.
+
+Name             : Devouring Champion's Illustrious Banner (id=1336802) 
+School           : Physical
+Spell Type       : None
+Duration         : 60 seconds
+Cooldown         : 600 seconds
+Labels           : 4089
+                 : 4091
+Effects          :
+#1 (id=1380240)  : Summon Guardian (28)
+                   Base Value: 1 | Scaled Value: 1 | Summon NPC ID: 281493 | Summon Properties ID: 64 | Control Type: None (0) | Slot: None (0) | Radius: 2 yards | Target: Front of Self (47)
+Description      : Plant a banner representing your victories within the Devouring arenas.
 

@@ -1,5 +1,5 @@
-// Spell text, wow build 12.2.0.71569
-static constexpr std::array<spelltext_data_t, 30195> __ptr_spelltext_data { {
+// Spell text, wow build 12.2.0.71601
+static constexpr std::array<spelltext_data_t, 30196> __ptr_spelltext_data { {
   {      17, "Shields an ally for $d, absorbing $s1 damage.", "Absorbs $w1 damage.", 0 },
   {      53, "Stab the target, causing ${$s2*$<mult>} Physical damage. Damage increased by $s4% when you are behind your target$?s319949[, and critical strikes apply Find Weakness for $319949s1 sec][].\r\n\r\n|cFFFFFFFFAwards $s3 combo $lpoint:points;.|r", 0, 0 },
   {      56, "Stuns target for $d.", "Stunned.", 0 },
@@ -3083,7 +3083,7 @@ static constexpr std::array<spelltext_data_t, 30195> __ptr_spelltext_data { {
   {  102441, "Increases Agility by $s1 for $d.", "Increases Agility by $s1.", 0 },
   {  102543, "An improved Cat Form that grants all of your known Berserk effects and lasts $d. You may shapeshift in and out of this improved Cat Form for its duration. During Incarnation:\r\n\r\nEnergy cost of all Cat Form abilities is reduced by $s3%, and Prowl can be used once while in combat.$?s343223[\r\n\r\nGenerate $343216s1 combo $lpoint:points; every $t1 sec. Combo point generating abilities generate $106951s2 additional combo $lpoint:points;. Finishing moves restore up to $405189u combo points generated over the cap.\r\n\r\nAll attack and ability damage is increased by $s4%.][]\r\n\r\n", "Energy costs reduced by $w3%.$?s343223[\r\n\r\nGenerate $343216s1 combo $lpoint:points; every $t1 sec. Combo point generating abilities generate $106951s2 additional combo $lpoint:points;. Finishing moves restore up to $405189u combo points generated over the cap. All attack and ability damage is increased by $s4%.][]", "Shapeshift" },
   {  102547, "Allows the Druid to vanish from sight, entering an improved stealth mode.  Lasts until cancelled.", "Stealthed.", 0 },
-  {  102558, "An improved Bear Form that grants the benefits of Berserk, causes Mangle to hit up to $s12 targets, $?a429536[increases Arcane damage by $s14%, ][]and increases maximum health by $s13%.$?a339062[\r\n\r\nGrants immunity to effects that cause loss of control of your character.][]\r\n\r\nLasts $d. You may freely shapeshift in and out of this improved Bear Form for its duration.", "Cooldowns of Mangle, Thrash, Growl, and Frenzied Regeneration are reduced by $w1%.\r\nIronfur cost reduced by $w3%.\r\nMangle hits up to $w12 targets.\r\nHealth increased by $w13%.$?a429536[\r\nArcane damage increased by $w14%.][]$?$w7>0[\r\n\r\nImmune to effects that cause loss of control of your character.][]", "Shapeshift" },
+  {  102558, "An improved Bear Form that grants the benefits of Berserk, causes Mangle to hit up to $s12 targets, $?a429536[increases Arcane damage by $s14%, ][]and increases maximum health by $s13%.$?a339062[\r\n\r\nGrants immunity to effects that cause loss of control of your character.][]\r\n\r\nLasts $d. You may freely shapeshift in and out of this improved Bear Form for its duration.", "Cooldowns of Mangle, Thrash, Growl, and Frenzied Regeneration are reduced by $w1%.$?$w3>0[\r\nIronfur cost reduced by $w3%.][]\r\nMangle hits up to $w12 targets.\r\nHealth increased by $w13%.$?a429536[\r\nArcane damage increased by $w14%.][]$?$w7>0[\r\n\r\nImmune to effects that cause loss of control of your character.][]", "Shapeshift" },
   {  102560, "An improved Moonkin Form that grants both Eclipses, any learned Celestial Alignment bonuses, $?a429536[$s6% increased Arcane damage, ][]and $s2% critical strike chance.\r\n\r\nLasts $d. You may shapeshift in and out of this improved Moonkin Form for its duration.", "Both Eclipses active. $?a429536[Arcane damage increased by $w6%, haste][Haste] increased by $w1% and critical strike chance by $w2%.", "Talent, Shapeshift" },
   {  102658, "Your melee and ranged attacks have a chance to grant $102659s1 Haste for $102659d.", 0, 0 },
   {  102659, "$@spelldesc102658", "Haste increased by $s1.", 0 },
@@ -21637,7 +21637,6 @@ static constexpr std::array<spelltext_data_t, 30195> __ptr_spelltext_data { {
   {  440995, "Colossal Might increases the damage of your Rend and Deep Wounds by $440989s2% per stack.\r\n", 0, 0 },
   {  440997, "$@spelldesc439669", 0, 0 },
   {  441023, "Your spells and abilities have a chance to secrete $?pc129946[][$<effectCount> ]different pheromones around you. Touching these pheromones will increase your primary stat by $s1 for $441428d.$?pc129945[][\r\n\r\nReach Accomplice reputation with each of the Severed Threads' pacts to secrete more pheromones.]", 0, 0 },
-  {  441050, "Inflicts $s1 Physical damage to enemies within $A1 yards and stuns them for $d.", "Stunned.", 0 },
   {  441090, "$@spelldesc441092", 0, 0 },
   {  441091, "$@spelldesc441092", "$w1 Healing collected.", 0 },
   {  441092, "$s1% of your damage is collected as Vindication. Every $441091d, Vindication is consumed to heal up to $s2 allies within $441090A1 yards for the amount consumed.", 0, 0 },
@@ -21920,7 +21919,6 @@ static constexpr std::array<spelltext_data_t, 30195> __ptr_spelltext_data { {
   {  443450, "$?a137040[Stormkeeper calls an Ancestor to your side for $445624d.][Unleash Life calls an Ancestor to your side for $s1 sec.]\r\n\r\nWhenever you cast a healing or damaging spell, the Ancestor will cast a similar spell.", 0, 0 },
   {  443451, "When an Ancestor is called, they reduce the cooldown of $?a137040[Stormkeeper by ${$s1/-1000} sec.][Riptide by ${$s2/-1000} sec.]", 0, 0 },
   {  443454, "Your next healing or damaging spell$?a1246131[ or Hex][] is instant, costs no mana, and deals $s6% increased damage and healing.\r\n\r\nIf you know Nature's Swiftness, it is replaced by Ancestral Swiftness and causes Ancestral Swiftness to call an Ancestor to your side for $445624d.", "Your next healing or damaging spell $?a1246131[or Hex ][]is instant, costs no mana, and deals $s6% increased damage and healing.", 0 },
-  {  443455, "The next time you are hit, release $@spellname441050.\r\n\r\n$@spellicon441050$@spellname441050:\r\n$@spelldesc441050", "Releases $@spellname441050 when hit.\r\n\r\n$@spellicon441050$@spellname441050:\r\n$@spelldesc441050", 0 },
   {  443465, "Deploy a dangerous barrel of fireworks for $d so you and your friends can violently illuminate the night sky!\r\n\r\nOther players can opt-in to seeing the fireworks by attacking the barrel.\r\n\r\nCooldown reduced during drunken goblin revelries.", 0, 0 },
   {  443471, "Your abilities have a chance to apply Lightning Rod to your target. Allies are granted $s1 Critical Strike for $443472d and enemies suffer $s2 Nature damage every $443473t1 sec for $443473d. When Lightning Rod ends, it returns to you, granting $s1 Critical Strike for $443503d.", 0, 0 },
   {  443472, "$@spelldesc443471", "Critical Strike increased by $w1.", 0 },
@@ -29659,8 +29657,8 @@ static constexpr std::array<spelltext_data_t, 30195> __ptr_spelltext_data { {
   { 1322209, "Voidfire deals $s1% increased damage, generates ${$1326000s1/10} Astral Power, and reduces the cooldown of Eclipse by ${-$s2/1000} sec.", 0, 0 },
   { 1322210, "Every $s1 Energy you spend grants a charge of Void Slash, up to $1326639u. Void Slash is an enhanced Swipe that costs $1326642c Energy, deals 100% increased damage, and deals $1326790s1 additional Shadow damage split between enemies struck.", 0, 0 },
   { 1322211, "Gaining a charge of Void Slash empowers you for $1326978d, causing your Bleeds to deal $1326978s1% additional damage as Shadow. Tiger's Fury grants a charge of Void Slash.", 0, 0 },
-  { 1322212, "$?s400254[Raze][Maul] and Ravage deal $s1% additional damage. Mangle generates ${$s2/10}.0 additional Rage.", 0, 0 },
-  { 1322213, "Each $s1 Rage you spend crystallizes into a Dark Shard. After collecting $s2 Shards, your next $?s400254[Raze][Maul] and Ravage unleashes them to deal $1324581s1 Shadow damage to your target and $1324581s2 to nearby enemies. Reduced above $s3 targets.", 0, 0 },
+  { 1322212, "$?s400254[Raze][Maul] and Ravage deal $s1% increased damage. Additionally, if a Wild Guardian spirit is active, casting $?s400254[Raze][Maul] or Ravage causes it to attack at $s2% effectiveness.", 0, 0 },
+  { 1322213, "Each $s1 Rage you spend crystallizes into a Dark Shard. After collecting $s2 Shards, your next $?s400254[Raze][Maul] or Ravage unleashes them to deal $1324581s1 Shadow damage to your target and $1324581s2 to nearby enemies. Reduced above $s3 targets.", 0, 0 },
   { 1322214, "Consuming Soul of the Forest causes your next Wild Growth to spawn a Void Orb, which pulses ${$1326753s1*$s1} healing onto allies with your Wild Growth over $1326745d.", 0, 0 },
   { 1322215, "Healing from your Void Orb extends the duration of your heal over time effects by ${$s1/1000}.2 sec.", 0, 0 },
   { 1322216, "Your Duplicate is infused with Void, increasing its damage done by $1323183s1%.", 0, 0 },
@@ -29674,7 +29672,7 @@ static constexpr std::array<spelltext_data_t, 30195> __ptr_spelltext_data { {
   { 1322226, "Lock and Load replaces Aimed Shot with Void Shot. Void Shot deals $1326251s1 Shadow damage, and causes Aimed Shot and Rapid fire to recover their cooldowns $1327270s2% faster for $1327270d.", 0, 0 },
   { 1322227, "$?s466930[Black Arrow][Kill Shot] damage increased by $s2%. Void Shot now always grants the Deathblow effect.", 0, 0 },
   { 1322228, "Boomstick and Takedown deal $s1% increased damage and inflict Twilight Rot on your primary target, dealing $1327054o Shadow damage over $1327054d.", 0, 0 },
-  { 1322229, "Kill Command damage increased by $s1%. When Kill Command or Raptor Swipe strike a target influcted by Twilight Rot, your primary target and up to ${$1327047I -1} nearby enemies take $1327047s1 Shadow damage.", 0, 0 },
+  { 1322229, "Kill Command damage increased by $s1%. Raptor Swipe now spreads Twilight Rot to up to $s2 $ltarget:targets; struck. When Kill Command or Raptor Swipe strike a target affected by Twilight Rot, your primary target and up to ${$1327047I -1} nearby enemies take $1327047s1 Shadow damage.", 0, 0 },
   { 1322230, "Arcane Salvo can stack $s1 additional times. Arcane Missile damage increased by $s2%. Arcane Pulse damage increased by $s3%.", 0, 0 },
   { 1322231, "When the maximum amount of Arcane Salvo is consumed, gain $s1 Void Focus charges that grant $s2% Critical Strike chance and increase Arcane Barrage damage by $s4%. A stack is removed every $s5 seconds.", 0, 0 },
   { 1322233, "Ignite now causes targets to accumulate Void Corrosion equal to $s1% of Ignite damage dealt each time Ignite deals damage. Meteor damage causes Void Corrosion to erupt, dealing the accumulated damage instantly.", 0, 0 },
@@ -29684,8 +29682,8 @@ static constexpr std::array<spelltext_data_t, 30195> __ptr_spelltext_data { {
   { 1322237, "Blackout Kick is empowered with Void, causing it apply a Void Brand to targets struck, dealing $s1% additional damage as Shadow over $1323850d.", 0, 0 },
   { 1322238, "Casting Tiger Palm has a chance to reset the cooldown of Blackout Kick. Additionally, it causes any active Void Brands to detonate, dealing all remaining damage immediately to its primary target and splashing onto nearby targets at $s2% effectiveness.", 0, 0 },
   { 1322239, "Zen Pulse causes Sheilun's Gift and Vivify to apply a Void Cocoon to their primary target, absorbing the next $1325195s1 damage.", 0, 0 },
-  { 1322240, "Zen Pulse reduces the cooldown of Thunder Focus Tea by ${$s1/1000}.1 sec and Void Cocoons burst when fully depleted or expired, healing up to $s2 nearby allies for $1325225s2.", 0, 0 },
-  { 1322241, "Rushing Wind Kicks causes a Void explosion that deals $1323890s1 damage to enemies within $1323890A1 yds, reduced beyond $s2 targets. Void explosions deal $s1% additional damage to your primary target.", 0, 0 },
+  { 1322240, "Zen Pulse reduces the cooldown of Thunder Focus Tea by ${$s1/1000}.1 sec and Void Cocoons burst when fully depleted or expired, healing up to $s2 nearby injured allies for $1325225s2.", 0, 0 },
+  { 1322241, "Rushing Wind Kick causes a Void explosion that deals $1323890s1 damage to enemies within $1323890A1 yds, reduced beyond $s2 targets. Void explosions deal $s1% additional damage to your primary target.", 0, 0 },
   { 1322242, "Fists of Fury has a $s1% chance to activate Rushing Wind Kick and your Void Explosions deal $s2% increased damage.", 0, 0 },
   { 1322243, "A Void Orb coalesces around you and stores $s1% of your effective Holy Shock damage and healing, releasing its healing at your target when you cast Word of Glory. Overhealing from the Void Orb remains stored.", 0, 0 },
   { 1322244, "Beacon of Virtue casts $s1 Holy Shocks at $s2% effectiveness onto its primary target.", 0, 0 },
@@ -29710,7 +29708,7 @@ static constexpr std::array<spelltext_data_t, 30195> __ptr_spelltext_data { {
   { 1322265, "Flametongue Weapon is replaced with Shadowflame Weapon. Shadowflame Weapon additionally gives Lava Lash a chance to erupt Void Flames, dealing $1325655s1 Shadowflame damage to your primary target and ${$1325655s1*$s1/100} Shadowflame damage to up to ${$1325655I-1} nearby enemies.", 0, 0 },
   { 1322267, "When Shadowflame Weapon causes Void Flames, the cooldown of Stormstrike and Lava Lash is reset, and Stormstrike and Lava Lash deal $1325669s1% increased damage for $1325669d.", 0, 0 },
   { 1322268, "When you use Healing Stream Totem or Stormstream Totem, summon a Shadow Conduit Totem nearby for $1325152d. Every $1325154t1 sec this totem siphons $1325170s1 health from the highest health ally and heals the lowest health ally $1325173s1.", 0, 0 },
-  { 1322269, "$s1% of the heailng done by Shadow Conduit Totem is accumulated, up to ${$MHP*$s2/100}. $?s443454[Ancestral Swiftness][Nature's Swiftness] releases this stored healing, spread among up to $s3 allies near your $?s443455[Ancestral Swiftness][Nature's Swiftness] target.", 0, 0 },
+  { 1322269, "$s1% of the heailng done by Shadow Conduit Totem is accumulated, up to ${$MHP*$s2/100}. Unleash Life releases this stored healing, spread among up to $s3 allies near your Unleash Life target.", 0, 0 },
   { 1322270, "Dark Harvest becomes infused with Void, causing it to deal damage $s1% more frequently and increasing its damage by $s2%.", 0, 0 },
   { 1322271, "Dark Harvest summons your Darkglare at ${100-(-$1331540s1)}% effectiveness for ${$s2/1000}.1 sec.", 0, 0 },
   { 1322272, "Doom can now stack. When it detonates, it deals $s1% additional damage to its host and $s2% increased damage to other enemies per stack.", 0, 0 },
@@ -29806,6 +29804,7 @@ static constexpr std::array<spelltext_data_t, 30195> __ptr_spelltext_data { {
   { 1323053, "$@spelldesc1320939", "Damage increased by $w1%.", 0 },
   { 1323064, "$@spelldesc1322219", 0, 0 },
   { 1323183, "$@spelldesc1322216", "Damage done increased by $s1%.", 0 },
+  { 1323338, "Project intense energy onto $s1 enemies, dealing $s2 Shadow damage to them.", 0, "Blue" },
   { 1323342, "Your healing spells have a high chance to grant your target a Titanflux Shield for 20 sec which absorbs $s1 damage.", 0, 0 },
   { 1323362, "Your damaging spells have a chance to unleash Lingering Infinity at your target, dealing ${$s1*6} Cosmic damage over 6 sec.", 0, 0 },
   { 1323370, "$@spelldesc1262076", 0, 0 },
@@ -29878,12 +29877,12 @@ static constexpr std::array<spelltext_data_t, 30195> __ptr_spelltext_data { {
   { 1325214, "$@spelldesc1322268", 0, 0 },
   { 1325218, "$@spelldesc1324899", "Absorbs $w1 damage.", 0 },
   { 1325225, "$@spelldesc1322240", 0, 0 },
-  { 1325232, "$@spelldesc1322221", 0, 0 },
+  { 1325232, "$@spelldesc1322222", 0, 0 },
   { 1325325, "$@spelldesc1322245", 0, 0 },
-  { 1325345, "$@spelldesc1322278", 0, 0 },
+  { 1325345, "Unleash a Void Blast, dealing $s1 Void damage to your primary target.", 0, 0 },
   { 1325357, "$@spelldesc1325431", 0, 0 },
   { 1325371, "$@spelldesc1322257", 0, 0 },
-  { 1325375, "$@spelldesc1322278", 0, 0 },
+  { 1325375, "Unleash a Void Blast, dealing $s1 Void damage to all enemies in front of you. Deals reduced damage beyond $s2 units.", 0, 0 },
   { 1325376, "$@spelldesc1322257", 0, 0 },
   { 1325427, "$@spelldesc1325432", 0, 0 },
   { 1325431, "Your Rune of Void-Touched Orbs calls down a series of $q1 unstable void orbs that deal $<voidAOEDmg> Void damage split among enemies within $a1 yards. ", 0, 0 },
@@ -29907,7 +29906,7 @@ static constexpr std::array<spelltext_data_t, 30195> __ptr_spelltext_data { {
   { 1325676, "$@spelldesc1322276", "Burning for $w1 Void damage every $t1 sec.", 0 },
   { 1325677, "$@spelldesc1322259", 0, 0 },
   { 1325727, "$@spelldesc1322243", 0, 0 },
-  { 1325737, "$@spelldesc1322260", "Melee wepaon attack damage dealt increased by $w1%.", 0 },
+  { 1325737, "$@spelldesc1322260", "Melee weapon attack damage dealt increased by $w1%.", 0 },
   { 1325769, "Release your stored healing as purified motes that aid 4 wounded allies, each absorbing damage equal to your stored power split evenly.", 0, 0 },
   { 1325774, "$@spelldesc1324900", 0, 0 },
   { 1325795, "$@spelldesc1322208", 0, 0 },
@@ -29992,8 +29991,8 @@ static constexpr std::array<spelltext_data_t, 30195> __ptr_spelltext_data { {
   { 1327766, "$@spellname1290151 consumes up to $s1 more energy to inflict up to $s2% more damage, and knocks enemies away.", 0, 0 },
   { 1327776, "$@spelldesc1327766", 0, 0 },
   { 1327779, "$@spelldesc1327766", 0, 0 },
-  { 1327852, "Once per week, attune yourself to the energies of the targeted Assault on the Worldsoul raid boss and gain the following aura:\r\n\r\n$@spellicon1327852$@spellname1327852\r\nIncrease your Versatility by $1303170s1 when fighting the targeted raid boss. This effect lasts the entire week.", 0, 0 },
-  { 1327853, "Once per week, attune yourself to the energies of the targeted Assault on the Worldsoul raid boss and gain the following aura:\r\n\r\n$@spellicon1303166$@spellname1303166\r\nIncrease your Versatility by $1303171s1 when fighting the targeted raid boss. This effect lasts the entire week.", 0, 0 },
+  { 1327852, "Once per week, attune yourself to the energies of the targeted Worldcore raid boss and gain the following aura:\r\n\r\n$@spellicon1327852$@spellname1327852\r\nIncrease your Versatility by $1303170s1 when fighting the targeted raid boss. This effect lasts the entire week.", 0, 0 },
+  { 1327853, "Once per week, attune yourself to the energies of the targeted Worldcore raid boss and gain the following aura:\r\n\r\n$@spellicon1303166$@spellname1303166\r\nIncrease your Versatility by $1303171s1 when fighting the targeted raid boss. This effect lasts the entire week.", 0, 0 },
   { 1328021, "Restores $s1 health.", 0, 0 },
   { 1328135, "$@spelldesc1316453", 0, 0 },
   { 1328140, "Subject the framework to Catalyst energies to transform it into a piece of powerful Fabled equipment.", 0, 0 },
@@ -30128,7 +30127,7 @@ static constexpr std::array<spelltext_data_t, 30195> __ptr_spelltext_data { {
   { 1331600, "$@spelldesc1331597", 0, 0 },
   { 1331603, "$@spelldesc1331597", 0, 0 },
   { 1331622, "$@spelldesc1322251", 0, 0 },
-  { 1331772, "You may now find class-specific powers in the Tales of the Storyteller that you have learned from the Scribe.\r\n\r\nAdditionally, you begin the Tales of the Storyteller with an extra power.", 0, 0 },
+  { 1331772, "You may now find class-specific powers in the Tales of the Storyteller that you have learned from the Scribe.\r\n\r\nWhen you are offered a class-power you will see three choices instead of two.\r\n\r\nWhen you have learned every class-power for your class, power selections will always offer three choices.\r\n\r\nAdditionally, you begin the Tales of the Storyteller with an extra power.", 0, 0 },
   { 1332154, "$@spelldesc1328985", 0, 0 },
   { 1332166, "$@spelldesc1328985", 0, 0 },
   { 1332167, "$@spellname1285455 lasts ${$s1/1000} sec longer, and your energy regeneration is increased by $1332166s1% while you are within $1332154A1 yards of a $@spellname1285455.", 0, 0 },
@@ -30195,13 +30194,15 @@ static constexpr std::array<spelltext_data_t, 30195> __ptr_spelltext_data { {
   { 1334955, "$@spelldesc1322205", 0, 0 },
   { 1336182, "$@spelldesc1322238", 0, 0 },
   { 1336210, "$@spelldesc204021", "Branded. $@auracaster takes less damage.", 0 },
+  { 1336774, "Grants $s1 Mastery for $d.", "Mastery increased by $s1.", 0 },
+  { 1336802, "Plant a banner representing your victories within the Devouring arenas.", 0, 0 },
 } };
 
-// spelltext hotfix entries, wow build 12.2.0.71569
+// spelltext hotfix entries, wow build 12.2.0.71601
 static constexpr std::array<hotfix::client_hotfix_entry_t, 0> __ptr_spelltext_hotfix_data { {
 } };
 
-// Spell description variables, wow build 12.2.0.71569
+// Spell description variables, wow build 12.2.0.71601
 static constexpr std::array<spelldesc_vars_data_t, 762> __ptr_spelldesc_vars_data { {
   {      53, "$mult=${($max(0,$min($pl-10,10))*11+260)/370}" },
   {     120, "$arctic1=$?s31674[${1.01}][${1}]\r\n$arctic2=$?s31675[${1.02}][${$<arctic1>}]\r\n$arctic3=$?s31676[${1.03}][${$<arctic2>}]\r\n$arctic4=$?s31677[${1.04}][${$<arctic3>}]\r\n$arctic5=$?s31678[${1.05}][${$<arctic4>}]\r\n$piercing1=$?s11151[${1.02}][${1}]\r\n$piercing2=$?s12952[${1.04}][${$<piercing1>}]\r\n$piercing3=$?s12953[${1.06}][${$<piercing2>}]\r\n$mult=${$<arctic5>*$<piercing3>}" },
@@ -30967,7 +30968,7 @@ static constexpr std::array<spelldesc_vars_data_t, 762> __ptr_spelldesc_vars_dat
   { 1334151, "$havocFury=${$s2}\r\n$vengeFury=${$s3+($258922s3*$d)}\r\n$havocTalentFury=${$s2+($258922s2*$d)}" },
 } };
 
-// spelldesc_vars hotfix entries, wow build 12.2.0.71569
+// spelldesc_vars hotfix entries, wow build 12.2.0.71601
 static constexpr std::array<hotfix::client_hotfix_entry_t, 0> __ptr_spelldesc_vars_hotfix_data { {
 } };
 

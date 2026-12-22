@@ -1,1 +1,1 @@
-SimulationCraft 1210-01 for World of Warcraft 12.2.0.71569 PTR (hotfix 2026-12-18/71569)
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71601 PTR (hotfix 2026-12-22/71601)

@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.2.0.71569 PTR
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71601 PTR
 Name             : Eye of Kilrogg (id=126) [Spell Family (5)] 
 Class            : Warlock
 School           : Shadow
@@ -86,7 +86,7 @@ Velocity         : 20 yards/sec
 Labels           : 16: Class Spells
                  : 19: Warlock Spells
                  : 292
-Affecting Spells : Agony (980 effect#3), Affliction Warlock (137043 effects: #1, #2, #6), Demonology Warlock (137044 effects: #1, #2, #5), Destruction Warlock (137046 effects: #1, #2), Corruption (146739 effect#2), Shadowy Inspiration (196606 effect#1), Norgannon's Foresight (236431 effect#1), Nightfall (264571 effect#1), Sacrificed Souls (272591 effect#1), Soul Fire (281440 effect#1), Reap and Sow (281494 effects: #1, #2), Wakener's Loyalty (281495 effects: #1, #2), Lessons of Space-Time (281496 effects: #1, #2), Decimating Bolt (325299 effect#1), Relic of Demonic Synergy (337060 effects: #2, #3), Malefic Wrath (337125 effects: #1, #2), Wrath of Consumption (337130 effect#1), Shard of Annihilation (356342 effects: #1, #2), Ruin (387103 effect#1), Warlock Destruction Class Set 4pc (393704 effect#1), Sargerei Technique (405955 effect#1), Infirmity (409765 effect#1), Xalan's Cruelty (440040 effects: #1, #3, #4), Wither (445474 effect#3), Necrolyte Teachings (449620 effect#2), Improved Shadow Bolt (453080 effects: #1, #2), Summoner's Embrace (453105 effects: #1, #3), Warlock Demonology 11.0 Class Set 2pc (453644 effect#2), Rune of Shadows (453744 effects: #1, #2), Demonic Brutality (453908 effect#1), Devastation (454735 effect#1), Affliction Warlock (1256906 effects: #1, #2, #3), Demonology Warlock (1256907 effects: #1, #2, #3), Destruction Warlock (1256908 effects: #1, #2), Unstable Affliction (1259790 effect#5), Nightfall (1260279 effect#1), Warlock - Midnight PrePatch - 11.2 Class Set 2pc (1283640 effects: #1, #2), Warlock - Midnight PrePatch - 11.2 Class Set 4pc (1283641 effects: #1, #2), Dark Titan's Mark (1305711 effect#1), Unstable Empowerment (1305774 effects: #1, #2), Shadow Mastery (1329239 effects: #1, #2)
+Affecting Spells : Agony (980 effect#3), Affliction Warlock (137043 effects: #1, #2, #6), Demonology Warlock (137044 effects: #1, #2, #5), Destruction Warlock (137046 effects: #1, #2), Corruption (146739 effect#2), Shadowy Inspiration (196606 effect#1), Norgannon's Foresight (236431 effect#1), Nightfall (264571 effect#1), Sacrificed Souls (272591 effect#1), Soul Fire (281440 effect#1), Reap and Sow (281494 effects: #1, #2), Wakener's Loyalty (281495 effects: #1, #2), Lessons of Space-Time (281496 effects: #1, #2), Decimating Bolt (325299 effect#1), Relic of Demonic Synergy (337060 effects: #2, #3), Malefic Wrath (337125 effects: #1, #2), Wrath of Consumption (337130 effect#1), Shard of Annihilation (356342 effects: #1, #2), Ruin (387103 effect#1), Warlock Destruction Class Set 4pc (393704 effect#1), Sargerei Technique (405955 effect#1), Infirmity (409765 effect#1), Xalan's Cruelty (440040 effects: #1, #3), Wither (445474 effect#3), Necrolyte Teachings (449620 effect#2), Improved Shadow Bolt (453080 effects: #1, #2), Summoner's Embrace (453105 effects: #1, #3), Warlock Demonology 11.0 Class Set 2pc (453644 effect#2), Rune of Shadows (453744 effects: #1, #2), Demonic Brutality (453908 effect#1), Devastation (454735 effect#1), Affliction Warlock (1256906 effects: #1, #2, #3), Demonology Warlock (1256907 effects: #1, #2, #3), Destruction Warlock (1256908 effects: #1, #2), Unstable Affliction (1259790 effect#5), Nightfall (1260279 effect#1), Warlock - Midnight PrePatch - 11.2 Class Set 2pc (1283640 effects: #1, #2), Warlock - Midnight PrePatch - 11.2 Class Set 4pc (1283641 effects: #1, #2), Dark Titan's Mark (1305711 effect#1), Unstable Empowerment (1305774 effects: #1, #2), Shadow Mastery (1329239 effects: #1, #2)
 Family Flags     : 0, 49
 Attributes       : Not Shapeshifted (16), Allow Class Ability Procs (416)
 Effects          :
@@ -615,7 +615,7 @@ Family Flags     : 49, 65
 Attributes       : Not Shapeshifted (16), Discount Power On Miss (59), Aura Points On Client (268), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=2210)     : School Damage (2): fire
-                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | SP Coefficient: 38.674 | PvP Coefficient: 0.7 | Target: Targeted Enemy (6)
+                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | SP Coefficient: 44.4751 | PvP Coefficient: 0.7 | Target: Targeted Enemy (6)
 #2 (id=740054)   : Dummy (3)
                    Base Value: 2000 | Scaled Value: 2000
 #3 (id=831295)   : Dummy (3)
@@ -861,7 +861,7 @@ Labels           : 16: Class Spells
                  : 292
 Affecting Spells : Norgannon's Foresight (236431 effect#1)
 Family Flags     : 107
-Attributes       : Not Shapeshifted (16), Allow While Mounted (24), Allow While Sitting (27), No Threat (42), No Aura Icon (60), No Aura Log (202), Aura Points On Client (268), Allow Class Ability Procs (416)
+Attributes       : Not Shapeshifted (16), Allow While Mounted (24), Allow While Sitting (27), No Threat (42), No Aura Icon (60), Aura Points On Client (268), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=9524)     : Energize Power (30)
                    Base Value: 10 | Scaled Value: 10 | Resource: soul_shard | Target: Self (1)
@@ -3106,7 +3106,7 @@ Family Flags     : 45, 49, 118
 Attributes       : Not Shapeshifted (16), Discount Power On Miss (59), Aura Points On Client (268), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=132079)   : School Damage (2): chromatic
-                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | SP Coefficient: 4.29049 | PvP Coefficient: 2.28099 | Chain Multiplier: 1 | Chain Targets: 1 | Target: Targeted Enemy (6)
+                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | SP Coefficient: 4.50501 | PvP Coefficient: 2.28099 | Chain Multiplier: 1 | Chain Targets: 1 | Target: Targeted Enemy (6)
 #2 (id=177448)   : Dummy (3)
                    Base Value: 20 | Scaled Value: 20 | Target: Targeted Enemy (6)
 #3 (id=283496)   : Energize Power% (137)
@@ -3490,7 +3490,7 @@ Effects          :
                    Affected Spells (Label): Demon Armor (285933)
 #6 (id=261077)   : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 42 | Scaled Value: 42 | Target: Self (1)
-                   Affected Spells: Shadow Bolt (686), Infernal Bolt (434506), Malefic Grasp (1261153)
+                   Affected Spells: Shadow Bolt (686), Infernal Bolt (434506)
                    Family Flags: 0
 #7 (id=261078)   : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
@@ -3542,7 +3542,7 @@ Effects          :
                    Base Value: -4 | Scaled Value: -4 | Target: Self (1)
 #5 (id=191030)   : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 95.75 | Scaled Value: 95.75 | Target: Self (1)
-                   Affected Spells: Shadow Bolt (686), Infernal Bolt (434506), Malefic Grasp (1261153)
+                   Affected Spells: Shadow Bolt (686), Infernal Bolt (434506)
                    Family Flags: 0
 #6 (id=1300810)  : Apply Aura (6) | Apply Flat Modifier w/ Label (219): Spell Effect 1 (3)
                    Base Value: 20 | Scaled Value: 20 | Misc Value: 3 | Misc Value 2: 6343 (Label) | Target: Self (1)
@@ -4632,7 +4632,7 @@ Attributes       : Allow Class Ability Procs (416)
 Effects          :
 #1 (id=288656)   : Apply Aura (6) | Add Percent Modifier (108): Spell Cast Time (10)
                    Base Value: -100 | Scaled Value: -100 | Misc Value: 10 | Target: Self (1)
-                   Affected Spells: Shadow Bolt (686), Demonbolt (264178), Infernal Bolt (434506), Malefic Grasp (1261153)
+                   Affected Spells: Shadow Bolt (686), Demonbolt (264178), Infernal Bolt (434506)
                    Family Flags: 0, 70
 Description      : $@spelldesc196269
 Tooltip          : Your next Shadow Bolt is Instant.
@@ -4691,7 +4691,7 @@ Duration         : 5 seconds
 Labels           : 16: Class Spells
                  : 19: Warlock Spells
                  : 292
-Affecting Spells : Agony (980 effect#3), Affliction Warlock (137043 effects: #1, #2), Demonology Warlock (137044 effects: #1, #2), Destruction Warlock (137046 effects: #1, #2), Corruption (146739 effect#2), Norgannon's Foresight (236431 effect#1), Nightfall (264571 effects: #3, #4), Soul Fire (281440 effect#1), Reap and Sow (281494 effects: #1, #2), Wakener's Loyalty (281495 effects: #1, #2), Lessons of Space-Time (281496 effects: #1, #2), Decimating Bolt (325299 effect#2), Relic of Demonic Synergy (337060 effects: #2, #3), Malefic Wrath (337125 effects: #1, #2), Wrath of Consumption (337130 effect#1), Shard of Annihilation (356342 effects: #3, #4), Ruin (387103 effect#1), Warlock Destruction Class Set 4pc (393704 effect#1), Sargerei Technique (405955 effect#3), Infirmity (409765 effect#1), Xalan's Cruelty (440040 effects: #1, #3, #4), Wither (445474 effect#3), Necrolyte Teachings (449620 effects: #2, #4), Summoner's Embrace (453105 effects: #1, #3), Demonic Brutality (453908 effect#1), Devastation (454735 effect#1), Affliction Warlock (1256906 effects: #1, #2), Demonology Warlock (1256907 effects: #1, #2), Destruction Warlock (1256908 effects: #1, #2), Unstable Affliction (1259790 effect#5), Nightfall (1260279 effects: #3, #4), Warlock - Midnight PrePatch - 11.2 Class Set 2pc (1283640 effects: #1, #2), Warlock - Midnight PrePatch - 11.2 Class Set 4pc (1283641 effects: #1, #2), Dark Titan's Mark (1305711 effect#1), Unstable Empowerment (1305774 effects: #1, #2)
+Affecting Spells : Agony (980 effect#3), Affliction Warlock (137043 effects: #1, #2), Demonology Warlock (137044 effects: #1, #2), Destruction Warlock (137046 effects: #1, #2), Corruption (146739 effect#2), Norgannon's Foresight (236431 effect#1), Nightfall (264571 effects: #3, #4), Soul Fire (281440 effect#1), Reap and Sow (281494 effects: #1, #2), Wakener's Loyalty (281495 effects: #1, #2), Lessons of Space-Time (281496 effects: #1, #2), Decimating Bolt (325299 effect#2), Relic of Demonic Synergy (337060 effects: #2, #3), Malefic Wrath (337125 effects: #1, #2), Wrath of Consumption (337130 effect#1), Shard of Annihilation (356342 effects: #3, #4), Ruin (387103 effect#1), Warlock Destruction Class Set 4pc (393704 effect#1), Sargerei Technique (405955 effect#3), Infirmity (409765 effect#1), Xalan's Cruelty (440040 effects: #1, #3, #4), Wither (445474 effect#3), Necrolyte Teachings (449620 effects: #2, #4), Summoner's Embrace (453105 effects: #1, #3), Demonic Brutality (453908 effect#1), Devastation (454735 effect#1), Affliction Warlock (1256906 effects: #1, #2), Demonology Warlock (1256907 effects: #1, #2), Destruction Warlock (1256908 effects: #1, #2), Unstable Affliction (1259790 effect#5), Nightfall (1260279 effects: #3, #4), Warlock - Midnight PrePatch - 11.2 Class Set 2pc (1283640 effects: #1, #2), Warlock - Midnight PrePatch - 11.2 Class Set 4pc (1283641 effects: #1, #2), Dark Titan's Mark (1305711 effect#1), Unstable Empowerment (1305774 effects: #1, #2), Shadow Mastery (1329239 effects: #1, #2)
 Family Flags     : 23, 49
 Attributes       : Not Shapeshifted (16), Is Channelled (34), Track Target in Channel (46), Require All Targets (58), Name in Channel Bar (61), Spell Haste Affects Periodic (173), No Caster Aura Icon (187), Taps immediately (215), Reflection Only Defends (253), Periodic Can Crit (265), Aura Points On Client (268), Haste Affects Duration (273), Allow Class Ability Procs (416), Periodic Refresh Extends Duration (436)
 Channel Interrupt: Damage (2), Action (3), Sheathing (10), Interacting (11), Looting (12), Attacking (13), Use Item (14)
@@ -6426,7 +6426,7 @@ Attributes       : Do Not Consume if Gained During Cast (79), Allow Proc While S
 Effects          :
 #1 (id=708162)   : Apply Aura (6) | Add Percent Modifier (108): Spell Cast Time (10)
                    Base Value: -100 | Scaled Value: -100 | Misc Value: 10 | Target: Self (1)
-                   Affected Spells: Shadow Bolt (686), Infernal Bolt (434506), Malefic Grasp (1261153)
+                   Affected Spells: Shadow Bolt (686), Infernal Bolt (434506)
                    Family Flags: 0
 #2 (id=708163)   : Apply Aura (6) | Dummy (4) | Attributes: Suppress Points Stacking (6)
                    Base Value: 25 | Scaled Value: 25 | Target: Self (1)
@@ -6434,11 +6434,11 @@ Effects          :
 #3 (id=829801)   : Apply Aura (6) | Add Percent Modifier (108): Spell Tick Time (19) | Attributes: Suppress Points Stacking (6)
                    Base Value: -50 | Scaled Value: -50 | Misc Value: 19 | Target: Self (1)
                    Affected Spells: Drain Soul (198590), Malefic Grasp (1261153)
-                   Family Flags: 23
+                   Family Flags: 23, 64
 #4 (id=1035176)  : Apply Aura (6) | Add Percent Modifier (108): Spell Duration (1) | Attributes: Suppress Points Stacking (6)
                    Base Value: -50 | Scaled Value: -50 | Misc Value: 1 | Target: Self (1)
                    Affected Spells: Drain Soul (198590), Malefic Grasp (1261153)
-                   Family Flags: 23
+                   Family Flags: 23, 64
 Description      : $@spelldesc108558
 Tooltip          : Your next $?s388667[Drain Soul drains $s3% faster and][Shadow Bolt is instant and] deals $s2% increased damage.
 
@@ -7412,7 +7412,7 @@ Attributes       : Allow Class Ability Procs (416)
 Effects          :
 #1 (id=723565)   : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 5 | Scaled Value: 5 | Target: Self (1)
-                   Affected Spells: Shadow Bolt (686), Demonbolt (264178), Infernal Bolt (434506), Malefic Grasp (1261153)
+                   Affected Spells: Shadow Bolt (686), Demonbolt (264178), Infernal Bolt (434506)
                    Family Flags: 0, 70
 Description      : $@spelldesc267214
 Tooltip          : Damage of Shadowbolt and Demonbolt increased by $s1%.
@@ -8398,12 +8398,12 @@ Aura Interrupt   : Leave World (19), Enter World (22), Raid Encounter Start or M
 Effects          :
 #1 (id=815488)   : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0) | Attributes: Suppress Points Stacking (6)
                    Base Value: 100 | Scaled Value: 100 | Target: Self (1)
-                   Affected Spells: Shadow Bolt (686), Incinerate (29722), Incinerate (244670), Infernal Bolt (434506), Malefic Grasp (1261153)
+                   Affected Spells: Shadow Bolt (686), Incinerate (29722), Incinerate (244670), Infernal Bolt (434506)
                    Family Flags: 0, 38
                    Modified By: Fire and Brimstone (196408 effect#3)
 #2 (id=815492)   : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22) | Attributes: Suppress Points Stacking (6)
                    Base Value: 100 | Scaled Value: 100 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Drain Soul (198590), Malefic Grasp (1261153)
+                   Affected Spells: Drain Soul (198590)
                    Family Flags: 23
                    Modified By: Fire and Brimstone (196408 effect#4)
 #3 (id=872229)   : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0) | Attributes: Suppress Points Stacking (6)
@@ -8895,11 +8895,11 @@ Attributes       : No Aura Cancel (31), No Threat (42), Suppress Caster Procs (1
 Effects          :
 #1 (id=834935)   : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 35 | Scaled Value: 35 | Target: Self (1)
-                   Affected Spells: Shadow Bolt (686), Drain Soul (198590), Infernal Bolt (434506), Malefic Grasp (1261153)
+                   Affected Spells: Shadow Bolt (686), Drain Soul (198590), Infernal Bolt (434506)
                    Family Flags: 0, 23
 #2 (id=834936)   : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 35 | Scaled Value: 35 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Shadow Bolt (686), Drain Soul (198590), Infernal Bolt (434506), Malefic Grasp (1261153)
+                   Affected Spells: Shadow Bolt (686), Drain Soul (198590), Infernal Bolt (434506)
                    Family Flags: 0, 23
 Description      : $@spelldesc337122
 Tooltip          : $?s198590[Drain Soul][Shadow Bolt] damage increased by $s1%.
@@ -9346,19 +9346,19 @@ Attributes       : Do Not Display Duration (170), Do Not Consume Aura Stack On P
 Effects          :
 #1 (id=890142)   : Apply Aura (6) | Add Flat Modifier (107): Spell Critical Chance (7) | Attributes: Suppress Points Stacking (6)
                    Base Value: 100 | Scaled Value: 100 | Misc Value: 7 | Target: Self (1)
-                   Affected Spells: Shadow Bolt (686), Incinerate (29722), Incinerate (244670), Infernal Bolt (434506), Malefic Grasp (1261153)
+                   Affected Spells: Shadow Bolt (686), Incinerate (29722), Incinerate (244670), Infernal Bolt (434506)
                    Family Flags: 0, 38
 #2 (id=890143)   : Apply Aura (6) | Add Percent Modifier (108): Spell Critical Bonus Multiplier (15) | Attributes: Suppress Points Stacking (6)
                    Base Value: 50 | Scaled Value: 50 | Misc Value: 15 | Target: Self (1)
-                   Affected Spells: Shadow Bolt (686), Incinerate (29722), Incinerate (244670), Infernal Bolt (434506), Malefic Grasp (1261153)
+                   Affected Spells: Shadow Bolt (686), Incinerate (29722), Incinerate (244670), Infernal Bolt (434506)
                    Family Flags: 0, 38
 #3 (id=890144)   : Apply Aura (6) | Add Flat Modifier (107): Spell Critical Chance (7) | Attributes: Suppress Points Stacking (6)
                    Base Value: 100 | Scaled Value: 100 | Misc Value: 7 | Target: Self (1)
-                   Affected Spells: Drain Soul (198590), Malefic Grasp (1261153)
+                   Affected Spells: Drain Soul (198590)
                    Family Flags: 23
 #4 (id=890145)   : Apply Aura (6) | Add Percent Modifier (108): Spell Critical Bonus Multiplier (15) | Attributes: Suppress Points Stacking (6)
                    Base Value: 50 | Scaled Value: 50 | Misc Value: 15 | Target: Self (1)
-                   Affected Spells: Drain Soul (198590), Malefic Grasp (1261153)
+                   Affected Spells: Drain Soul (198590)
                    Family Flags: 23
 #5 (id=890147)   : Apply Aura (6) | Add Flat Modifier (107): Spell Critical Chance (7) | Attributes: Suppress Points Stacking (6)
                    Base Value: 100 | Scaled Value: 100 | Misc Value: 7 | Target: Self (1)
@@ -11957,7 +11957,7 @@ Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log
 Effects          :
 #1 (id=1054550)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 8 | Scaled Value: 8 | Target: Self (1)
-                   Affected Spells: Shadow Bolt (686), Infernal Bolt (434506), Malefic Grasp (1261153)
+                   Affected Spells: Shadow Bolt (686), Infernal Bolt (434506)
                    Family Flags: 0
 #2 (id=1054551)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 5 | Scaled Value: 5 | Radius: 100 yards | Target: Self and Summons in Area (120)
@@ -11965,7 +11965,7 @@ Effects          :
                    Family Flags: 38
 #3 (id=1054552)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 8 | Scaled Value: 8 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Drain Soul (198590), Malefic Grasp (1261153)
+                   Affected Spells: Drain Soul (198590)
                    Family Flags: 23
 Description      : $?c1[Shadow Bolt and Drain Soul damage increased by $s1%.]?c2[Shadow Bolt damage increased by $s1%.][Incinerate damage increased by $s2%.]
 
@@ -13356,7 +13356,7 @@ Labels           : 16: Class Spells
                  : 19: Warlock Spells
                  : 292
                  : 4045: Destruction Warlock (137046 effect#13)
-Affecting Spells : Agony (980 effect#3), Backdraft (117828 effects: #1, #2, #4), Affliction Warlock (137043 effects: #1, #2, #6), Demonology Warlock (137044 effects: #1, #2, #5), Destruction Warlock (137046 effects: #1, #2), Corruption (146739 effect#2), Immolate (157736 effect#2), Flamelicked (185229 effect#1), Shadowy Inspiration (196606 effect#1), Odr, Shawl of the Ymirjar (212173 effect#1), Norgannon's Foresight (236431 effect#1), Nightfall (264571 effect#1), Sacrificed Souls (272591 effect#1), Chaotic Inferno (279673 effect#1), Soul Fire (281440 effect#1), Reap and Sow (281494 effects: #1, #2), Wakener's Loyalty (281495 effects: #1, #2), Lessons of Space-Time (281496 effects: #1, #2), Chaos Shards (287637 effect#2), Decimating Bolt (325299 effect#1), Soul Fire (335004 effect#1), Relic of Demonic Synergy (337060 effects: #2, #3), Malefic Wrath (337125 effects: #1, #2), Wrath of Consumption (337130 effect#1), Odr, Shawl of the Ymirjar (337164 effect#1), Shard of Annihilation (356342 effects: #1, #2), Ruin (387103 effect#1), Backlash (387385 effect#1), Warlock Destruction Class Set 4pc (393704 effect#1), Sargerei Technique (405955 effects: #1, #2), Umbrafire Embers (409652 effect#1), Infirmity (409765 effect#1), Flames of Xoroth (429657 effects: #1, #2), Xalan's Cruelty (440040 effects: #1, #3, #4), Xalan's Ferocity (440044 effects: #1, #2, #4), Wither (445474 effects: #2, #3), Necrolyte Teachings (449620 effect#2), Improved Shadow Bolt (453080 effects: #1, #2), Summoner's Embrace (453105 effects: #1, #3), Warlock Demonology 11.0 Class Set 2pc (453644 effect#2), Warlock Destruction 11.0 Class Set 2pc (453647 effect#1), Rune of Shadows (453744 effects: #1, #2), Demonic Brutality (453908 effect#1), Devastation (454735 effect#1), Emberstorm (454744 effects: #1, #2), Echo of the Azj'Aqir (455674 effect#1), Chaotic Inferno (1244860 effect#1), Affliction Warlock (1256906 effects: #1, #2, #3), Demonology Warlock (1256907 effects: #1, #2, #3), Destruction Warlock (1256908 effects: #1, #2), Unstable Affliction (1259790 effect#5), Nightfall (1260279 effect#1), Warlock - Midnight PrePatch - 11.2 Class Set 2pc (1283640 effects: #1, #2), Warlock - Midnight PrePatch - 11.2 Class Set 4pc (1283641 effects: #1, #2), Warlock Destruction 12.1 Class Set 2pc (1296571 effect#1), Dark Titan's Mark (1305711 effect#1), Unstable Empowerment (1305774 effects: #1, #2), Shadow Mastery (1329239 effects: #1, #2)
+Affecting Spells : Agony (980 effect#3), Backdraft (117828 effects: #1, #2, #4), Affliction Warlock (137043 effects: #1, #2, #6), Demonology Warlock (137044 effects: #1, #2, #5), Destruction Warlock (137046 effects: #1, #2), Corruption (146739 effect#2), Immolate (157736 effect#2), Flamelicked (185229 effect#1), Shadowy Inspiration (196606 effect#1), Odr, Shawl of the Ymirjar (212173 effect#1), Norgannon's Foresight (236431 effect#1), Nightfall (264571 effect#1), Sacrificed Souls (272591 effect#1), Chaotic Inferno (279673 effect#1), Soul Fire (281440 effect#1), Reap and Sow (281494 effects: #1, #2), Wakener's Loyalty (281495 effects: #1, #2), Lessons of Space-Time (281496 effects: #1, #2), Chaos Shards (287637 effect#2), Decimating Bolt (325299 effect#1), Soul Fire (335004 effect#1), Relic of Demonic Synergy (337060 effects: #2, #3), Malefic Wrath (337125 effects: #1, #2), Wrath of Consumption (337130 effect#1), Odr, Shawl of the Ymirjar (337164 effect#1), Shard of Annihilation (356342 effects: #1, #2), Ruin (387103 effect#1), Backlash (387385 effect#1), Warlock Destruction Class Set 4pc (393704 effect#1), Sargerei Technique (405955 effects: #1, #2), Umbrafire Embers (409652 effect#1), Infirmity (409765 effect#1), Flames of Xoroth (429657 effects: #1, #2), Xalan's Cruelty (440040 effects: #1, #3), Xalan's Ferocity (440044 effects: #1, #2, #4), Wither (445474 effects: #2, #3), Necrolyte Teachings (449620 effect#2), Improved Shadow Bolt (453080 effects: #1, #2), Summoner's Embrace (453105 effects: #1, #3), Warlock Demonology 11.0 Class Set 2pc (453644 effect#2), Warlock Destruction 11.0 Class Set 2pc (453647 effect#1), Rune of Shadows (453744 effects: #1, #2), Demonic Brutality (453908 effect#1), Devastation (454735 effect#1), Emberstorm (454744 effects: #1, #2), Echo of the Azj'Aqir (455674 effect#1), Chaotic Inferno (1244860 effect#1), Affliction Warlock (1256906 effects: #1, #2, #3), Demonology Warlock (1256907 effects: #1, #2, #3), Destruction Warlock (1256908 effects: #1, #2), Unstable Affliction (1259790 effect#5), Nightfall (1260279 effect#1), Warlock - Midnight PrePatch - 11.2 Class Set 2pc (1283640 effects: #1, #2), Warlock - Midnight PrePatch - 11.2 Class Set 4pc (1283641 effects: #1, #2), Warlock Destruction 12.1 Class Set 2pc (1296571 effect#1), Dark Titan's Mark (1305711 effect#1), Unstable Empowerment (1305774 effects: #1, #2), Shadow Mastery (1329239 effects: #1, #2)
 Family Flags     : 0, 38, 49, 118
 Attributes       : Allow Class Ability Procs (416)
 Effects          :
@@ -13561,13 +13561,13 @@ Effects          :
                    Modified By: Destruction Warlock (137046 effect#9), Will of Xalan (441531 effect#2)
 #3 (id=1166858)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 6 | Scaled Value: 6 | Target: Self (1)
-                   Affected Spells: Corruption (172), Shadow Bolt (686), Agony (980), Mortal Coil (6789), Shadowburn (17877), Seed of Corruption (27285), Unstable Affliction (30108), Unstable Affliction (31117), Seed of Corruption (43991), Haunt (48181), Siphon Life (63106), Chaos Bolt (116858), Corruption (146739), Unstable Affliction (196364), Drain Soul (198590), Phantom Singularity (205179), Phantom Singularity (205246), Unstable Affliction (233490), Unstable Affliction (233496), Unstable Affliction (233497), Unstable Affliction (233498), Unstable Affliction (233499), Drain Life (234153), Vile Taint (278350), Malefic Rapture (324540), Soul Rot (325640), Deliberate Corruption (367831), Vile Taint (386931), Soul Rot (386997), Soul Rot (386998), Infernal Bolt (434506), Wither (445468), Wither (445474), Unstable Affliction (1219045), Unstable Affliction (1259790), Malefic Grasp (1261153), Corruption (1261158), Agony (1261166), Unstable Affliction (1261176), Shadow of Nathreza (1262710), Wither (1279686), Compounding Horror (1331294)
+                   Affected Spells: Corruption (172), Shadow Bolt (686), Agony (980), Mortal Coil (6789), Shadowburn (17877), Seed of Corruption (27285), Unstable Affliction (30108), Unstable Affliction (31117), Seed of Corruption (43991), Haunt (48181), Siphon Life (63106), Chaos Bolt (116858), Corruption (146739), Unstable Affliction (196364), Drain Soul (198590), Phantom Singularity (205179), Phantom Singularity (205246), Unstable Affliction (233490), Unstable Affliction (233496), Unstable Affliction (233497), Unstable Affliction (233498), Unstable Affliction (233499), Drain Life (234153), Vile Taint (278350), Malefic Rapture (324540), Soul Rot (325640), Deliberate Corruption (367831), Vile Taint (386931), Soul Rot (386997), Soul Rot (386998), Infernal Bolt (434506), Wither (445468), Wither (445474), Unstable Affliction (1219045), Unstable Affliction (1259790), Corruption (1261158), Agony (1261166), Unstable Affliction (1261176), Shadow of Nathreza (1262710), Wither (1279686), Compounding Horror (1331294)
                    Family Flags: 0, 1, 3, 7, 8, 10, 19, 23, 40, 43, 45, 47, 73, 84, 85, 101, 112
                    Modified By: Destruction Warlock (137046 effect#10), Will of Xalan (441531 effect#2)
 #4 (id=1166859)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 6 | Scaled Value: 6 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Corruption (172), Shadow Bolt (686), Agony (980), Mortal Coil (6789), Shadowburn (17877), Seed of Corruption (27285), Unstable Affliction (30108), Unstable Affliction (31117), Seed of Corruption (43991), Haunt (48181), Siphon Life (63106), Chaos Bolt (116858), Corruption (146739), Unstable Affliction (196364), Drain Soul (198590), Phantom Singularity (205179), Phantom Singularity (205246), Unstable Affliction (233490), Unstable Affliction (233496), Unstable Affliction (233497), Unstable Affliction (233498), Unstable Affliction (233499), Drain Life (234153), Vile Taint (278350), Malefic Rapture (324540), Soul Rot (325640), Deliberate Corruption (367831), Vile Taint (386931), Soul Rot (386997), Soul Rot (386998), Infernal Bolt (434506), Wither (445468), Wither (445474), Unstable Affliction (1219045), Unstable Affliction (1259790), Malefic Grasp (1261153), Corruption (1261158), Agony (1261166), Unstable Affliction (1261176), Shadow of Nathreza (1262710), Wither (1279686), Compounding Horror (1331294)
-                   Family Flags: 0, 1, 3, 7, 8, 10, 19, 23, 40, 43, 45, 47, 73, 84, 85, 101, 112
+                   Affected Spells: Corruption (172), Agony (980), Mortal Coil (6789), Shadowburn (17877), Seed of Corruption (27285), Unstable Affliction (30108), Unstable Affliction (31117), Seed of Corruption (43991), Haunt (48181), Siphon Life (63106), Chaos Bolt (116858), Corruption (146739), Unstable Affliction (196364), Drain Soul (198590), Phantom Singularity (205179), Phantom Singularity (205246), Unstable Affliction (233490), Unstable Affliction (233496), Unstable Affliction (233497), Unstable Affliction (233498), Unstable Affliction (233499), Drain Life (234153), Vile Taint (278350), Malefic Rapture (324540), Soul Rot (325640), Deliberate Corruption (367831), Vile Taint (386931), Soul Rot (386997), Soul Rot (386998), Wither (445468), Wither (445474), Unstable Affliction (1219045), Unstable Affliction (1259790), Malefic Grasp (1261153), Corruption (1261158), Agony (1261166), Unstable Affliction (1261176), Shadow of Nathreza (1262710), Wither (1279686), Compounding Horror (1331294)
+                   Family Flags: 1, 3, 7, 8, 10, 19, 23, 40, 43, 45, 47, 64, 73, 84, 85, 101, 112
                    Modified By: Destruction Warlock (137046 effect#11), Will of Xalan (441531 effect#2)
 #5 (id=1166860)  : Apply Aura (6) | Modify Pet Damage Done% (429)
                    Base Value: 6 | Scaled Value: 6 | Target: Self (1)
@@ -14033,15 +14033,15 @@ Effects          :
                    Affected Spells: Shadowburn (17877), Incinerate (29722), Chaos Bolt (116858), Incinerate (244670), Infernal Bolt (434506)
                    Family Flags: 7, 38, 45
                    Modified By: Mystic Vulnerability (1329231 effect#12), Ashen Remains (339892 effect#1), Ashen Remains (387252 effect#1)
-#3 (id=1371613)  : Apply Aura (6) | Modify Damage Taken% from Caster's Spells (271)
+#3 (id=1371613)  : Apply Aura (6) | Modify Damage Taken% from Caster's Spells (271) | Attributes: Suppress Points Stacking (6)
                    Base Value: 0 | Scaled Value: 0 | Target: Targeted Enemy (6)
                    Affected Spells: Immolate (348), Shadow Bolt (686), Agony (980), Soul Fire (6353), Shadowburn (17877), Conflagrate (17962), Immolation (20153), Infernal Awakening (22703), Seed of Corruption (27243), Seed of Corruption (27285), Incinerate (29722), Rain of Fire (42223), Haunt (48181), Siphon Life (63106), Hand of Gul'dan (86040), Chaos Bolt (116858), Corruption (146739), Cataclysm (152108), Immolate (157736), Grimoire of Sacrifice (196100), Implosion (196278), Channel Demonfire (196448), Drain Soul (198590), Phantom Singularity (205179), Phantom Singularity (205246), Unstable Affliction (233490), Unstable Affliction (233496), Unstable Affliction (233497), Unstable Affliction (233498), Unstable Affliction (233499), Drain Life (234153), Demonbolt (264178), Demonfire Blast (265279), Umbral Blaze (273526), Pandemic Invocation (289367), Scouring Tithe (312321), Impending Catastrophe (322167), Impending Catastrophe (322170), Malefic Rapture (324540), Decimating Bolt (325289), Soul Rot (325640), Decimating Bolt (327059), Decimating Bolt (327070), Decimating Bolt (327072), Soul Rot (331623), Deliberate Corruption (367831), Implosion (370371), Vile Taint (386931), Soul Rot (386997), Chaos Barrage (387985), Shadow Bolt (394238), Chaos Bolt (394246), Channel Demonfire (409890), Searing Bolt (423886), Wicked Cleave (432120), Chaos Salvo (432596), Felseeker (434404), Infernal Bolt (434506), Chaos Bolt (434589), Ruination (434636), Diabolic Bolt (438823), Felseeker (438973), Wither (445468), Wither (445474), Blackened Soul (445736), Malevolence (446285), Demonic Soul (449801), Wicked Reaping (449826), Soul Anathema (450538), Shared Fate (450593), Shadowbolt Volley (453176), Doom (460553), Doom (460555), Channel Demonfire (1217787), Unstable Affliction (1219045), Soul Swipe (1239714), Demonic Soul (1239715), Lake of Fire (1244890), Lake of Fire (1244918), Dark Harvest (1257065), Unstable Affliction (1259790), Malefic Grasp (1261153), Corruption (1261158), Unstable Affliction (1261176), Infernal Grudge (1264017), Echo of Sargeras (1265884), Soul Swipe (1269049), Manifested Avarice (1269050), Demonic Touch (1269221), Eye Explosion (1269800), Diabolic Gaze (1269886), Echo of Sargeras (1277879), Isolated Implosion (1306077), Dark Harvest (1331549), Doom (1334433)
                    Family Flags: 49
                    Modified By: Mystic Vulnerability (1329231 effect#10)
-#4 (id=1371614)  : Apply Aura (6) | Modify Damage Taken% from Caster Guardian (380)
+#4 (id=1371614)  : Apply Aura (6) | Modify Damage Taken% from Caster Guardian (380) | Attributes: Suppress Points Stacking (6)
                    Base Value: 0 | Scaled Value: 0 | Target: Targeted Enemy (6)
                    Modified By: Mystic Vulnerability (1329231 effect#11)
-#5 (id=1371615)  : Apply Aura (6) | Modify Damage Taken% from Caster Pet (381)
+#5 (id=1371615)  : Apply Aura (6) | Modify Damage Taken% from Caster Pet (381) | Attributes: Suppress Points Stacking (6)
                    Base Value: 0 | Scaled Value: 0 | Target: Targeted Enemy (6)
 Description      : $@spelldesc445468
 Tooltip          : Suffering $w1 Shadowflame damage every $t1 sec.$?a339892[ 
@@ -14152,14 +14152,14 @@ Effects          :
                    Affected Spells (Label): Nightfall (264571), Nightfall (1260279)
 #2 (id=1150565)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 20 | Scaled Value: 20 | PvP Coefficient: 0.5 | Target: Self (1)
-                   Affected Spells: Shadow Bolt (686), Drain Soul (198590), Infernal Bolt (434506), Malefic Grasp (1261153)
+                   Affected Spells: Shadow Bolt (686), Drain Soul (198590), Infernal Bolt (434506)
                    Family Flags: 0, 23
 #3 (id=1150566)  : Apply Party Aura (35) | Apply Flat Modifier w/ Label (219): Spell Effect 1 (3)
                    Base Value: 20 | Scaled Value: 20 | PvP Coefficient: 0.5 | Misc Value: 3 | Misc Value 2: 3684 (Label) | Target: Self (1)
                    Affected Spells (Label): Power Siphon (334581)
 #4 (id=1151695)  : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
                    Base Value: 20 | Scaled Value: 20 | PvP Coefficient: 0.5 | Misc Value: 22 | Target: Self (1)
-                   Affected Spells: Drain Soul (198590), Malefic Grasp (1261153)
+                   Affected Spells: Drain Soul (198590)
                    Family Flags: 23
 Description      : $?s137043[Shadow Bolt and Drain Soul damage increased by $s2%. Nightfall increases the damage of Shadow Bolt and Drain Soul by an additional $s1%.][Shadow Bolt damage increased by $s2%. Power Siphon increases the damage of Demonbolt by an additional $s3%.]
 
@@ -14748,12 +14748,12 @@ Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log
 Effects          :
 #1 (id=1154654)  : Apply Aura (6) | Add Percent Modifier (108): Spell Cast Time (10)
                    Base Value: -15 | Scaled Value: -15 | Misc Value: 10 | Target: Self (1)
-                   Affected Spells: Shadow Bolt (686), Infernal Bolt (434506), Malefic Grasp (1261153)
+                   Affected Spells: Shadow Bolt (686), Infernal Bolt (434506)
                    Family Flags: 0
 #2 (id=1154655)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 40 | Scaled Value: 40 | Target: Self (1)
                    Affected Spells: Shadow Bolt (686), Infernal Bolt (434506), Malefic Grasp (1261153)
-                   Family Flags: 0
+                   Family Flags: 0, 64
 Description      : Reduces the cast time of Shadow Bolt by $s1% and increases its damage by $s2%.
 
 Name             : Malediction (id=453087) [Spell Family (5), Passive, Hidden] 
@@ -14905,7 +14905,7 @@ Effects          :
                    Base Value: 5 | Scaled Value: 5 | PvP Coefficient: 0.5 | Target: Self (1)
 #2 (id=1159262)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 50 | Scaled Value: 50 | PvP Coefficient: 0.5 | Target: Self (1)
-                   Affected Spells: Shadow Bolt (686), Infernal Bolt (434506), Malefic Grasp (1261153)
+                   Affected Spells: Shadow Bolt (686), Infernal Bolt (434506)
                    Family Flags: 0
 Description      : Your primary demon deals $s1% increased damage, and your Shadow Bolt damage is increased by $s2%.
 
@@ -15016,11 +15016,11 @@ Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log
 Effects          :
 #1 (id=1155757)  : Apply Aura (6) | Add Percent Modifier (108): Spell Cast Time (10)
                    Base Value: -10 | Scaled Value: -10 | Misc Value: 10 | Target: Self (1)
-                   Affected Spells: Shadow Bolt (686), Infernal Bolt (434506), Malefic Grasp (1261153)
+                   Affected Spells: Shadow Bolt (686), Infernal Bolt (434506)
                    Family Flags: 0
 #2 (id=1156199)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
                    Base Value: 15 | Scaled Value: 15 | Target: Self (1)
-                   Affected Spells: Shadow Bolt (686), Infernal Bolt (434506), Malefic Grasp (1261153)
+                   Affected Spells: Shadow Bolt (686), Infernal Bolt (434506)
                    Family Flags: 0
 Description      : Reduces the cast time of Shadow Bolt by $s1% and increases its damage by $s2%.
 
@@ -16678,7 +16678,7 @@ Effects          :
                    Family Flags: 49
 #3 (id=1264886)  : Apply Aura (6) | Modify Percent PVP Multiplier (647): Direct Amount (0)
                    Base Value: 0 | Scaled Value: 0 | Target: Self (1)
-                   Affected Spells: Shadow Bolt (686), Infernal Bolt (434506), Malefic Grasp (1261153)
+                   Affected Spells: Shadow Bolt (686), Infernal Bolt (434506)
                    Family Flags: 0
 #4 (id=1264887)  : Apply Aura (6) | Modify Percent PVP Multiplier by Label (649): Direct Amount (0)
                    Base Value: -10 | Scaled Value: -10 | Misc Value 2: 3444 (Label) | Target: Self (1)
@@ -16730,7 +16730,7 @@ Effects          :
                    Family Flags: 49
 #3 (id=1339339)  : Apply Aura (6) | Modify Percent PVP Multiplier (647): Direct Amount (0)
                    Base Value: 148 | Scaled Value: 148 | Target: Self (1)
-                   Affected Spells: Shadow Bolt (686), Infernal Bolt (434506), Malefic Grasp (1261153)
+                   Affected Spells: Shadow Bolt (686), Infernal Bolt (434506)
                    Family Flags: 0
 #4 (id=1339596)  : Apply Aura (6) | Modify Percent PVP Multiplier by Label (649): Direct Amount (0)
                    Base Value: -67 | Scaled Value: -67 | Misc Value 2: 4045 (Label) | Target: Self (1)
@@ -17004,18 +17004,18 @@ Attributes       : Do Not Consume if Gained During Cast (79), Allow Proc While S
 Effects          :
 #1 (id=1269683)  : Apply Aura (6) | Add Percent Modifier (108): Spell Cast Time (10)
                    Base Value: -100 | Scaled Value: -100 | Misc Value: 10 | Target: Self (1)
-                   Affected Spells: Shadow Bolt (686), Infernal Bolt (434506), Malefic Grasp (1261153)
+                   Affected Spells: Shadow Bolt (686), Infernal Bolt (434506)
                    Family Flags: 0
 #2 (id=1269684)  : Apply Aura (6) | Dummy (4) | Attributes: Suppress Points Stacking (6)
                    Base Value: 25 | Scaled Value: 25 | Target: Self (1)
                    Modified By: Necrolyte Teachings (449620 effect#1)
 #3 (id=1269685)  : Apply Aura (6) | Add Percent Modifier (108): Spell Tick Time (19) | Attributes: Suppress Points Stacking (6)
                    Base Value: -50 | Scaled Value: -50 | Misc Value: 19 | Target: Self (1)
-                   Affected Spells: Drain Soul (198590), Malefic Grasp (1261153)
+                   Affected Spells: Drain Soul (198590)
                    Family Flags: 23
 #4 (id=1269686)  : Apply Aura (6) | Add Percent Modifier (108): Spell Duration (1) | Attributes: Suppress Points Stacking (6)
                    Base Value: -50 | Scaled Value: -50 | Misc Value: 1 | Target: Self (1)
-                   Affected Spells: Drain Soul (198590), Malefic Grasp (1261153)
+                   Affected Spells: Drain Soul (198590)
                    Family Flags: 23
 #5 (id=1269687)  : Apply Aura (6) | Add Percent Modifier (108): Spell Cast Time (10)
                    Base Value: -100 | Scaled Value: -100 | Misc Value: 10 | Target: Self (1)
@@ -17056,8 +17056,8 @@ Labels           : 16: Class Spells
                  : 19: Warlock Spells
                  : 292
                  : 7546
-Affecting Spells : Agony (980 effect#3), Affliction Warlock (137043 effects: #1, #2, #6), Demonology Warlock (137044 effects: #1, #2, #5), Destruction Warlock (137046 effects: #1, #2), Corruption (146739 effect#2), Shadowy Inspiration (196606 effect#1), Norgannon's Foresight (236431 effect#1), Nightfall (264571 effects: #1, #3, #4), Sacrificed Souls (272591 effect#1), Soul Fire (281440 effect#1), Reap and Sow (281494 effects: #1, #2), Wakener's Loyalty (281495 effects: #1, #2), Lessons of Space-Time (281496 effects: #1, #2), Decimating Bolt (325299 effects: #1, #2), Relic of Demonic Synergy (337060 effects: #2, #3), Malefic Wrath (337125 effects: #1, #2), Wrath of Consumption (337130 effect#1), Shard of Annihilation (356342 effects: #1, #2, #3, #4), Ruin (387103 effect#1), Warlock Destruction Class Set 4pc (393704 effect#1), Sargerei Technique (405955 effects: #1, #3), Infirmity (409765 effect#1), Xalan's Cruelty (440040 effects: #1, #3, #4), Wither (445474 effect#3), Necrolyte Teachings (449620 effects: #2, #4), Improved Shadow Bolt (453080 effects: #1, #2), Summoner's Embrace (453105 effects: #1, #3), Warlock Demonology 11.0 Class Set 2pc (453644 effect#2), Rune of Shadows (453744 effects: #1, #2), Demonic Brutality (453908 effect#1), Devastation (454735 effect#1), Affliction Warlock (1256906 effects: #1, #2, #3), Demonology Warlock (1256907 effects: #1, #2, #3), Destruction Warlock (1256908 effects: #1, #2), Unstable Affliction (1259790 effect#5), Nightfall (1260279 effects: #1, #3, #4), Warlock - Midnight PrePatch - 11.2 Class Set 2pc (1283640 effects: #1, #2), Warlock - Midnight PrePatch - 11.2 Class Set 4pc (1283641 effects: #1, #2), Dark Titan's Mark (1305711 effect#1), Unstable Empowerment (1305774 effects: #1, #2), Shadow Mastery (1329239 effects: #1, #2)
-Family Flags     : 0, 23, 49
+Affecting Spells : Agony (980 effect#3), Affliction Warlock (137043 effects: #1, #2), Demonology Warlock (137044 effects: #1, #2), Destruction Warlock (137046 effects: #1, #2), Corruption (146739 effect#2), Norgannon's Foresight (236431 effect#1), Nightfall (264571 effects: #3, #4), Soul Fire (281440 effect#1), Reap and Sow (281494 effects: #1, #2), Wakener's Loyalty (281495 effects: #1, #2), Lessons of Space-Time (281496 effects: #1, #2), Relic of Demonic Synergy (337060 effects: #2, #3), Wrath of Consumption (337130 effect#1), Ruin (387103 effect#1), Warlock Destruction Class Set 4pc (393704 effect#1), Infirmity (409765 effect#1), Xalan's Cruelty (440040 effects: #1, #4), Wither (445474 effect#3), Improved Shadow Bolt (453080 effect#2), Summoner's Embrace (453105 effects: #1, #3), Demonic Brutality (453908 effect#1), Devastation (454735 effect#1), Affliction Warlock (1256906 effects: #1, #2), Demonology Warlock (1256907 effects: #1, #2), Destruction Warlock (1256908 effects: #1, #2), Unstable Affliction (1259790 effect#5), Warlock - Midnight PrePatch - 11.2 Class Set 2pc (1283640 effects: #1, #2), Warlock - Midnight PrePatch - 11.2 Class Set 4pc (1283641 effects: #1, #2), Dark Titan's Mark (1305711 effect#1), Unstable Empowerment (1305774 effects: #1, #2), Shadow Mastery (1329239 effects: #1, #2)
+Family Flags     : 49, 64
 Attributes       : Not Shapeshifted (16), Is Channelled (34), Track Target in Channel (46), Require All Targets (58), Name in Channel Bar (61), Spell Haste Affects Periodic (173), No Caster Aura Icon (187), Taps immediately (215), Reflection Only Defends (253), Periodic Can Crit (265), Aura Points On Client (268), Haste Affects Duration (273), Allow Class Ability Procs (416), Periodic Refresh Extends Duration (436)
 Channel Interrupt: Damage (2), Action (3), Sheathing (10), Interacting (11), Looting (12), Attacking (13), Use Item (14)
 Effects          :
@@ -17643,7 +17643,7 @@ Family Flags     : 49
 Attributes       : Always AOE Line of Sight (186), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1277919)  : School Damage (2): shadowflame
-                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 1.875 | Target: Targeted Enemy (6)
+                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 2.34375 | Target: Targeted Enemy (6)
 #2 (id=1277920)  : School Damage (2): shadowflame
                    Base Value: 0 | Scaled Value: 0 | SP Coefficient: 1.625 | Radius: 0 - 10 yards | Target: At Enemy (53) -> at Enemy in Area (16)
 #3 (id=1277932)  : None (0)
@@ -19932,12 +19932,12 @@ Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log
 Effects          :
 #1 (id=1368619)  : Apply Aura (6) | Add Percent Modifier (108): Spell Critical Chance (7)
                    Base Value: 15 | Scaled Value: 15 | Misc Value: 7 | Target: Self (1)
-                   Affected Spells: Shadow Bolt (686), Infernal Bolt (434506), Malefic Grasp (1261153)
-                   Family Flags: 0
+                   Affected Spells: Shadow Bolt (686), Drain Soul (198590), Infernal Bolt (434506), Malefic Grasp (1261153)
+                   Family Flags: 0, 23, 64
 #2 (id=1368620)  : Apply Aura (6) | Add Percent Modifier (108): Spell Critical Bonus Multiplier (15)
                    Base Value: 30 | Scaled Value: 30 | Misc Value: 15 | Target: Self (1)
-                   Affected Spells: Shadow Bolt (686), Infernal Bolt (434506), Malefic Grasp (1261153)
-                   Family Flags: 0
+                   Affected Spells: Shadow Bolt (686), Drain Soul (198590), Infernal Bolt (434506), Malefic Grasp (1261153)
+                   Family Flags: 0, 23, 64
 Description      : Increases the critical strike chance of $?a388667[Drain Soul][Shadow Bolt] by $s1% and the critical strike damage of $?a388667[Drain Soul][Shadow Bolt] by $s2%.
 
 Name             : Pure Agony (id=1329241) [Spell Family (5), Passive, Hidden] 
@@ -19989,7 +19989,7 @@ Labels           : 16: Class Spells
 Stacks           : 5 maximum
 Proc Chance      : 100%
 Proc Flags       : Magic Hostile Spell
-Attributes       : Aura Points On Client (268), Allow Class Ability Procs (416)
+Attributes       : Aura Points On Client (268), Allow Class Ability Procs (416), Do Not Display Cast Time (441)
 Aura Interrupt   : Raid Encounter Start or M+ Start (40)
 Effects          :
 #1 (id=1369792)  : Apply Aura (6) | Dummy (4)
@@ -20024,9 +20024,9 @@ Labels           : 16: Class Spells
                  : 19: Warlock Spells
                  : 292
 Proc Chance      : 100%
-Proc Flags       : Magic Hostile Spell, Periodic
 Affecting Spells : Mastery: Potent Afflictions (77215 effects: #1, #2), Epidemic (184922 effects: #1, #2), Norgannon's Foresight (236431 effect#1), Creeping Death (264000 effect#1), Dreadful Calling (278727 effect#2), Haunted Soul (387310 effect#1), Xavius' Gambit (416615 effects: #1, #2, #3), Xalan's Cruelty (440040 effects: #1, #3, #4), Malediction (453087 effect#1), Contagion (453096 effect#1), Umbral Lattice (455679 effects: #1, #2), Jackpot! (1219034 effects: #2, #3), Potent Soul Shards (1259815 effects: #1, #2), Shard Instability (1260269 effects: #1, #2, #3), Warlock Affliction 12.0 Class Set 2pc (1264869 effect#2), Through the Felvine (1266799 effects: #1, #2), Demonic Touch (1269221 effect#1), Darkglare Presence (1280663 effects: #1, #2)
 Family Flags     : 40
+Attributes       : Suppress Caster Procs (112)
 Effects          :
 #1 (id=1371734)  : School Damage (2): shadow
                    Base Value: 0 | Scaled Value: 0 | Target: Targeted Enemy (6)
@@ -20105,6 +20105,7 @@ Labels           : 16: Class Spells
 Stacks           : 1 initial, 2 maximum
 Proc Chance      : 101%
 Proc Flags       : Cast Successful
+Attributes       : Do Not Display Cast Time (441)
 Aura Interrupt   : Leave World (19), Raid Encounter Start or M+ Start (40)
 Effects          :
 #1 (id=1375594)  : Apply Aura (6) | Add Percent Modifier (108): Spell Resource Cost 1 (14) | Attributes: Suppress Points Stacking (6)
@@ -20134,6 +20135,7 @@ Labels           : 16: Class Spells
                  : 7618
 Stacks           : 2 maximum
 Proc Chance      : 101%
+Attributes       : Do Not Display Cast Time (441)
 Aura Interrupt   : Leave World (19), Raid Encounter Start or M+ Start (40)
 Effects          :
 #1 (id=1375602)  : Apply Aura (6) | Add Percent Modifier (108): Spell Resource Cost 1 (14) | Attributes: Suppress Points Stacking (6)
@@ -20164,6 +20166,7 @@ Labels           : 16: Class Spells
 Stacks           : 1 initial, 2 maximum
 Proc Chance      : 101%
 Proc Flags       : Cast Successful
+Attributes       : Do Not Display Cast Time (441)
 Aura Interrupt   : Leave World (19), Raid Encounter Start or M+ Start (40)
 Effects          :
 #1 (id=1375605)  : Apply Aura (6) | Add Percent Modifier (108): Spell Resource Cost 1 (14) | Attributes: Suppress Points Stacking (6)
@@ -20198,6 +20201,7 @@ Labels           : 16: Class Spells
 Stacks           : 1 initial, 2 maximum
 Proc Chance      : 101%
 Proc Flags       : Cast Successful
+Attributes       : Do Not Display Cast Time (441)
 Aura Interrupt   : Leave World (19), Raid Encounter Start or M+ Start (40)
 Effects          :
 #1 (id=1375610)  : Apply Aura (6) | Add Percent Modifier (108): Spell Resource Cost 1 (14) | Attributes: Suppress Points Stacking (6)
