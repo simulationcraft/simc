@@ -5168,7 +5168,7 @@ struct metamorphosis_t : public mass_acceleration_trigger_t<demon_hunter_spell_t
 
           if ( sim->dbc->wowv() >= wowv_t( 12, 1, 5 ) )
           {
-            dh()->cooldown.soul_immolation->reset( false );
+            dh()->cooldown.soul_immolation->reset( false, -1 );
           }
           else
           {
