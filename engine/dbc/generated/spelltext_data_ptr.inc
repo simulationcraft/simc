@@ -1,5 +1,5 @@
 // Spell text, wow build 12.2.0.71601
-static constexpr std::array<spelltext_data_t, 30196> __ptr_spelltext_data { {
+static constexpr std::array<spelltext_data_t, 30197> __ptr_spelltext_data { {
   {      17, "Shields an ally for $d, absorbing $s1 damage.", "Absorbs $w1 damage.", 0 },
   {      53, "Stab the target, causing ${$s2*$<mult>} Physical damage. Damage increased by $s4% when you are behind your target$?s319949[, and critical strikes apply Find Weakness for $319949s1 sec][].\r\n\r\n|cFFFFFFFFAwards $s3 combo $lpoint:points;.|r", 0, 0 },
   {      56, "Stuns target for $d.", "Stunned.", 0 },
@@ -29559,6 +29559,7 @@ static constexpr std::array<spelltext_data_t, 30196> __ptr_spelltext_data { {
   { 1318080, "Your spells have a chance to harvest Umbral Infinity from your target, stacking $1318081u times.\r\n\r\n", 0, 0 },
   { 1318081, "Gather Umbral Infinity from your friends and victims to sate Midnight's Edge, that it may grant you power when you wish.", "Umbral Infinity harvested from a victim, used to fuel Midnight's Edge. Calling upon the power of the blade will devour this essence of the cosmos to grant you immense power.", 0 },
   { 1318086, "Allow the blade to feast on all Umbral Infinity for $s1 sec and ascend, dealing $1318080s2 Cosmic damage per stack consumed to all enemies within 50 yards. Damage dealt is reduced beyond 8 targets.\r\n\r\nGain $1318080s3 Intellect per Umbral Infinity consumed for $1322111d.", 0, 0 },
+  { 1318120, "Feed Umbral Infinity to Midnight's Edge to cause an outburst of Cosmic damage to nearby foes.", 0, 0 },
   { 1318427, "Your attacks have a chance to uncover shinies to stash in the bucket. You may carry up to $u shinies in your Foreman's Shiny Bucket.", "Your bucket has some shinies in it. It can carry up to $u at a time.", 0 },
   { 1318434, "$@spelldesc1312069", 0, 0 },
   { 1318454, "Lilywhistle Bottledrop improves your consumables and unlocks new ones using Alkahest.", 0, 0 },
