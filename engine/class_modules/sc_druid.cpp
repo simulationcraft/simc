@@ -2150,7 +2150,15 @@ public:
     if ( dot_ext > 0_ms )
     {
       range::for_each( BASE::p()->dot_lists.dreadful_wound, [ this ]( dot_t* d ) {
-        d->adjust_duration( dot_ext, max_ext );
+        if constexpr ( S == DRUID_GUARDIAN )
+        {
+          // The cap applies to time added since the last application or refresh.
+          const auto extension = std::min( dot_ext, max_ext - d->get_extra_time() );
+          if ( extension > 0_ms )
+            d->adjust_duration( extension );
+        }
+        else
+          d->adjust_duration( dot_ext, max_ext );
       } );
     }
 
@@ -2423,7 +2431,9 @@ public:
   {
     BASE::impact( s );
 
-    BASE::p()->buff.killing_strikes->trigger( this );
+    // Guardian Ravage uses the same attack power for every target.
+    if ( !std::is_base_of_v<bear_attack_t, DOT_BASE> || as<unsigned>( s->chain_target + 1 ) == s->n_targets )
+      BASE::p()->buff.killing_strikes->trigger( this );
     BASE::p()->buff.ruthless_aggression->trigger( this );
   }
 };
@@ -5723,15 +5733,17 @@ struct maul_base_t : public trigger_vicious_brambles_t<
     // Check before spending Rage. This cast can earn the last shard for the next cast.
     const bool release_shards = !background && dark_shards_to_release > 0 &&
                                 p()->buff.dark_shard->check() >= dark_shards_to_release;
+    // The first projectile snapshots before Ravage grants Killing Strikes.
     if ( release_shards )
-      p()->buff.dark_shard->decrement( dark_shards_to_release );
+      p()->active.dark_shard->execute_on_target( target );
 
     base_t::execute();
 
     if ( release_shards )
     {
-      // PTR combat logs show one projectile per consumed shard, launched about 200 ms apart.
-      for ( int shard = 0; shard < dark_shards_to_release; ++shard )
+      // Rage from this cast generates shards up to the aura cap before the volley consumes them.
+      p()->buff.dark_shard->decrement( dark_shards_to_release );
+      for ( int shard = 1; shard < dark_shards_to_release; ++shard )
       {
         make_event( *sim, 200_ms * shard, [ action = p()->active.dark_shard, shard_target = target ] {
           if ( !shard_target->is_sleeping() )
