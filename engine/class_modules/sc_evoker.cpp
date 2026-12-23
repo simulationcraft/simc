@@ -3977,7 +3977,6 @@ struct duplicate_t : evoker_pet_t
     {
       timespan_t dot_dur_per_emp;
       action_t* chrono_flames;
-      int max_afterimage_targets;
 
       fire_breath_damage_t( duplicate_t* p, std::string_view name )
         : empowered_pet_release_t( p, name, p->evoker()->spec.fire_breath_damage ), dot_dur_per_emp( 6_s )
@@ -10571,8 +10570,6 @@ void evoker_t::init_spells()
   talent.scalecommander.commando_deep_breath_buff = find_spell( 1236943 );
 
   register_passive_effect_mask( spec.close_as_clutchmates, effect_mask_t( true ).disable( 1, 2 ) );
-
-  register_passive_affect_list( talent.natural_convergence, affect_list_t( 3 ).remove_spell( 1259172 ) );
 
   register_passive_affect_list( talent.spellweavers_dominance, affect_list_t( 1 ).add_spell( 444089, 445495 ) );
 
