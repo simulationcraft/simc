@@ -5877,14 +5877,10 @@ struct melt_armor_dot_t : public evoker_spell_t
 {
   melt_armor_dot_t( evoker_t* p ) : evoker_spell_t( "melt_armor_dot", p, p->talent.scalecommander.melt_armor_debuff )
   {
-    dual = background = true;
-    aoe               = -1;
-    dot_behavior      = DOT_EXTEND;
-  }
-
-  bool use_full_mastery() const override
-  {
-    return p()->talent.tyranny.ok();
+    dual = background       = true;
+    aoe                     = -1;
+    dot_behavior            = DOT_EXTEND;
+    affected_by_giantkiller = false;
   }
 
   void impact( action_state_t* s ) override
