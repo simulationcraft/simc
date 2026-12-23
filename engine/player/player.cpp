@@ -4852,8 +4852,8 @@ void player_t::create_buffs()
     ->set_max_stack( 1 )
     ->set_expire_callback( [ this ]( buff_t*, int, timespan_t d )
       {
-        if ( !sim->event_mgr.canceled && d == timespan_t::zero() )
-          trigger_ready();
+        if ( !sim->event_mgr.canceled )
+          schedule_ready();
       } );
 
   buffs.rooted = make_buff( this, "rooted" )->set_max_stack( 1 )->set_quiet( true );
