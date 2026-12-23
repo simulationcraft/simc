@@ -1,5 +1,5 @@
-// Item bonuses, wow build 12.2.0.71569
-static constexpr std::array<item_bonus_entry_t, 20454> __ptr_item_bonus_data { {
+// Item bonuses, wow build 12.2.0.71601
+static constexpr std::array<item_bonus_entry_t, 20457> __ptr_item_bonus_data { {
   {     2,    1,  2,       7,   15789,       0,       0,  0 },
   {   899,    1,  4,    2015,       0,       0,       0,  1 },
   {   971,    1,  7,       1,       1,       0,       0,  2 },
@@ -12945,6 +12945,7 @@ static constexpr std::array<item_bonus_entry_t, 20454> __ptr_item_bonus_data { {
   { 19292, 8940,  4,   13924,       0,       0,       0,  1 },
   { 19297, 8942, 34,     268,       0,       0,       0,  0 },
   { 20481, 8943,  0,       0,       0,       0,       0,  0 },
+  { 32062, 8943, 27,   34340,    7584,       0,       0,  1 },
   { 19313, 8948, 25,      36,     100,       0,       0,  0 },
   { 19314, 8949, 25,      32,     100,       0,       0,  0 },
   { 19315, 8950, 25,      49,     100,       0,       0,  0 },
@@ -20454,5 +20455,7 @@ static constexpr std::array<item_bonus_entry_t, 20454> __ptr_item_bonus_data { {
   { 32033, 14108, 27,   88583,       0,       0,       0,  2 },
   { 32040, 14109,  3,       5,       0,       0,       0,  0 },
   { 32041, 14109, 49,     505,       0,       0,       0,  1 },
+  { 32162, 14139, 49,     486,       0,       0,       0,  0 },
+  { 32163, 14139, 43,     360,       0,       0,       0,  1 },
 } };
 

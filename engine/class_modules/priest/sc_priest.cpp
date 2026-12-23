@@ -1354,7 +1354,7 @@ public:
       m *= priest().talents.shared.deaths_torment->effectN( 2 ).percent();
     }
 
-    if ( s->target->health_percentage() < execute_percent || priest().buffs.void_infusion->check() )
+    if ( s->target->health_percentage() < execute_percent || priest().buffs.deathspeaker->check() )
     {
       if ( sim->debug )
       {
@@ -1365,6 +1365,20 @@ public:
     }
 
     return m;
+  }
+    
+  void update_ready( timespan_t cd_duration ) override
+  {
+    // Decrementing a stack of deathspeaker will consume a max charge. Consuming a max charge loses you a current
+    // charge. Therefore update_ready needs to not be called in that case.
+    if ( priest().buffs.deathspeaker->up() )
+    {
+      priest().buffs.deathspeaker->decrement();
+    }
+    else
+    {
+      priest_spell_t::update_ready( cd_duration );
+    }
   }
 
   void execute() override
@@ -1386,23 +1400,14 @@ public:
         }
       }
     }
-
-    if ( priest().buffs.void_infusion->check() )
-    {
-      cooldown->reset( false );
-      priest().buffs.void_infusion->decrement();
-    }
   }
 
   void reset() override
   {
     // Reset max charges to initial value, since it can get out of sync when previous iteration ends with charge-giving
     // buffs up. Do this before calling reset as that will also reset the cooldown.
-    if ( priest().specialization() == PRIEST_SHADOW )
-    {
-      cooldown->charges = data().charges();
-    }
 
+    cooldown->charges = data().charges();
     ab::reset();
   }
 
@@ -1449,7 +1454,7 @@ public:
           chance *= priest().talents.shared.deaths_torment->effectN( 2 ).percent();
         }
 
-        if ( ( save_health_percentage <= execute_percent || priest().buffs.void_infusion->check() ) &&
+        if ( ( save_health_percentage <= execute_percent || priest().buffs.deathspeaker->check() ) &&
              rng().roll( chance ) )
         {
           priest().procs.shadowfiend->occur();
@@ -1457,7 +1462,7 @@ public:
         }
       }
 
-      if ( priest().buffs.void_infusion->check() )
+      if ( priest().buffs.deathspeaker->check() )
       {
         // needs to complete its WWE entrance animation before it can pump.
         make_event( sim, 1_s, [ this ]() {
@@ -2267,7 +2272,7 @@ struct void_shield_t final : public priest_absorb_t
 
     if ( priest().sets->has_set_bonus( PRIEST_DISCIPLINE, MID3, B4 ) )
     {
-      priest().buffs.void_infusion->trigger();
+      priest().buffs.deathspeaker->trigger();
     }
   }
 
@@ -2605,10 +2610,12 @@ priest_td_t::priest_td_t( player_t* target, priest_t& p ) : actor_target_data_t(
                           if ( n )
                           {
                             p.allies_with_atonement.push_back( target );
+                            p.buffs.atonement_tracker->trigger();
                           }
                           else
                           {
                             p.allies_with_atonement.find_and_erase_unordered( target );
+                            p.buffs.atonement_tracker->decrement();
                           }
                           // size_t idx = std::clamp( as<int>( p.allies_with_atonement.size() ) - 1, 0, 19 );
                         } );

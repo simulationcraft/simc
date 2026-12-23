@@ -2198,6 +2198,23 @@ void player_t::create_special_effects()
     }
   }
 
+  if ( midnight_opts.experimental_midnights_edge && items[ SLOT_MAIN_HAND ].active() )
+  {
+    for ( auto id : { 1318080, 1318086 } )
+    {
+      if ( unique_gear::find_special_effect( this, id ) )
+        continue;
+
+      special_effect_t effect( &items[ SLOT_MAIN_HAND ] );
+      effect.reset();
+
+      effect.type   = id == 1318086 ? SPECIAL_EFFECT_USE : SPECIAL_EFFECT_EQUIP;
+      effect.source = SPECIAL_EFFECT_SOURCE_ITEM;
+      unique_gear::initialize_special_effect( effect, id );
+      items[ SLOT_MAIN_HAND ].parsed.special_effects.push_back( new special_effect_t( effect ) );
+    }
+  }
+
   unique_gear::initialize_racial_effects( this );
 
   if ( sim->overrides.skyfury && may_benefit_from_skyfury() )
@@ -10016,6 +10033,7 @@ struct use_item_t : public action_t
 
       if ( action )
       {
+        action->item        = item;
         action->action_list = action_list;
 
         // if the action is the same as the driver, has a direct/periodic damage effect, and the driver has a cast time,
@@ -13723,6 +13741,8 @@ void player_t::create_options()
                             midnight_opts.permafrost_essence_use_health_threshold ) );
   add_option(    opt_float( "midnight.worldsong_emitter_uptime", 
                             midnight_opts.worldsong_emitter_uptime, 0.0, 1.0 ) );
+  add_option(     opt_bool( "midnight.experimental_midnights_edge",
+                            midnight_opts.experimental_midnights_edge ) );
 }
 
 player_t* player_t::create( sim_t*, const player_description_t& )

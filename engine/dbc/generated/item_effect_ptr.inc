@@ -1,4 +1,4 @@
-// Item effects, wow build 12.2.0.71569
+// Item effects, wow build 12.2.0.71601
 static constexpr std::array<item_effect_t, 11176> __ptr_item_effect_data { {
   { 116657, 317388,      0,   0,   1,    0,      -1,      -1 }, // Shroud of Resolve
   { 116658, 317389,      0,   0,   1,    0,      -1,      -1 }, // Shroud of Resolve
@@ -5120,7 +5120,7 @@ static constexpr std::array<item_effect_t, 11176> __ptr_item_effect_data { {
   {  19026, 156430, 109220,   0,   0,    4,  300000,  300000 }, // Draenic Versatility Potion
   {  19644, 157136, 109262,   0,   1,    0,      -1,      -1 }, // Draenic Philosopher's Stone
   {  19645,  17619, 109262,   1,   1,    0,      -1,      -1 }, // Alchemist Stone
-  {  20333, 165485, 109997,   0,   0,    0,      -1,      -1 }, // Mastery
+  {  20333, 1336774, 109997,   0,   0,    0,      -1,      -1 }, // Kihra's Adrenaline Injector
   {  20334, 165542, 109998,   0,   0, 1141,   90000,   15000 }, // Critical Strike
   {  20357, 429257, 109999,   0,   0,    0,      -1,      -1 }, // Aqueous Dowsing
   { 181290, 430142, 109999,   1,   1,    0,      -1,      -1 }, // Witherbark's Branch
@@ -11127,7 +11127,7 @@ static constexpr std::array<item_effect_t, 11176> __ptr_item_effect_data { {
   { 237166, 1319843, 282517,   0,   1,    0,      -1,      -1 }, // Oblivion's Severed Claw
   { 237167, 1319731, 282518,   0,   1,    0,      -1,      -1 }, // Scyphozoan Proliferator
   { 237168, 1319397, 282519,   0,   0,    0,      -1,      -1 }, // Unstable Infusion
-  { 238621, 1323362, 282542,   0,   1,    0,      -1,      -1 }, // Droplets of the Cosmos
+  { 238621, 1323362, 282542,   0,   1,    0,      -1,      -1 }, // Echoes of Midnight
   { 237216, 345231, 282884,   0,   0, 1141,  120000,   20000 }, // Gladiator's Emblem
   { 237217, 336126, 282885,   0,   0,    0,      -1,      -1 }, // Gladiator's Medallion
   { 237218, 336135, 282886,   0,   1,    0,      -1,      -1 }, // Adaptation

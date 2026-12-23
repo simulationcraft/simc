@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.2.0.71569 PTR
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71601 PTR
 Name             : Dual Wield (desc=Passive) (id=674) [Passive] 
 Class            : Frost Death Knight, Warrior, Hunter, Rogue, Monk, Demon Hunter
 School           : Physical
@@ -15207,7 +15207,7 @@ Labels           : 16: Class Spells
                  : 27: Death Knight Spells
                  : 292
                  : 3022
-                 : 5089: Mastery: Dreadblade (77515 effect#7), Frost Death Knight (137006 effect#16), Unholy Death Knight (137007 effect#17), Unholy Aura (377445 effect#4), Reaping (1235261 effect#3), Grave Mastery (1238900 effect#2)
+                 : 5089: Mastery: Dreadblade (77515 effect#7), Frost Death Knight (137006 effect#16), Unholy Death Knight (137007 effect#17), Unholy Aura (377445 effect#4), Reaping (1235261 effect#3), Grave Mastery (1238900 effect#2), Soul Reaper (1241521 effect#12)
                  : 5860: Unholy Armaments (1265971 effect#1), Unholy Armaments (1265971 effect#2)
 Stacks           : 15 maximum
 Proc Chance      : 101%
@@ -15410,7 +15410,7 @@ Labels           : 16: Class Spells
                  : 27: Death Knight Spells
                  : 292
                  : 3022
-                 : 5090: Frost Death Knight (137006 effect#14), Unholy Death Knight (137007 effect#16)
+                 : 5090: Frost Death Knight (137006 effect#14), Unholy Death Knight (137007 effect#16), Soul Reaper (1241521 effect#13)
 Proc Chance      : 101%
 Affecting Spells : Razorice (51714 effect#1), Blood Plague (55078 effect#4), Frost Fever (55095 effect#2), Mastery: Frozen Heart (77514 effects: #1, #2), Mastery: Dreadblade (77515 effects: #1, #2), Blood Shield (77535 effects: #2, #3), Might of the Frozen Wastes (81333 effect#2), Frost Death Knight (137006 effects: #1, #2), Unholy Death Knight (137007 effects: #1, #2), Blood Death Knight (137008 effects: #1, #2), Virulent Plague (191587 effect#3), War (327096 effect#1), Deep Frost (373934 effect#1), Brittle (374557 effect#1), Sanguine Ground (391459 effects: #1, #3), Vigorous Lifeblood (394570 effects: #1, #2), Ghoulish Infusion (394899 effects: #1, #3), Lingering Chill (410879 effect#1), Chilling Rage (424165 effects: #1, #2), Amplify Damage (424949 effects: #1, #2), Ashen Decay (425719 effect#2), Luck of the Draw! (1218601 effects: #1, #2), Dread Plague (1240996 effect#2), Soul Reaper (1241521 effect#9), Infected Claws (1241786 effect#2), Frost Death Knight (1256915 effects: #1, #2), Blood Death Knight (1256916 effects: #1, #2), Unholy Death Knight (1256918 effects: #1, #2), Dance of Midnight (1264407 effects: #1, #2), Chosen of Frostbrood (1265637 effects: #3, #4), Death Knight - Midnight PrePatch - 11.2 Class Set 2pc (1283621 effects: #1, #2), Death Knight - Midnight PrePatch - 11.2 Class Set 4pc (1283622 effects: #1, #2), Void Erosion (1326609 effect#1)
 Family Flags     : 43, 78, 120
@@ -18967,6 +18967,12 @@ Effects          :
                    Base Value: 1 | Scaled Value: 1 | Target: Targeted Enemy (6)
 #11 (id=1365658) : Apply Aura (6) | Modify Damage Taken% from Caster Guardian (380) | Attributes: Add Target (Dest) Combat Reach to AOE (11)
                    Base Value: 1 | Scaled Value: 1 | Target: Targeted Enemy (6)
+#12 (id=1379872) : Apply Aura (6) | Modify Damage Taken% from Caster's Spells (Label) (537)
+                   Base Value: 20 | Scaled Value: 20 | Misc Value: 5089 (Label) | Target: Targeted Enemy (6)
+                   Affected Spells (Label): Undeath (444633)
+#13 (id=1379873) : Apply Aura (6) | Modify Damage Taken% from Caster's Spells (Label) (537)
+                   Base Value: 20 | Scaled Value: 20 | Misc Value: 5090 (Label) | Target: Targeted Enemy (6)
+                   Affected Spells (Label): Trollbane's Icy Fury (444834)
 Description      : $@spelldesc377514
 Tooltip          : Soul ruptured by $@auracaster. Their minions and diseases deal $s1% increased damage to you.
 
@@ -22004,7 +22010,7 @@ Proc Flags       : Yellow Melee, Generic Hostile Spell
 Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
 Effects          :
 #1 (id=1357873)  : Apply Aura (6) | Dummy (4)
-                   Base Value: 2000 | Scaled Value: 2000 | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 1000 | Scaled Value: 1000 | PvP Coefficient: 0.5 | Target: Self (1)
 Description      : When Death Strike hits at least one enemy afflicted by Void Erosion the cooldown of Dancing Rune Weapon is reduced by ${$s1/1000}.1 sec and all afflicted victims flare up, taking $1326796s2 Shadow damage.
 
 Name             : Death Knight Frost 12.2 Class Set 2pc (id=1322188) [Spell Family (15), Passive, Hidden] 
@@ -22120,7 +22126,7 @@ Family Flags     : 43, 78
 Attributes       : Allow Cast While Dead (23), Ignore Line of Sight (66), Always Hit (114), Casting Cancels Autorepeat (Mainline: Do Not Trigger Target Stand) (118), Treat As Periodic (121), Do Not Display Range (126), Not In Spellbook (143), Aura Never Bounces (148), Suppress Weapon Procs (151), Always AOE Line of Sight (186), Aura Points On Client (268), Bypass Visibility Check (320), Use Spell Base Level For Scaling (332), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1364183)  : School Damage (2): shadow | Attributes: Always AOE Line of Sight (5), Add Target (Dest) Combat Reach to AOE (11), Area Effects Use Target Radius (17)
-                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 2 | Radius: 0 - 8 yards | Target: At Enemy (53) -> at Enemy in Area (16)
+                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 1 | Radius: 0 - 8 yards | Target: At Enemy (53) -> at Enemy in Area (16)
 #2 (id=1364184)  : Dummy (3)
                    Base Value: 50 | Scaled Value: 50 | Target: Targeted Enemy (6)
 Description      : $?a1322192[$@spelldesc1322192]?a1325880[$@spelldesc1322192][$@spelldesc1322192]
