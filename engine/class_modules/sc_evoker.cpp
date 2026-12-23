@@ -7530,7 +7530,7 @@ struct pyre_t : public essence_spell_t
     s_->charged_blast = p()->buff.charged_blast->check_stack_value();
     s_->iridescence   = p()->buff.iridescence_red->check_value();
 
-    if ( ( proc_spell_type & proc_spell_type_e::DRAGONRAGE ) != 0 )
+    if ( ( proc_spell_type & proc_spell_type_e::DRAGONRAGE ) == 0 )
       s_->essence_burst = p()->buff.essence_burst->check() ? titanic_mul : 0.0;
   }
 
