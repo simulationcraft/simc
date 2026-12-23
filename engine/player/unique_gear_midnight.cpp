@@ -5071,7 +5071,7 @@ void coiled_fangstone( special_effect_t& effect )
 }
 
 // 1319397 Everything???
-// TODO: is this 50/50 primary/secondary? or 1 in 5 for each stat? 
+// TODO: is this 50/50 primary/secondary? or 1 in 5 for each stat?
 void experimental_azerite_infuser( special_effect_t& effect )
 {
   std::unordered_map<stat_e, buff_t*> buffs;
@@ -5312,7 +5312,7 @@ void enigmatic_constellation_carver( special_effect_t& effect )
   auto extra_stats = equip->driver()->effectN( 2 ).average( effect );
 
   auto buff_spell = effect.player->find_spell( buff_id );
-    
+
   struct enigmatic_constellation_carver_t : public generic_proc_t
   {
     stat_buff_t* player_buff;
@@ -5369,7 +5369,7 @@ void enigmatic_constellation_carver( special_effect_t& effect )
     void execute() override
     {
       generic_proc_t::execute();
-      
+
       player_buff->expire();
       player_buff->stats[ 0 ].amount = base_haste;
       player_buff->trigger();
@@ -5489,7 +5489,7 @@ void overloaded_titancore( special_effect_t& effect )
     {
       set_stat_from_effect_type( A_MOD_RATING, e.driver()->effectN( 1 ).average( e ) );
       set_refresh_behavior( buff_refresh_behavior::DISABLED );
-      set_cooldown( 0_ms );  // Handled by the special effect 
+      set_cooldown( 0_ms );  // Handled by the special effect
 
       titanic_strike = create_proc_action<generic_proc_t>( "titanic_strike", e, e.player->find_spell( 1327217 ) );
       titanic_strike->base_dd_min = titanic_strike->base_dd_max = e.driver()->effectN( 2 ).average( e );
@@ -5794,7 +5794,7 @@ void midnights_edge( special_effect_t& effect )
 {
   if ( unique_gear::create_fallback_buffs( effect, { "umbral_infinity" } ) )
     return;
-  
+
   effect.player->sim->error( UNVERIFIED_IMPLEMENTATION,
                              "Midnights Edge: Fight Club rules apply until publicly revealed" );
 
@@ -5830,7 +5830,7 @@ void midnights_edge( special_effect_t& effect )
 
         return m;
       }
-    };  
+    };
 
     buff_t* stacking_buff;
     stat_buff_t* player_buff;
@@ -5838,7 +5838,7 @@ void midnights_edge( special_effect_t& effect )
       : generic_aoe_proc_t( e, "ascend", e.driver() )
     {
       stacking_buff        = passive_driver->custom_buff;
-      
+
       impact_action        = new cosmic_outburst_t( e, passive_driver, e.player->find_spell( 1318120 ), stacking_buff );
       add_child( impact_action );
 
@@ -6858,8 +6858,11 @@ void rune_of_voidtouched_orbs( special_effect_t& effect )
 }
 
 // 1324904 driver
+// 1325478 armed aura
 // 1325140 unleashed fire damage
+// 1325553 unleashed fire landing timer
 // 1325431 void-touched orbs damage
+// 1325357 void-touched orbs area spell
 void rune_of_critical_mass( special_effect_t& effect )
 {
   for ( const auto& cm : critical_mass_spells )
@@ -6880,29 +6883,51 @@ void rune_of_critical_mass( special_effect_t& effect )
     action->base_dd_min = action->base_dd_max =
         coeff * CRITICAL_MASS_MULT * action->data().effectN( 2 ).base_value() / orbs;
 
-    effect.execute_action = action;
-    effect.set_can_proc_from_procs( true );
-    effect.set_can_only_proc_from_class_abilities( false );
+    timespan_t orb_interval = 0_ms;
+    if ( cm.orbs )
+      orb_interval = timespan_t::from_millis( effect.player->find_spell( 1325357 )->effectN( 1 ).misc_value2() );
+    else
+      action->travel_delay = effect.player->find_spell( 1325553 )->duration().total_seconds();
 
-    // Only the core rune's own damage rolls the proc, not the player's abilities
+    // Class abilities roll the RPPM and arm the rune, the next core rune hit triggers it
+    auto armed = create_buff<buff_t>( effect.player, effect.player->find_spell( 1325478 ) );
+
+    effect.custom_buff = armed;
+    new dbc_proc_callback_t( effect.player, effect );
+
+    auto release          = new special_effect_t( effect.player );
+    release->name_str     = "rune_of_critical_mass_release";
+    release->spell_id     = cm.core_id;
+    release->proc_flags_  = effect.driver()->proc_flags();
+    release->proc_flags2_ = PF2_LANDED;
+    release->proc_chance_ = 1.0;
+    release->disable_action();  // its driver is the core rune's damage spell
+    release->set_can_proc_from_procs( true );
+    release->set_can_only_proc_from_class_abilities( false );
+    effect.player->special_effects.push_back( release );
+
     effect.player->callbacks.register_callback_trigger_function(
-        effect.spell_id, dbc_proc_callback_t::trigger_fn_type::CONDITION,
+        release->spell_id, dbc_proc_callback_t::trigger_fn_type::CONDITION,
         [ id = cm.core_id ]( auto, const auto&, auto, action_state_t* s, auto ) {
           return s && s->action->data().id() == id;
         } );
 
-    // Each orb is its own hit, all assumed to land at the same time
-    if ( orbs > 1 )
-    {
-      auto callback = [ action, orbs ]( auto, auto, player_t* t, auto ) {
-        for ( unsigned i = 0; i < orbs; i++ )
+    effect.player->callbacks.register_callback_execute_function(
+        release->spell_id, [ action, armed, orbs, orb_interval ]( auto, auto, player_t* t, auto ) {
+          armed->expire();
           action->execute_on_target( t );
-      };
 
-      effect.player->callbacks.register_callback_execute_function( effect.spell_id, callback );
-    }
+          for ( unsigned i = 1; i < orbs; i++ )
+          {
+            make_event( *action->sim, i * orb_interval, [ action, t ] {
+              if ( !t->is_sleeping() )
+                action->execute_on_target( t );
+            } );
+          }
+        } );
 
-    new dbc_proc_callback_t( effect.player, effect );
+    auto release_cb = new dbc_proc_callback_t( effect.player, *release );
+    release_cb->activate_with_buff( armed );
     return;
   }
 }
@@ -7342,7 +7367,7 @@ void register_special_effects()
   register_special_effect( 1309762, weapons::lights_justice );
   set_min_version( "12.2.0" );
   register_special_effect( 1318080, DISABLED_EFFECT ); // Midnight's Edge Passive
-  register_special_effect( 1318086, weapons::midnights_edge, true );  // Midnight's Edge Active  
+  register_special_effect( 1318086, weapons::midnights_edge, true );  // Midnight's Edge Active
   reset_version_check();
   // Armor
   register_special_effect( 1271211, armors::eternal_voidsong_chain );
