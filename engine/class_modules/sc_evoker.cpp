@@ -1801,6 +1801,7 @@ struct evoker_t : public player_t
     pets_t( evoker_t* e ) : commando_pet( "dracthyr_commando", e ), duplicate_pet( "duplicate", e )
     {
       duplicate_pet.set_default_duration( e->find_spell( 1259171 )->duration() );
+      duplicate_pet.set_max_pets( 8 ); // Max is now 8 as of 12.2
     }
   } pets;
 
