@@ -5811,7 +5811,16 @@ struct void_strike_t : public azure_strike_base_t
 
   void execute() override
   {
+    p()->buff.void_infusion->decrement();
+
+    auto old_echo = echoing_strike;
+
+    if ( p()->buff.void_infusion->check() )
+      echoing_strike = this;
+
     azure_strike_base_t::execute();
+
+    echoing_strike = old_echo;
 
     if ( p()->sets->has_set_bonus( EVOKER_AUGMENTATION, MID3, B4 ) )
     {
@@ -5820,8 +5829,6 @@ struct void_strike_t : public azure_strike_base_t
         pet->adjust_duration( duplicate_extension );
       }
     }
-
-    p()->buff.void_infusion->decrement();
   }
 };
 
