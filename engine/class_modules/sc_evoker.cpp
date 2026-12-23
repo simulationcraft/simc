@@ -3162,6 +3162,10 @@ public:
     action_state_t* state = dot->current_action->get_state( dot->state );
     dot->current_action->calculate_tick_amount( state, 1.0 );
     double tick_base_damage  = state->result_total;
+    if ( state->result == RESULT_CRIT )
+    {
+      tick_base_damage /= 1.0 + state->result_crit_bonus;
+    }
     timespan_t dot_tick_time = dot->current_action->tick_time( state );
     // We don't care how much is remaining on the target, this will always deal
     // Xs worth of DoT ticks even if the amount is currently less
