@@ -8892,6 +8892,9 @@ void actions::rogue_action_t<Base>::trigger_danse_macabre( const action_state_t*
                                                        ab::energize_amount > 0 ) ) )
     return;
 
+  // 2026-12-23 -- Logs appear to support that the ICD is triggered independent of tracker state
+  p()->cooldowns.dance_macabre_icd->start( timespan_t::min() );
+
   if ( range::contains( p()->danse_macabre_tracker, ab::data().id() ) )
     return;
 
@@ -8899,7 +8902,6 @@ void actions::rogue_action_t<Base>::trigger_danse_macabre( const action_state_t*
 
   p()->danse_macabre_tracker.push_back( ab::data().id() );
   p()->active.lashe_macabre->execute_on_target( s->target );
-  p()->cooldowns.dance_macabre_icd->start( timespan_t::min() );
 }
 
 template <typename Base>

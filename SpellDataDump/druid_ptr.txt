@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.2.0.71569 PTR
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71601 PTR
 Name             : Incapacitating Roar (id=99) [Spell Family (7)] 
 Talent Entry     : Generic [tree=class, row=9, col=1, max_rank=1, req_points=23, select_idx=100]
 Class            : Druid
@@ -814,7 +814,7 @@ Effects          :
 #1 (id=2456)     : Dummy (3)
                    Base Value: 0 | Scaled Value: 0 | Target: Targeted Enemy (6)
 #2 (id=2457)     : School Damage (2): physical
-                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | AP Coefficient: 2.125 | Target: Targeted Enemy (6)
+                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | AP Coefficient: 2.76 | Target: Targeted Enemy (6)
 Description      : Maul the target for $s2 Physical damage.
 
 Name             : Moonfire (id=8921) [Spell Family (7)] 
@@ -1596,7 +1596,7 @@ Labels           : 16: Class Spells
                  : 292
                  : 2835: Spatial Paradox (406789 effect#13)
 Stance Mask      : 0x00000010
-Affecting Spells : Cat Form (768 effect#8), Berserk (50334 effects: #1, #6, #7), Gore (93622 effect#1), Incarnation: Guardian of Ursoc (102558 effects: #1, #6, #7, #12), Cat Form (106840 effects: #3, #4), Killer Instinct (108299 effects: #1, #2), Druid (137009 effects: #3, #4), Guardian Druid (137010 effects: #1, #2, #21), Restoration Druid (137012 effects: #3, #4), Soul of the Forest (158477 effects: #1, #2), Primal Fury (159286 effect#2), Thrash (192090 effect#2), Ekowraith, Creator of Worlds (210667 effect#1), Ravenous Frenzy (323546 effects: #1, #2, #6, #7), Convoke the Spirits (323764 effects: #3, #4), Circle of Life and Death (338657 effects: #1, #3), Ravenous Frenzy (355315 effects: #1, #4), Convoke the Spirits (391528 effects: #3, #4), Overpowering Aura (395944 effects: #1, #3), Furious Regeneration (408504 effects: #2, #3, #4), Initial Druid (417382 effects: #1, #2), Atmospheric Exposure (430589 effect#1), Root Network (439887 effects: #1, #2), Empowered Shapeshifting (441689 effect#6), Ursine Potential (441698 effect#1), Strike for the Heart (441845 effects: #4, #5), Fluid Form (449193 effect#1), Guardian's Tenacity (455011 effects: #1, #2), Circle of the Wild (474530 effects: #1, #2, #3, #4), Luck of the Draw! (1218553 effects: #1, #2), Guardian Druid (1256993 effects: #1, #2), Restoration Druid (1256995 effects: #3, #4), Druid - Midnight PrePatch - 11.2 Class Set 2pc (1283647 effects: #1, #2), Druid - Midnight PrePatch - 11.2 Class Set 4pc (1283648 effects: #1, #2), Gorestained Claws (1301286 effect#1), Answered Calling (1308647 effects: #1, #2), Druid Guardian 12.2 Class Set 2pc (1322212 effect#2)
+Affecting Spells : Cat Form (768 effect#8), Berserk (50334 effects: #1, #6, #7), Gore (93622 effect#1), Incarnation: Guardian of Ursoc (102558 effects: #1, #6, #7, #12), Cat Form (106840 effects: #3, #4), Killer Instinct (108299 effects: #1, #2), Druid (137009 effects: #3, #4), Guardian Druid (137010 effects: #1, #2, #21), Restoration Druid (137012 effects: #3, #4), Soul of the Forest (158477 effects: #1, #2), Primal Fury (159286 effect#2), Thrash (192090 effect#2), Ekowraith, Creator of Worlds (210667 effect#1), Ravenous Frenzy (323546 effects: #1, #2, #6, #7), Convoke the Spirits (323764 effects: #3, #4), Circle of Life and Death (338657 effects: #1, #3), Ravenous Frenzy (355315 effects: #1, #4), Convoke the Spirits (391528 effects: #3, #4), Overpowering Aura (395944 effects: #1, #3), Furious Regeneration (408504 effects: #2, #3, #4), Initial Druid (417382 effects: #1, #2), Atmospheric Exposure (430589 effect#1), Root Network (439887 effects: #1, #2), Empowered Shapeshifting (441689 effect#6), Ursine Potential (441698 effect#1), Strike for the Heart (441845 effects: #4, #5), Fluid Form (449193 effect#1), Guardian's Tenacity (455011 effects: #1, #2), Circle of the Wild (474530 effects: #1, #2, #3, #4), Luck of the Draw! (1218553 effects: #1, #2), Guardian Druid (1256993 effects: #1, #2), Restoration Druid (1256995 effects: #3, #4), Druid - Midnight PrePatch - 11.2 Class Set 2pc (1283647 effects: #1, #2), Druid - Midnight PrePatch - 11.2 Class Set 4pc (1283648 effects: #1, #2), Gorestained Claws (1301286 effect#1), Answered Calling (1308647 effects: #1, #2)
 Family Flags     : 38, 77
 Attributes       : Is Ability (4), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Require All Targets (58), Discount Power On Miss (59), Allow Class Ability Procs (416)
 Effects          :
@@ -1608,7 +1608,7 @@ Effects          :
                    Base Value: 20 | Scaled Value: 20 | Target: Targeted Enemy (6)
 #4 (id=290296)   : Energize Power (30)
                    Base Value: 120 | Scaled Value: 120 | Resource: rage | Target: Self (1)
-                   Modified By: Gore (93622 effect#1), Soul of the Forest (158477 effect#1), Furious Regeneration (408504 effect#4), Druid Guardian 12.2 Class Set 2pc (1322212 effect#2)
+                   Modified By: Gore (93622 effect#1), Soul of the Forest (158477 effect#1), Furious Regeneration (408504 effect#4)
 Description      : Mangle the target for $s2 Physical damage.$?a231064[ Deals $s3% additional damage against bleeding targets.][]
 
 |cFFFFFFFFGenerates ${$m4/10} Rage.|r
@@ -2458,7 +2458,7 @@ Family Flags     : 77, 86, 91
 Attributes       : Is Ability (4), Do Not Sheath (18), Initiates Combat (Enables Auto-Attack) (41), Treat as Area Effect (175), Always AOE Line of Sight (186), Periodic Can Crit (265), Aura Points On Client (268), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=68168)    : School Damage (2): physical | Attributes: Area Effects Use Target Radius (17)
-                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | AP Coefficient: 0.95 | Radius: 0 - 8 yards | Mechanic: Bleed | Target: Source (22) -> Enemy in Area (15)
+                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | AP Coefficient: 0.81 | Radius: 0 - 8 yards | Mechanic: Bleed | Target: Source (22) -> Enemy in Area (15)
 #2 (id=312099)   : Energize Power (30)
                    Base Value: 50 | Scaled Value: 50 | Resource: rage | Target: Self (1)
                    Modified By: Furious Regeneration (408504 effect#5)
@@ -3256,8 +3256,8 @@ Description      : An improved Bear Form that grants the benefits of Berserk, ca
 Grants immunity to effects that cause loss of control of your character.][]
 
 Lasts $d. You may freely shapeshift in and out of this improved Bear Form for its duration.
-Tooltip          : Cooldowns of Mangle, Thrash, Growl, and Frenzied Regeneration are reduced by $w1%.
-Ironfur cost reduced by $w3%.
+Tooltip          : Cooldowns of Mangle, Thrash, Growl, and Frenzied Regeneration are reduced by $w1%.$?$w3>0[
+Ironfur cost reduced by $w3%.][]
 Mangle hits up to $w12 targets.
 Health increased by $w13%.$?a429536[
 Arcane damage increased by $w14%.][]$?$w7>0[
@@ -4426,17 +4426,17 @@ Labels           : 16: Class Spells
 Attributes       : Is Ability (4), Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Do Not Log (8), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=179696)   : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
-                   Base Value: 58 | Scaled Value: 58 | Target: Self (1)
+                   Base Value: 63 | Scaled Value: 63 | Target: Self (1)
                    Affected Spells: Wrath (5176), Starsurge (78674), Fungal Growth (81281), Wild Mushroom (88751), Moonfire (164812), Sunfire (164815), Fey Missile (188046), Wrath (190984), Starfall (191037), Starfire (194153), Starsurge (197626), Starfire (197628), Stellar Flare (202347), Shooting Stars (202497), Fury of Elune (211545), Streaking Star (272873), New Moon (274281), Half Moon (274282), Full Moon (274283), Lunar Shrapnel (279641), Thorns (305496), Adaptive Swarm (325733), Star Burst (356474), Orbital Strike (361237), Fury of Elune (365640), Goldrinn's Fang (394047), Fury of Elune (394111), Star Burst (406430), Crashing Star (408310), Minor Moon (424588), Boundless Moonlight (428682), Meteorites (1240913), Solar Bolt (1261573), Lunar Bolt (1263137), Starsurge (1271222), Shooting Stars (1272339), Sunseeker Mushroom (1280212), Fungal Growth (1280213), Starfall (1286243), Starfall (1301742), Dreamsurge (1320129), Dream Spark (1320425)
                    Family Flags: 18
 #2 (id=191146)   : Apply Aura (6) | Add Percent Modifier (108): Spell Periodic Amount (22)
-                   Base Value: 58 | Scaled Value: 58 | Misc Value: 22 | Target: Self (1)
+                   Base Value: 63 | Scaled Value: 63 | Misc Value: 22 | Target: Self (1)
                    Affected Spells: Wrath (5176), Starsurge (78674), Fungal Growth (81281), Wild Mushroom (88751), Moonfire (164812), Sunfire (164815), Fey Missile (188046), Wrath (190984), Starfall (191037), Starfire (194153), Starsurge (197626), Starfire (197628), Stellar Flare (202347), Shooting Stars (202497), Fury of Elune (211545), Streaking Star (272873), New Moon (274281), Half Moon (274282), Full Moon (274283), Lunar Shrapnel (279641), Thorns (305496), Adaptive Swarm (325733), Star Burst (356474), Orbital Strike (361237), Fury of Elune (365640), Goldrinn's Fang (394047), Fury of Elune (394111), Star Burst (406430), Crashing Star (408310), Minor Moon (424588), Boundless Moonlight (428682), Meteorites (1240913), Solar Bolt (1261573), Lunar Bolt (1263137), Starsurge (1271222), Shooting Stars (1272339), Sunseeker Mushroom (1280212), Fungal Growth (1280213), Starfall (1286243), Starfall (1301742), Dreamsurge (1320129), Dream Spark (1320425)
                    Family Flags: 18
 #3 (id=191147)   : Apply Aura (6) | Modify Pet Damage Done% (429)
-                   Base Value: 58 | Scaled Value: 58 | Target: Self (1)
+                   Base Value: 63 | Scaled Value: 63 | Target: Self (1)
 #4 (id=191148)   : Apply Aura (6) | Modify Guardian Damage Done% (531)
-                   Base Value: 58 | Scaled Value: 58 | Target: Self (1)
+                   Base Value: 63 | Scaled Value: 63 | Target: Self (1)
 #5 (id=191149)   : Apply Aura (6) | Override Attack Power per Spell Power% (404)
                    Base Value: 104 | Scaled Value: 104 | Target: Self (1)
 #6 (id=260777)   : Apply Aura (6) | Modify Mana Regen% (379)
@@ -10876,6 +10876,8 @@ Attributes       : Passive (6), Not In Spellbook (143), Do Not Log on Learn (355
 Effects          :
 #1 (id=845634)   : Apply Aura (6) | Dummy (4)
                    Base Value: 200 | Scaled Value: 200 | Trigger Spell: 343648 | Target: Self (1)
+#2 (id=1379855)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 30000 | Scaled Value: 30000 | Target: Self (1)
 Description      : During the first $343648d of every Eclipse, Shooting Stars fall $s1% more often.
 
 Name             : Solstice (id=343648) [Spell Family (7)] 
@@ -10888,6 +10890,7 @@ Labels           : 16: Class Spells
                  : 292
 Triggered By     : Solstice (343647)
 Attributes       : Aura Points On Client (268)
+Aura Interrupt   : Leave World (19), Raid Encounter Start or M+ Start (40)
 Effects          :
 #1 (id=845635)   : Apply Aura (6) | Add Percent Modifier (108): Spell Effect 1 (3)
                    Base Value: 0 | Scaled Value: 0 | Misc Value: 3 | Target: Self (1)
@@ -14638,9 +14641,9 @@ Family Flags     : 11, 77
 Attributes       : Is Ability (4), Initiates Combat (Enables Auto-Attack) (41), Area Effects Use Target Radius (328), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1045055)  : School Damage (2): physical
-                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 2.125 | Target: Targeted Enemy (6)
+                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 2.76 | Target: Targeted Enemy (6)
 #2 (id=1188876)  : School Damage (2): physical
-                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | AP Coefficient: 1.156 | Radius: 8 yards | Target: Enemies in Cone to Targeted Enemy (104)
+                   Base Value: 0 | Scaled Value: 0 (delta=0.05) | AP Coefficient: 1.5 | Radius: 8 yards | Target: Enemies in Cone to Targeted Enemy (104)
 #3 (id=1188877)  : Dummy (3)
                    Base Value: 5 | Scaled Value: 5 | Target: Self (1)
 Description      : Strike with the might of Ursoc, dealing $s1 Physical damage to your target and $s2 to all other enemies in front of you. Damage reduced beyond $s3 targets.
@@ -16076,7 +16079,7 @@ Labels           : 16: Class Spells
                  : 6899
 Stacks           : 4 maximum
 Proc Chance      : 101%
-Attributes       : Aura Points On Client (268), Caster Death Cancels Persistent Area Auras (347), Allow Class Ability Procs (416)
+Attributes       : Aura Points On Client (268), Allow Class Ability Procs (416)
 Aura Interrupt   : Leave World (19), Change Specialization (38), Change Talent (46)
 Effects          :
 #1 (id=1109828)  : Apply Aura (6) | Add Percent Modifier (108): Spell Direct Amount (0)
@@ -22264,10 +22267,10 @@ Labels           : 16: Class Spells
                  : 292
 Stacks           : 2 maximum
 Proc Chance      : 101%
-Attributes       : Aura Points On Client (268), Spellcast Override In Spellbook (310), Do Not Log on Learn (355), Allow during spell override (404), Allow Class Ability Procs (416)
+Attributes       : Aura Points On Client (268), Spellcast Override In Spellbook (310), Do Not Log on Learn (355), Allow Class Ability Procs (416)
 Aura Interrupt   : Change Specialization (38), Raid Encounter Start or M+ Start (40), Change Talent (46)
 Effects          :
-#1 (id=1281548)  : Apply Aura (6) | Override Action Spell (Misc w/ Base) (332): Wild Guardian overrides Incarnation: Guardian of Ursoc | Attributes: Suppress Points Stacking (6)
+#1 (id=1281548)  : Apply Aura (6) | Override Triggered Action Spell (Misc w/ Base) (333): Wild Guardian overrides Incarnation: Guardian of Ursoc | Attributes: Suppress Points Stacking (6)
                    Base Value: 1269658 | Scaled Value: 1269658 | Misc Value: 102558 | Target: Self (1)
 Description      : Wild Guardian is available to cast:
 
@@ -23794,6 +23797,8 @@ Effects          :
 #1 (id=1354662)  : Dummy (3)
                    Base Value: 4 | Scaled Value: 4 | Radius: 0 - 30 yards | Target: At Enemy (53) -> at Enemy in Area (16)
                    Modified By: Power of the Dream (1321910 effect#2)
+#2 (id=1379870)  : Dummy (3)
+                   Base Value: 0 | Scaled Value: 0 | Radius: 0 - 30 yards | Target: At Enemy (53) -> at Enemy in Area (16)
 Description      : $@spelldesc1320127
 
 Name             : Dream Spark (id=1320425) [Spell Family (7)] 
@@ -23834,6 +23839,8 @@ Effects          :
 #1 (id=1355122)  : Dummy (3)
                    Base Value: 4 | Scaled Value: 4 | Radius: 0 - 30 yards | Target: at Targeted Ally (132) -> At Ally in Area (31)
                    Modified By: Power of the Dream (1321910 effect#4)
+#2 (id=1379880)  : Dummy (3)
+                   Base Value: 0 | Scaled Value: 0 | Radius: 0 - 30 yards | Target: at Targeted Ally (132) -> At Ally in Area (31)
 Description      : $@spelldesc1320127
 
 Name             : Dream Spark (id=1320487) [Spell Family (7)] 
@@ -23850,7 +23857,7 @@ Family Flags     : 118
 Attributes       : Allow While Mounted (24), Allow While Sitting (27), Allow While Stealthed (37), Do Not Display Range (126), Allow Cast While Casting (135), Allow While Stunned (163), Allow While Fleeing (177), Allow While Confused (178), Always AOE Line of Sight (186), Allow While Riding Vehicle (204), Allow Cast While Channeling (308), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1355132)  : Direct Heal (10)
-                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 3.4 | Target: Targeted Ally (21)
+                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 4 | Target: Targeted Ally (21)
 Description      : $@spelldesc1320127
 
 Name             : None Shall Harm the Wilds (id=1321775) [Spell Family (7), Passive] 
@@ -24103,7 +24110,7 @@ Family Flags     : 118
 Attributes       : Allow While Mounted (24), Allow While Sitting (27), Allow While Stealthed (37), Do Not Display Range (126), Allow Cast While Casting (135), Allow While Stunned (163), Allow While Fleeing (177), Allow While Confused (178), Always AOE Line of Sight (186), Allow While Riding Vehicle (204), Allow Cast While Channeling (308), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=1357832)  : Direct Heal (10)
-                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 0.68 | Radius: 0 - 20 yards | Target: at Targeted Ally (132) -> At Ally in Area (31)
+                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 0.8 | Radius: 0 - 20 yards | Target: at Targeted Ally (132) -> At Ally in Area (31)
 #2 (id=1357833)  : Dummy (3)
                    Base Value: 3 | Scaled Value: 3
 Description      : $@spelldesc1320127
@@ -24187,11 +24194,9 @@ Effects          :
                    Base Value: 20 | Scaled Value: 20 | PvP Coefficient: 0.5 | Target: Self (1)
                    Affected Spells: Maul (6807), Strength of the Wild (236716), Raze (400254), Ravage (441605)
                    Family Flags: 11
-#2 (id=1361435)  : Apply Aura (6) | Add Flat Modifier (107): Spell Effect 4 (32)
-                   Base Value: 20 | Scaled Value: 20 | PvP Coefficient: 0.5 | Misc Value: 32 | Target: Self (1)
-                   Affected Spells: Mangle (33917)
-                   Family Flags: 38
-Description      : $?s400254[Raze][Maul] and Ravage deal $s1% additional damage. Mangle generates ${$s2/10}.0 additional Rage.
+#2 (id=1361435)  : Apply Aura (6) | Dummy (4)
+                   Base Value: 200 | Scaled Value: 200 | PvP Coefficient: 0.5 | Target: Self (1)
+Description      : $?s400254[Raze][Maul] and Ravage deal $s1% increased damage. Additionally, if a Wild Guardian spirit is active, casting $?s400254[Raze][Maul] or Ravage causes it to attack at $s2% effectiveness.
 
 Name             : Druid Guardian 12.2 Class Set 4pc (id=1322213) [Spell Family (7), Passive, Hidden] 
 Class            : Druid
@@ -24211,7 +24216,7 @@ Effects          :
                    Base Value: 5 | Scaled Value: 5 | Target: Self (1)
 #3 (id=1361512)  : Apply Aura (6) | Dummy (4)
                    Base Value: 5 | Scaled Value: 5 | Target: Self (1)
-Description      : Each $s1 Rage you spend crystallizes into a Dark Shard. After collecting $s2 Shards, your next $?s400254[Raze][Maul] and Ravage unleashes them to deal $1324581s1 Shadow damage to your target and $1324581s2 to nearby enemies. Reduced above $s3 targets.
+Description      : Each $s1 Rage you spend crystallizes into a Dark Shard. After collecting $s2 Shards, your next $?s400254[Raze][Maul] or Ravage unleashes them to deal $1324581s1 Shadow damage to your target and $1324581s2 to nearby enemies. Reduced above $s3 targets.
 
 Name             : Druid Restoration 12.2 Class Set 2pc (id=1322214) [Spell Family (7), Passive, Hidden] 
 Class            : Druid
@@ -24254,9 +24259,9 @@ Labels           : 16: Class Spells
                  : 7284
 Effects          :
 #1 (id=1361452)  : School Damage (2): shadow
-                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 2 | PvP Coefficient: 0.5 | Target: Targeted Enemy (6)
+                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 3 | PvP Coefficient: 0.5 | Target: Targeted Enemy (6)
 #2 (id=1361453)  : School Damage (2): shadow
-                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 1 | PvP Coefficient: 0.5 | Radius: 0 - 8 yards | Target: At Enemy (53) -> at Enemy in Area (16)
+                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 1.5 | PvP Coefficient: 0.5 | Radius: 0 - 8 yards | Target: At Enemy (53) -> at Enemy in Area (16)
 Description      : $@spelldesc1322213
 
 Name             : Dark Shard (id=1324583) [Spell Family (7)] 

@@ -5940,6 +5940,92 @@ void lights_justice( special_effect_t& effect )
 
   new dbc_proc_callback_t( effect.player, effect );
 }
+
+// Midnight's Edge
+// 1318080 Passive Driver
+// 1318081 Passive Buff
+// 1318086 Use Driver
+// 1322111 Stat Buff
+// 1322195 Missile Spell
+// 1318120 Damage Spell
+void midnights_edge( special_effect_t& effect )
+{
+  if ( unique_gear::create_fallback_buffs( effect, { "umbral_infinity" } ) )
+    return;
+  
+  effect.player->sim->error( UNVERIFIED_IMPLEMENTATION,
+                             "Midnights Edge: Fight Club rules apply until publicly revealed" );
+
+  auto passive_driver = find_special_effect( effect.player, 1318080 );
+  assert( passive_driver && "Midnight's Edge missing passive driver effect" );
+
+  auto passive_buff_spell = effect.player->find_spell( 1318081 );
+  passive_driver->custom_buff = create_buff<buff_t>( effect.player, passive_buff_spell )
+                                    ->set_default_value( passive_driver->driver()->effectN( 3 ).average( effect ) );
+
+  new dbc_proc_callback_t( effect.player, *passive_driver );
+
+  struct midnights_edge_t : public generic_aoe_proc_t
+  {
+    struct cosmic_outburst_t : public generic_aoe_proc_t
+    {
+      buff_t* stacking_buff;
+      cosmic_outburst_t( const special_effect_t& e, const special_effect_t* passive_driver, const spell_data_t* s,
+                         buff_t* stacking_buff )
+        : generic_aoe_proc_t( e, "cosmic_outburst", s ), stacking_buff( stacking_buff )
+      {
+        split_aoe_damage    = false;
+        reduced_aoe_targets = 8;
+        base_dd_min = base_dd_max = passive_driver->driver()->effectN( 2 ).average( e );
+        //base_multiplier *= role_mult( e );
+      }
+
+      double composite_da_multiplier( const action_state_t* s ) const override
+      {
+        double m = generic_aoe_proc_t::composite_da_multiplier( s );
+
+        m *= stacking_buff->check();
+
+        return m;
+      }
+    };  
+
+    buff_t* stacking_buff;
+    stat_buff_t* player_buff;
+    midnights_edge_t( const special_effect_t& e, const special_effect_t* passive_driver )
+      : generic_aoe_proc_t( e, "ascend", e.driver() )
+    {
+      stacking_buff        = passive_driver->custom_buff;
+      
+      impact_action        = new cosmic_outburst_t( e, passive_driver, e.player->find_spell( 1318120 ), stacking_buff );
+      add_child( impact_action );
+
+      auto stat_buff_spell = e.player->find_spell( 1322111 );
+      player_buff          = create_buff<stat_buff_t>( e.player, stat_buff_spell )->set_stat_from_effect_type( A_MOD_STAT, stacking_buff->default_value );
+      player_buff->set_max_stack( stacking_buff->max_stack() );
+    }
+
+    bool ready() override
+    {
+      if ( !stacking_buff->check() )
+        return false;
+
+      return generic_proc_t::ready();
+    }
+
+    void execute() override
+    {
+      generic_proc_t::execute();
+
+      player_buff->expire();
+      player_buff->trigger( stacking_buff->stack() );
+      stacking_buff->expire();
+    }
+  };
+
+  effect.execute_action = new midnights_edge_t( effect, passive_driver );
+}
+
 }  // namespace weapons
 
 namespace armors
@@ -7091,41 +7177,43 @@ namespace fabled
 // 1328946 Driver
 void readiness( special_effect_t& effect )
 {
-  for ( auto action : effect.player->action_list )
-  {
-    if ( action->item && action->cooldown &&
-         ( action->item->slot == slot_e::SLOT_TRINKET_1 || action->item->slot == slot_e::SLOT_TRINKET_2 ) )
+  effect.player->register_init_finished_callback( [ &effect ]( player_t* p ) {
+    for ( auto action : effect.player->action_list )
     {
-      effect.player->sim->print_debug( "{} {} item recharge rate modified by {}% by {}", effect.player->name(), *action,
-                                       effect.driver()->effectN( 1 ).base_value(), *effect.driver() );
-
-      action->base_recharge_rate_multiplier /= 1.0 + effect.driver()->effectN( 1 ).percent();
-      action->cooldown->adjust_recharge_multiplier();
-      continue;
-    }
-
-    for ( size_t i = 1; i <= effect.driver()->effect_count(); i++ )
-    {
-      const auto& eff = effect.driver()->effectN( i );
-
-      if ( eff.type() != E_APPLY_AURA )
-        continue;
-
-      bool is_cdr = ( eff.subtype() == A_MOD_CHARGE_RECHARGE_RATE || eff.subtype() == A_MOD_RECHARGE_RATE ||
-                      eff.subtype() == A_MOD_RECHARGE_RATE_LABEL );
-
-      if ( !is_cdr )
-        continue;
-
-      if ( action->data().affected_by_all( eff ) && action->cooldown )
+      if ( action->item && action->cooldown &&
+           ( action->item->slot == slot_e::SLOT_TRINKET_1 || action->item->slot == slot_e::SLOT_TRINKET_2 ) )
       {
-        effect.player->sim->print_debug( "{} {} recharge rate modified by {}% by {}", effect.player->name(), *action,
-                                         eff.base_value(), eff );
-        action->base_recharge_rate_multiplier /= 1.0 + eff.percent();
+        effect.player->sim->print_debug( "{} {} item recharge rate modified by {}% by {}", effect.player->name(),
+                                         *action, effect.driver()->effectN( 1 ).base_value(), *effect.driver() );
+
+        action->base_recharge_rate_multiplier /= 1.0 + effect.driver()->effectN( 1 ).percent();
         action->cooldown->adjust_recharge_multiplier();
+        continue;
+      }
+
+      for ( size_t i = 1; i <= effect.driver()->effect_count(); i++ )
+      {
+        const auto& eff = effect.driver()->effectN( i );
+
+        if ( eff.type() != E_APPLY_AURA )
+          continue;
+
+        bool is_cdr = ( eff.subtype() == A_MOD_CHARGE_RECHARGE_RATE || eff.subtype() == A_MOD_RECHARGE_RATE ||
+                        eff.subtype() == A_MOD_RECHARGE_RATE_LABEL );
+
+        if ( !is_cdr )
+          continue;
+
+        if ( action->data().affected_by_all( eff ) && action->cooldown )
+        {
+          effect.player->sim->print_debug( "{} {} recharge rate modified by {}% by {}", effect.player->name(), *action,
+                                           eff.base_value(), eff );
+          action->base_recharge_rate_multiplier /= 1.0 + eff.percent();
+          action->cooldown->adjust_recharge_multiplier();
+        }
       }
     }
-  }
+  } );
 }
 
 // 1328806 Driver
@@ -7412,6 +7500,9 @@ void register_special_effects()
   register_special_effect( 1291718, bite_of_zuljan::venomfang );
   set_min_version( "12.1.5" );
   register_special_effect( 1309762, weapons::lights_justice );
+  set_min_version( "12.2.0" );
+  register_special_effect( 1318080, DISABLED_EFFECT ); // Midnight's Edge Passive
+  register_special_effect( 1318086, weapons::midnights_edge, true );  // Midnight's Edge Active  
   reset_version_check();
   // Armor
   register_special_effect( 1271211, armors::eternal_voidsong_chain );

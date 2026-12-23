@@ -1,4 +1,4 @@
-SimulationCraft 1210-01 for World of Warcraft 12.2.0.71569 PTR
+SimulationCraft 1210-01 for World of Warcraft 12.2.0.71601 PTR
 Name             : Dual Wield (desc=Passive) (id=674) [Passive] 
 Class            : Frost Death Knight, Warrior, Hunter, Rogue, Monk, Demon Hunter
 School           : Physical
@@ -1572,7 +1572,7 @@ Labels           : 16: Class Spells
                  : 22: Monk Spells
                  : 292
 Proc Chance      : 100%
-Proc Flags       : White Melee Taken, Yellow Melee, Yellow Melee Taken
+Proc Flags       : White Melee Taken, Yellow Melee Taken
 Attributes       : Passive (6), Do Not Log (8), Mastery Affects Points (285), Allow Class Ability Procs (416)
 Effects          :
 #1 (id=133999)   : Apply Aura (6) | Add Flat Modifier (107): Spell Effect 1 (3)
@@ -2199,7 +2199,7 @@ Family Flags     : 125
 Attributes       : Is Ability (4), Not Shapeshifted (16), Can Proc From Procs (122), Do Not Display Range (126), Not In Spellbook (143), Can Proc From Suppressed Target Procs (254), Periodic Can Crit (265), Aura Points On Client (268), Enable Procs from Suppressed Caster Procs (384), Can Proc from Suppressed Caster Procs (385), Allow Class Ability Procs (416), Nameplate Personal Buffs/Debuffs (423), Periodic Refresh Extends Duration (436)
 Effects          :
 #1 (id=156180)   : Apply Aura (6) | Periodic Damage (3): fire every 2 seconds
-                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 0.11 | PvP Coefficient: 1.35 | Target: Targeted Enemy (6)
+                   Base Value: 0 | Scaled Value: 0 | AP Coefficient: 0.33 | PvP Coefficient: 1.35 | Target: Targeted Enemy (6)
 #2 (id=342380)   : Apply Aura (6) | Modify Damage Done% to Caster (269)
                    Base Value: -5 | Scaled Value: -5 | Misc Value: 0x7f | Target: Targeted Enemy (6)
                    Affected School(s): All
@@ -21506,7 +21506,7 @@ Labels           : 16: Class Spells
 Attributes       : Passive (6), Do Not Display (Spellbook, Aura Icon, Combat Log) (7), Allow Aura While Dead (116), Allow Entering Arena (149), Disable Aura While Dead (226)
 Effects          :
 #1 (id=1357929)  : Apply Aura (6) | Dummy (4)
-                   Base Value: 80 | Scaled Value: 80 | PvP Coefficient: 0.5 | Target: Self (1)
+                   Base Value: 120 | Scaled Value: 120 | PvP Coefficient: 0.5 | Target: Self (1)
 Description      : Blackout Kick is empowered with Void, causing it apply a Void Brand to targets struck, dealing $s1% additional damage as Shadow over $1323850d.
 
 Name             : Monk Brewmaster 12.2 Class Set 4pc (id=1322238) [Spell Family (53), Passive, Hidden] 
@@ -21522,7 +21522,7 @@ Effects          :
 #1 (id=1357930)  : Apply Aura (6) | Dummy (4)
                    Base Value: 0 | Scaled Value: 0 | PvP Coefficient: 0.5 | Target: Self (1)
 #2 (id=1367261)  : Apply Aura (6) | Dummy (4)
-                   Base Value: 10 | Scaled Value: 10 | Target: Self (1)
+                   Base Value: 15 | Scaled Value: 15 | Target: Self (1)
 Description      : Casting Tiger Palm has a chance to reset the cooldown of Blackout Kick. Additionally, it causes any active Void Brands to detonate, dealing all remaining damage immediately to its primary target and splashing onto nearby targets at $s2% effectiveness.
 
 Name             : Monk Mistweaver 12.2 Class Set 2pc (id=1322239) [Spell Family (53), Passive, Hidden] 
@@ -21553,7 +21553,7 @@ Effects          :
                    Base Value: 5000 | Scaled Value: 5000 | PvP Coefficient: 0.5 | Target: Self (1)
 #2 (id=1366722)  : Apply Aura (6) | Dummy (4)
                    Base Value: 5 | Scaled Value: 5 | Target: Self (1)
-Description      : Zen Pulse reduces the cooldown of Thunder Focus Tea by ${$s1/1000}.1 sec and Void Cocoons burst when fully depleted or expired, healing up to $s2 nearby allies for $1325225s2.
+Description      : Zen Pulse reduces the cooldown of Thunder Focus Tea by ${$s1/1000}.1 sec and Void Cocoons burst when fully depleted or expired, healing up to $s2 nearby injured allies for $1325225s2.
 
 Name             : Monk Windwalker 12.2 Class Set 2pc (id=1322241) [Spell Family (53), Passive, Hidden] 
 Class            : Monk
@@ -21569,7 +21569,7 @@ Effects          :
                    Base Value: 100 | Scaled Value: 100 | PvP Coefficient: 0.5 | Target: Self (1)
 #2 (id=1360611)  : Apply Aura (6) | Dummy (4)
                    Base Value: 5 | Scaled Value: 5 | Target: Self (1)
-Description      : Rushing Wind Kicks causes a Void explosion that deals $1323890s1 damage to enemies within $1323890A1 yds, reduced beyond $s2 targets. Void explosions deal $s1% additional damage to your primary target.
+Description      : Rushing Wind Kick causes a Void explosion that deals $1323890s1 damage to enemies within $1323890A1 yds, reduced beyond $s2 targets. Void explosions deal $s1% additional damage to your primary target.
 
 Name             : Monk Windwalker 12.2 Class Set 4pc (id=1322242) [Spell Family (53), Passive, Hidden] 
 Class            : Monk

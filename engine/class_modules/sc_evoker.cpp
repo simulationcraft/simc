@@ -3161,7 +3161,7 @@ public:
     }
     action_state_t* state = dot->current_action->get_state( dot->state );
     dot->current_action->calculate_tick_amount( state, 1.0 );
-    double tick_base_damage  = state->result_raw;
+    double tick_base_damage  = state->result_total;
     timespan_t dot_tick_time = dot->current_action->tick_time( state );
     // We don't care how much is remaining on the target, this will always deal
     // Xs worth of DoT ticks even if the amount is currently less
@@ -5650,16 +5650,16 @@ struct eternity_surge_t : public empowered_charge_spell_t
       return n == 1 ? 0 : n;
     }
 
-    double composite_da_multiplier( const action_state_t* s ) const override
+    double composite_target_da_multiplier( player_t* t ) const override
     {
-      auto m = base_t::composite_da_multiplier( s );
+      double da = empowered_release_spell_t::composite_target_da_multiplier( t );
 
-      if ( p()->talent.eye_of_infinity.enabled() && s->chain_target == 0 )
+      if ( p()->talent.eye_of_infinity.enabled() && t == target )
       {
-        m *= 1.0 + p()->talent.eye_of_infinity->effectN( 1 ).percent();
+        da *= 1.0 + p()->talent.eye_of_infinity->effectN( 1 ).percent();
       }
 
-      return m;
+      return da;
     }
 
     void impact( action_state_t* s ) override
@@ -5719,8 +5719,9 @@ struct eternity_surge_t : public empowered_charge_spell_t
 // Spells ===================================================================
 struct azure_strike_base_t : public evoker_spell_t
 {
+  action_t* echoing_strike;
   azure_strike_base_t( std::string_view name, evoker_t* p, const spell_data_t* spell, std::string_view options_str )
-    : evoker_spell_t( name, p, spell, options_str )
+    : evoker_spell_t( name, p, spell, options_str ), echoing_strike( this )
   {
   }
 
@@ -5761,7 +5762,7 @@ struct azure_strike_base_t : public evoker_spell_t
     if ( p()->talent.echoing_strike.ok() && s->chain_target == 0 &&
          rng().roll( p()->talent.echoing_strike->effectN( 1 ).percent() * s->n_targets ) )
     {
-      execute_on_target( s->target );
+      echoing_strike->execute_on_target( s->target );
       p()->proc.echoing_strike->occur();
     }
   }
@@ -5769,8 +5770,8 @@ struct azure_strike_base_t : public evoker_spell_t
 
 struct azure_strike_t : public azure_strike_base_t
 {
-  azure_strike_t( evoker_t* p, std::string_view options_str )
-    : azure_strike_base_t( "azure_strike", p, p->find_class_spell( "Azure Strike" ), options_str )
+  azure_strike_t( evoker_t* p, std::string_view name = "azure_strike", std::string_view options_str = {} )
+    : azure_strike_base_t( name, p, p->find_class_spell( "Azure Strike" ), options_str )
   {
     aoe = as<int>( data().effectN( 1 ).base_value() );
   }
@@ -5789,14 +5790,14 @@ struct void_strike_t : public azure_strike_base_t
   timespan_t duplicate_extension;
   void_strike_t( evoker_t* p, std::string_view options_str )
     : azure_strike_base_t( "void_strike", p,
-                           p->sets->has_set_bonus( EVOKER_AUGMENTATION, MID3, B4 )
-                               ? p->find_class_spell( "Azure Strike" )
-                               : spell_data_t::not_found(),
+                           p->sets->has_set_bonus( EVOKER_AUGMENTATION, MID3, B4 ) ? p->find_spell( 1323338 )
+                                                                                   : spell_data_t::not_found(),
                            options_str ),
       duplicate_extension( p->sets->set( EVOKER_AUGMENTATION, MID3, B4 )->effectN( 2 ).time_value() )
   {
     aoe = as<int>( data().effectN( 1 ).base_value() );
-    base_multiplier *= 1.0 + p->sets->set( EVOKER_AUGMENTATION, MID3, B4 )->effectN( 1 ).percent();
+    echoing_strike = p->get_secondary_action<azure_strike_t>( "azure_strike_echo", "azure_strike_echo", "" );
+    add_child( echoing_strike );
   }
 
   bool action_ready() override
@@ -5809,7 +5810,16 @@ struct void_strike_t : public azure_strike_base_t
 
   void execute() override
   {
+    p()->buff.void_infusion->decrement();
+
+    auto old_echo = echoing_strike;
+
+    if ( p()->buff.void_infusion->check() )
+      echoing_strike = this;
+
     azure_strike_base_t::execute();
+
+    echoing_strike = old_echo;
 
     if ( p()->sets->has_set_bonus( EVOKER_AUGMENTATION, MID3, B4 ) )
     {
@@ -5818,8 +5828,6 @@ struct void_strike_t : public azure_strike_base_t
         pet->adjust_duration( duplicate_extension );
       }
     }
-
-    p()->buff.void_infusion->decrement();
   }
 };
 
@@ -6211,11 +6219,11 @@ struct upheaval_t : public empowered_charge_spell_t
     {
     }
 
-    double composite_da_multiplier( const action_state_t* s ) const override
+    double composite_target_da_multiplier( player_t* t ) const override
     {
-      double da = empowered_release_spell_t::composite_da_multiplier( s );
+      double da = empowered_release_spell_t::composite_target_da_multiplier( t );
 
-      if ( p()->talent.tectonic_locus.ok() && s->chain_target == 0 )
+      if ( p()->talent.tectonic_locus.ok() && t == target )
       {
         da *= 1.0 + p()->talent.tectonic_locus->effectN( 1 ).percent();
       }
@@ -7520,8 +7528,10 @@ struct pyre_t : public essence_spell_t
       return;
 
     s_->charged_blast = p()->buff.charged_blast->check_stack_value();
-    s_->essence_burst = p()->buff.essence_burst->check() ? titanic_mul : 0.0;
     s_->iridescence   = p()->buff.iridescence_red->check_value();
+
+    if ( ( proc_spell_type & proc_spell_type_e::DRAGONRAGE ) != 0 )
+      s_->essence_burst = p()->buff.essence_burst->check() ? titanic_mul : 0.0;
   }
 
   void impact( action_state_t* s ) override
@@ -11259,7 +11269,7 @@ action_t* evoker_t::create_action( std::string_view name, std::string_view optio
   using namespace spells;
 
   if ( name == "azure_strike" )
-    return new azure_strike_t( this, options_str );
+    return new azure_strike_t( this, "azure_strike", options_str );
   if ( name == "void_strike" )
     return new void_strike_t( this, options_str );
   if ( name == "azure_sweep" )
