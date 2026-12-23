@@ -10030,10 +10030,10 @@ struct use_item_t : public action_t
 
       // Create an action
       action = e->create_action();
-      action->item = item;
 
       if ( action )
       {
+        action->item        = item;
         action->action_list = action_list;
 
         // if the action is the same as the driver, has a direct/periodic damage effect, and the driver has a cast time,
