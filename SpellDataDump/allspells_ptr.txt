@@ -523378,6 +523378,17 @@ Description      : Allow the blade to feast on all Umbral Infinity for $s1 sec a
 
 Gain $1318080s3 Intellect per Umbral Infinity consumed for $1322111d.
 
+Name             : Cosmic Outburst (id=1318120) 
+School           : Cosmic
+Spell Type       : Magic
+Labels           : 292
+                 : 3959: Item Effects
+Attributes       : Always Line of Sight (185), Aura Points On Client (268)
+Effects          :
+#1 (id=1351423)  : School Damage (2): cosmic
+                   Base Value: 0 | Scaled Value: 0 | Radius: 0 - 50 yards | Target: Source (22) -> Enemy in Area (15)
+Description      : Feed Umbral Infinity to Midnight's Edge to cause an outburst of Cosmic damage to nearby foes.
+
 Name             : Bucketful of Shinies (id=1318427) 
 School           : Physical
 Spell Type       : None
