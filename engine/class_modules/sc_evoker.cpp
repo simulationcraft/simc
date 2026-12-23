@@ -5650,16 +5650,16 @@ struct eternity_surge_t : public empowered_charge_spell_t
       return n == 1 ? 0 : n;
     }
 
-    double composite_da_multiplier( const action_state_t* s ) const override
+    double composite_target_da_multiplier( player_t* t ) const override
     {
-      auto m = base_t::composite_da_multiplier( s );
+      double da = empowered_release_spell_t::composite_target_da_multiplier( t );
 
-      if ( p()->talent.eye_of_infinity.enabled() && s->chain_target == 0 )
+      if ( p()->talent.eye_of_infinity.enabled() && t == target )
       {
-        m *= 1.0 + p()->talent.eye_of_infinity->effectN( 1 ).percent();
+        da *= 1.0 + p()->talent.eye_of_infinity->effectN( 1 ).percent();
       }
 
-      return m;
+      return da;
     }
 
     void impact( action_state_t* s ) override
@@ -6211,11 +6211,11 @@ struct upheaval_t : public empowered_charge_spell_t
     {
     }
 
-    double composite_da_multiplier( const action_state_t* s ) const override
+    double composite_target_da_multiplier( player_t* t ) const override
     {
-      double da = empowered_release_spell_t::composite_da_multiplier( s );
+      double da = empowered_release_spell_t::composite_target_da_multiplier( t );
 
-      if ( p()->talent.tectonic_locus.ok() && s->chain_target == 0 )
+      if ( p()->talent.tectonic_locus.ok() && t == target )
       {
         da *= 1.0 + p()->talent.tectonic_locus->effectN( 1 ).percent();
       }
