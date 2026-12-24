@@ -5531,7 +5531,6 @@ void overloaded_titancore( special_effect_t& effect )
   crit_effect->name_str = "overheat_crit";
   crit_effect->spell_id = 1327171;
   crit_effect->custom_buff  = buff;
-  crit_effect->proc_flags_  = PF2_ALL_HIT;
   crit_effect->proc_flags2_ = PF2_CRIT;
 
   effect.player->special_effects.push_back( crit_effect );
