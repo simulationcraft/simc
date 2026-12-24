@@ -2150,15 +2150,10 @@ public:
     if ( dot_ext > 0_ms )
     {
       range::for_each( BASE::p()->dot_lists.dreadful_wound, [ this ]( dot_t* d ) {
-        if constexpr ( S == DRUID_GUARDIAN )
-        {
-          // The cap applies to time added since the last application or refresh.
-          const auto extension = std::min( dot_ext, max_ext - d->get_extra_time() );
-          if ( extension > 0_ms )
-            d->adjust_duration( extension );
-        }
-        else
-          d->adjust_duration( dot_ext, max_ext );
+        // The cap applies to time added since the last application or refresh.
+        const auto extension = std::min( dot_ext, max_ext - d->get_extra_time() );
+        if ( extension > 0_ms )
+          d->adjust_duration( extension );
       } );
     }
 
