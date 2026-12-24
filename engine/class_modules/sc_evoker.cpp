@@ -4607,6 +4607,9 @@ private:
 
 public:
   bool affected_by_giantkiller = true;
+  // To allow a spell to manually handle it. E.g. on empowers.
+  bool do_not_consume_iridescence = false;
+
   evoker_spell_t( std::string_view name, evoker_t* player, const spell_data_t* spell = spell_data_t::nil(),
                   std::string_view options_str = {} )
     : ab( name, player, spell )
@@ -4618,7 +4621,7 @@ public:
   {
     ab::execute();
 
-    if ( ( !ab::background || ( ab::not_a_proc && ab::id != 359077 ) ) && !ab::dual )
+    if ( ( !ab::background || ( ab::not_a_proc && ab::id != 359077 ) ) && !ab::dual && !do_not_consume_iridescence )
     {
       // These happen after any secondary spells are executed, so we schedule as events
       if ( spell_color == SPELL_BLUE )
@@ -5536,6 +5539,8 @@ struct fire_breath_t : public empowered_charge_spell_t
     {
       setup_empower_stats( p->option.fire_breath_default_rank );
     }
+
+    do_not_consume_iridescence = true;
   }
 
   player_t* get_release_target( dot_t* d ) override
@@ -5557,6 +5562,14 @@ struct fire_breath_t : public empowered_charge_spell_t
     }
 
     return t;
+  }
+
+  void last_tick( dot_t* d ) override
+  {
+    base_t::last_tick( d );
+
+    if ( ( !ab::background || ( ab::not_a_proc && ab::id != 359077 ) ) && !ab::dual )
+      p()->buff.iridescence_red->decrement();
   }
 
   std::unique_ptr<expr_t> create_expression( std::string_view expression_str ) override
@@ -5700,6 +5713,17 @@ struct eternity_surge_t : public empowered_charge_spell_t
     {
       setup_empower_stats( p->option.eternity_surge_default_rank );
     }
+
+    do_not_consume_iridescence = true;
+  }
+
+  
+  void last_tick( dot_t* d ) override
+  {
+    base_t::last_tick( d );
+    
+    if ( ( !ab::background || ( ab::not_a_proc && ab::id != 359077 ) ) && !ab::dual )
+      p()->buff.iridescence_blue->decrement();
   }
 
   void execute() override
@@ -7640,8 +7664,21 @@ struct dragonrage_t : public evoker_spell_t
   }
 };
 
+
+struct unbound_flame_data_t
+{
+  double iridescence = 0.0;
+
+  friend void sc_format_to( const unbound_flame_data_t& data, fmt::format_context::iterator out )
+  {
+    fmt::format_to( out, "iridescence={}", data.iridescence );
+  }
+};
+
 struct unbound_flame_t : public evoker_spell_t
 {
+  using state_t = evoker_action_state_t<unbound_flame_data_t>;
+
   struct unbound_flame_damage_t : public evoker_spell_t
   {
     unbound_flame_damage_t( evoker_t* p )
@@ -7653,17 +7690,38 @@ struct unbound_flame_t : public evoker_spell_t
       base_crit           = 1;
     }
 
+    action_state_t* new_state() override
+    {
+      return new state_t( this, target );
+    }
+
+    state_t* cast_state( action_state_t* s ) const
+    {
+      return static_cast<state_t*>( s );
+    }
+
+    double composite_da_multiplier( const action_state_t* s ) const override
+    {
+      auto da = evoker_spell_t::composite_da_multiplier( s );
+
+      auto s_ = static_cast<const state_t*>( s );
+      da *= 1.0 + s_->iridescence;
+
+      return da;
+    }
+
     bool use_full_mastery() const override
     {
       return p()->talent.tyranny.ok();
     }
   };
 
+  unbound_flame_damage_t* damage;
   unbound_flame_t( evoker_t* p, std::string_view options_str )
     : evoker_spell_t( "unbound_flame", p, p->talent.unbound_flame_spell, options_str )
   {
-    impact_action = p->get_secondary_action<unbound_flame_damage_t>( "unbound_flame_damage" );
-    add_child( impact_action );
+    damage = p->get_secondary_action<unbound_flame_damage_t>( "unbound_flame_damage" );
+    add_child( damage );
   }
 
   bool ready() override
@@ -7672,6 +7730,37 @@ struct unbound_flame_t : public evoker_spell_t
       return false;
 
     return evoker_spell_t::ready();
+  }
+
+  action_state_t* new_state() override
+  {
+    return new state_t( this, target );
+  }
+
+  void snapshot_state( action_state_t* s, result_amount_type rt ) override
+  {
+    evoker_spell_t::snapshot_state( s, rt );
+
+    auto s_ = static_cast<state_t*>( s );
+
+    s_->iridescence = p()->buff.iridescence_red->check_value();
+  }
+
+  state_t* cast_state( action_state_t* s ) 
+  {
+    return static_cast<state_t*>( s );
+  }
+
+  void impact( action_state_t* s ) override
+  {
+    evoker_spell_t::impact( s );
+
+    auto new_state    = damage->cast_state( damage->get_state() );
+    new_state->target = s->target;
+    damage->target    = s->target;
+    damage->snapshot_state( new_state, damage->amount_type( new_state ) );
+    new_state->iridescence = cast_state( s )->iridescence;
+    damage->schedule_execute( new_state );
   }
 
   void execute() override
