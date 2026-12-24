@@ -5297,7 +5297,7 @@ struct living_flame_damage_t : public living_flame_base_t<evoker_spell_t>
   {
     auto da = base_t::bonus_da( s );
 
-    da += p()->buff.scarlet_adaptation->check_value();
+    da += p()->buff.scarlet_adaptation->check_value() / s->composite_da_multiplier() * s->target_da_multiplier;
 
     return da;
   }
@@ -5342,7 +5342,6 @@ struct living_flame_damage_t : public living_flame_base_t<evoker_spell_t>
       auto amount = state->result_amount * p()->sets->set( EVOKER_DEVASTATION, MID3, B2 )->effectN( 2 ).percent();
       voidinfused_flame->execute_on_target( state->target, amount );
     }
-
 
     if ( p()->talent.flameshaper.titanic_precision.ok() && state->result == RESULT_CRIT &&
          rng().roll( p()->talent.ruby_essence_burst->effectN( 1 ).percent() ) )
@@ -5503,9 +5502,8 @@ struct fire_breath_t : public empowered_charge_spell_t
     {
       empowered_release_spell_t::tick( d );
 
-      // TODO: confirm this doesn't have a target # based DR, or exhibit previously bugged behavior where icd is
-      // triggered on check, not success
       p()->buff.burnout->trigger();
+      p()->buff.burnout->cooldown->start();
     }
 
     void impact( action_state_t* s ) override
@@ -5844,6 +5842,7 @@ struct azure_sweep_t : public azure_strike_base_t
       mid1_es_cdr( -p->sets->set( EVOKER_DEVASTATION, MID1, B4 )->effectN( 2 ).time_value() )
   {
     aoe = -1;
+    full_amount_targets = 8;
   }
 
   bool action_ready() override
@@ -6640,7 +6639,7 @@ struct disintegrate_t : public essence_spell_t
   {
     p()->buff.mass_disintegrate_ticks->expire();
     p()->buff.essence_burst_titanic_wrath_disintegrate->expire();
-    p()->buff.iridescence_red->expire();
+    p()->buff.iridescence_blue_disintegrate->expire();
   }
 
   int max_targets() const
@@ -6712,14 +6711,26 @@ struct disintegrate_t : public essence_spell_t
     int targets_ = targets();
     targets_     = targets_ ? targets_ : 1;
 
-    int virtual_buff_stacks = num_ticks * targets_;
-
     // trigger the buffs first so tick-zero can get buffed
     if ( p()->buff.essence_burst->check() )
-      p()->buff.essence_burst_titanic_wrath_disintegrate->trigger( virtual_buff_stacks, buff_duration );
+      p()->buff.essence_burst_titanic_wrath_disintegrate->trigger( num_ticks, buff_duration );
 
     if ( p()->buff.iridescence_blue->check() )
-      p()->buff.iridescence_blue_disintegrate->trigger( virtual_buff_stacks, buff_duration );
+      p()->buff.iridescence_blue_disintegrate->trigger( num_ticks, buff_duration );
+
+    if ( p()->buff.mass_disintegrate_ticks->check() && !p()->buff.mass_disintegrate_stacks->check() )
+    {
+      bool casting_disintegrate = p()->channeling && p()->channeling->id == id;
+
+      auto stacks_to_remove = p()->buff.mass_disintegrate_ticks->stack();
+      
+      // Only one tick of damage can be carried to a chained spell
+      if ( casting_disintegrate )
+        stacks_to_remove--;
+
+      if ( stacks_to_remove > 0 )
+        p()->buff.mass_disintegrate_ticks->decrement( stacks_to_remove );
+    }
 
     if ( p()->buff.mass_disintegrate_stacks->check() )
     {
@@ -6821,14 +6832,13 @@ struct disintegrate_t : public essence_spell_t
     if ( is_main_tick )
     {
       p()->buff.mass_disintegrate_ticks->decrement();
+      p()->buff.essence_burst_titanic_wrath_disintegrate->decrement();
+      p()->buff.iridescence_blue_disintegrate->decrement();
     }
     else
     {
       stats->iteration_total_tick_time -= d->time_to_tick();
     }
-
-    p()->buff.essence_burst_titanic_wrath_disintegrate->decrement();
-    p()->buff.iridescence_blue_disintegrate->decrement();
 
     if ( p()->talent.scintillation.ok() && rng().roll( p()->talent.scintillation->effectN( 2 ).percent() ) )
     {
@@ -7076,6 +7086,16 @@ struct living_flame_t : public evoker_spell_t
     return std::max( min_gcd, g );
   }
 
+  void schedule_execute(action_state_t* state) override
+  {
+    evoker_spell_t::schedule_execute( state );
+
+    if ( !p()->buff.burnout->up() )
+      p()->buff.ancient_flame->decrement();
+    else
+      p()->buff.burnout->decrement();
+  }
+
   void execute() override
   {
     evoker_spell_t::execute();
@@ -7098,8 +7118,6 @@ struct living_flame_t : public evoker_spell_t
     int total_damage_hits = damage->num_targets_hit;
     int total_heal_hits   = 0;
 
-    if ( !p()->buff.burnout->up() )
-      p()->buff.ancient_flame->expire();
     p()->buff.scarlet_adaptation->expire();
 
     if ( p()->buff.leaping_flames->up() && damage->num_targets_hit <= p()->buff.leaping_flames->check() )
@@ -7193,9 +7211,6 @@ struct living_flame_t : public evoker_spell_t
         }
       }
     }
-
-    if ( p()->buff.burnout->up() )
-      p()->buff.burnout->decrement();
 
     // Reset them after execute
     if ( is_precombat )
@@ -10728,6 +10743,7 @@ void evoker_t::create_buffs()
 
   buff.essence_burst_titanic_wrath_disintegrate =
       MBF( talent.titanic_wrath.ok(), this, "essence_burst_titanic_wrath_disintegrate", find_spell( 397870 ) )
+          ->set_max_stack( 99 )
           ->set_quiet( true );
 
   buff.hover = MB( this, "hover", find_class_spell( "Hover" ) )
@@ -10869,6 +10885,7 @@ void evoker_t::create_buffs()
   buff.iridescence_blue_disintegrate =
       MBF( talent.iridescence.ok(), this, "iridescence_blue_disintegrate", find_spell( 399370 ) )
           ->set_quiet( true )
+          ->set_max_stack( 99 )
           ->set_default_value( buff.iridescence_blue->default_value )
           ->set_proc_callbacks( false );
 
@@ -11048,8 +11065,8 @@ void evoker_t::create_buffs()
                                        talent.scalecommander.mass_disintegrate_buff );
   buff.mass_disintegrate_ticks  = MBF( talent.scalecommander.mass_disintegrate.ok(), this, "mass_disintegrate_ticks",
                                        talent.scalecommander.mass_disintegrate_buff )
-                                     ->set_max_stack( 8 )
-                                     ->set_proc_callbacks( false );
+                                      ->set_max_stack( 99 )
+                                      ->set_proc_callbacks( false );
 
   buff.mass_eruption_stacks = MBF( talent.scalecommander.mass_eruption.ok(), this, "mass_eruption_stacks",
                                    talent.scalecommander.mass_eruption_buff );
