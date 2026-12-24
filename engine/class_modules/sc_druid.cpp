@@ -5419,6 +5419,12 @@ struct lunar_beam_t final : public druid_spell_t
 
       target = p;
     }
+
+    // The damage pulse passes its enemy target to execute_action.
+    void set_target( player_t* ) override
+    {
+      druid_heal_t::set_target( player );
+    }
   };
 
   struct lunar_beam_tick_t final : public trigger_atmospheric_exposure_t<druid_spell_t>
