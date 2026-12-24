@@ -5734,17 +5734,15 @@ struct maul_base_t : public trigger_vicious_brambles_t<
     // Check before spending Rage. This cast can earn the last shard for the next cast.
     const bool release_shards = !background && dark_shards_to_release > 0 &&
                                 p()->buff.dark_shard->check() >= dark_shards_to_release;
-    // The first projectile snapshots before Ravage grants Killing Strikes.
     if ( release_shards )
-      p()->active.dark_shard->execute_on_target( target );
+      p()->buff.dark_shard->decrement( dark_shards_to_release );
 
     base_t::execute();
 
     if ( release_shards )
     {
-      // Rage from this cast generates shards up to the aura cap before the volley consumes them.
-      p()->buff.dark_shard->decrement( dark_shards_to_release );
-      for ( int shard = 1; shard < dark_shards_to_release; ++shard )
+      // PTR combat logs show one projectile per consumed shard, launched about 200 ms apart.
+      for ( int shard = 0; shard < dark_shards_to_release; ++shard )
       {
         make_event( *sim, 200_ms * shard, [ action = p()->active.dark_shard, shard_target = target ] {
           if ( !shard_target->is_sleeping() )
