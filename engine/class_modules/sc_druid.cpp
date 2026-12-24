@@ -2431,8 +2431,8 @@ public:
   {
     BASE::impact( s );
 
-    // Guardian Ravage uses the same attack power for every target.
-    if ( !std::is_base_of_v<bear_attack_t, DOT_BASE> || as<unsigned>( s->chain_target + 1 ) == s->n_targets )
+    // Trigger Killing Strikes after the last hit so all targets use the same attack power.
+    if ( as<unsigned>( s->chain_target + 1 ) == s->n_targets )
       BASE::p()->buff.killing_strikes->trigger( this );
     BASE::p()->buff.ruthless_aggression->trigger( this );
   }
