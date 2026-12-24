@@ -16514,8 +16514,9 @@ void death_knight_t::create_buffs()
 
   buffs.reaping = make_fallback( talent.unholy.reaping.ok(), this, "reaping", spell.reaping_buff );
 
-  buffs.army_of_the_dead = make_fallback( talent.unholy.army_of_the_dead.ok(),
-                                          this, "army_of_the_dead", talent.unholy.army_of_the_dead );
+  buffs.army_of_the_dead =
+      make_fallback( talent.unholy.army_of_the_dead.ok(), this, "army_of_the_dead", talent.unholy.army_of_the_dead )
+          ->set_cooldown( 0_ms );
 
   // Tier Sets
   buffs.blighted =
