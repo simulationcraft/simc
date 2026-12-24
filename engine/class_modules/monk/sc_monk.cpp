@@ -1174,7 +1174,8 @@ struct rushing_wind_kick_t : monk_melee_attack_t
     {
       double cam = combined_type_t::composite_aoe_multiplier( state );
 
-      double count = std::min( as<double>( state->n_targets ),
+      // Currently the per target hit multiplier starts AFTER the first target in-game, so single taraget there is 0% amplification.
+      double count = std::min( as<double>( state->n_targets ) - (p()->bugs ? 1.0 : 0.0),
                                p()->talent.windwalker.rushing_wind_kick_action->effectN( 2 ).base_value() );
       double mult  = 1.0 + count * p()->talent.windwalker.rushing_wind_kick_action->effectN( 1 ).percent();
       cam *= mult;
