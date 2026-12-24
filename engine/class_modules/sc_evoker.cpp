@@ -5757,18 +5757,18 @@ struct azure_strike_base_t : public evoker_spell_t
     double eb_chance =
         p()->talent.azure_essence_burst->effectN( 1 ).percent() * ( 1.0 + p()->buff.inner_flame->check_stack_value() );
 
-    // TODO:  Work out how this is rolled.
-    if ( p()->talent.flameshaper.titanic_precision.ok() && rng().roll( composite_target_crit_chance( target ) ) &&
-         rng().roll( rng().roll( eb_chance ) ) )
-    {
-      p()->buff.essence_burst->trigger();
-      p()->proc.titanic_precision_azure_essence_burst->occur();
-    }
+    auto crit = ( composite_crit_chance() + composite_target_crit_chance( target ) ) * composite_crit_chance_multiplier();
 
     if ( p()->talent.azure_essence_burst.ok() && ( p()->buff.dragonrage->up() || rng().roll( eb_chance ) ) )
     {
       p()->buff.essence_burst->trigger();
       p()->proc.azure_essence_burst->occur();
+    }
+    else if ( p()->talent.flameshaper.titanic_precision.ok() && rng().roll( crit ) &&
+              rng().roll( rng().roll( eb_chance ) ) )
+    {
+      p()->buff.essence_burst->trigger();
+      p()->proc.titanic_precision_azure_essence_burst->occur();
     }
   }
 
