@@ -11617,7 +11617,8 @@ void druid_t::create_buffs()
       {
         if ( auto excess = dot->current_stack() - orig_max_stack; excess > 0 )
         {
-          auto damage = dot->tick_damage_over_remaining_time( excess );
+          // The remaining damage helper uses result_raw, which excludes the stack multiplier.
+          auto damage = dot->tick_damage_over_remaining_time( 1 ) * excess;
           active.sundering_roar_thrash->execute_on_target( dot->target, damage );
           dot->decrement( excess );
           dot->max_stack = orig_max_stack;
