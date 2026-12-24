@@ -2536,7 +2536,7 @@ void priest_t::init_spells_shadow()
 
 void priest_t::init_special_effects_shadow()
 {
-  if ( talents.shadow.idol_of_yshaarj.enabled() )
+  if ( talents.shadow.idol_of_yshaarj.enabled() || talents.shadow.void_apparitions_3.enabled() )
   {
     sim->register_heartbeat_event_callback( [ this ]( sim_t* ) {
       if ( buffs.idol_of_yshaarj->check() )
