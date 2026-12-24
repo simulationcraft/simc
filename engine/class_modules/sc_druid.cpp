@@ -5727,15 +5727,17 @@ struct maul_base_t : public trigger_vicious_brambles_t<
     // Check before spending Rage. This cast can earn the last shard for the next cast.
     const bool release_shards = !background && dark_shards_to_release > 0 &&
                                 p()->buff.dark_shard->check() >= dark_shards_to_release;
+    // The first projectile snapshots before Ravage grants Killing Strikes.
     if ( release_shards )
-      p()->buff.dark_shard->decrement( dark_shards_to_release );
+      p()->active.dark_shard->execute_on_target( target );
 
     base_t::execute();
 
     if ( release_shards )
     {
-      // PTR combat logs show one projectile per consumed shard, launched about 200 ms apart.
-      for ( int shard = 0; shard < dark_shards_to_release; ++shard )
+      // Rage from this cast generates shards up to the aura cap before the volley consumes them.
+      p()->buff.dark_shard->decrement( dark_shards_to_release );
+      for ( int shard = 1; shard < dark_shards_to_release; ++shard )
       {
         make_event( *sim, 200_ms * shard, [ action = p()->active.dark_shard, shard_target = target ] {
           if ( !shard_target->is_sleeping() )
@@ -5758,8 +5760,8 @@ struct maul_base_t : public trigger_vicious_brambles_t<
 
     if ( kb_excess_rage && hit_any_target )
     {
-      const double spent = p()->resource_loss( RESOURCE_RAGE, kb_excess_rage );
-      accumulate_dark_shards( spent );
+      // Only the regular cost contributes to Dark Shards, even with Gory Fur.
+      p()->resource_loss( RESOURCE_RAGE, kb_excess_rage );
       stats->consume_resource( RESOURCE_RAGE, kb_excess_rage );
       last_resource_cost += kb_excess_rage;
       sim->print_log( "{} consumes {} rage for Killing Blow ({})", *p(), kb_excess_rage,
