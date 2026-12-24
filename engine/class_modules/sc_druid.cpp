@@ -14119,7 +14119,8 @@ const spell_data_t* druid_t::apply_override( const spell_data_t* base_spell, con
     return base_spell;
 
   for ( const auto& eff : passive_spell->effects() )
-    if ( eff.type() == E_APPLY_AURA && eff.subtype() == A_OVERRIDE_ACTION_SPELL )
+    if ( eff.type() == E_APPLY_AURA &&
+         ( eff.subtype() == A_OVERRIDE_ACTION_SPELL || eff.subtype() == A_OVERRIDE_ACTION_SPELL_TRIGGERED ) )
       if ( eff.misc_value1() == as<int>( base_spell->id() ) || base_spell->affected_by( eff ) )
         return find_spell( as<unsigned>( eff.base_value() ) );
 
