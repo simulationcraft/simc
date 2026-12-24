@@ -5806,16 +5806,16 @@ void midnights_edge( special_effect_t& effect )
 
   new dbc_proc_callback_t( effect.player, *passive_driver );
 
-  struct midnights_edge_t : public generic_aoe_proc_t
+  struct midnights_edge_t : public generic_proc_t
   {
-    struct cosmic_outburst_t : public generic_aoe_proc_t
+    struct cosmic_outburst_t : public generic_proc_t
     {
       buff_t* stacking_buff;
       cosmic_outburst_t( const special_effect_t& e, const special_effect_t* passive_driver, const spell_data_t* s,
                          buff_t* stacking_buff )
-        : generic_aoe_proc_t( e, "cosmic_outburst", s ), stacking_buff( stacking_buff )
+        : generic_proc_t( e, "cosmic_outburst", s ), stacking_buff( stacking_buff )
       {
-        split_aoe_damage    = false;
+        aoe                 = -1;
         reduced_aoe_targets = 8;
         base_dd_min = base_dd_max = passive_driver->driver()->effectN( 2 ).average( e );
         //base_multiplier *= role_mult( e );
@@ -5823,7 +5823,7 @@ void midnights_edge( special_effect_t& effect )
 
       double composite_da_multiplier( const action_state_t* s ) const override
       {
-        double m = generic_aoe_proc_t::composite_da_multiplier( s );
+        double m = generic_proc_t::composite_da_multiplier( s );
 
         m *= stacking_buff->check();
 
@@ -5834,7 +5834,7 @@ void midnights_edge( special_effect_t& effect )
     buff_t* stacking_buff;
     stat_buff_t* player_buff;
     midnights_edge_t( const special_effect_t& e, const special_effect_t* passive_driver )
-      : generic_aoe_proc_t( e, "ascend", e.driver() )
+      : generic_proc_t( e, "ascend", e.driver() )
     {
       stacking_buff        = passive_driver->custom_buff;
 
@@ -5865,6 +5865,65 @@ void midnights_edge( special_effect_t& effect )
   };
 
   effect.execute_action = new midnights_edge_t( effect, passive_driver );
+}
+
+// Echoes of Midnight
+// 1323362 Driver, e1: damage per tick
+// 1323699 Missile
+// 1323577 DoT
+// 1323468 Vestiges of the Void 2pc
+void echoes_of_midnight( special_effect_t& effect )
+{
+  auto missile = effect.player->find_spell( 1323699 );
+  auto dot     = create_proc_action<generic_proc_t>( "lingering_infinity", effect, missile->effectN( 1 ).trigger() );
+
+  dot->school       = SCHOOL_COSMIC;  // spelldata says physical, tooltip says cosmic
+  dot->base_td      = effect.driver()->effectN( 1 ).average( effect );
+  dot->travel_speed = missile->missile_speed();
+
+  effect.execute_action = dot;
+
+  // Midnight's Edge has no item data yet, so the experimental option stands in for wearing it
+  const bool has_2pc = effect.player->sets->has_set_bonus( effect.player->specialization(), MID_VOTV, B2 ) ||
+                       effect.player->midnight_opts.experimental_midnights_edge;
+
+  if ( !has_2pc )
+  {
+    new dbc_proc_callback_t( effect.player, effect );
+    return;
+  }
+
+  struct echoes_of_midnight_cb_t final : public dbc_proc_callback_t
+  {
+    double base_ppm;
+    double ascended_mult;
+    buff_t* ascension = nullptr;
+
+    echoes_of_midnight_cb_t( const special_effect_t& e )
+      : dbc_proc_callback_t( e.player, e ),
+        base_ppm( e.rppm() ),
+        ascended_mult( 1.0 + e.player->find_spell( 1323468 )->effectN( 1 ).percent() )
+    {
+    }
+
+    void initialize() override
+    {
+      dbc_proc_callback_t::initialize();
+
+      // Midnight's Edge creates the buff
+      ascension = buff_t::find( listener, "ascension" );
+    }
+
+    void trigger( const proc_data_t& source_data, player_t* target, action_state_t* state,
+                  proc_trigger_type_e type ) override
+    {
+      rppm->set_frequency( base_ppm * ( ascension && ascension->check() ? ascended_mult : 1.0 ) );
+
+      dbc_proc_callback_t::trigger( source_data, target, state, type );
+    }
+  };
+
+  new echoes_of_midnight_cb_t( effect );
 }
 
 }  // namespace weapons
@@ -7367,6 +7426,8 @@ void register_special_effects()
   set_min_version( "12.2.0" );
   register_special_effect( 1318080, DISABLED_EFFECT ); // Midnight's Edge Passive
   register_special_effect( 1318086, weapons::midnights_edge, true );  // Midnight's Edge Active
+  register_special_effect( 1323362, weapons::echoes_of_midnight );
+  register_special_effect( 1323468, DISABLED_EFFECT );  // Vestiges of the Void 2pc, handled by echoes_of_midnight
   reset_version_check();
   // Armor
   register_special_effect( 1271211, armors::eternal_voidsong_chain );
