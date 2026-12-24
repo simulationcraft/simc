@@ -637,6 +637,7 @@ struct druid_t final : public parse_player_effects_t
     action_t* memory_of_ysera_heal;
     action_t* rampant_thorn;  // mid2 4pc
     action_t* spirits_wrath;  // wild guardian 1 damage
+    action_t* spirits_wrath_2pc;  // mid3 2pc
     action_t* sundering_roar_thrash;
     action_t* thrash_flashing;
     action_t* vicious_brambles;  // wild guardian 2 damage
@@ -5720,6 +5721,9 @@ struct maul_base_t : public trigger_vicious_brambles_t<
 
     p()->buff.gory_fur_ironfur->trigger( this );
 
+    // A random awakening from spending Rage is too late for this cast. Dream Conduit counts immediately.
+    const bool spirit_active = p()->buff.answered_calling_summon->check();
+
     // Check before spending Rage. This cast can earn the last shard for the next cast.
     const bool release_shards = !background && dark_shards_to_release > 0 &&
                                 p()->buff.dark_shard->check() >= dark_shards_to_release;
@@ -5740,8 +5744,12 @@ struct maul_base_t : public trigger_vicious_brambles_t<
       }
     }
 
-    if ( p()->buff.dream_conduit->consume( this ) )
+    const bool dream_conduit = p()->buff.dream_conduit->consume( this ) > 0;
+    if ( dream_conduit )
       consume_rage_wild_guardian( 1.0 );
+
+    if ( !background && p()->active.spirits_wrath_2pc && ( spirit_active || dream_conduit ) )
+      p()->active.spirits_wrath_2pc->execute();
   }
 
   void consume_resource() override
@@ -6102,8 +6110,8 @@ struct thrash_t final : public trigger_claw_rampage_t<DRUID_GUARDIAN,
 // Spirit's Wrath ===========================================================
 struct spirits_wrath_t final : public bear_attack_t
 {
-  spirits_wrath_t( druid_t* p )
-    : bear_attack_t( "spirits_wrath", p, p->find_spell( 1308093 ) )
+  spirits_wrath_t( std::string_view n, druid_t* p )
+    : bear_attack_t( n, p, p->find_spell( 1308093 ) )
   {
     proc = true;
     travel_delay = SPIRIT_WRATH_DELAY;
@@ -12067,7 +12075,15 @@ void druid_t::create_actions()
   }
 
   if ( talent.wild_guardian_1->ok() )
+  {
     active.spirits_wrath = get_secondary_action<spirits_wrath_t>( "spirits_wrath", this );
+
+    if ( sets->has_set_bonus( DRUID_GUARDIAN, MID3, B2 ) )
+    {
+      active.spirits_wrath_2pc = get_secondary_action<spirits_wrath_t>( "spirits_wrath_2pc", this );
+      active.spirits_wrath_2pc->base_multiplier *= sets->set( DRUID_GUARDIAN, MID3, B2 )->effectN( 2 ).percent();
+    }
+  }
 
   if ( talent.wild_guardian_2->ok() )
   {
