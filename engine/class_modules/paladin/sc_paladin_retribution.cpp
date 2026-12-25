@@ -23,6 +23,9 @@ void corrupted_buff_t::schedule_threshold()
 {
   event_t::cancel( threshold_event );
 
+  if ( !p->sets->has_set_bonus( PALADIN_RETRIBUTION, MID3, B4 ) )
+    return;
+
   timespan_t delay = remains() - threshold;
   if ( delay < 0_ms )
     return;
