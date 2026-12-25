@@ -9494,6 +9494,8 @@ struct surging_totem_pulse_t : public spell_totem_action_t
         this->stats = ( *it )->get_stats( this->name(), this );
       }
     }
+
+    snapshot_flags = update_flags = snapshot_flags | STATE_MUL_PET;
   }
 
   double action_multiplier() const override
@@ -9668,6 +9670,8 @@ struct searing_totem_pulse_t : public spell_totem_action_t
         this->stats = ( *it )->get_stats( this->name(), this );
       }
     }
+
+    snapshot_flags = update_flags = snapshot_flags | STATE_MUL_PET;
   }
 };
 
@@ -9691,6 +9695,8 @@ struct searing_volley_t : public spell_totem_action_t
         this->stats = ( *it )->get_stats( this->name(), this );
       }
     }
+
+    snapshot_flags = update_flags = snapshot_flags | STATE_MUL_PET;
   }
 };
 
