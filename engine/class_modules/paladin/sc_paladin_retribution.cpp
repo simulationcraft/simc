@@ -8,9 +8,57 @@
 
 //
 namespace paladin {
+namespace buffs
+{
+corrupted_buff_t::corrupted_buff_t( paladin_t* p )
+  : buff_t( p, "corrupted", p->find_spell( 1326256 ) ), p( p ), threshold_event( nullptr ) 
+  {
+    add_invalidate( CACHE_HASTE );
+    set_rppm( RPPM_HASTE, p->sets->set( PALADIN_RETRIBUTION, MID3, B2 )->real_ppm() );
+    threshold = timespan_t::from_millis( p->sets->set( PALADIN_RETRIBUTION, MID3, B4 )->effectN( 2 ).base_value() );
+    tick_behavior = buff_tick_behavior::NONE;
+  }
+
+void corrupted_buff_t::schedule_threshold()
+{
+  event_t::cancel( threshold_event );
+
+  timespan_t delay = remains() - threshold;
+  if ( delay < 0_ms )
+    return;
+
+  threshold_event = make_event( *sim, delay, [ this ] {
+    threshold_event = nullptr;
+    p->buffs.corrupted_empowered->trigger();
+  } );
+}
+
+void corrupted_buff_t::start( int stacks, double value, timespan_t duration )
+{
+  buff_t::start( stacks, value, duration );
+  schedule_threshold();
+}
+
+void corrupted_buff_t::expire_override( int expiration_stacks, timespan_t remaining_duration )
+{
+  buff_t::expire_override( expiration_stacks, remaining_duration );
+  event_t::cancel( threshold_event );
+}
+
+void corrupted_buff_t::reset()
+{
+  buff_t::reset();
+  threshold_event = nullptr;
+}
+
+corrupted_empowered_buff_t::corrupted_empowered_buff_t( paladin_t* p )
+  : buff_t( p, "corrupted_empowered", p->find_spell( 1327275 ) ) 
+  {
+
+  }
+}  // namespace buffs
 
 // Execution Sentence =======================================================
-
 struct es_explosion_t : public paladin_spell_t
 {
   double accumulated;
@@ -1173,6 +1221,9 @@ void paladin_t::create_buffs_retribution()
   buffs.execution_sentence = make_buff( this, "execution_sentence", find_spell( 1234189 ) )
     ->set_default_value( 0.0 )
     ->set_duration( 10025_ms ); // make it slightly longer than the debuff to avoid races with expiry
+
+  buffs.corrupted           = new buffs::corrupted_buff_t( this );
+  buffs.corrupted_empowered = new buffs::corrupted_empowered_buff_t( this );
 }
 
 void paladin_t::init_rng_retribution()
@@ -1239,7 +1290,10 @@ void paladin_t::init_spells_retribution()
     spec.judgment_4 = find_specialization_spell( 231663 );
     spec.improved_crusader_strike = find_specialization_spell( 383254 );
 
-    spells.judgment_debuff = find_spell( 197277 );
+    if (sets->has_set_bonus( PALADIN_RETRIBUTION, MID3, B2 ))
+      spells.judgment_debuff = find_spell( 1326253 );
+    else
+      spells.judgment_debuff = find_spell( 197277 );
     spells.consecrated_blade = find_specialization_spell( 404834 );
   }
 

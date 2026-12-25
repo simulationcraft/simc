@@ -3226,9 +3226,13 @@ paladin_td_t::paladin_td_t( player_t* target, paladin_t* paladin ) : actor_targe
   debuff.execution_sentence = make_buff<buffs::execution_sentence_debuff_t>( this );
   debuff.execution_sentence_gather = make_buff( *this, "execution_sentence_gather", paladin->find_spell( 1260251 ) );
 
-  debuff.judgment              = make_buff( *this, "judgment", paladin->spells.judgment_debuff )
-                                 ->set_default_value_from_effect( 1 )
-                                 ->set_stack_behavior( buff_stack_behavior::ASYNCHRONOUS );
+  auto j_name = "judgment";
+  if (paladin->sets->has_set_bonus(PALADIN_RETRIBUTION, MID3, B2))
+    j_name = "corrupted_judgment"; // Giving it a different name for clarity
+
+  debuff.judgment = make_buff( *this, j_name, paladin->spells.judgment_debuff )
+                        ->set_default_value_from_effect( 1 )
+                        ->set_stack_behavior( buff_stack_behavior::ASYNCHRONOUS );
 
   debuff.sanctify          = make_buff( *this, "sanctify", paladin->spells.sanctify );
   debuff.crusaders_resolve     = make_buff( *this, "crusaders_resolve", paladin->find_spell( 383843 ) );
@@ -3935,6 +3939,9 @@ void paladin_t::apply_action_effects( action_t* a ) {
   action->parse_effects( buffs.art_of_war, CONSUME_BUFF );
   action->parse_effects( buffs.righteous_cause, CONSUME_BUFF );
 
+  action->parse_effects( buffs.corrupted );
+  action->parse_effects( buffs.corrupted_empowered );
+
   // Prot
   action->parse_effects( buffs.sentinel );
   action->parse_effects( buffs.shining_light_free ); // Buff removal handling in holy_power_consumer_t
@@ -4628,8 +4635,11 @@ double paladin_t::composite_melee_haste() const
   if ( buffs.rush_of_light->up() )
     h /= 1.0 + talents.rush_of_light->effectN( 1 ).percent();
 
+  if ( buffs.corrupted->up() )
+    h /= 1.0 + sets->set( PALADIN_RETRIBUTION, MID3, B2 )->effectN( 2 ).percent();
+
   if ( buffs.avenging_wrath->up() && talents.crusade->ok() )
-    h /= 1.0 + (buffs.avenging_wrath->stack() * talents.crusade->effectN( 1 ).percent());
+    h /= 1.0 + ( buffs.avenging_wrath->stack() * talents.crusade->effectN( 1 ).percent() );
 
   if ( buffs.templar.undisputed_ruling->up() )
     h /= 1.0 + buffs.templar.undisputed_ruling->value();
@@ -4658,8 +4668,11 @@ double paladin_t::composite_spell_haste() const
   if ( buffs.rush_of_light->up() )
     h /= 1.0 + talents.rush_of_light->effectN( 1 ).percent();
 
+  if ( buffs.corrupted->up() )
+    h /= 1.0 + sets->set( PALADIN_RETRIBUTION, MID3, B2 )->effectN( 2 ).percent();
+
   if ( buffs.avenging_wrath->up() && talents.crusade->ok() )
-    h /= 1.0 + (buffs.avenging_wrath->stack() * talents.crusade->effectN( 1 ).percent());
+    h /= 1.0 + ( buffs.avenging_wrath->stack() * talents.crusade->effectN( 1 ).percent() );
 
   if ( buffs.templar.undisputed_ruling->up() )
     h /= 1.0 + buffs.templar.undisputed_ruling->value();

@@ -19,6 +19,8 @@ struct redoubt_buff_t;
 struct sentinel_buff_t;
 struct sentinel_decay_buff_t;
 struct execution_sentence_debuff_t;
+struct corrupted_buff_t;
+struct corrupted_empowered_buff_t;
 }  // namespace buffs
 const int MAX_START_OF_COMBAT_HOLY_POWER = 1;
 
@@ -270,6 +272,8 @@ public:
     buff_t* all_in; // Ret TWW2 4pc
 
     buff_t* light_blessed_shield; // Prot MID1 4pc
+    buffs::corrupted_buff_t* corrupted; // Ret MID3 2pc
+    buffs::corrupted_empowered_buff_t* corrupted_empowered;  // Ret Mid3 4pc
   } buffs;
 
   // Gains
@@ -1115,6 +1119,26 @@ struct sentinel_decay_buff_t : public buff_t
   void expire_override( int expiration_stacks, timespan_t remaining_duration ) override;
 };
 
+struct corrupted_buff_t:public buff_t
+{
+  corrupted_buff_t( paladin_t* p );
+  void start( int stacks, double value, timespan_t duration ) override;
+  void expire_override( int expiration_stacks, timespan_t remaining_duration ) override;
+  void reset() override;
+
+  private:
+    void schedule_threshold();
+
+    paladin_t* p;
+    timespan_t threshold;
+    event_t* threshold_event;
+};
+
+struct corrupted_empowered_buff_t : public buff_t
+{
+  corrupted_empowered_buff_t( paladin_t* p );
+};
+
 }  // namespace buffs
 
 // ==========================================================================
@@ -1248,7 +1272,13 @@ public:
       {
         paladin_td_t* td = this->td( s->target );
         if ( td->debuff.judgment->up() )
+        {
           td->debuff.judgment->decrement();
+          if ( p()->sets->has_set_bonus( PALADIN_RETRIBUTION, MID3, B2 ) && !p()->buffs.corrupted->up() )
+          {
+            p()->buffs.corrupted->trigger();
+          }
+        }
       }
     }
 
