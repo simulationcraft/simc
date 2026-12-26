@@ -637,6 +637,7 @@ struct druid_t final : public parse_player_effects_t
     action_t* memory_of_ysera_heal;
     action_t* rampant_thorn;  // mid2 4pc
     action_t* spirits_wrath;  // wild guardian 1 damage
+    action_t* spirits_wrath_2pc;  // mid3 2pc
     action_t* sundering_roar_thrash;
     action_t* thrash_flashing;
     action_t* vicious_brambles;  // wild guardian 2 damage
@@ -5720,18 +5721,23 @@ struct maul_base_t : public trigger_vicious_brambles_t<
 
     p()->buff.gory_fur_ironfur->trigger( this );
 
+    // A random awakening from spending Rage is too late for this cast. Dream Conduit counts immediately.
+    const bool spirit_active = p()->buff.answered_calling_summon->check();
+
     // Check before spending Rage. This cast can earn the last shard for the next cast.
     const bool release_shards = !background && dark_shards_to_release > 0 &&
                                 p()->buff.dark_shard->check() >= dark_shards_to_release;
+    // The first projectile snapshots before Ravage grants Killing Strikes.
     if ( release_shards )
-      p()->buff.dark_shard->decrement( dark_shards_to_release );
+      p()->active.dark_shard->execute_on_target( target );
 
     base_t::execute();
 
     if ( release_shards )
     {
-      // PTR combat logs show one projectile per consumed shard, launched about 200 ms apart.
-      for ( int shard = 0; shard < dark_shards_to_release; ++shard )
+      // Rage from this cast generates shards up to the aura cap before the volley consumes them.
+      p()->buff.dark_shard->decrement( dark_shards_to_release );
+      for ( int shard = 1; shard < dark_shards_to_release; ++shard )
       {
         make_event( *sim, 200_ms * shard, [ action = p()->active.dark_shard, shard_target = target ] {
           if ( !shard_target->is_sleeping() )
@@ -5740,8 +5746,12 @@ struct maul_base_t : public trigger_vicious_brambles_t<
       }
     }
 
-    if ( p()->buff.dream_conduit->consume( this ) )
+    const bool dream_conduit = p()->buff.dream_conduit->consume( this ) > 0;
+    if ( dream_conduit )
       consume_rage_wild_guardian( 1.0 );
+
+    if ( !background && p()->active.spirits_wrath_2pc && ( spirit_active || dream_conduit ) )
+      p()->active.spirits_wrath_2pc->execute();
   }
 
   void consume_resource() override
@@ -5750,8 +5760,8 @@ struct maul_base_t : public trigger_vicious_brambles_t<
 
     if ( kb_excess_rage && hit_any_target )
     {
-      const double spent = p()->resource_loss( RESOURCE_RAGE, kb_excess_rage );
-      accumulate_dark_shards( spent );
+      // Only the regular cost contributes to Dark Shards, even with Gory Fur.
+      p()->resource_loss( RESOURCE_RAGE, kb_excess_rage );
       stats->consume_resource( RESOURCE_RAGE, kb_excess_rage );
       last_resource_cost += kb_excess_rage;
       sim->print_log( "{} consumes {} rage for Killing Blow ({})", *p(), kb_excess_rage,
@@ -6102,8 +6112,8 @@ struct thrash_t final : public trigger_claw_rampage_t<DRUID_GUARDIAN,
 // Spirit's Wrath ===========================================================
 struct spirits_wrath_t final : public bear_attack_t
 {
-  spirits_wrath_t( druid_t* p )
-    : bear_attack_t( "spirits_wrath", p, p->find_spell( 1308093 ) )
+  spirits_wrath_t( std::string_view n, druid_t* p )
+    : bear_attack_t( n, p, p->find_spell( 1308093 ) )
   {
     proc = true;
     travel_delay = SPIRIT_WRATH_DELAY;
@@ -12067,7 +12077,15 @@ void druid_t::create_actions()
   }
 
   if ( talent.wild_guardian_1->ok() )
+  {
     active.spirits_wrath = get_secondary_action<spirits_wrath_t>( "spirits_wrath", this );
+
+    if ( sets->has_set_bonus( DRUID_GUARDIAN, MID3, B2 ) )
+    {
+      active.spirits_wrath_2pc = get_secondary_action<spirits_wrath_t>( "spirits_wrath_2pc", this );
+      active.spirits_wrath_2pc->base_multiplier *= sets->set( DRUID_GUARDIAN, MID3, B2 )->effectN( 2 ).percent();
+    }
+  }
 
   if ( talent.wild_guardian_2->ok() )
   {
@@ -14119,7 +14137,8 @@ const spell_data_t* druid_t::apply_override( const spell_data_t* base_spell, con
     return base_spell;
 
   for ( const auto& eff : passive_spell->effects() )
-    if ( eff.type() == E_APPLY_AURA && eff.subtype() == A_OVERRIDE_ACTION_SPELL )
+    if ( eff.type() == E_APPLY_AURA &&
+         ( eff.subtype() == A_OVERRIDE_ACTION_SPELL || eff.subtype() == A_OVERRIDE_ACTION_SPELL_TRIGGERED ) )
       if ( eff.misc_value1() == as<int>( base_spell->id() ) || base_spell->affected_by( eff ) )
         return find_spell( as<unsigned>( eff.base_value() ) );
 
