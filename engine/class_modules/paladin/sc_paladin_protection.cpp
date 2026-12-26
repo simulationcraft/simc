@@ -282,8 +282,7 @@ struct avengers_shield_base_t : public paladin_spell_t
 
   void execute() override
   {
-    auto vs = p()->buffs.vanguard->stack();
-    vs      = std::min( vs, 2 );
+    int times = p()->buffs.vanguard->stack() > 0 ? 1 : 0;
 
     paladin_spell_t::execute();
 
@@ -299,7 +298,10 @@ struct avengers_shield_base_t : public paladin_spell_t
     }
     if ( p()->sets->has_set_bonus(PALADIN_PROTECTION, MID3, B2) )
     {
-      auto additionalDamage = pow( 1.0 + p()->buffs.vanguard->data().effectN( 2 ).percent(), vs );
+      // Void Infused Echo checks before casting AS and after casting AS if you have Vanguard active. Since GotV calculation is in impact, we can't check for Vanguard stacks
+      if ( ( p()->wings_up() && p()->buffs.vanguard->stack() > 0 ) || p()->buffs.vanguard->stack() > 1 )
+        times++;
+      auto additionalDamage = pow( 1.0 + p()->buffs.vanguard->data().effectN( 2 ).percent(), times );
       make_event<delayed_execute_event_t>( *sim, p(), p()->active.void_infused_echo, execute_state->target, 1_s,
                                            additionalDamage );
     }
