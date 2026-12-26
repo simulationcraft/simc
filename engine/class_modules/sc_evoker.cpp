@@ -3987,11 +3987,16 @@ struct duplicate_t : evoker_pet_t
           dot_dur_per_emp( 6_s )
       {
         aoe                 = -1;  // TODO: actually a cone so we need to model it if possible
-        reduced_aoe_targets = 5.0;
+        //reduced_aoe_targets = 5.0;
 
         // dot_duration = 20_s;  // base * 10? or hardcoded to 20s?
         // dot_duration += timespan_t::from_seconds( p->talent.blast_furnace->effectN( 1 ).base_value() );
         dot_duration = 24_s;  // May not scale with blast furnace.
+
+        spell_power_mod.direct = data().effectN( 1 ).base_value();
+        spell_power_mod.tick   = data().effectN( 2 ).base_value();
+        base_dd_min = base_dd_max = 0;
+        base_td                   = 0;
 
         if ( p->evoker()->sets->has_set_bonus( EVOKER_AUGMENTATION, MID3, B2 ) )
         {
