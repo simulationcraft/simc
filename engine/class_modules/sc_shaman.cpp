@@ -4499,14 +4499,6 @@ struct lightning_rod_damage_t : public shaman_spell_t
     background = true;
     may_crit = false;
   }
-
-  void init() override
-  {
-    shaman_spell_t::init();
-
-    // Apparently only Enhancement gains the benefits of target modifiers for Lightning Rod.
-    snapshot_flags = update_flags = p()->specialization() == SHAMAN_ENHANCEMENT ? STATE_TGT_MUL_DA : 0;
-  }
 };
 
 struct flametongue_weapon_spell_t : public shaman_spell_t  // flametongue_attack
