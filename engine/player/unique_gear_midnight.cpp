@@ -5541,6 +5541,69 @@ void overloaded_titancore( special_effect_t& effect )
   new dbc_proc_callback_t( effect.player, effect );
 }
 
+// Repurposed Realmguard Canister
+// 1319422 Equip Driver (tank only)
+//  e1: Str/Agi per charge (20s period)
+//  e2: max damage reduction cap
+//  e3: damage reduction % (50%)
+//  e4: incoming hit % max HP threshold (50%)
+//  e5: recharge interval in seconds (20s)
+void repurposed_realmguard_canister( special_effect_t& effect )
+{
+  if ( effect.player->primary_role() != ROLE_TANK )
+  {
+    effect.type = SPECIAL_EFFECT_NONE;
+    return;
+  }
+
+  auto stat   = effect.player->convert_hybrid_stat( STAT_STR_AGI );
+  auto amount = effect.driver()->effectN( 1 ).average( effect );
+  auto period = effect.driver()->effectN( 1 ).period();
+  if ( period <= 0_ms )
+    period = timespan_t::from_seconds( effect.driver()->effectN( 5 ).base_value() );
+
+  auto buff = make_buff<stat_buff_t>( effect.player, "realmguard_shielding", effect.driver() )
+                  ->add_stat( stat, amount );
+  buff->set_max_stack( 6 )
+      ->set_duration( 0_ms )
+      ->set_constant_behavior( buff_constant_behavior::NEVER_CONSTANT );
+
+  effect.player->register_combat_begin( [ buff, period ]( player_t* p ) {
+    buff->trigger( buff->max_stack() );
+    make_repeating_event( *p->sim, period, [ buff ] {
+      if ( buff->check() < buff->max_stack() )
+        buff->trigger( 1 );
+    } );
+  } );
+
+  struct realmguard_canister_cb_t final : public dbc_proc_callback_t
+  {
+    buff_t* buff;
+    double hp_threshold;
+
+    realmguard_canister_cb_t( const special_effect_t& e, buff_t* b )
+      : dbc_proc_callback_t( e.player, e ),
+        buff( b ),
+        hp_threshold( e.driver()->effectN( 4 ).percent() )
+    {
+    }
+
+    void trigger( const proc_data_t&, player_t*, action_state_t* s, proc_trigger_type_e ) override
+    {
+      if ( !s || !buff->check() )
+        return;
+
+      if ( s->result_amount > listener->resources.max[ RESOURCE_HEALTH ] * hp_threshold )
+        buff->decrement( 1 );
+    }
+  };
+
+  effect.proc_flags_  = PF_ALL_DAMAGE_TAKEN;
+  effect.proc_flags2_ = PF2_ALL_HIT;
+  effect.custom_buff  = buff;
+  new realmguard_canister_cb_t( effect, buff );
+}
+
 }  // namespace trinkets
 
 namespace weapons
@@ -7410,6 +7473,7 @@ void register_special_effects()
   register_special_effect( 1312060, trinkets::flickering_azerite_corestone );
   register_special_effect( 1319600, trinkets::worldsong_emitter );
   register_special_effect( 1319654, trinkets::overloaded_titancore );
+  register_special_effect( 1319422, trinkets::repurposed_realmguard_canister );
   reset_version_check();
   // Weapons
   register_special_effect( { 1253357, 1253359 }, weapons::torments_duality );  // umbral sabre & radiant foil
