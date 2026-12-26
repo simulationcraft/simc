@@ -1822,8 +1822,10 @@ struct delayed_execute_event_t : public event_t
     if ( !target->is_sleeping() )
     {
       action->set_target( target );
+      const double saved_mul = action->base_dd_multiplier;
       action->base_dd_multiplier *= mul;
       action->execute();
+      action->base_dd_multiplier = saved_mul;
     }
   }
 };
