@@ -2150,7 +2150,10 @@ public:
     if ( dot_ext > 0_ms )
     {
       range::for_each( BASE::p()->dot_lists.dreadful_wound, [ this ]( dot_t* d ) {
-        d->adjust_duration( dot_ext, max_ext );
+        // The cap applies to time added since the last application or refresh.
+        const auto extension = std::min( dot_ext, max_ext - d->get_extra_time() );
+        if ( extension > 0_ms )
+          d->adjust_duration( extension );
       } );
     }
 
@@ -2423,7 +2426,9 @@ public:
   {
     BASE::impact( s );
 
-    BASE::p()->buff.killing_strikes->trigger( this );
+    // Trigger Killing Strikes after the last hit so all targets use the same attack power.
+    if ( as<unsigned>( s->chain_target + 1 ) == s->n_targets )
+      BASE::p()->buff.killing_strikes->trigger( this );
     BASE::p()->buff.ruthless_aggression->trigger( this );
   }
 };
@@ -5408,6 +5413,12 @@ struct lunar_beam_t final : public druid_spell_t
       name_str_reporting = "Heal";
 
       target = p;
+    }
+
+    // The damage pulse passes its enemy target to execute_action.
+    void set_target( player_t* ) override
+    {
+      druid_heal_t::set_target( player );
     }
   };
 
@@ -11605,7 +11616,8 @@ void druid_t::create_buffs()
       {
         if ( auto excess = dot->current_stack() - orig_max_stack; excess > 0 )
         {
-          auto damage = dot->tick_damage_over_remaining_time( excess );
+          // The remaining damage helper uses result_raw, which excludes the stack multiplier.
+          auto damage = dot->tick_damage_over_remaining_time( 1 ) * excess;
           active.sundering_roar_thrash->execute_on_target( dot->target, damage );
           dot->decrement( excess );
           dot->max_stack = orig_max_stack;
