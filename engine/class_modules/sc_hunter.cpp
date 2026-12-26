@@ -8245,6 +8245,9 @@ void hunter_t::init_base_stats()
 
 void hunter_t::create_actions()
 {
+  if ( tier_set.mid_s3_mm_2pc.ok() )
+    actions.void_shot = new attacks::void_shot_t( this );
+
   player_t::create_actions();
 
   if ( talents.laceration.ok() )
@@ -8267,9 +8270,6 @@ void hunter_t::create_actions()
 
   if ( tier_set.mid_s2_bm_4pc.ok() )
     actions.cobra_cleave = new attacks::cobra_cleave_t( this );
-
-  if ( tier_set.mid_s3_mm_2pc.ok() )
-    actions.void_shot = new attacks::void_shot_t( this );
 
   if ( tier_set.mid_s3_sv_2pc.ok() )
     actions.twilight_rot = new attacks::twilight_rot_t( this );
