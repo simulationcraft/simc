@@ -1174,8 +1174,9 @@ struct rushing_wind_kick_t : monk_melee_attack_t
     {
       double cam = combined_type_t::composite_aoe_multiplier( state );
 
-      // Currently the per target hit multiplier starts AFTER the first target in-game, so single taraget there is 0% amplification.
-      double count = std::min( as<double>( state->n_targets ) - (p()->bugs ? 1.0 : 0.0),
+      // Currently the per target hit multiplier starts AFTER the first target in-game, so single taraget there is 0%
+      // amplification.
+      double count = std::min( as<double>( state->n_targets ) - ( p()->bugs ? 1.0 : 0.0 ),
                                p()->talent.windwalker.rushing_wind_kick_action->effectN( 2 ).base_value() );
       double mult  = 1.0 + count * p()->talent.windwalker.rushing_wind_kick_action->effectN( 1 ).percent();
       cam *= mult;
@@ -1246,7 +1247,7 @@ struct rushing_wind_kick_t : monk_melee_attack_t
   void execute() override
   {
     monk_melee_attack_t::execute();
-    p()->buff.rushing_wind_kick->expire();
+    p()->buff.rushing_wind_kick->decrement();
 
     if ( mid3_ww_2pc )
       mid3_ww_2pc->execute_on_target( target );
@@ -6539,6 +6540,9 @@ void monk_t::create_buffs()
   buff.heart_of_the_jade_serpent = make_buff_fallback(
       talent.conduit_of_the_celestials.heart_of_the_jade_serpent->ok(), this, "heart_of_the_jade_serpent",
       talent.conduit_of_the_celestials.heart_of_the_jade_serpent_buff );
+
+  if ( dbc->wowv() >= "12.2" )
+    buff.heart_of_the_jade_serpent->set_refresh_behavior( buff_refresh_behavior::EXTEND );
 
   if ( dbc->wowv() < "12.2" )
   {
