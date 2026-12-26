@@ -1139,12 +1139,49 @@ struct heal_enemy_t : public enemy_t
 
   void init_base_stats() override
   {
-    enemy_t::init_base_stats();
+    resources.infinite_resource[ RESOURCE_HEALTH ] = false;
+
+    if ( true_level == 0 )
+      true_level = sim->max_player_level;
+
+    true_level =  std::min( sim->max_player_level, true_level );
+
+    // waiting_time override
+    waiting_time = 5_s;
+
+    base.attack_crit_chance = 0.05;
+
+    if ( !sim->overrides.target_health.empty() )
+    {
+      initial_health =
+          static_cast<double>( sim->overrides.target_health[ enemy_id % sim->overrides.target_health.size() ] );
+    }
+    else
+    {
+      initial_health = fixed_health;
+    }
+
+    if ( this == sim->target )
+    {
+      if ( !sim->overrides.target_health.empty() || fixed_health > 0 )
+      {
+        sim->print_debug(
+            "Setting vary_combat_length forcefully to 0.0 because fixed health simulation was detected." );
+
+        sim->vary_combat_length = 0.0;
+      }
+    }
+
+    if ( ( initial_health_percentage < 1 ) || ( initial_health_percentage > 100 ) )
+    {
+      initial_health_percentage = 100.0;
+    }
+
+    player_t::init_base_stats();
 
     collected_data.htps.change_mode( false );
-
-    true_level = std::min( sim->max_player_level, true_level );
   }
+
   resource_e primary_resource() const override
   {
     return RESOURCE_HEALTH;

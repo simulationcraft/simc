@@ -2133,4 +2133,62 @@ enum pet_stat_mod_e
   PET_STAT_MOD_HEALTH_REGEN_RATE = 28
 };
 
+enum summon_properties_flags_e : uint64_t
+{
+  SPF_NONE                                    = 0,
+  SPF_ATTACK_SUMMONER                         = 0x1,
+  SPF_HELP_WHEN_SUMMONED                      = 0x2,
+  SPF_USE_LEVEL_OFFSET                        = 0x4,
+  SPF_DESPAWN_ON_SUMMONER_DEATH               = 0x8,
+  SPF_ONLY_VISIBLE_TO_SUMMONER                = 0x10,
+  SPF_CANNOT_DISMISS                          = 0x20,
+  SPF_USE_DEMON_TIMEOUT                       = 0x40,
+  SPF_UNLIMITED_SUMMONS                       = 0x80,
+  SPF_USE_CREATURE_LEVEL                      = 0x100,
+  SPF_JOIN_SUMMONERS_SPAWN_GROUP              = 0x200,
+  SPF_DO_NOT_TOGGLE                           = 0x400,
+  SPF_DESPAWN_WHEN_EXPIRED                    = 0x800,
+  SPF_USE_SUMMONER_FACTION                    = 0x1000,
+  SPF_DONT_FOLLOW_MOUNTED_SUMMONER            = 0x2000,
+  SPF_SAVE_PET_AUTOCASTS                      = 0x4000,
+  SPF_IGNORE_SUMMONERS_PHASE                  = 0x8000,
+  SPF_ONLY_VISIBLE_TO_SUMMONER_AND_GROUP      = 0x10000,
+  SPF_DESPAWN_ON_SUMMONER_LOGOUT              = 0x20000,
+  SPF_CAST_RIDE_VEHICLE_SPELL_ON_SUMMONER     = 0x40000,
+  SPF_GUARDIAN_ACTS_LIKE_PET                  = 0x80000,
+  SPF_DONT_SNAP_SESSILE_TO_GOUND              = 0x100000,
+  SPF_BATTLE_PET_JOURNAL_SUMMON               = 0x200000,
+  SPF_UNIT_CLUTTER                            = 0x400000,
+  SPF_DEFAULT_NAME_C0LOR                      = 0x800000,
+  SPF_USE_OWN_INVISIBILITY_DETECTION          = 0x1000000,
+  SPF_DESPAWN_WHEN_REPLACED                   = 0x2000000,
+  SPF_DESPAWN_WHEN_TELEPORTING_OUT_OF_RANGE   = 0x4000000,
+  SPF_SUMMONED_AT_GROUP_FORMATION_POSITION    = 0x8000000,
+  SPF_DONT_DESPAWN_ON_SUMMONER_DEATH          = 0x10000000,
+  SPF_USE_TITLE_AS_CREATURE_NAME              = 0x20000000,
+  SPF_ATTACKABLE_BY_SUMMONER                  = 0x40000000,
+  SPF_DIONT_DISMISS_WHEN_ENCOUNTER_IS_ABORTED = 0x80000000
+};
+
+enum summon_properties_control_e : int
+{
+  SPC_NONE              = 0,
+  SPC_GUARDIAN          = 1,
+  SPC_PET               = 2,
+  SPC_POSSESSED         = 3,
+  SPC_POSSESSED_VEHICLE = 4,
+  SPC_VEHICLE           = 5,
+};
+
+enum summon_properties_slot_e : int
+{
+  SPS_NONE    = 0,
+  SPS_TOTEM_1 = 1,
+  SPS_TOTEM_2 = 2,
+  SPS_TOTEM_3 = 3,
+  SPS_TOTEM_4 = 4,
+  SPS_CRITTER = 5,
+  SPS_QUEST   = 6,
+};
+
 #endif

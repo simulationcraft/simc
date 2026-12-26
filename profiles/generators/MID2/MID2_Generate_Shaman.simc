@@ -6,7 +6,7 @@ role=spell
 position=ranged_back
 # Farseer
 talents=CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbbzMmZmZZbZMMjBAAAAsYmNYADY2YCZWAgZbmZGjtFTYmxYxMzMmZWsMjFzMMzyAAGGAzMGGGA
-omnium_talents=136822:1/136819:1/136817:1/136815:1/136814:1
+omnium_talents=136822:1/136819:1/136817:1/136815:1/141201:1
 
 flask=flask_of_the_shattered_sun_2
 
@@ -37,7 +37,7 @@ role=spell
 position=ranged_back
 # Stormbringer
 talents=CYQAAAAAAAAAAAAAAAAAAAAAAAAAAAzMbbzMmZmZZbZgxMDAAAAAWMjhNYBmRDN2AgZbmZGjtFTYmxYxMzMmZWsMjFzMjZWAAGGYmBGGGA
-omnium_talents=136822:1/136819:1/136817:1/136815:1/136814:1
+omnium_talents=136822:1/136819:1/136817:1/136815:1/141201:1
 
 head=,id=271483,enchant_id=8017,gem_id=240983,bonus_id=12854/13692/13698/13750,redirected_base_stats=251220
 neck=,id=268265,gem_id=240906/240906,bonus_id=13987/13668/13848/13662
@@ -65,7 +65,7 @@ spec=enhancement
 role=attack
 position=back
 talents=CcQAAAAAAAAAAAAAAAAAAAAAAMzMzMzMzMzMzMzMzYGAAAAAAAAAsAbwMW0YbAMTwGAzyMmZGLLzYhZmNWmZmZYYMDAgBYMjYmBAGDA
-omnium_talents=136822:1/136823:1/136817:1/136821:1/136814:1
+omnium_talents=136822:1/136823:1/136817:1/136821:1/141201:1
 
 flask=flask_of_the_blood_knights_2
 potion=potion_of_recklessness_2
@@ -96,7 +96,7 @@ spec=enhancement
 role=attack
 position=back
 talents=CcQAAAAAAAAAAAAAAAAAAAAAAMzMzgZmZmZmhZmZAAAAAAAAA2AsZGDLkFYGGawCAzyMmxYZZGYmZbsMzMzMGGzAAMDjZGGBmZwgxA
-omnium_talents=136822:1/136823:1/136817:1/136821:1/136814:1
+omnium_talents=136822:1/136823:1/136817:1/136821:1/141201:1
 
 flask=flask_of_the_blood_knights_2
 potion=potion_of_recklessness_2

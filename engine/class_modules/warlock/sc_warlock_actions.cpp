@@ -41,6 +41,7 @@ using namespace helpers;
       bool ravenous_afflictions = false;
 
       // Destruction
+      bool mayhem_secondary = false;
       bool fiendish_cruelty = false;
       bool dimensional_rift = false;
       bool embers_of_nihilam_1 = false;
@@ -144,8 +145,8 @@ using namespace helpers;
       double tick_dmg = dot->current_action->base_ta( dot->state );
       tick_dmg = std::round( tick_dmg * 1000 ) * 0.001;
       tick_dmg += dot->current_action->bonus_ta( dot->state );
-      tick_dmg += dot->state->composite_spell_power() * dot->current_action->spell_tick_power_coefficient( dot->state );
-      tick_dmg += dot->state->composite_attack_power() * dot->current_action->attack_tick_power_coefficient( dot->state );
+      tick_dmg += dot->current_action->composite_total_spell_power() * dot->current_action->spell_tick_power_coefficient( dot->state );
+      tick_dmg += dot->current_action->composite_total_attack_power() * dot->current_action->attack_tick_power_coefficient( dot->state );
 
       if ( !sim->average_range )
         tick_dmg = floor( tick_dmg + rng().real() );
@@ -218,15 +219,32 @@ using namespace helpers;
         parse_effects( p()->buffs.chaotic_inferno ); // 1244860
         parse_effects( p()->buffs.crashing_chaos ); // 417282 // RoF is dummy
         parse_effects( p()->buffs.alythesss_ire ); // 1244947
+        if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+        {
+          parse_effects( p()->buffs.wild_magic_chaos_bolt ); // 1334009
+          // NOTE: 2026-12-08 'Wild Magic: Rain of Fire' effect #3 should only be applied in the 'composite_persistent_multiplier'
+          // of the action (RoF), and in fact, it is. However, it appears that the multiplier may be applied a second time
+          // dynamically and independently for each damage tick, depending on whether or not the buff is present (bug)
+          if ( p()->bugs )
+          {
+            parse_effects( p()->buffs.wild_magic_rain_of_fire ); // 1334013
+          }
+          else
+          {
+            parse_effects( p()->buffs.wild_magic_rain_of_fire, effect_mask_t( true ).disable( 3 ) ); // 1334013 // Effect #3 is snapshotted per Rain of Fire instance
+          }
+          parse_effects( p()->buffs.wild_magic_shadowburn ); // 1334014
+          parse_effects( p()->buffs.wild_magic_soul_fire ); // 1334015
+        }
       }
 
       // Diabolist
       if ( diabolist() )
       {
         // The Demonic Art buffs now include the damage increase from Touch of Rancora (except for RoF), which causes several effects (bugs):
-        // - SB benefits twice from Touch of Rancora dmg amp during Demonic Art
+        // - SB benefits twice from Touch of Rancora dmg amp during Demonic Art (both bonuses are additive with each other: 1.4)
         // - CB benefits twice from Touch of Rancora if the cast was started with Demonic Art, and only once if it was started without it
-        // - Although the HoG Impact spell is listed, the buff is expired before the HoG impact spell is executed, so it has no effect
+        // - Although the HoG Impact spell is listed, the buff is usually expired before the HoG impact spell is executed, so it only has effect if the Demonic Art was gained mid-cast
         parse_effects( p()->buffs.art_overlord ); // 428524
         parse_effects( p()->buffs.art_mother ); // 432794
         parse_effects( p()->buffs.art_pit_lord ); // 432795
@@ -249,7 +267,17 @@ using namespace helpers;
       // Affliction
       if ( affliction() )
       {
-        parse_target_effects( d_fn( &warlock_td_t::dots_t::unstable_affliction ), p()->talents.unstable_affliction ); // 316099
+        if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+        {
+          // NOTE: 2026-12-08 Spell data indicates 0%, but in-game the correct 1% is effectively applied
+          parse_target_effects( d_fn( &warlock_td_t::dots_t::unstable_affliction ), p()->talents.unstable_affliction,
+                                p()->talents.mystic_vulnerability->effectN( 4 ).percent(), effect_mask_t( false ).enable( 5 ) ); // 1259790
+
+          parse_target_effects( d_fn( &warlock_td_t::dots_t::corruption ), p()->warlock_base.corruption->effectN( 1 ).trigger() ); // 146739
+
+          parse_target_effects( d_fn( &warlock_td_t::dots_t::agony, false ), p()->talents.agony ); // 980
+          parse_target_effects( d_fn( &warlock_td_t::debuffs_t::haunt ), p()->talents.haunt ); // 48181
+        }
       }
 
       // Demonology
@@ -271,7 +299,22 @@ using namespace helpers;
       if ( hellcaller() )
       {
         if ( destruction() )
-          parse_target_effects( d_fn( &warlock_td_t::dots_t::wither, false ), p()->hero.wither_dot ); // 445474
+          parse_target_effects( d_fn( &warlock_td_t::dots_t::wither, false ), p()->hero.wither_dot, effect_mask_t( false ).enable( 2 ) ); // 445474
+
+        if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+        {
+          if ( affliction() )
+          {
+            // Effect #2 suppresses stack scaling.
+            parse_target_effects( d_fn( &warlock_td_t::dots_t::wither, false ), p()->hero.wither_dot, effect_mask_t( false ).enable( 2 ) );
+
+            // The damage bonus from Mystic Vulnerability applied by Wither scales with the number of stacks (bug)
+            if ( p()->bugs )
+              parse_target_effects( d_fn( &warlock_td_t::dots_t::wither ), p()->hero.wither_dot, effect_mask_t( false ).enable( 3 ) );
+            else
+              parse_target_effects( d_fn( &warlock_td_t::dots_t::wither, false ), p()->hero.wither_dot, effect_mask_t( false ).enable( 3 ) );
+          }
+        }
       }
 
       // Soul Harvester
@@ -292,7 +335,9 @@ using namespace helpers;
           {
             if ( p()->deck_rng.rain_of_chaos->trigger() )
             {
-              p()->summons.roc->execute();
+              make_event( *sim, timespan_t::from_seconds( p()->talents.summon_infernal->missile_speed() ), [ this ] {
+                p()->summons.roc->execute();
+              } );
               p()->procs.rain_of_chaos->occur();
             }
           }
@@ -305,13 +350,13 @@ using namespace helpers;
           if ( demonology() )
             adjustment = -timespan_t::from_seconds( p()->hero.diabolic_ritual->effectN( 1 ).base_value() ) * shards_used;
 
-          if ( destruction() )
+          if ( destruction() && id != p()->talents.summon_infernal->id() )
             adjustment = -timespan_t::from_seconds( p()->hero.diabolic_ritual->effectN( 2 ).base_value() );
 
           if ( demonology() && p()->hero.infernal_machine.ok() && p()->warlock_pet_list.demonic_tyrants.n_active_pets() > 0 )
             adjustment += -p()->hero.infernal_machine->effectN( 1 ).time_value();
 
-          if ( destruction() && p()->hero.infernal_machine.ok() && p()->warlock_pet_list.infernals.n_active_pets() > 0 )
+          if ( destruction() && p()->hero.infernal_machine.ok() && ( p()->warlock_pet_list.infernals.n_active_pets() > 0 || p()->warlock_pet_list.rocs.n_active_pets() > 0 ) )
             adjustment += -p()->hero.infernal_machine->effectN( 1 ).time_value();
 
           if ( destruction() && p()->hero.touch_of_rancora.ok() && triggers.rancora_cb_bonus )
@@ -407,15 +452,18 @@ using namespace helpers;
     {
       action_base_t::impact( s );
 
-      if ( affected_by.havoc && p()->talents.mayhem.ok() )
+      // DoT-only applications can be copied by Havoc but do not trigger Mayhem
+      // Impacts on targets with Havoc cannot trigger Mayhem, unless Havoc expired while the spell was in flight
+      if ( affected_by.havoc && base_dd_multiplier != 0.0 && p()->talents.mayhem.ok() && !td( s->target )->debuffs.havoc->check()
+           && ( s->chain_target == 0 || triggers.mayhem_secondary ) )
       {
-        // Havoc debuff has an ICD, so it is safe to attempt a trigger
-        auto tl = target_list();
-        auto n = available_targets( tl );
+        std::vector<player_t*> tl;
+        action_base_t::available_targets( tl );
+        range::erase_remove( tl, s->target );
 
-        if ( n > 1u )
+        if ( !tl.empty() )
         {
-          player_t* trigger_target = tl.at( 1u + rng().range( n - 1u ) );
+          player_t* trigger_target = rng().range( tl );
           if ( td( trigger_target )->debuffs.havoc->trigger() )
           {
             assert( p()->havoc_target == trigger_target );
@@ -451,7 +499,6 @@ using namespace helpers;
         {
           p()->proc_actions.echo_of_sargeras->execute_on_target( s->target );
           p()->procs.echo_of_sargeras->occur();
-          p()->buffs.vision_of_nihilam->trigger();
         }
       }
     }
@@ -502,9 +549,12 @@ using namespace helpers;
       {
         if ( p()->buffs.art_overlord->check() || p()->buffs.art_mother->check() || p()->buffs.art_pit_lord->check() )
         {
-          // NOTE: Shadowburn is double dipping the dmg amp bonus (bug). It works fine for RoF.
-          if ( p()->bugs || ( this->id != p()->talents.shadowburn->id() ) )
-            m *= 1.0 + p()->hero.touch_of_rancora->effectN( 1 ).percent();
+          const double rancora_bonus = p()->hero.touch_of_rancora->effectN( 1 ).percent();
+          // NOTE: 2026-12-14 Shadowburn benefits from both the Demonic Art buff and Touch of Rancora, which are additive with each other (bug)
+          if ( this->id != p()->talents.shadowburn->id() )
+            m *= 1.0 + rancora_bonus;
+          else if ( p()->bugs )
+            m *= ( 1.0 + 2.0 * rancora_bonus ) / ( 1.0 + rancora_bonus );
         }
       }
 
@@ -515,9 +565,8 @@ using namespace helpers;
     {
       double m = action_base_t::composite_da_multiplier( s );
 
-      // NOTE: 2026-07-11 Diabolist guardians do not count towards Sacrificed Souls talent (bug?)
       if ( demonology() && affected_by.sacrificed_souls )
-        m *= 1.0 + p()->talents.sacrificed_souls->effectN( 1 ).percent() * p()->active_demon_count( !p()->bugs );
+        m *= 1.0 + p()->talents.sacrificed_souls->effectN( 1 ).percent() * p()->sacrificed_souls_demon_count();
 
       return m;
     }
@@ -529,8 +578,8 @@ using namespace helpers;
       double deaths_embrace_health = p()->talents.deaths_embrace->effectN( 2 ).base_value();
       if ( affliction() && affected_by.deaths_embrace && t->health_percentage() < deaths_embrace_health )
       {
-        // NOTE: 2026-08-21: UA does not benefit from Death's Embrace while any seed-applied 4pc UA stack is active (bug)
-        if ( !p()->bugs || this->id != p()->talents.unstable_affliction->id() || td( t )->ua_seed_stacks == 0 )
+        // UA does not benefit from Death's Embrace while any reduced-effectiveness application is active (bug?)
+        if ( !p()->bugs || this->id != p()->talents.unstable_affliction->id() || !td( t )->ua_has_reduced_stacks() )
           m *= 1.0 + p()->talents.deaths_embrace->effectN( 1 ).percent() * ( 1 - t->health_percentage() / deaths_embrace_health );
       }
 
@@ -547,11 +596,9 @@ using namespace helpers;
     // place in select_target() due to other methods we have overridden involving Havoc
     bool select_target() override
     {
-      auto saved_target = target;
-
       bool passed = action_base_t::select_target();
 
-      if ( passed && target != saved_target && use_havoc() )
+      if ( passed && use_havoc() )
         target_cache.is_valid = false;
 
       return passed;
@@ -771,10 +818,17 @@ using namespace helpers;
       {
         warlock_spell_t::tick( d );
 
-        if ( result_is_hit( d->state->result ) && p()->talents.nightfall.ok() && p()->progress_rng.nightfall->trigger( d->state ) )
+        if ( result_is_hit( d->state->result ) )
         {
-          p()->procs.nightfall->occur();
-          p()->buffs.nightfall->trigger();
+          if ( p()->talents.nightfall.ok() && p()->progress_rng.nightfall->trigger( d->state ) )
+          {
+            p()->procs.nightfall->occur();
+            p()->buffs.nightfall->trigger();
+          }
+          if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+          {
+            helpers::trigger_compounding_horror( p() );
+          }
         }
       }
     };
@@ -791,7 +845,7 @@ using namespace helpers;
       if ( seed_action )
         spell_power_mod.direct = 0; // Corruption does not deal instant damage when applied from SoC
 
-      // NOTE: 2026-08-21: Death's Embrace talent is not applying to the Corruption (direct damage) spell (bug?)
+      // NOTE: 2026-08-21 Death's Embrace talent is not applying to the Corruption (direct damage) spell (bug?)
       affected_by.deaths_embrace = !p->bugs && p->talents.deaths_embrace.ok();
     }
 
@@ -813,9 +867,14 @@ using namespace helpers;
     {
       double m = warlock_spell_t::composite_target_multiplier( t );
 
-      // NOTE: 2026-08-21 Shadowbolt Volley (Cunning Cruelty) is affected by Withering Bolt
+      // Shadowbolt Volley (Cunning Cruelty) is affected by Withering Bolt
       if ( p()->talents.withering_bolt.ok() )
-        m *= 1.0 + p()->talents.withering_bolt->effectN( 1 ).percent() * std::min( ( int )( p()->talents.withering_bolt->effectN( 2 ).base_value() ), td( t )->count_affliction_dots() );
+      {
+        // NOTE: 2026-12-08 Unstable Affliction and Haunt (Shadow of Nathreza) do not count toward Withering Bolt for Shadowbolt Volley (bug?)
+        const int dots = std::min( ( int )( p()->talents.withering_bolt->effectN( 2 ).base_value() ), td( t )->count_affliction_dots( false, p()->bugs, p()->bugs ) );
+        // Withering Bolt is additive with Improved Shadow Bolt, which the parser already applies
+        m *= 1.0 + ( p()->talents.withering_bolt->effectN( 1 ).percent() * dots ) / ( 1.0 + p()->talents.improved_shadow_bolt->effectN( 2 ).percent() );
+      }
 
       return m;
     }
@@ -847,8 +906,11 @@ using namespace helpers;
       if ( diabolist() && p()->executing != this && p()->buffs.infernal_bolt->check() )
         return false;
 
-      if ( affliction() && p()->executing != this && p()->talents.malefic_grasp.ok() && p()->warlock_pet_list.darkglares.n_active_pets() > 0 )
-        return false;
+      if ( sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+      {
+        if ( affliction() && p()->executing != this && p()->talents.malefic_grasp.ok() && p()->warlock_pet_list.darkglares.n_active_pets() > 0 )
+          return false;
+      }
 
       return warlock_spell_t::ready();
     }
@@ -884,7 +946,7 @@ using namespace helpers;
 
       if ( result_is_hit( s->result ) )
       {
-        if ( p()->talents.shard_instability.ok() && p()->prd_rng.shard_instability_sb->trigger() )
+        if ( p()->talents.shard_instability.ok() && p()->prd_rng.shard_instability->trigger( s ) )
         {
           p()->buffs.shard_instability->trigger();
           p()->procs.shard_instability->occur();
@@ -1101,6 +1163,10 @@ using namespace helpers;
               // Affliction Wither DoT ticks also trigger procs when attempting to start a collapse via Seeds of Their Demise
               p()->trigger_aura_applied_callbacks( proc_data, p() );
             }
+            if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+            {
+              helpers::trigger_compounding_horror( p() );
+            }
           }
         }
 
@@ -1127,7 +1193,7 @@ using namespace helpers;
           }
         }
 
-        // Seeds of their Demise collapse conditions must be checked periodically for every Wither tick
+        // Seeds of Their Demise collapse conditions must be checked periodically for every Wither tick
         bool collapse = false;
         collapse = collapse || ( p()->hero.seeds_of_their_demise.ok() && d->current_stack() > 1 && d->target->health_percentage() <= p()->hero.seeds_of_their_demise->effectN( 2 ).base_value() );
         collapse = collapse || ( p()->hero.seeds_of_their_demise.ok() && d->current_stack() >= as<int>( p()->hero.seeds_of_their_demise->effectN( 1 ).base_value() ) );
@@ -1161,6 +1227,14 @@ using namespace helpers;
         }
       }
 
+      void last_tick( dot_t* d ) override
+      {
+        warlock_spell_t::last_tick( d );
+
+        // Blackened Soul collapse ends when Wither expires, even if Wither is reapplied before the next collapse tick
+        td( d->target )->debuffs.blackened_soul->expire();
+      }
+
       void trigger_dot( action_state_t* s ) override
       {
         warlock_spell_t::trigger_dot( s );
@@ -1191,10 +1265,12 @@ using namespace helpers;
       affected_by.chaotic_energies = destruction();
       affected_by.havoc = destruction();
 
+      triggers.mayhem_secondary = destruction();
+
       impact_action = new wither_dot_t( p );
       add_child( impact_action );
 
-      // NOTE: 2026-08-21: Death's Embrace talent is not applying to the Wither (direct damage) spell (bug?)
+      // NOTE: 2026-08-21 Death's Embrace talent is not applying to the Wither (direct damage) spell (bug?)
       affected_by.deaths_embrace = affliction() && !p->bugs && p->talents.deaths_embrace.ok();
     }
 
@@ -1273,7 +1349,17 @@ using namespace helpers;
 
       if ( affliction() && p()->hero.seeds_of_their_demise.ok() && p()->progress_rng.seeds_of_their_demise->trigger( s ) )
       {
-        p()->buffs.shard_instability->trigger();
+        if ( sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+        {
+          p()->buffs.shard_instability->trigger();
+        }
+        else
+        {
+          p()->resource_gain( RESOURCE_SOUL_SHARD, p()->proc_data_entries.seeds_of_their_demise_energize->effectN( 1 ).resource(), p()->gains.seeds_of_their_demise );
+          // Seeds of Their Demise energize spell effect triggers procs
+          p()->trigger_aura_applied_callbacks( p()->proc_data_entries.seeds_of_their_demise_energize, p() );
+        }
+
         p()->procs.seeds_of_their_demise->occur();
       }
 
@@ -1328,11 +1414,18 @@ using namespace helpers;
 
   struct demonic_soul_t : public warlock_spell_t
   {
+    player_t* fervor_target; // Demonology: HoG main target, set by HoG before consuming Succulent Soul
+
     demonic_soul_t( warlock_t* p )
-      : warlock_spell_t( "Demonic Soul", p, p->hero.demonic_soul_dmg )
+      : warlock_spell_t( "Demonic Soul", p, p->hero.demonic_soul_dmg ),
+      fervor_target( nullptr )
     {
       aoe = -1;
       reduced_aoe_targets = 8;
+      // NOTE: 2026-12-09 The Demonic Soul target takes unreduced damage
+      // Affliction: the receiver that originates each Demonic Soul
+      // Demonology: the randomly selected HoG target (Dominant Hand), which is also the center of the Demonic Soul AoE
+      full_amount_targets = 1;
       background = dual = true;
 
       if ( p->hero.soul_anathema.ok() )
@@ -1343,7 +1436,8 @@ using namespace helpers;
     {
       double m = warlock_spell_t::composite_da_multiplier( s );
 
-      if ( demonology() && p()->hero.demoniacs_fervor.ok() && s->chain_target == 0 )
+      // Demoniac's Fervor applies to the HoG main target, which is not necessarily the Demonic Soul target
+      if ( demonology() && p()->hero.demoniacs_fervor.ok() && s->target == fervor_target )
         m *= 1.0 + p()->hero.demoniacs_fervor->effectN( 1 ).percent();
 
       if ( affliction() && p()->hero.demoniacs_fervor.ok() && td( s->target )->dots.unstable_affliction->is_ticking() )
@@ -1393,7 +1487,8 @@ using namespace helpers;
     {
       warlock_spell_t::execute();
 
-      p()->warlock_pet_list.demonic_souls.spawn( data().duration() );
+      const timespan_t dur_adjust = rng().gauss<350, 370>();
+      p()->warlock_pet_list.demonic_souls.spawn( data().duration() + dur_adjust );
 
       p()->buffs.manifested_demonic_soul->trigger();
     }
@@ -1480,14 +1575,88 @@ using namespace helpers;
       {
         if ( p()->progress_rng.agony_energize->trigger( d->state ) )
         {
-          p()->resource_gain( RESOURCE_SOUL_SHARD, 1.0, p()->gains.agony );
+          p()->resource_gain( RESOURCE_SOUL_SHARD, p()->proc_data_entries.agony_energize->effectN( 1 ).resource(), p()->gains.agony );
 
           // Agony energize spell triggers procs
           p()->trigger_aura_applied_callbacks( p()->proc_data_entries.agony_energize, p() );
         }
 
+        if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+        {
+          helpers::trigger_compounding_horror( p() );
+
+          if ( p()->talents.pure_agony.ok() && p()->prd_rng.pure_agony->trigger() )
+          {
+            p()->procs.pure_agony->occur();
+            d->increment( 1 );
+          }
+        }
+
         d->increment( 1 );
       }
+    }
+  };
+
+  struct compounding_horror_ua_dmg_t : public warlock_spell_t
+  {
+    int stacks = 0;
+
+    compounding_horror_ua_dmg_t( warlock_t* p )
+      : warlock_spell_t( "Compounding Horror (UA)", p, p->talents.compounding_horror_ua_dmg )
+    {
+      background = dual = true;
+
+      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      {
+        double nticks = p->talents.unstable_affliction->duration() / p->talents.unstable_affliction->effectN( 2 ).period();
+
+        spell_power_mod.direct = p->talents.unstable_affliction->effectN( 2 ).sp_coeff() * nticks * p->talents.compounding_horror_buff->effectN( 1 ).percent();
+      }
+    }
+
+    void execute() override
+    {
+      warlock_spell_t::execute();
+
+      // NOTE: 2026-12-08 Compounding Horror damage spell consumes a Succulent Soul
+      // stack, but without triggering the Demonic Soul damage effect (bug)
+      if ( soul_harvester() && p()->bugs )
+        helpers::consume_succulent_soul( p(), nullptr );
+    }
+
+    double composite_da_multiplier( const action_state_t* s ) const override
+    {
+      double m = warlock_spell_t::composite_da_multiplier( s );
+
+      m *= stacks;
+
+      // The theoretical total damage of UA scales with the number of ticks, including haste
+      m /= player->cache.spell_haste();
+
+      // The base effect of Through the Felvine is automatically applied by the parse_effects system
+      // However, it is necessary to manually apply its duplicate effect during Malevolence
+      if ( p()->hero.through_the_felvine.ok() && p()->hero.malevolence.ok() && p()->buffs.malevolence->check() )
+      {
+        double felvine_mul = p()->hero.through_the_felvine->effectN( 1 ).percent();
+        m *= 1.0 + felvine_mul / ( 1.0 + felvine_mul );
+      }
+
+      return m;
+    }
+
+    double composite_ta_multiplier( const action_state_t* s ) const override
+    {
+      double m = warlock_spell_t::composite_ta_multiplier( s );
+
+      // The base effect of Through the Felvine is automatically applied by the parse_effects system
+      // However, it is necessary to manually apply its duplicate effect during Malevolence
+      if ( p()->hero.through_the_felvine.ok() && p()->hero.malevolence.ok() && p()->buffs.malevolence->check() )
+      {
+        double felvine_mul = p()->hero.through_the_felvine->effectN( 2 ).percent();
+        m *= 1.0 + felvine_mul / ( 1.0 + felvine_mul );
+      }
+
+      return m;
     }
   };
 
@@ -1508,36 +1677,77 @@ using namespace helpers;
       : unstable_affliction_t( p )
     { parse_options( options_str ); }
 
+    void sort_shared_suffering_targets( std::vector<player_t*>& tl ) const
+    {
+      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      {
+        // NOTE: 2026-12-09 Shared Suffering copies seem to favor targets with more of our core DoTs (Agony,
+        // Corruption/Wither; not UA, SoC, Haunt, Shared Fate, Soul Anathema or other debuffs), then targets
+        // without UA, choosing randomly within each group. UA stacks do not seem to matter.
+        const auto rank_f = [ this ]( player_t* t ) {
+          const auto* tdata = td( t );
+          assert( tdata );
+          const int core_dots = ( tdata->dots.agony->is_ticking() ? 1 : 0 ) + ( ( tdata->dots.corruption->is_ticking() || tdata->dots.wither->is_ticking() ) ? 1 : 0 );
+          return ( 2 - core_dots ) * 2 + ( tdata->dots.unstable_affliction->is_ticking() ? 1 : 0 );
+        };
+        rng().shuffle( tl.begin() + 1, tl.end() );
+        std::stable_sort( tl.begin() + 1, tl.end(), [ &rank_f ]( player_t* a, player_t* b ) { return rank_f( a ) < rank_f( b ); } );
+      }
+    }
+
+    int n_targets() const override
+    {
+      // NOTE: 2026-12-09 The 12.1 4pc seed-applied UA also replicates with Shared Suffering, sharing the replication ICD.
+      // Its copies are regular Shared Suffering applications (50% of a full UA)
+      if ( p()->talents.shared_suffering.ok() && p()->cooldowns.shared_suffering_ua->up() )
+        return 1 + as<int>( p()->talents.shared_suffering->effectN( 1 ).base_value() );
+
+      return warlock_spell_t::n_targets();
+    }
+
     void execute() override
     {
-      player_t* ua_target = target;
+      target_cache.is_valid = false; // n_targets() depends on the replication ICD, so set_target() may not have invalidated the target cache
+
+      bool replicating = false;
+      if ( n_targets() > 1 )
+      {
+        auto& tl = target_list();
+        replicating = tl.size() > 1;
+
+        if ( tl.size() > 2 )
+          sort_shared_suffering_targets( tl );
+      }
 
       // NOTE: 2026-09-01 Currently ingame a UA applied by Fatal Echoes also processes/consumes some UA-associated effects:
       // - Succulent Soul: consumes a stack and triggers its effects (Demonic Soul dmg and Manifested Avarice rng proc)
       // - Cull the Weak: reduces the cooldown of Dark Harvest
       // - Hellcaller Blackened Soul: increments Wither stacks on impact
       // - Shard Instability: unaffected; Fatal Echoes does not consume a stack of this buff
+      // - Compounding Horror: unaffected; Fatal Echoes does not consume the stacks of this buff
 
       warlock_spell_t::execute();
 
-      // NOTE: 2026-09-01 12.1 4pc seed-applied UA does not reduce the cooldown of Dark Harvest (Cull the Weak talent)
-      if ( p()->talents.cull_the_weak.ok() && !is_seed_applied )
-        p()->cooldowns.dark_harvest->adjust( -p()->talents.cull_the_weak->effectN( 1 ).time_value() );
+      if ( replicating )
+      {
+        target_cache.is_valid = false; // Do not let APL target selection reuse the Shared Suffering order
 
-      // NOTE: 2026-09-01 If Shard Instability buff is gained during the casting of Unstable Affliction, that UA cast benefits from the cost
-      // reduction but does not consume the effect (bug?). As expected, a Fatal Echoes UA proc does not consume it either.
-      if ( time_to_execute == 0_ms && !is_fatal_echoes_execute )
+        p()->cooldowns.shared_suffering_ua->start();
+      }
+
+      // NOTE: 2026-09-01 12.1 4pc seed-applied UA does not reduce the cooldown of Dark Harvest (Cull the Weak talent)
+      if ( !is_seed_applied )
+        helpers::trigger_cull_the_weak( p() );
+
+      // NOTE: 2026-09-01 If Shard Instability buff is gained during the casting of Unstable Affliction, that UA cast benefits from the
+      // cost reduction but does not consume the effect (bug?). As expected, a Fatal Echoes UA proc does not consume it either.
+      // NOTE: 2026-12-09 With Shared Suffering, a hardcast UA that applies copies does consume Shard Instability gained during the cast.
+      // If no copies are applied (no secondary targets or replication ICD active), it is not consumed.
+      if ( ( time_to_execute == 0_ms || replicating ) && !is_fatal_echoes_execute )
       {
         // NOTE: 2026-09-01 12.1 4pc seed-applied UA consumes Shard Instability (bug?)
         if ( p()->bugs || !is_seed_applied )
           p()->buffs.shard_instability->decrement();
-      }
-
-      if ( soul_harvester() )
-      {
-        // NOTE: 2026-09-01 12.1 4pc seed-applied UA does not consume a Succulent Soul stack
-        if ( !is_seed_applied )
-          helpers::consume_succulent_soul( p(), ua_target );
       }
     }
 
@@ -1546,35 +1756,95 @@ using namespace helpers;
       auto tdata = td( s->target );
       auto dot = tdata->dots.unstable_affliction;
 
-      if ( p()->talents.cascading_calamity.ok() && dot->is_ticking() )
-        p()->buffs.cascading_calamity->trigger();
+      if ( sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+      {
+        if ( p()->talents.cascading_calamity.ok() && dot->is_ticking() )
+          p()->buffs.cascading_calamity->trigger();
+      }
 
       timespan_t dot_new_last_duration = composite_dot_duration( s );
-      // NOTE: If Blizzard change the UA DoT Behavior, this need to be redesigned
+      // NOTE: If Blizzard changes the UA DoT Behavior, this needs to be redesigned
       assert( dot_behavior == DOT_REFRESH_DURATION && "UA DoT Behavior has changed" );
 
       warlock_spell_t::impact( s );
 
+      // NOTE: 2026-12-09 Each UA application consumes Succulent Soul even if it misses, and triggers Demonic Soul
+      // if a stack was available, even if another application from the same cast consumes the last stack (bug?)
+      // Deferred so Demoniac's Fervor sees every UA application of the cast.
+      // NOTE: 2026-12-12 12.1 4pc seed-applied UA (and its Shared Suffering copies) do not consume a Succulent Soul stack,
+      // but each one triggers Demonic Soul if a stack was available when SoC was cast, in addition to the SoC one (bug?)
+      if ( soul_harvester() )
+      {
+        if ( !is_seed_applied )
+          make_event( *sim, 0_ms, [ this, t = s->target ] { helpers::consume_succulent_soul( p(), t ); } );
+        else if ( p()->bugs && p()->buffs.succulent_soul->check() )
+          make_event( *sim, 0_ms, [ this, t = s->target ] { p()->proc_actions.demonic_soul->execute_on_target( t ); } );
+      }
+
       // We need to handle the UA stacks/duration manually
       if ( result_is_hit( s->result ) )
       {
-        tdata->ua_stack_applied( is_seed_applied );
+        const ua_application_e application = s->chain_target > 0 ? UA_APPLICATION_SHARED_SUFFERING : ( is_seed_applied ? UA_APPLICATION_SEED : UA_APPLICATION_REGULAR );
+        tdata->ua_stack_applied( application );
 
-        // NOTE: 2026-09-01 UA increments Wither stacks on impact, including Fatal Echoes and seed-applied UA from the 12.1 4pc tier bonus
-        if ( hellcaller() && p()->hero.blackened_soul.ok() )
+        // NOTE: 2026-12-16 UA increments Wither stacks on impact, including Fatal Echoes and seed-applied UA from
+        // the 12.1 4pc tier bonus, but not the extra UAs from Shared Suffering
+        if ( hellcaller() && p()->hero.blackened_soul.ok() && application != UA_APPLICATION_SHARED_SUFFERING )
           helpers::trigger_blackened_soul( p(), false, s->target );
 
         if ( active_4pc<MID2>() )
           helpers::update_unstable_empowerment_buff( p() );
+
+        if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+        {
+          // Neither Shared Suffering copies, Fatal Echoes nor the 12.1 4pc seed-applied UA consume Compounding Horror
+          if ( p()->buffs.compounding_horror->check() && s->chain_target == 0 && !is_fatal_echoes_execute && !is_seed_applied )
+          {
+            make_event( *sim, 0_ms, [ this, t = s->target, stacks = p()->buffs.compounding_horror->check() ] {
+              debug_cast<compounding_horror_ua_dmg_t*>( p()->proc_actions.compounding_horror_ua_dmg )->stacks = stacks;
+              p()->proc_actions.compounding_horror_ua_dmg->execute_on_target( t );
+            } );
+
+            p()->buffs.compounding_horror->expire();
+          }
+        }
 
         // NOTE: The spell data is using DOT_REFRESH_DURATION, which should add the time-until-the-next-full-tick to the total duration
         // However, ingame, the duration does not add the last tick and only refresh the dot to the total duration (always 8 seconds)
         if ( dot->duration() > dot_new_last_duration )
           dot->adjust_duration( dot_new_last_duration - dot->duration() );
 
-        auto ev = make_event<ua_stack_drop_event_t>( *sim, p(), dot, dot_new_last_duration, is_seed_applied );
+        auto ev = make_event<ua_stack_drop_event_t>( *sim, p(), dot, dot_new_last_duration, application );
         tdata->ua_stack_drop_events.push_back( ev );
       }
+    }
+
+    void execute_fatal_echoes( player_t* t )
+    {
+      player_t* prev_target = target;
+      const timespan_t prev_execute_time = time_to_execute;
+      const bool prev_is_seed_applied = is_seed_applied;
+      const bool prev_background = background;
+      const bool prev_dual = dual;
+      action_t* prev_foreground_action = player->last_foreground_action;
+
+      set_target( t );
+      time_to_execute = 0_ms;
+      is_fatal_echoes_execute = true;
+      is_seed_applied = false; // Fatal Echoes always applies a fully effective REGULAR UA DoT stack
+      player->last_foreground_action = nullptr; // Do not let Fatal Echoes clear the casting debuff of an ongoing manual cast
+      background = dual = true;
+      execute();
+
+      // Reapplications can occur during a manual cast on the same action
+      player->last_foreground_action = prev_foreground_action;
+      dual = prev_dual;
+      background = prev_background;
+      is_seed_applied = prev_is_seed_applied;
+      is_fatal_echoes_execute = false;
+      time_to_execute = prev_execute_time;
+      set_target( prev_target );
+      target_cache.is_valid = false;
     }
 
     void last_tick( dot_t* d ) override
@@ -1592,18 +1862,17 @@ using namespace helpers;
           {
             p()->procs.fatal_echoes->occur();
             make_event( sim, 1_ms, [ this, t = d->target ] {
+              if ( t->is_sleeping() || t->debuffs.invulnerable->check() )
+                return;
+
               const bool prev_ua_ticking = td( t )->dots.unstable_affliction->is_ticking();
-              const bool prev_is_seed_applied = this->is_seed_applied;
-              this->set_target( t );
-              this->time_to_execute = 0_ms;
-              this->is_fatal_echoes_execute = true;
-              this->is_seed_applied = false; // Fatal Echoes always applies a fully effective UA DoT stack
-              this->execute();
-              this->is_seed_applied = prev_is_seed_applied;
-              this->is_fatal_echoes_execute = false;
+              execute_fatal_echoes( t );
               // When UA is applied by Fatal Echoes, Cascading Calamity is also triggered
-              if ( p()->talents.cascading_calamity.ok() && !prev_ua_ticking )
-                p()->buffs.cascading_calamity->trigger();
+              if ( sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+              {
+                if ( p()->talents.cascading_calamity.ok() && !prev_ua_ticking )
+                  p()->buffs.cascading_calamity->trigger();
+              }
             } );
           }
         }
@@ -1650,10 +1919,10 @@ using namespace helpers;
 
     double calculate_tick_amount( action_state_t* state, double dot_multiplier ) const override
     {
-      // 12.1 4pc seed-applied UAs are displayed as full UA stacks, but only contribute
+      // Reduced-effectiveness applications are displayed as full UA stacks, but only contribute
       // partial UA damage. The core applies the visible stack count through dot_multiplier,
       // so rescale it to the effective damage stack count on each tick.
-      if ( active_4pc<MID2>() )
+      if ( p()->talents.shared_suffering.ok() || active_4pc<MID2>() )
       {
         auto tdata = td( state->target );
         const int current_stacks = tdata->dots.unstable_affliction->current_stack();
@@ -1743,6 +2012,14 @@ using namespace helpers;
           m *= 1.0 + felvine_mul / ( 1.0 + felvine_mul );
         }
 
+        if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+        {
+          // NOTE: 2026-12-08 Compounding Horror's SoC damage bonus is supposed to snapshot for each seed, but each
+          // explosion instead uses the number of Compounding Horror stacks present when the last SoC cast completed (bug?)
+          if ( p()->bugs && p()->talents.compounding_horror.ok() )
+            m *= 1.0 + ( p()->last_soc_compounding_horror_stacks * p()->talents.compounding_horror_buff->effectN( 2 ).percent() );
+        }
+
         return m;
       }
 
@@ -1750,8 +2027,15 @@ using namespace helpers;
       {
         double m = warlock_spell_t::composite_target_da_multiplier( t );
 
-        if ( p()->talents.sow_the_seeds.ok() )
+        if ( sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+        {
+          if ( p()->talents.sow_the_seeds.ok() )
+            m *= effectiveness;
+        }
+        else
+        {
           m *= effectiveness;
+        }
 
         return m;
       }
@@ -1790,8 +2074,11 @@ using namespace helpers;
 
       affected_by.deaths_embrace = p->talents.deaths_embrace.ok();
 
-      // Set aoe = 1 even without Sow the Seeds so the special target selection logic is used
-      aoe = 1 + as<int>( p->talents.sow_the_seeds->effectN( 1 ).base_value() );
+      // Set aoe = 1 even without Shared Suffering so the special target selection logic is used
+      if ( sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+        aoe = 1 + as<int>( p->talents.sow_the_seeds->effectN( 1 ).base_value() );
+      else
+        aoe = 1 + as<int>( p->talents.shared_suffering->effectN( 3 ).base_value() );
 
       add_child( explosion );
 
@@ -1812,10 +2099,25 @@ using namespace helpers;
 
     void snapshot_state( action_state_t* s, result_amount_type rt ) override
     {
-      if ( s->chain_target == 0 || !p()->talents.sow_the_seeds.ok() )
-        debug_cast<seed_of_corruption_state_t*>( s )->effectiveness = 1.0;
+      if ( sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+      {
+        if ( s->chain_target == 0 || !p()->talents.sow_the_seeds.ok() )
+          debug_cast<seed_of_corruption_state_t*>( s )->effectiveness = 1.0;
+        else
+          debug_cast<seed_of_corruption_state_t*>( s )->effectiveness = p()->talents.sow_the_seeds->effectN( 2 ).percent();
+      }
       else
-        debug_cast<seed_of_corruption_state_t*>( s )->effectiveness = p()->talents.sow_the_seeds->effectN( 2 ).percent();
+      {
+        if ( s->chain_target == 0 || !p()->talents.shared_suffering.ok() )
+          debug_cast<seed_of_corruption_state_t*>( s )->effectiveness = 1.0;
+        else
+          debug_cast<seed_of_corruption_state_t*>( s )->effectiveness = p()->talents.shared_suffering->effectN( 4 ).percent();
+
+        // NOTE: 2026-12-08 Compounding Horror's SoC damage bonus is supposed to snapshot for each seed, but each
+        // explosion instead uses the number of Compounding Horror stacks present when the last SoC cast completed (bug?)
+        if ( !p()->bugs && p()->last_soc_compounding_horror_stacks )
+          debug_cast<seed_of_corruption_state_t*>( s )->effectiveness *= 1.0 + ( p()->talents.compounding_horror_buff->effectN( 2 ).percent() * p()->last_soc_compounding_horror_stacks );
+      }
 
       warlock_spell_t::snapshot_state( s, rt );
     }
@@ -1836,7 +2138,7 @@ using namespace helpers;
       //     target (from the original target list) without a SoC debuff.
       //   - If no such target exists, the primary seed falls back to the original target even though
       //     it already has a SoC debuff.
-      // - With Sow the Seeds, secondary seeds are selected from the remaining targets.
+      // - With Shared Suffering, secondary seeds are selected from the remaining targets.
       //   - Normally they can only select targets without a SoC debuff; if none are available, no
       //     secondary seed is applied.
       //   - If the primary seed had to fall back to the original target, secondary seeds may select
@@ -1884,12 +2186,36 @@ using namespace helpers;
       return tl.size();
     }
 
+    void schedule_travel( action_state_t* s ) override
+    {
+      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      {
+        // NOTE: 2026-12-16 SoC effectiveness appears to be stored per target rather than per
+        // application (bug). Each cast overwrites the effectiveness of its selected targets,
+        // including the primary target, even if a previous seed is still in flight or active.
+        if ( p()->bugs && p()->talents.shared_suffering.ok() )
+          td( s->target )->soc_effectiveness = debug_cast<seed_of_corruption_state_t*>( s )->effectiveness;
+      }
+
+      warlock_spell_t::schedule_travel( s );
+    }
+
     void execute() override
     {
       target_cache.is_valid = false;
 
       const auto& tl = target_list();
       player_t* main_seed_target = !tl.empty() ? tl.front() : target;
+
+      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      {
+        if ( p()->talents.compounding_horror.ok() )
+        {
+          // NOTE: 2026-12-08 Compounding Horror's SoC damage bonus is supposed to snapshot for each seed, but each
+          // explosion instead uses the number of Compounding Horror stacks present when the last SoC cast completed (bug?)
+          p()->last_soc_compounding_horror_stacks = p()->buffs.compounding_horror->check();
+        }
+      }
 
       warlock_spell_t::execute();
 
@@ -1920,8 +2246,7 @@ using namespace helpers;
           p()->buffs.shard_instability->decrement();
       }
 
-      if ( p()->talents.cull_the_weak.ok() )
-        p()->cooldowns.dark_harvest->adjust( -p()->talents.cull_the_weak->effectN( 1 ).time_value() );
+      helpers::trigger_cull_the_weak( p() );
     }
 
     void impact( action_state_t* s ) override
@@ -1929,6 +2254,12 @@ using namespace helpers;
       if ( result_is_hit( s->result ) )
       {
         td( s->target )->soc_threshold = s->composite_spell_power() * p()->talents.seed_of_corruption->effectN( 1 ).percent();
+
+        if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+        {
+          if ( p()->talents.compounding_horror.ok() )
+            p()->buffs.compounding_horror->expire();
+        }
       }
 
       warlock_spell_t::impact( s );
@@ -1947,13 +2278,24 @@ using namespace helpers;
 
     void last_tick( dot_t* d ) override
     {
+      double effectiveness = debug_cast<seed_of_corruption_state_t*>( d->state )->effectiveness;
+
+      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      {
+        // NOTE: 2026-12-16 Each seed detonation uses the effectiveness currently stored on its host
+        // and resets it to 100%, even if another seed is still in flight (bug)
+        if ( p()->bugs && p()->talents.shared_suffering.ok() )
+        {
+          effectiveness = td( d->target )->soc_effectiveness;
+          td( d->target )->soc_effectiveness = 1.0;
+        }
+      }
+
       // This function can be called while executing other actions by the assessor in charge of the Seed
       // of Corruption damage accumulator that triggers the end of the dot (and thus the explosion).
       // Each explosion is encapsulated in an event to ensure there are no nested explosion actions.
       // Explosion parameters must be captured here in the lambda by value for that same reason.
-      make_event( sim, 0_ms, [ this,
-                               t = d->target,
-                               effectiveness = debug_cast<seed_of_corruption_state_t*>( d->state )->effectiveness ]
+      make_event( sim, 0_ms, [ this, t = d->target, effectiveness ]
       {
         explosion->effectiveness = effectiveness;
         explosion->set_target( t );
@@ -2002,14 +2344,17 @@ using namespace helpers;
 
     struct mg_extra_tick_base_t : public warlock_spell_t
     {
+      double de_target_health_percentage = 100.0;
+
       mg_extra_tick_base_t( std::string_view n, warlock_t* p, const spell_data_t* s ) : warlock_spell_t( n, p, s )
       {
         background = dual = true;
         base_dd_min = base_dd_max = 0;
         spell_power_mod.direct = 0;
 
-        // DoT (Malefic Grasp) extra ticks are affected by Death's Embrace
-        affected_by.deaths_embrace = p->talents.deaths_embrace.ok();
+        // DoT (Malefic Grasp) extra ticks are affected by Death's Embrace, but due to the effective target health percentage
+        // snapshot used for these cases we handle that in our own 'composite_target_multiplier', so we set this to false
+        affected_by.deaths_embrace = false;
       }
 
       void impact( action_state_t* s ) override
@@ -2026,6 +2371,18 @@ using namespace helpers;
           }
         }
       }
+
+      double composite_target_multiplier( player_t* t ) const override
+      {
+        double m = warlock_spell_t::composite_target_multiplier( t );
+
+        // For Death's Embrace calculations, the MG extra ticks use the target's health percentage before the Malefic Grasp tick deals damage
+        const double deaths_embrace_health = p()->talents.deaths_embrace->effectN( 2 ).base_value();
+        if ( affliction() && p()->talents.deaths_embrace.ok() && de_target_health_percentage < deaths_embrace_health )
+          m *= 1.0 + p()->talents.deaths_embrace->effectN( 1 ).percent() * ( 1 - de_target_health_percentage / deaths_embrace_health );
+
+        return m;
+      }
     };
 
     // NOTE: 2026-02-20 Agony (Malefic Grasp) ticks cannot generate soul shards (we assume they also do not contribute to the accumulator)
@@ -2039,8 +2396,9 @@ using namespace helpers;
         // (Shared Agony, Sudden Onset, Mark of Xavius). However, it seems to do almost twice dmg in compensation (bug?)
         if ( p->bugs )
         {
-          // TODO: Look for this/these multiplier/s in spell data
-          base_dd_multiplier *= 1.95;
+          // NOTE: 2026-12-08 Agony Extra Tick (MG) is doing x2.04 the expected damage (bug?)
+          // TODO: Identify the source of this multiplier in spell data
+          base_dd_multiplier *= 2.04;
         }
         else
         {
@@ -2054,9 +2412,24 @@ using namespace helpers;
       {
         mg_extra_tick_base_t::impact( s );
 
-        // Agony (Malefic Grasp) ticks also appear to be increasing the number of stacks of the Agony DoT
         if ( result_is_hit( s->result ) )
+        {
+          // Agony (Malefic Grasp) ticks also appear to trigger Compounding Horror
+          if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+          {
+            helpers::trigger_compounding_horror( p() );
+          }
+
+          // Agony (Malefic Grasp) ticks also appear to be triggering the Pure Agony proc to increase the number of stacks of the Agony DoT
+          if ( p()->talents.pure_agony.ok() && p()->prd_rng.pure_agony->trigger() )
+          {
+            p()->procs.pure_agony->occur();
+            td( s->target )->dots.agony->increment( 1 );
+          }
+
+          // Agony (Malefic Grasp) ticks also appear to be increasing the number of stacks of the Agony DoT
           td( s->target )->dots.agony->increment( 1 );
+        }
       }
     };
 
@@ -2065,6 +2438,36 @@ using namespace helpers;
       unstable_affliction_mg_t( warlock_t* p )
         : mg_extra_tick_base_t( "Unstable Affliction (Malefic Grasp)", p, ( p->talents.malefic_grasp.ok() && p->talents.unstable_affliction.ok() ) ? p->talents.unstable_affliction_mg : spell_data_t::not_found() )
       { }
+
+      double composite_da_multiplier( const action_state_t* s ) const override
+      {
+        double m = mg_extra_tick_base_t::composite_da_multiplier( s );
+
+        // The base effect of Through the Felvine is automatically applied by the parse_effects system
+        // However, it is necessary to manually apply its duplicate effect during Malevolence
+        if ( p()->hero.through_the_felvine.ok() && p()->hero.malevolence.ok() && p()->buffs.malevolence->check() )
+        {
+          double felvine_mul = p()->hero.through_the_felvine->effectN( 1 ).percent();
+          m *= 1.0 + felvine_mul / ( 1.0 + felvine_mul );
+        }
+
+        return m;
+      }
+
+      double composite_ta_multiplier( const action_state_t* s ) const override
+      {
+        double m = mg_extra_tick_base_t::composite_ta_multiplier( s );
+
+        // The base effect of Through the Felvine is automatically applied by the parse_effects system
+        // However, it is necessary to manually apply its duplicate effect during Malevolence
+        if ( p()->hero.through_the_felvine.ok() && p()->hero.malevolence.ok() && p()->buffs.malevolence->check() )
+        {
+          double felvine_mul = p()->hero.through_the_felvine->effectN( 2 ).percent();
+          m *= 1.0 + felvine_mul / ( 1.0 + felvine_mul );
+        }
+
+        return m;
+      }
     };
 
     // NOTE: 2026-02-20 Corruption (Malefic Grasp) ticks do not trigger Nightfall (we assume they also do not contribute to the accumulator)
@@ -2073,6 +2476,20 @@ using namespace helpers;
       corruption_mg_t( warlock_t* p )
         : mg_extra_tick_base_t( "Corruption (Malefic Grasp)", p, ( p->talents.malefic_grasp.ok() && !p->hero.wither.ok() ) ? p->talents.corruption_mg : spell_data_t::not_found() )
       { }
+
+      void impact( action_state_t* s ) override
+      {
+        mg_extra_tick_base_t::impact( s );
+
+        if ( result_is_hit( s->result ) )
+        {
+          // Corruption (Malefic Grasp) ticks also appear to trigger Compounding Horror
+          if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+          {
+            helpers::trigger_compounding_horror( p() );
+          }
+        }
+      }
     };
 
     struct wither_mg_t : public mg_extra_tick_base_t
@@ -2084,6 +2501,20 @@ using namespace helpers;
         // not have an effect that affects direct damage (it only affects periodic damage)
         if ( !p->bugs )
           base_dd_multiplier *= 1.0 + p->hero.hatefury_rituals->effectN( 1 ).percent();
+      }
+
+      void impact( action_state_t* s ) override
+      {
+        mg_extra_tick_base_t::impact( s );
+
+        if ( result_is_hit( s->result ) )
+        {
+          // Wither (Malefic Grasp) ticks also appear to trigger Compounding Horror
+          if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+          {
+            helpers::trigger_compounding_horror( p() );
+          }
+        }
       }
     };
 
@@ -2103,6 +2534,13 @@ using namespace helpers;
       channeled = true;
       // NOTE: 2026-08-21 Malefic Grasp ticks are affected by Death's Embrace
       affected_by.deaths_embrace = p->talents.deaths_embrace.ok();
+
+      // NOTE: 2026-12-10 Xalan's Cruelty damage and critical strike chance bonuses are applied twice to Malefic Grasp (bug?)
+      if ( p->bugs && p->hero.xalans_cruelty.ok() )
+      {
+        base_td_multiplier *= 1.0 + p->hero.xalans_cruelty->effectN( 4 ).percent();
+        crit_chance_multiplier *= 1.0 + p->hero.xalans_cruelty->effectN( 1 ).percent();
+      }
 
       if ( p->talents.cunning_cruelty.ok() )
         volley = new shadowbolt_volley_t( p );
@@ -2137,19 +2575,28 @@ using namespace helpers;
 
     bool ready() override
     {
-      if ( !p()->talents.malefic_grasp.ok() || p()->warlock_pet_list.darkglares.n_active_pets() <= 0 )
-        return false;
+      if ( sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+      {
+        if ( !p()->talents.malefic_grasp.ok() || p()->warlock_pet_list.darkglares.n_active_pets() <= 0 )
+          return false;
+      }
+      else
+      {
+        if ( !p()->talents.malefic_grasp.ok() || !p()->buffs.malefic_grasp_override->check() )
+          return false;
+      }
 
       return warlock_spell_t::ready();
     }
 
     void snapshot_state( action_state_t* s, result_amount_type rt ) override
     {
-      // NOTE: 2026-07-26: Nightfall does not buff Malefic Grasp damage unless the Necrolyte Teachings hero talent (Soul Harvester) is used (bug)
+      // NOTE: 2026-07-26 Nightfall does not buff Malefic Grasp damage unless the Necrolyte Teachings hero talent (Soul Harvester) is used (bug)
       double dmg_mul = ( p()->bugs && !p()->hero.necrolyte_teachings.ok() ) ? 0.0 : p()->talents.nightfall_buff->effectN( 2 ).percent();
 
       debug_cast<malefic_grasp_state_t*>( s )->td_multiplier = 1.0 + ( p()->buffs.nightfall->check() ? dmg_mul : 0.0 );
       debug_cast<malefic_grasp_state_t*>( s )->tick_time_multiplier = 1.0 + ( p()->buffs.nightfall->check() ? p()->talents.nightfall_buff->effectN( 3 ).percent() : 0.0 );
+
       warlock_spell_t::snapshot_state( s, rt );
     }
 
@@ -2168,28 +2615,51 @@ using namespace helpers;
 
       warlock_spell_t::execute();
 
+      // NOTE: 2026-12-08 Malefic Grasp is still triggering Nightfall and its effects, with the exception of Quietus (bug?)
       if ( soul_harvester() && p()->buffs.nightfall->check() )
       {
         if ( p()->hero.wicked_reaping.ok() )
           p()->proc_actions.wicked_reaping->execute_on_target( mg_target );
 
-        if ( p()->hero.quietus.ok() && p()->hero.shared_fate.ok() )
-          p()->proc_actions.shared_fate->execute_on_target( mg_target );
+        if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+        {
+          if ( !p()->bugs )
+          {
+            if ( p()->hero.quietus.ok() && p()->hero.shared_fate.ok() )
+              p()->proc_actions.shared_fate->execute_on_target( mg_target );
 
-        if ( p()->hero.quietus.ok() && p()->hero.feast_of_souls.ok() && p()->prd_rng.feast_of_souls->trigger( execute_state ) )
-          p()->feast_of_souls_gain();
+            if ( p()->hero.quietus.ok() && p()->hero.feast_of_souls.ok() && p()->prd_rng.feast_of_souls->trigger( execute_state ) )
+              p()->feast_of_souls_gain();
+          }
+        }
+        else
+        {
+          if ( p()->hero.quietus.ok() && p()->hero.shared_fate.ok() )
+            p()->proc_actions.shared_fate->execute_on_target( mg_target );
+
+          if ( p()->hero.quietus.ok() && p()->hero.feast_of_souls.ok() && p()->prd_rng.feast_of_souls->trigger( execute_state ) )
+            p()->feast_of_souls_gain();
+        }
       }
       p()->buffs.nightfall->decrement();
+
+      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      {
+        p()->buffs.malefic_grasp_override->decrement();
+      }
     }
 
     void tick( dot_t* d ) override
     {
+      // For Death's Embrace calculations, the MG extra ticks use the target's health percentage before the Malefic Grasp tick deals damage
+      const double de_target_hp = p()->talents.deaths_embrace.ok() ? d->state->target->health_percentage() : 100.0;
+
       warlock_spell_t::tick( d );
 
       if ( result_is_hit( d->state->result ) )
       {
         // NOTE: 2026-02-20 Malefic Grasp can proc Shard Instability
-        if ( p()->talents.shard_instability.ok() && p()->prd_rng.shard_instability_ds->trigger() )
+        if ( p()->talents.shard_instability.ok() && p()->prd_rng.shard_instability->trigger( d->state ) )
         {
           p()->buffs.shard_instability->trigger();
           p()->procs.shard_instability->occur();
@@ -2206,12 +2676,20 @@ using namespace helpers;
         if ( !tdata )
           return;
 
+        const auto trigger_mg_extra_tick = [ this, de_target_hp ]( dot_t* dot, double multiplier, mg_extra_tick_base_t* mg_tick_action, bool stack_multiplier = true ) {
+          if ( !mg_tick_action )
+            return;
+
+          mg_tick_action->de_target_health_percentage = de_target_hp;
+          trigger_extra_tick( dot, multiplier, mg_tick_action, stack_multiplier );
+        };
+
         // Trigger extra DoT Ticks
-        trigger_extra_tick( tdata->dots.agony, extra_tick_mul, agony_mg );
-        // UA extra ticks use the DoT stack count, regardless of 12.1 4pc seed-applied UA effectiveness
-        trigger_extra_tick( tdata->dots.unstable_affliction, extra_tick_mul, unstable_affliction_mg );
-        trigger_extra_tick( tdata->dots.wither, extra_tick_mul, wither_mg, false );
-        trigger_extra_tick( tdata->dots.corruption, extra_tick_mul, corruption_mg );
+        trigger_mg_extra_tick( tdata->dots.agony, extra_tick_mul, agony_mg );
+        // UA extra ticks use the DoT stack count, regardless of the UA-stacks effectiveness
+        trigger_mg_extra_tick( tdata->dots.unstable_affliction, extra_tick_mul, unstable_affliction_mg );
+        trigger_mg_extra_tick( tdata->dots.wither, extra_tick_mul, wither_mg, false );
+        trigger_mg_extra_tick( tdata->dots.corruption, extra_tick_mul, corruption_mg );
       }
     }
 
@@ -2312,8 +2790,11 @@ using namespace helpers;
 
     bool ready() override
     {
-      if ( p()->talents.malefic_grasp.ok() && p()->warlock_pet_list.darkglares.n_active_pets() > 0 )
-        return false;
+      if ( sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+      {
+        if ( p()->talents.malefic_grasp.ok() && p()->warlock_pet_list.darkglares.n_active_pets() > 0 )
+          return false;
+      }
 
       return warlock_spell_t::ready();
     }
@@ -2344,7 +2825,7 @@ using namespace helpers;
 
       if ( result_is_hit( d->state->result ) )
       {
-        if ( p()->talents.shard_instability.ok() && p()->prd_rng.shard_instability_ds->trigger() )
+        if ( p()->talents.shard_instability.ok() && p()->prd_rng.shard_instability->trigger( d->state ) )
         {
           p()->buffs.shard_instability->trigger();
           p()->procs.shard_instability->occur();
@@ -2362,11 +2843,16 @@ using namespace helpers;
     {
       double m = warlock_spell_t::composite_target_multiplier( t );
 
+      double execute_bonus = 0.0;
+      double withering_bolt_bonus = 0.0;
+
       if ( t->health_percentage() < p()->talents.drain_soul_dot->effectN( 3 ).base_value() )
-        m *= 1.0 + p()->talents.drain_soul_dot->effectN( 2 ).percent();
+        execute_bonus = p()->talents.drain_soul_dot->effectN( 2 ).percent();
 
       if ( p()->talents.withering_bolt.ok() )
-        m *= 1.0 + p()->talents.withering_bolt->effectN( 1 ).percent() * std::min( ( int )( p()->talents.withering_bolt->effectN( 2 ).base_value() ), td( t )->count_affliction_dots() );
+        withering_bolt_bonus = p()->talents.withering_bolt->effectN( 1 ).percent() * std::min( ( int )( p()->talents.withering_bolt->effectN( 2 ).base_value() ), td( t )->count_affliction_dots() );
+
+      m *= 1.0 + execute_bonus + withering_bolt_bonus;
 
       if ( p()->talents.impetuous_wrath.ok() )
         m *= 1.0 + ( td( t )->debuffs.haunt->check() ? p()->talents.impetuous_wrath->effectN( 2 ).percent() : p()->talents.impetuous_wrath->effectN( 1 ).percent() );
@@ -2394,6 +2880,12 @@ using namespace helpers;
     {
       warlock_spell_t::execute();
 
+      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      {
+        if ( p()->talents.soul_mastery.ok() )
+          p()->buffs.soul_mastery->trigger();
+      }
+
       if ( soul_harvester() && p()->hero.sataiels_volition.ok() )
         p()->buffs.nightfall->trigger();
     }
@@ -2405,12 +2897,23 @@ using namespace helpers;
       if ( result_is_hit( s->result ) )
       {
         // Haunt debuff can only be active on one target at same time
+        // Refreshing it on the same target preserves its tick timer
         if ( p()->haunt_target )
-          td( p()->haunt_target )->debuffs.haunt->expire();
+        {
+          if ( p()->haunt_target != s->target )
+          {
+            td( p()->haunt_target )->debuffs.haunt->expire();
+          }
+          else if ( p()->bugs && p()->talents.shatter_soul.ok() )
+          {
+            // NOTE: 2026-12-09 Haunt resets its cooldown on refreshes with Shatter Soul (bug?)
+            make_event( *sim, 0_ms, [ this ] { p()->cooldowns.haunt->reset( true ); } );
+          }
+        }
 
         td( s->target )->debuffs.haunt->trigger();
 
-        // TOCHECK: Does Wrath of Nathreza also proc from the initial Haunt hit?
+        // Wrath of Nathreza also procs from the initial Haunt hit
         if ( p()->talents.shadow_of_nathreza_3.ok() )
           helpers::trigger_wrath_of_nathreza( p(), s->target );
       }
@@ -2422,8 +2925,7 @@ using namespace helpers;
     summon_darkglare_t( warlock_t* p, util::string_view options_str )
       : warlock_spell_t( "Summon Darkglare", p, p->talents.summon_darkglare, options_str )
     {
-      harmful = callbacks = caster_callbacks = enable_proc_from_suppressed =
-          true;  // Set to true because of 10.1 class trinket
+      harmful = callbacks = caster_callbacks = enable_proc_from_suppressed = true;  // Set to true because of 10.1 class trinket
       may_crit = may_miss = false;
     }
 
@@ -2431,7 +2933,44 @@ using namespace helpers;
     {
       warlock_spell_t::execute();
 
-      p()->warlock_pet_list.darkglares.spawn( data().duration() );
+      const timespan_t dur_adjust = timespan_t::from_millis( rng().range( 820.0 ) );
+      p()->warlock_pet_list.darkglares.spawn( data().duration() + dur_adjust );
+    }
+
+    bool ready() override
+    {
+      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      {
+        if ( p()->buffs.malefic_grasp_override->check() )
+          return false;
+      }
+
+      return warlock_spell_t::ready();
+    }
+  };
+
+  struct summon_darkglare_tier_t : public warlock_spell_t
+  {
+    summon_darkglare_tier_t( warlock_t* p )
+      : warlock_spell_t( "Summon Darkglare (Tier)", p, p->active_4pc<MID3>() ? p->talents.darkglare_summon : spell_data_t::not_found() )
+    {
+      harmful = may_crit = may_miss = false;
+      background = true;
+      cooldown->duration = 0_ms;
+      base_costs[ RESOURCE_MANA ] = 0.0;
+    }
+
+    void execute() override
+    {
+      warlock_spell_t::execute();
+
+      const timespan_t dur_adjust = rng().gauss<200, 300>();
+      auto darkglares = p()->warlock_pet_list.darkglares.spawn( p()->tier.wl_affliction_12_2_class_set_4pc->effectN( 2 ).time_value() + dur_adjust );
+      for ( auto dg : darkglares )
+      {
+        if ( dg->is_active() )
+          dg->buffs.summoning_sickness->trigger();
+      }
     }
   };
 
@@ -2457,12 +2996,16 @@ using namespace helpers;
     };
 
     dark_harvest_dmg_t* dark_harvest_dmg;
+    summon_darkglare_tier_t* summon_darkglare_tier;
 
     dark_harvest_t( warlock_t* p, util::string_view options_str )
       : warlock_spell_t( "Dark Harvest", p, p->talents.dark_harvest, options_str ),
-      dark_harvest_dmg( new dark_harvest_dmg_t( p ) )
+      dark_harvest_dmg( new dark_harvest_dmg_t( p ) ),
+      summon_darkglare_tier( new summon_darkglare_tier_t( p ) )
     {
       channeled = true;
+      // Dark Harvest is channeled on the warlock, so it continues even if the current target dies
+      target = player;
 
       target_filter_callback = affliction_core_dots_only();
 
@@ -2504,11 +3047,42 @@ using namespace helpers;
       }
     }
 
+    void last_tick( dot_t* d ) override
+    {
+      warlock_spell_t::last_tick( d );
+
+      // action_t::last_tick() retargets channeled spells to the current target of the player
+      target = player;
+    }
+
     void execute() override
     {
       target_cache.is_valid = false;
 
       warlock_spell_t::execute();
+
+      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      {
+        if ( active_4pc<MID3>() )
+          summon_darkglare_tier->execute();
+      }
+    }
+
+    timespan_t composite_dot_duration( const action_state_t* s ) const override
+    {
+      const timespan_t duration = warlock_spell_t::composite_dot_duration( s );
+
+      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      {
+        // The 12.2 tier 2pc completes the last interval instead of ending on a partial tick
+        if ( active_2pc<MID3>() )
+        {
+          const timespan_t interval = tick_time( s );
+          return interval * std::round( duration / interval ); // TODO: maybe std::ceil instead of std::round?
+        }
+      }
+
+      return duration;
     }
   };
 
@@ -2638,12 +3212,12 @@ using namespace helpers;
       struct hogi_state_t {
         int shards_used;
         bool rancora_empowered;
-        int last_hit_random_target;
+        player_t* last_hit_random_target;
 
         hogi_state_t()
           : shards_used( 0 ),
           rancora_empowered( false ),
-          last_hit_random_target( 0 )
+          last_hit_random_target( nullptr )
         { }
       };
 
@@ -2661,7 +3235,7 @@ using namespace helpers;
           action_state_t::initialize();
           state.shards_used = 0;
           state.rancora_empowered = false;
-          state.last_hit_random_target = 0;
+          state.last_hit_random_target = nullptr;
         }
 
         std::ostringstream& debug_str( std::ostringstream& s ) override
@@ -2669,7 +3243,7 @@ using namespace helpers;
           action_state_t::debug_str( s );
           s << " shards_used=" << state.shards_used;
           s << " rancora_empowered=" << state.rancora_empowered;
-          s << " last_hit_random_target=" << state.last_hit_random_target;
+          s << " last_hit_random_target=" << ( state.last_hit_random_target ? state.last_hit_random_target->name() : "none" );
           return s;
         }
 
@@ -2709,16 +3283,17 @@ using namespace helpers;
       {
         double m = warlock_spell_t::composite_da_multiplier( s );
 
-        int last_hit_random_target = debug_cast<const hog_impact_state_t*>( s )->state.last_hit_random_target;
+        const player_t* last_hit_random_target = debug_cast<const hog_impact_state_t*>( s )->state.last_hit_random_target;
 
         // NOTE: Dominant Hand seems to be applied to a random target instead of the primary one (bug?)
-        if ( p()->talents.dominant_hand.ok() && ( p()->bugs ? ( s->chain_target == last_hit_random_target ) : ( s->chain_target == 0 ) ) )
+        if ( p()->talents.dominant_hand.ok() && ( p()->bugs ? ( s->target == last_hit_random_target ) : ( s->chain_target == 0 ) ) )
           m *= 1.0 + p()->talents.dominant_hand->effectN( 1 ).percent();
 
         bool rancora_empowered = debug_cast<const hog_impact_state_t*>( s )->state.rancora_empowered;
         if ( diabolist() && affected_by.touch_of_rancora && rancora_empowered )
         {
-          // NOTE: 2026-03-17 Touch of Rancora is not affecting HoG damage (bug)
+          // NOTE: 2026-03-17 HoG does not retain Touch of Rancora's damage bonus after consuming Demonic Art (bug)
+          // An Art gained mid-cast can still affect the meteor through the parsed aura effects
           if ( !p()->bugs )
             m *= 1.0 + p()->hero.touch_of_rancora->effectN( 1 ).percent();
         }
@@ -2728,10 +3303,6 @@ using namespace helpers;
 
       void execute() override
       {
-        // NOTE: Some effects only affect one of HoG's hits in AoE (bug?), randomly selected
-        const std::vector<player_t*>& tl = target_list();
-        state.last_hit_random_target     = rng().range( as<int>( tl.size() ) );
-
         // Wild Imp spawn events
         // NOTE: Old Behavior (pre Midnight):
         //   Wild Imp spawns appear to have been sped up in Shadowlands. Last tested 2021-04-16.
@@ -2825,6 +3396,7 @@ using namespace helpers;
       impact_spell->state.shards_used = shards_used;
       if ( pre_execute_state )
       {
+        pre_execute_state->target = target;
         snapshot_state( pre_execute_state, amount_type( pre_execute_state ) );
         // An incoming rancora empowered casted spell will remain empowered even if the Demonic Art buff falls off during cast
         impact_spell->state.rancora_empowered = debug_cast<hand_of_guldan_state_t*>( pre_execute_state )->rancora_empowered;
@@ -2842,14 +3414,33 @@ using namespace helpers;
 
       player_t* hog_target = target;
 
+      // NOTE: Some effects only affect one of HoG's hits in AoE (bug?), randomly selected
+      impact_spell->set_target( hog_target );
+      const auto& tl = impact_spell->target_list();
+      impact_spell->state.last_hit_random_target = tl.empty() ? nullptr : rng().range( tl );
+
+      // Demonic Soul is only unleashed if a Succulent Soul is present when the cast finishes. Demonic Soul is cast on the
+      // randomly selected HoG target (Dominant Hand), while Demoniac's Fervor still applies to the HoG main target
+      player_t* demonic_soul_target = nullptr;
+      if ( soul_harvester() && p()->buffs.succulent_soul->check() )
+        demonic_soul_target = p()->bugs && impact_spell->state.last_hit_random_target ? impact_spell->state.last_hit_random_target : hog_target;
+
       warlock_spell_t::execute();
 
       if ( p()->talents.doom.ok() )
       {
+        const timespan_t time_reduction = p()->talents.doom->effectN( 1 ).time_value();
         for ( const auto t : p()->sim->target_non_sleeping_list )
         {
-          if ( td( t )->debuffs.doom->check() )
-            td( t )->debuffs.doom->extend_duration( -p()->talents.doom->effectN( 1 ).time_value() );
+          auto& doom_debuff = td( t )->debuffs.doom;
+          if ( doom_debuff->check() )
+          {
+            // Expire it directly when fully consumed, since extend_duration() would keep it up for an extra world_lag
+            if ( doom_debuff->remains() > time_reduction )
+              doom_debuff->extend_duration( -time_reduction );
+            else
+              doom_debuff->expire();
+          }
         }
       }
 
@@ -2859,16 +3450,25 @@ using namespace helpers;
         p()->procs.demonic_knowledge->occur();
       }
 
-      if ( soul_harvester() )
-        helpers::consume_succulent_soul( p(), hog_target );
+      // NOTE: 2026-12-10 The Succulent Soul spend and Dominion of Argus happen shortly after the cast, before the HoG damage.
+      // The spend uses any Succulent Soul present at that point (even one gained after the cast finished, without Demonic Soul)
+      make_event( *sim, impact_spell->meteor_time, [ this, hog_target, demonic_soul_target ] {
+        if ( soul_harvester() )
+        {
+          demonic_soul_t* demonic_soul_action = debug_cast<demonic_soul_t*>( p()->proc_actions.demonic_soul );
+          demonic_soul_action->fervor_target = hog_target;
+          helpers::consume_succulent_soul( p(), demonic_soul_target );
+          demonic_soul_action->fervor_target = nullptr;
+        }
 
-      // TODO: Are these execute, or impact? Check ingame timings to see when these effects are applied
-      if ( p()->talents.dominion_of_argus_1.ok() && p()->buffs.dominion_of_argus->check() )
-        p()->buffs.dominion_of_argus->trigger();
+        // Dominion of Argus is applied after the Succulent Soul spend, so its refunded shard can't be spent by this HoG
+        if ( p()->talents.dominion_of_argus_1.ok() && p()->buffs.dominion_of_argus->check() )
+          p()->buffs.dominion_of_argus->trigger();
 
-      if ( p()->talents.dominion_of_argus_3.ok() && p()->buffs.dominion_of_argus->check() )
-        p()->resource_gain( RESOURCE_SOUL_SHARD, p()->talents.dominion_of_argus_3_gain->effectN( 1 ).resource(),
-                            p()->gains.dominion_of_argus );
+        if ( p()->talents.dominion_of_argus_3.ok() && p()->buffs.dominion_of_argus->check() )
+          p()->resource_gain( RESOURCE_SOUL_SHARD, p()->talents.dominion_of_argus_3_gain->effectN( 1 ).resource(),
+                              p()->gains.dominion_of_argus );
+      } );
     }
 
     void impact( action_state_t* s ) override
@@ -2924,6 +3524,7 @@ using namespace helpers;
 
     void snapshot_state( action_state_t* s, result_amount_type rt ) override
     {
+      // NOTE: 2026-12-12 Demonic Core gained during the Demonbolt cast is also consumed, despite its 'Do Not Consume if Gained During Cast' attribute (bug?)
       debug_cast<demonbolt_state_t*>( s )->core_spent = p()->buffs.demonic_core->up();
       warlock_spell_t::snapshot_state( s, rt );
     }
@@ -2972,8 +3573,16 @@ using namespace helpers;
     {
       warlock_spell_t::impact( s );
 
-      if ( p()->talents.doom.ok() && debug_cast<demonbolt_state_t*>( s )->core_spent && !td( s->target )->debuffs.doom->check() )
-        td( s->target )->debuffs.doom->trigger();
+      if ( sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+      {
+        if ( p()->talents.doom.ok() && debug_cast<demonbolt_state_t*>( s )->core_spent && !td( s->target )->debuffs.doom->check() )
+          td( s->target )->debuffs.doom->trigger();
+      }
+      else
+      {
+        if ( p()->talents.doom.ok() && debug_cast<demonbolt_state_t*>( s )->core_spent && ( active_2pc<MID3>() || !td( s->target )->debuffs.doom->check() ) )
+          td( s->target )->debuffs.doom->trigger();
+      }
     }
   };
 
@@ -2988,7 +3597,7 @@ using namespace helpers;
         : warlock_spell_t( "Implosion (AoE)", p, p->talents.implosion_aoe )
       {
         aoe = -1;
-        background = dual = true;
+        background = true;
       }
 
       double action_multiplier() const override
@@ -3031,18 +3640,22 @@ using namespace helpers;
     { add_child( explosion ); }
 
     bool ready() override
-    { return warlock_spell_t::ready() && p()->warlock_pet_list.wild_imps.n_active_pets() > 0; }
+    {
+      return warlock_spell_t::ready() && range::any_of( p()->warlock_pet_list.wild_imps.active_pets(), []( const pets::demonology::wild_imp_pet_t* imp ) { return imp->can_be_consumed(); } );
+    }
 
     void execute() override
     {
       auto imps = p()->warlock_pet_list.wild_imps.active_pets();
+      // Skip Wild Imps already marked for Implosion / Isolated Implosion / Power Siphon, or dying (out of energy)
+      range::erase_remove( imps, []( const pets::demonology::wild_imp_pet_t* imp ) { return !imp->can_be_consumed(); } );
       const unsigned active_imps = as<unsigned>( imps.size() );
 
       const unsigned max_selected_demons = as<unsigned>( data().effectN( 1 ).base_value() );
       unsigned selected_demons = std::min( max_selected_demons, active_imps );
       unsigned selected_imps = selected_demons;
 
-      // NOTE: 2026-08-21: Implosion currently appears to select up to 6 demons from a broader set of
+      // NOTE: 2026-08-21 Implosion currently appears to select up to 6 demons from a broader set of
       // Warlock summons before restricting the actual Implosion effect to Wild Imps (bug). This can
       // cause fewer than 6 Wild Imps to implode when other eligible demons are active. In-game
       // selection appears to depend on spatial cell ordering, which SimC does not model, so approximate
@@ -3060,7 +3673,13 @@ using namespace helpers;
             continue;
 
           if ( lock_pet->is_implosion_candidate )
+          {
+            auto imp = dynamic_cast<pets::demonology::wild_imp_pet_t*>( lock_pet );
+            if ( imp && !imp->can_be_consumed() )
+              continue;
+
             implosion_candidates++;
+          }
         }
         assert( active_imps <= implosion_candidates );
 
@@ -3106,10 +3725,10 @@ using namespace helpers;
         // Travel speed is not in spell data, in game test appears to be 65 yds/sec as of 2020-12-04
         const timespan_t imp_travel_time = calc_imp_travel_time( 65 );
 
-        // NOTE: 2026-02-17: Seems that older Wild Imps (or those with less energy) are prioritized for Implosion.
+        // NOTE: 2026-02-17 Seems that older Wild Imps (or those with less energy) are prioritized for Implosion.
         // It hasn't yet been determined whether those with less energy or the oldest are prioritized first.
         // The Imp Gang Boss / Unstable Soul buffs do not seem to affect the selection.
-        // NOTE: 2026-08-21: Spatial cell ordering also appears to affect which individual Wild Imps are selected
+        // NOTE: 2026-08-21 Spatial cell ordering also appears to affect which individual Wild Imps are selected
         // in some way, but the exact interaction is not yet understood or modeled by SimC
         range::sort( imps, []( const pets::demonology::wild_imp_pet_t* imp1, const pets::demonology::wild_imp_pet_t* imp2 ) {
           double lv = imp1->resources.current[ RESOURCE_ENERGY ];
@@ -3131,14 +3750,13 @@ using namespace helpers;
           const double dist = p()->get_player_distance( *tar );
 
           imp->trigger_movement( dist, movement_direction_type::TOWARDS );
-          imp->interrupt();
           imp->imploded = true;
+          imp->interrupt();
 
           // Imps launched with Implosion appear to be staggered and snapshot when they impact
-          // NOTE: 2026-08-21: In-game tests suggest that Wild Imps are launched for Implosion at roughly 50 ms intervals
-          // TODO: There's an awkward possibility of Implosion seeming "ready" after casting it if all the imps have not imploded yet. Find a workaround
-          make_event( sim, 50_ms * launch_counter + imp_travel_time, [ ex, tar, imp ] {
-            if ( imp && !imp->is_sleeping() )
+          // NOTE: 2026-08-21 In-game tests suggest that Wild Imps are launched for Implosion at roughly 50 ms intervals
+          make_event( sim, 50_ms * launch_counter + imp_travel_time, [ ex, tar, imp, spawn_index = imp->actor_spawn_index ] {
+            if ( imp && imp->is_spawn_alive( spawn_index ) )
             {
               ex->energy_remaining = ( imp->resources.current[ RESOURCE_ENERGY ] );
               ex->set_target( tar );
@@ -3155,18 +3773,18 @@ using namespace helpers;
       {
         const unsigned imps_per_group = as<unsigned>( p()->talents.to_hell_and_back->effectN( 1 ).base_value() );
         const unsigned group_size = as<unsigned>( p()->talents.to_hell_and_back->effectN( 2 ).base_value() );
-        // NOTE: 2026-08-21: The number of empowered Wild Imps summoned by To Hell and Back depends on
+        // NOTE: 2026-08-21 The number of empowered Wild Imps summoned by To Hell and Back depends on
         // the number of demons selected by Implosion, not the number of Wild Imps actually imploded
         const unsigned groups = selected_demons / group_size;
 
         const unsigned new_imps = groups * imps_per_group;
         if ( new_imps > 0 )
         {
-          auto imps = debug_cast<summon_wild_imp_2_t*>( p()->summons.wild_imp_2 )->execute_spawn( new_imps );
-          for ( auto imp : imps )
+          auto emp_imps = debug_cast<summon_wild_imp_2_t*>( p()->summons.wild_imp_2 )->execute_spawn( new_imps );
+          for ( auto emp_imp : emp_imps )
           {
-            imp->buffs.imp_gang_boss->trigger();
-            imp->buffs.unstable_soul->trigger();
+            emp_imp->buffs.imp_gang_boss->trigger();
+            emp_imp->buffs.unstable_soul->trigger();
           }
         }
       }
@@ -3208,7 +3826,7 @@ using namespace helpers;
         : warlock_spell_t( n, p, s )
       {
         amount_delta = 0;
-        background = dual = true;
+        background = true;
       }
     };
 
@@ -3219,6 +3837,7 @@ using namespace helpers;
       {
         spell_power_mod.direct = p->talents.implosion_aoe->effectN( 1 ).sp_coeff();
         aoe = -1;
+        dual = true;
         target_filter_callback = secondary_targets_only();
         base_dd_multiplier *= p->tier.wl_demonology_12_1_class_set_4pc->effectN( 2 ).percent();
       }
@@ -3244,7 +3863,7 @@ using namespace helpers;
 
       void execute() override
       {
-        warlock_spell_t::execute();
+        isolated_implosion_aoe_base_t::execute();
         next_imp->dismiss();
       }
     };
@@ -3271,11 +3890,11 @@ using namespace helpers;
       double dist = p()->get_player_distance( *tar );
 
       imp->trigger_movement( dist, movement_direction_type::TOWARDS );
-      imp->interrupt();
       imp->isolated_imploded = true;
+      imp->interrupt();
 
-      make_event( sim, imp_travel_time, [ ex, tar, imp = imp ] {
-        if ( imp && !imp->is_sleeping() )
+      make_event( sim, imp_travel_time, [ ex, tar, imp = imp, spawn_index = imp->actor_spawn_index ] {
+        if ( imp && imp->is_spawn_alive( spawn_index ) )
         {
           ex->set_target( tar );
           ex->next_imp = imp;
@@ -3325,7 +3944,8 @@ using namespace helpers;
     {
       warlock_spell_t::execute();
 
-      p()->warlock_pet_list.vilefiends.spawn( data().duration() );
+      const timespan_t dur_adjust = rng().gauss<400, 290>();
+      p()->warlock_pet_list.vilefiends.spawn( data().duration() + dur_adjust );
     }
   };
 
@@ -3471,7 +4091,8 @@ using namespace helpers;
       if ( is_precombat && p()->talents.inner_demons.ok() )
         return warlock_spell_t::ready();
 
-      if ( p()->warlock_pet_list.wild_imps.n_active_pets() < 1 )
+      // Skip Wild Imps already marked for Implosion / Isolated Implosion / Power Siphon, or dying (out of energy)
+      if ( !range::any_of( p()->warlock_pet_list.wild_imps.active_pets(), []( const pets::demonology::wild_imp_pet_t* imp ) { return imp->can_be_consumed(); } ) )
         return false;
 
       return warlock_spell_t::ready();
@@ -3490,6 +4111,8 @@ using namespace helpers;
       }
 
       auto imps = p()->warlock_pet_list.wild_imps.active_pets();
+      // Skip Wild Imps already marked for Implosion / Isolated Implosion / Power Siphon, or dying (out of energy)
+      range::erase_remove( imps, []( const pets::demonology::wild_imp_pet_t* imp ) { return !imp->can_be_consumed(); } );
 
       range::sort( imps, [ &bugs = p()->bugs ]( const pets::demonology::wild_imp_pet_t* imp1, const pets::demonology::wild_imp_pet_t* imp2 ) {
         double lv = imp1->resources.current[ RESOURCE_ENERGY ];
@@ -3497,7 +4120,7 @@ using namespace helpers;
 
         // Power Siphon deprioritizes Wild Imps that are Gang Bosses
         // Padding ensures they still sort in order at the back of the list
-        // NOTE: 2026-02-17: This is not longer true in Midnight (bug?)
+        // NOTE: 2026-02-17 This is no longer true in Midnight (bug?)
         if ( !bugs )
         {
           lv += ( imp1->buffs.imp_gang_boss->check() ) ? 200.0 : 0.0;
@@ -3536,12 +4159,25 @@ using namespace helpers;
       while ( !imps.empty() )
       {
         p()->buffs.power_siphon->trigger();
-        p()->buffs.demonic_core->trigger();
         pets::demonology::wild_imp_pet_t* imp = imps.front();
         imps.erase( imps.begin() );
         imp->power_siphon = true;
-        imp->dismiss();
+        imp->interrupt();
+        // NOTE: 2026-12-12 Wild Imps sacrificed by Power Siphon despawn ~100ms after the cast
+        make_event( *sim, 100_ms, [ imp, spawn_index = imp->actor_spawn_index ] {
+          if ( imp->is_spawn_alive( spawn_index ) )
+            imp->dismiss();
+        } );
         sac_counter++;
+      }
+
+      // NOTE: 2026-12-12 The Demonic Cores from Power Siphon are gained ~500ms after the cast
+      if ( sac_counter > 0 )
+      {
+        make_event( *sim, 500_ms, [ this, sac_counter ] {
+          for ( unsigned i = 0; i < sac_counter; i++ )
+            p()->buffs.demonic_core->trigger();
+        } );
       }
 
       if ( p()->talents.to_hell_and_back.ok() )
@@ -3551,11 +4187,11 @@ using namespace helpers;
         unsigned new_imps = ( sac_counter / group_size ) * imps_per_group;
         if ( new_imps > 0 )
         {
-          auto imps = debug_cast<summon_wild_imp_2_t*>( p()->summons.wild_imp_2 )->execute_spawn( new_imps );
-          for ( auto imp : imps )
+          auto emp_imps = debug_cast<summon_wild_imp_2_t*>( p()->summons.wild_imp_2 )->execute_spawn( new_imps );
+          for ( auto emp_imp : emp_imps )
           {
-            imp->buffs.imp_gang_boss->trigger();
-            imp->buffs.unstable_soul->trigger();
+            emp_imp->buffs.imp_gang_boss->trigger();
+            emp_imp->buffs.unstable_soul->trigger();
           }
         }
       }
@@ -3578,14 +4214,23 @@ using namespace helpers;
     {
       warlock_spell_t::execute();
 
-      // Last tested 2021-07-13
+      if ( p()->hero.abyssal_dominion.ok() )
+        p()->buffs.abyssal_dominion->trigger();
+
+      // Tyrant's Oblation is gained just before the Tyrant summon (so its haste is inherited by Tyrant on summon)
+      if ( p()->talents.tyrants_oblation.ok() )
+        p()->buffs.tyrants_oblation->trigger();
+
+      // Last tested 2026-12-12
       // There is a chance for tyrant to get an extra cast off before reaching the required haste breakpoint.
-      // In-game testing found this can be modelled fairly closely using a normal distribution.
-      timespan_t extraTyrantTime = rng().gauss<380, 220>();
+      // In-game testing found this can be modeled fairly closely using a normal distribution.
+      timespan_t extraTyrantTime = timespan_t::from_millis( rng().gauss( 450.0, 310.0 ) );
       auto tyrants = p()->warlock_pet_list.demonic_tyrants.spawn( data().duration() + extraTyrantTime );
 
+      p()->buffs.tyrant->trigger();
+
       int demonic_power_counter = 0;
-      const timespan_t extension_time = 15_s; // TODO: Where is this 15_s in the spell data?
+      const timespan_t extension_time = 15_s; // Not in the spell data
 
       for ( auto dreadstalker : p()->warlock_pet_list.dreadstalkers )
       {
@@ -3607,7 +4252,7 @@ using namespace helpers;
           demonic_power_counter++;
       }
 
-      // NOTE: 2026-04-24: Vilefiend (all variants) and Felguard count for Demonic Power buff (only at Tyrant summon) (bug?)
+      // NOTE: 2026-04-24 Vilefiend (all variants) and Felguard count for Demonic Power buff (only at Tyrant summon) (bug?)
       if ( p()->bugs )
       {
         for ( auto vilefiend : p()->warlock_pet_list.vilefiends )
@@ -3636,14 +4281,6 @@ using namespace helpers;
         }
       }
 
-      p()->buffs.tyrant->trigger();
-
-      if ( p()->talents.tyrants_oblation.ok() )
-        p()->buffs.tyrants_oblation->trigger();
-
-      if ( p()->hero.abyssal_dominion.ok() )
-        p()->buffs.abyssal_dominion->trigger();
-
       if ( p()->hero.cruelty_of_kerxan.ok() )
       {
         timespan_t reduction = -p()->hero.cruelty_of_kerxan->effectN( 1 ).time_value();
@@ -3656,7 +4293,7 @@ using namespace helpers;
       if ( soul_harvester() && p()->hero.shadow_of_death.ok() )
       {
         // NOTE: 2026-02-20 The shards gained by Shadow of Death can also proc another Succulent Soul each (bug?)
-        double gain = p()->hero.shadow_of_death_energize->effectN( 1 ).base_value() / 10.0;
+        double gain = p()->hero.shadow_of_death_energize->effectN( 1 ).resource();
         if ( p()->bugs )
           p()->resource_gain( RESOURCE_SOUL_SHARD, gain, p()->gains.shadow_of_death );
         else
@@ -3669,7 +4306,6 @@ using namespace helpers;
 
       if ( p()->talents.dominion_of_argus_1.ok() )
         p()->buffs.dominion_of_argus->trigger();
-
     }
   };
 
@@ -3687,7 +4323,8 @@ using namespace helpers;
     {
       warlock_spell_t::execute();
 
-      p()->warlock_pet_list.grimoire_imp_lords.spawn( data().duration() );
+      const timespan_t dur_adjust = rng().range( 0_ms, 1100_ms );
+      p()->warlock_pet_list.grimoire_imp_lords.spawn( data().duration() + dur_adjust );
 
       // Grimoire: Imp Lord summon spell triggers procs
       p()->trigger_aura_applied_callbacks( proc_data, p() );
@@ -3708,7 +4345,8 @@ using namespace helpers;
     {
       warlock_spell_t::execute();
 
-      p()->warlock_pet_list.grimoire_fel_ravagers.spawn( data().duration() );
+      const timespan_t dur_adjust = timespan_t::from_millis( rng().gauss( 280.0, 270.0 ) );
+      p()->warlock_pet_list.grimoire_fel_ravagers.spawn( data().duration() + dur_adjust );
 
       // Grimoire: Fel Ravager summon spell triggers procs
       p()->trigger_aura_applied_callbacks( proc_data, p() );
@@ -3729,21 +4367,130 @@ using namespace helpers;
     {
       warlock_spell_t::execute();
 
-      p()->warlock_pet_list.doomguards.spawn( data().duration() );
+      // Doomguard lives slightly longer than the spell duration
+      // Random extra duration time between 0_ms and 820_ms following a uniform distribution
+      const timespan_t dur_adjust = timespan_t::from_millis( rng().range( 820.0 ) );
+      p()->warlock_pet_list.doomguards.spawn( data().duration() + dur_adjust );
 
       // Summon Doomguard summon spell triggers procs
       p()->trigger_aura_applied_callbacks( proc_data, p() );
     }
   };
 
-  struct doom_t : public warlock_spell_t
+  struct doom_base_t : public warlock_spell_t
   {
-    doom_t( warlock_t* p )
-      : warlock_spell_t( "Doom", p, p->talents.doom_dmg )
+    int stacks_on_expire = 0;
+
+    doom_base_t( std::string_view n, warlock_t* p, const spell_data_t* s )
+      : warlock_spell_t( n, p, s )
     {
       background = dual = true;
-      aoe = -1;
-      reduced_aoe_targets = p->talents.doom->effectN( 2 ).base_value();
+    }
+  };
+
+  struct doom_aoe_t : public doom_base_t
+  {
+    doom_aoe_t( warlock_t* p, std::string_view n = "Doom (AoE)" )
+      : doom_base_t( n, p, p->talents.doom_dmg )
+    {
+      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      {
+        spell_power_mod.direct = data().effectN( 2 ).sp_coeff();
+        aoe = -1;
+        reduced_aoe_targets = p->talents.doom->effectN( 2 ).base_value();
+        target_filter_callback = secondary_targets_only();
+      }
+    }
+
+    void snapshot_state( action_state_t* s, result_amount_type rt ) override
+    {
+      doom_base_t::snapshot_state( s, rt );
+
+      // NOTE: 2026-12-09 Doom's host counts toward the AoE damage reduction target count,
+      // even though it only takes the single-target hit
+      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+        s->n_targets++;
+    }
+
+    double composite_target_multiplier( player_t* t ) const override
+    {
+      double m = doom_base_t::composite_target_multiplier( t );
+
+      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      {
+        if ( active_2pc<MID3>() )
+        {
+          // NOTE: 2026-12-16 Doom's MID3 2pc does not increase damage to secondary targets (bug)
+          if ( !p()->bugs )
+            m *= 1.0 + ( p()->tier.wl_demonology_12_2_class_set_2pc->effectN( 2 ).percent() * stacks_on_expire );
+        }
+        // NOTE: 2026-12-16 Doom's MID3 4pc does not increase damage to secondary targets (bug)
+        if ( !p()->bugs && active_4pc<MID3>() && stacks_on_expire >= as<int>( p()->tier.wl_demonology_12_2_class_set_4pc->effectN( 1 ).base_value() ) )
+          m *= p()->tier.wl_demonology_12_2_class_set_4pc->effectN( 2 ).percent();
+      }
+
+      return m;
+    }
+  };
+
+  struct doom_t : public doom_base_t
+  {
+    action_t* doom_aoe = nullptr;
+
+    doom_t( warlock_t* p, std::string_view n = "Doom" )
+      : doom_base_t( n, p, p->talents.doom_dmg )
+    {
+      if ( sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+      {
+        aoe = -1;
+        reduced_aoe_targets = p->talents.doom->effectN( 2 ).base_value();
+      }
+      else
+      {
+        spell_power_mod.direct = data().effectN( 1 ).sp_coeff();
+        aoe = 0;
+        radius = 0;
+
+        doom_aoe = new doom_aoe_t( p );
+        doom_aoe->stats = stats;
+        stats->action_list.push_back( doom_aoe );
+        add_child( doom_aoe );
+      }
+    }
+
+    void execute() override
+    {
+      player_t* doom_target = target;
+      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+        debug_cast<doom_aoe_t*>( doom_aoe )->stacks_on_expire = stacks_on_expire;
+
+      doom_base_t::execute();
+
+      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+        doom_aoe->execute_on_target( doom_target );
+    }
+
+    double composite_target_multiplier( player_t* t ) const override
+    {
+      double m = doom_base_t::composite_target_multiplier( t );
+
+      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      {
+        if ( active_2pc<MID3>() )
+        {
+          // NOTE: 2026-12-16 With the MID3 2pc, Doom's host damage uses a 15% bonus on the PTR instead of the tooltip's 30% (bug)
+          // In addition, Doom multiplies the entire host damage multiplier by the stack count (bug):
+          //   '( ( 1.0 + bonus ) * stacks )' instead of '1.0 + ( ( bonus * stacks ) )'
+          if ( p()->bugs )
+            m *= ( 1.0 + p()->tier.wl_demonology_12_2_class_set_2pc->effectN( 2 ).percent() ) * stacks_on_expire;
+          else
+            m *= 1.0 + ( p()->tier.wl_demonology_12_2_class_set_2pc->effectN( 1 ).percent() * stacks_on_expire );
+        }
+        if ( active_4pc<MID3>() && stacks_on_expire >= as<int>( p()->tier.wl_demonology_12_2_class_set_4pc->effectN( 1 ).base_value() ) )
+          m *= p()->tier.wl_demonology_12_2_class_set_4pc->effectN( 2 ).percent();
+      }
+
+      return m;
     }
   };
 
@@ -3759,7 +4506,9 @@ using namespace helpers;
     void execute() override
     {
       warlock_spell_t::execute();
-      p()->warlock_pet_list.lady_sacrolash.spawn( data().duration() );
+
+      const timespan_t dur_adjust = rng().gauss<350, 370>();
+      p()->warlock_pet_list.lady_sacrolash.spawn( data().duration() + dur_adjust );
     }
   };
 
@@ -3775,7 +4524,9 @@ using namespace helpers;
     void execute() override
     {
       warlock_spell_t::execute();
-      p()->warlock_pet_list.grand_warlock_alythess.spawn( data().duration() );
+
+      const timespan_t dur_adjust = rng().gauss<350, 370>();
+      p()->warlock_pet_list.grand_warlock_alythess.spawn( data().duration() + dur_adjust );
     }
   };
 
@@ -3791,7 +4542,9 @@ using namespace helpers;
     void execute() override
     {
       warlock_spell_t::execute();
-      p()->warlock_pet_list.antoran_inquisitor.spawn( data().duration() );
+
+      const timespan_t dur_adjust = rng().gauss<350, 370>();
+      p()->warlock_pet_list.antoran_inquisitor.spawn( data().duration() + dur_adjust );
     }
   };
 
@@ -3807,7 +4560,9 @@ using namespace helpers;
     void execute() override
     {
       warlock_spell_t::execute();
-      p()->warlock_pet_list.antoran_jailer.spawn( data().duration() );
+
+      const timespan_t dur_adjust = rng().gauss<350, 370>();
+      p()->warlock_pet_list.antoran_jailer.spawn( data().duration() + dur_adjust );
     }
   };
 
@@ -3923,9 +4678,11 @@ using namespace helpers;
       : warlock_spell_t( "Incinerate", p, p->warlock_base.incinerate, options_str ),
       fnb_action( new incinerate_fnb_t( p ) )
     {
+      radius = 0;
+
       energize_type = action_energize::PER_HIT;
       energize_resource = RESOURCE_SOUL_SHARD;
-      energize_amount = ( p->warlock_base.incinerate_energize->effectN( 1 ).base_value() ) / 10.0;
+      energize_amount = p->warlock_base.incinerate_energize->effectN( 1 ).resource();
 
       energize_mult = 1.0 + p->talents.diabolic_embers->effectN( 1 ).percent();
       energize_amount *= energize_mult;
@@ -3933,6 +4690,7 @@ using namespace helpers;
       affected_by.chaotic_energies = true;
       affected_by.havoc = true;
 
+      triggers.mayhem_secondary = false; // Incinerate secondary impacts cannot trigger Mayhem
       triggers.fiendish_cruelty = p->talents.fiendish_cruelty.ok();
       triggers.embers_of_nihilam_1 = p->talents.embers_of_nihilam_1.ok();
 
@@ -3955,9 +4713,13 @@ using namespace helpers;
 
       if ( affected_by.havoc )
       {
-        // NOTE: The FnB talent adds its bonus damage to Incinerate Havoc (regardless of havoc target range)
-        base_aoe_multiplier *= p()->talents.havoc_debuff->effectN( 1 ).percent() +
-                               p()->talents.fire_and_brimstone->effectN( 1 ).percent();
+        const double fnb = p()->talents.fire_and_brimstone->effectN( 1 ).percent();
+        const double improved_havoc = p()->talents.improved_havoc->effectN( 2 ).percent();
+        const double base_havoc = p()->talents.havoc_debuff->effectN( 1 ).percent() - improved_havoc;
+        // NOTE: The FnB bonus is added to the base Havoc damage of Incinerate, and Improved Havoc scales the total (regardless of havoc target range)
+        if ( base_havoc > 0.0 )
+          base_aoe_multiplier *= ( base_havoc + fnb ) * ( 1.0 + improved_havoc / base_havoc );
+
         p()->havoc_spells.push_back( this );
       }
     }
@@ -4073,6 +4835,8 @@ using namespace helpers;
     {
       affected_by.chaotic_energies = true;
       affected_by.havoc = true;
+
+      triggers.mayhem_secondary = true;
 
       impact_action = new immolate_dot_t( p );
       add_child( impact_action );
@@ -4200,7 +4964,8 @@ using namespace helpers;
     {
       warlock_spell_t::execute();
 
-      p()->warlock_pet_list.overfiends.spawn( data().duration() );
+      const timespan_t dur_adjust = rng().gauss<350, 370>();
+      p()->warlock_pet_list.overfiends.spawn( data().duration() + dur_adjust );
 
       p()->buffs.summon_overfiend->trigger();
     }
@@ -4290,6 +5055,7 @@ using namespace helpers;
       affected_by.chaos_incarnate = p->talents.chaos_incarnate.ok();
       affected_by.touch_of_rancora = affected_by.touch_of_rancora_casted = p->hero.touch_of_rancora.ok();
 
+      triggers.mayhem_secondary = true;
       triggers.fiendish_cruelty = p->talents.fiendish_cruelty.ok();
       triggers.dimensional_rift = p->talents.dimensional_rift.ok();
       triggers.diabolic_ritual = triggers.demonic_art = p->hero.diabolic_ritual.ok();
@@ -4301,7 +5067,7 @@ using namespace helpers;
       // coefficient instead of being applied multiplicatively. Since execute() already includes the empowered damage multiplier,
       // we divide out one Touch of Rancora multiplier from the coefficient adjustment below.
       const double rancora_havoc_coeff = ( havoc_coeff + rancora_bonus ) / ( 1.0 + rancora_bonus );
-      havoc_rancora_mul_adjust = rancora_havoc_coeff / havoc_coeff;
+      havoc_rancora_mul_adjust = havoc_coeff > 0.0 ? rancora_havoc_coeff / havoc_coeff : 1.0;
 
       if ( p->talents.internal_combustion.ok() )
       {
@@ -4360,6 +5126,7 @@ using namespace helpers;
     {
       if ( pre_execute_state )
       {
+        pre_execute_state->target = target;
         snapshot_state( pre_execute_state, amount_type( pre_execute_state ) );
         // Casted spells do not consume any Demonic Art buff if none were active at the start of the cast
         triggers.demonic_art_buff = debug_cast<chaos_bolt_state_t*>( pre_execute_state )->demonic_art_buffed;
@@ -4374,7 +5141,7 @@ using namespace helpers;
 
       // NOTE: 2026-03-17 Rancora-empowered Havoc copies behave as if +0.20 were added to the Havoc coefficient before only one 1.20x bonus, instead
       // of applying the second 1.20x multiplicatively to the final damage (bug). To emulate that behavior, temporarily rescale 'base_aoe_multiplier'
-      // from: 0.60 -> 0.6667 and 0.70 -> 0.75; so that execute() produces final damage multipliers of 0.96 / 1.08 on Havoc copies.
+      // from: 0.50 -> 0.5833 and 0.60 -> 0.6667; so that execute() produces final damage multipliers of 0.84 / 0.96 on Havoc copies.
       const double prev_base_aoe_multiplier = base_aoe_multiplier;
       const bool rancora_empowered = pre_execute_state && debug_cast<chaos_bolt_state_t*>( pre_execute_state )->rancora_empowered;
       if ( p()->bugs && diabolist() && affected_by.touch_of_rancora && affected_by.havoc && rancora_empowered )
@@ -4396,6 +5163,11 @@ using namespace helpers;
           p()->buffs.chaotic_inferno->trigger();
           p()->procs.chaotic_inferno->occur();
         } );
+      }
+
+      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      {
+        p()->buffs.wild_magic_chaos_bolt->decrement();
       }
     }
 
@@ -4443,11 +5215,12 @@ using namespace helpers;
       affected_by.chaotic_energies = true;
       affected_by.havoc = true;
 
+      triggers.mayhem_secondary = true;
       triggers.fiendish_cruelty = p->talents.fiendish_cruelty.ok();
 
       energize_type = action_energize::PER_HIT;
       energize_resource = RESOURCE_SOUL_SHARD;
-      energize_amount = ( p->talents.conflagrate_2->effectN( 1 ).base_value() ) / 10.0;
+      energize_amount = p->talents.conflagrate_2->effectN( 1 ).resource();
 
       cooldown->hasted = true;
 
@@ -4469,29 +5242,42 @@ using namespace helpers;
     {
       warlock_spell_t::impact( s );
 
-      // Roaring Blaze doesn't apply to havoc targets
+      // Secondary Conflagrate impacts from Havoc do not trigger Roaring Blaze.
       if ( p()->talents.roaring_blaze.ok() && ( s->chain_target == 0 ) && result_is_hit( s->result ) )
       {
         if ( td( s->target )->dots.immolate->is_ticking() || td( s->target )->dots.wither->is_ticking() )
         {
-          int n_spread = as<int>( p()->talents.roaring_blaze->effectN( 2 ).base_value() );
-          const auto& tl = target_list();
-          // NOTE: 2026-02-17 It appears there is a bug ingame where the dot spreads to an additional target, but only if that target already has the dot
+          const int n_spread = as<int>( p()->talents.roaring_blaze->effectN( 2 ).base_value() );
+          std::vector<player_t*> tl;
+          available_targets( tl );
+          const auto dot = p()->hero.wither.ok() ? &warlock_td_t::dots_t::wither : &warlock_td_t::dots_t::immolate;
+          // NOTE: 2026-12-12 The dot spreads to up to 3 targets without it, but only until 6 other targets have the dot.
+          // The remaining spreads (up to 4 in total) refresh random targets that already have the dot (bug?)
           if ( p()->bugs )
           {
-            auto spread_targets = p()->get_smart_targets( tl, &warlock_td_t::dots_t::immolate, n_spread + 1, s->target, spread_range, false );
-            int c = 0;
+            const auto spread_targets = p()->get_smart_targets( tl, dot, as<int>( tl.size() ), s->target, spread_range, false );
+            const int n_dotted = as<int>( range::count_if( spread_targets, [ this, dot ]( player_t* t ) { return ( td( t )->dots.*dot )->is_ticking(); } ) );
+            int new_left = std::clamp( 6 - n_dotted, 0, n_spread );
+            int total_left = n_spread + 1;
             for ( auto t : spread_targets )
             {
-              if ( c < n_spread || ( td( t )->dots.immolate->is_ticking() || td( t )->dots.wither->is_ticking() ) )
-                spread_dot->execute_on_target( t );
+              if ( total_left <= 0 )
+                break;
 
-              c++;
+              if ( !( td( t )->dots.*dot )->is_ticking() )
+              {
+                if ( new_left <= 0 )
+                  continue;
+
+                new_left--;
+              }
+              spread_dot->execute_on_target( t );
+              total_left--;
             }
           }
           else
           {
-            auto spread_targets = p()->get_smart_targets( tl, &warlock_td_t::dots_t::immolate, n_spread, s->target, spread_range, false );
+            auto spread_targets = p()->get_smart_targets( tl, dot, n_spread, s->target, spread_range, false );
             for ( auto t : spread_targets )
               spread_dot->execute_on_target( t );
           }
@@ -4538,6 +5324,22 @@ using namespace helpers;
       {
         double m = warlock_spell_t::composite_persistent_multiplier( s );
 
+        if ( p()->buffs.crashing_chaos->check() )
+          m *= 1.0 + p()->talents.crashing_chaos->effectN( 2 ).percent();
+
+        if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+        {
+          if ( p()->buffs.wild_magic_rain_of_fire->check() )
+            m *= 1.0 + p()->tier.wild_magic_rain_of_fire_buff->effectN( 3 ).percent();
+        }
+
+        return m;
+      }
+
+      double composite_da_multiplier( const action_state_t* s ) const override
+      {
+        double m = warlock_spell_t::composite_da_multiplier( s );
+
         // The base effect of Through the Felvine is automatically applied by the parse_effects system
         // However, it is necessary to manually apply its duplicate effect during Malevolence
         if ( p()->hero.through_the_felvine.ok() && p()->hero.malevolence.ok() && p()->buffs.malevolence->check() )
@@ -4545,9 +5347,6 @@ using namespace helpers;
           double felvine_mul = p()->hero.through_the_felvine->effectN( 5 ).percent();
           m *= 1.0 + felvine_mul / ( 1.0 + felvine_mul );
         }
-
-        if ( p()->buffs.crashing_chaos->check() )
-          m *= 1.0 + p()->talents.crashing_chaos->effectN( 2 ).percent();
 
         return m;
       }
@@ -4593,7 +5392,8 @@ using namespace helpers;
                                         .target( rof_target )
                                         .x( rof_target->x_position )
                                         .y( rof_target->y_position )
-                                        .pulse_time( base_tick_time * player->cache.spell_haste() * ( 1.0 + p()->talents.destructive_rapidity->effectN( 1 ).percent() ) )
+                                        .pulse_time( base_tick_time * ( 1.0 + p()->talents.destructive_rapidity->effectN( 1 ).percent() ) )
+                                        .hasted( ground_aoe_params_t::SPELL_HASTE ) // Pulse cadence follows current haste; duration is fixed at cast
                                         .duration( p()->talents.rain_of_fire->duration() * player->cache.spell_haste() )
                                         .start_time( sim->current_time() )
                                         .action( p()->proc_actions.rain_of_fire_tick ) );
@@ -4606,8 +5406,14 @@ using namespace helpers;
 
       p()->buffs.crashing_chaos->decrement();
 
+      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      {
+        p()->buffs.wild_magic_rain_of_fire->decrement();
+      }
+
       if ( p()->talents.alythesss_ire.ok() )
       {
+        // NOTE: 2026-12-09 Alythess's Ire is consumed together with Wild Magic: Rain of Fire in the same RoF cast (bug?)
         p()->buffs.alythesss_ire->decrement();
 
         if ( p()->cycle_proc.alythesss_ire->trigger() )
@@ -4635,12 +5441,9 @@ using namespace helpers;
 
   struct lake_of_fire_t : public warlock_spell_t
   {
-    timespan_t pulse_time;
-
     struct lake_of_fire_tick_t : public warlock_spell_t
     {
-      timespan_t pulse_time;
-      timespan_t end_time;
+      timespan_t end_time = 0_ms;
 
       lake_of_fire_tick_t( warlock_t* p )
         : warlock_spell_t( "Lake of Fire (tick)", p, p->talents.lake_of_fire_tick )
@@ -4649,7 +5452,8 @@ using namespace helpers;
         aoe = -1;
         radius = p->talents.cataclysm->effectN( 1 ).radius();
 
-        // TODO: Lake of Fire is doing double the expected damage, but we can't find where that multiplier effect is in the spell data (bug?)
+        // NOTE: 2026-12-08 Lake of Fire is doing double the expected damage (bug?)
+        // TODO: Identify the source of this multiplier in spell data
         if ( p->bugs )
           base_dd_multiplier *= 2.0;
 
@@ -4660,9 +5464,10 @@ using namespace helpers;
       {
         warlock_spell_t::impact( s );
 
-        const bool is_last_tick = ( ( sim->current_time() + pulse_time ) > end_time );
-        if ( !is_last_tick )
-          td( s->target )->debuffs.lake_of_fire->trigger( pulse_time + 1_ms );
+        // The debuff persists until the area expires, even after its last pulse; targets entering later get it on their first pulse
+        const timespan_t remaining = end_time - sim->current_time();
+        if ( remaining > 0_ms && !td( s->target )->debuffs.lake_of_fire->check() )
+          td( s->target )->debuffs.lake_of_fire->trigger( remaining );
       }
     };
 
@@ -4674,6 +5479,7 @@ using namespace helpers;
       base_tick_time = 1_s;
       dot_duration = 0_s;
       aoe = -1;
+      radius = p->talents.cataclysm->effectN( 1 ).radius();
 
       if ( !p->proc_actions.lake_of_fire_tick )
       {
@@ -4686,12 +5492,10 @@ using namespace helpers;
     {
       player_t* lof_target = target;
 
-      pulse_time = base_tick_time * player->cache.spell_haste();
       const timespan_t duration = p()->talents.lake_of_fire_aoe->duration() * player->cache.spell_haste();
       const timespan_t start_time = sim->current_time();
 
       // No need to use a custom action_state thanks to Cataclysm cooldown
-      debug_cast<lake_of_fire_tick_t*>( p()->proc_actions.lake_of_fire_tick )->pulse_time = pulse_time;
       debug_cast<lake_of_fire_tick_t*>( p()->proc_actions.lake_of_fire_tick )->end_time = start_time + duration;
 
       warlock_spell_t::execute();
@@ -4701,7 +5505,8 @@ using namespace helpers;
                                         .target( lof_target )
                                         .x( lof_target->x_position )
                                         .y( lof_target->y_position )
-                                        .pulse_time( pulse_time )
+                                        .pulse_time( base_tick_time )
+                                        .hasted( ground_aoe_params_t::SPELL_HASTE ) // Pulse cadence follows current haste; duration is fixed at cast
                                         .duration( duration )
                                         .start_time( start_time )
                                         .action( p()->proc_actions.lake_of_fire_tick ) );
@@ -4711,7 +5516,9 @@ using namespace helpers;
     {
       warlock_spell_t::impact( s );
 
-      td( s->target )->debuffs.lake_of_fire->trigger( pulse_time + 1_ms );
+      const timespan_t remaining = debug_cast<lake_of_fire_tick_t*>( p()->proc_actions.lake_of_fire_tick )->end_time - sim->current_time();
+      if ( remaining > 0_ms )
+        td( s->target )->debuffs.lake_of_fire->trigger( remaining );
     }
   };
 
@@ -4778,22 +5585,31 @@ using namespace helpers;
       affected_by.chaos_incarnate = p->talents.chaos_incarnate.ok();
       affected_by.touch_of_rancora = p->hero.touch_of_rancora.ok();
 
+      triggers.mayhem_secondary = true;
       triggers.dimensional_rift = p->talents.dimensional_rift.ok();
       triggers.diabolic_ritual = triggers.demonic_art = triggers.demonic_art_buff = p->hero.diabolic_ritual.ok();
 
       const double havoc_coeff = p->talents.havoc_debuff->effectN( 1 ).percent();
       const double rancora_bonus = p->hero.touch_of_rancora->effectN( 1 ).percent();
-      // Observed bug: on Rancora-empowered Havoc copies, the second Touch of Rancora 20% damage bonus is added to the Havoc
-      // coefficient instead of being applied multiplicatively. Since execute() already includes the empowered damage multiplier,
-      // we divide out one Touch of Rancora multiplier from the coefficient adjustment below.
-      const double rancora_havoc_coeff = ( havoc_coeff + rancora_bonus ) / ( 1.0 + rancora_bonus );
-      havoc_rancora_mul_adjust = rancora_havoc_coeff / havoc_coeff;
+      // NOTE: On Rancora-empowered Havoc copies, the second Touch of Rancora 20% damage bonus is not reduced by the Havoc
+      // coefficient (bug): 0.60 * 1.2 + 0.2 = 0.92. Since execute() already includes the full empowered damage multiplier (1.4),
+      // we divide it out from the coefficient adjustment below.
+      const double rancora_havoc_coeff = ( havoc_coeff * ( 1.0 + rancora_bonus ) + rancora_bonus ) / ( 1.0 + 2.0 * rancora_bonus );
+      havoc_rancora_mul_adjust = havoc_coeff > 0.0 ? rancora_havoc_coeff / havoc_coeff : 1.0;
     }
 
     bool ready() override
     {
-      if ( ( target->health_percentage() > p()->talents.shadowburn->effectN( 4 ).base_value() ) && !p()->buffs.fiendish_cruelty->check() )
-        return false;
+      if ( sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+      {
+        if ( ( target->health_percentage() > p()->talents.shadowburn->effectN( 4 ).base_value() ) && !p()->buffs.fiendish_cruelty->check() )
+          return false;
+      }
+      else
+      {
+        if ( ( target->health_percentage() > p()->talents.shadowburn->effectN( 4 ).base_value() ) && !p()->buffs.fiendish_cruelty->check() && !p()->buffs.wild_magic_shadowburn->check() )
+          return false;
+      }
 
       return warlock_spell_t::ready();
     }
@@ -4819,9 +5635,9 @@ using namespace helpers;
       if ( p()->hero.diabolic_oculi.ok() )
         p()->buffs.demonic_oculi->trigger();
 
-      // NOTE: 2026-03-17 Rancora-empowered Havoc copies behave as if +0.20 were added to the Havoc coefficient before only one 1.20x bonus, instead
-      // of applying the second 1.20x multiplicatively to the final damage (bug). To emulate that behavior, temporarily rescale 'base_aoe_multiplier'
-      // from: 0.60 -> 0.6667 and 0.70 -> 0.75; so that execute() produces final damage multipliers of 0.96 / 1.08 on Havoc copies.
+      // NOTE: 2026-12-14 On Rancora-empowered Havoc copies, the second Touch of Rancora 20% damage bonus is not reduced by the Havoc coefficient (bug).
+      // To emulate that behavior, temporarily rescale 'base_aoe_multiplier' from: 0.50 -> 0.5714 and 0.60 -> 0.6571; so that execute() produces final
+      // damage multipliers of 0.80 / 0.92 on Havoc copies.
       const double prev_base_aoe_multiplier = base_aoe_multiplier;
       const bool rancora_empowered = p()->buffs.art_overlord->check() || p()->buffs.art_mother->check() || p()->buffs.art_pit_lord->check();
       if ( p()->bugs && diabolist() && affected_by.touch_of_rancora && affected_by.havoc && rancora_empowered )
@@ -4832,6 +5648,12 @@ using namespace helpers;
       base_aoe_multiplier = prev_base_aoe_multiplier; // Restore original previous havoc aoe multiplier
 
       p()->buffs.fiendish_cruelty->decrement();
+
+      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      {
+        // NOTE: 2026-12-09 Fiendish Cruelty is consumed together with Wild Magic: Shadowburn in the same Shadowburn cast (bug?)
+        p()->buffs.wild_magic_shadowburn->decrement();
+      }
     }
 
     double composite_da_multiplier( const action_state_t* s ) const override
@@ -5096,6 +5918,28 @@ using namespace helpers;
 
   struct soul_fire_t : public warlock_spell_t
   {
+    struct void_fire_t : public warlock_spell_t
+    {
+      void_fire_t( warlock_t* p )
+        : warlock_spell_t( "Void Fire", p, p->tier.void_fire )
+      {
+        background = dual = true;
+        aoe = -1;
+        may_crit = false;
+        base_dd_min = base_dd_max = 0;
+      }
+
+      void init() override
+      {
+        warlock_spell_t::init();
+
+        // NOTE: 2026-12-08 Void Fire was expected to ignore multipliers, but it doesn't (bug?)
+        if ( !p()->bugs )
+          snapshot_flags &= STATE_NO_MULTIPLIER;
+      }
+    };
+
+    void_fire_t* void_fire_aoe = nullptr;
     action_t* applied_dot;
 
     soul_fire_t( warlock_t* p, util::string_view options_str )
@@ -5103,10 +5947,12 @@ using namespace helpers;
     {
       energize_type = action_energize::PER_HIT;
       energize_resource = RESOURCE_SOUL_SHARD;
-      energize_amount = ( p->talents.soul_fire_2->effectN( 1 ).base_value() ) / 10.0;
+      energize_amount = p->talents.soul_fire_2->effectN( 1 ).resource();
 
       affected_by.chaotic_energies = true;
       affected_by.havoc = true;
+
+      triggers.mayhem_secondary = true;
 
       if ( p->hero.wither.ok() )
         applied_dot = new wither_t( p, "" );
@@ -5117,6 +5963,75 @@ using namespace helpers;
       applied_dot->dual = true;
       applied_dot->base_costs[ RESOURCE_MANA ] = 0;
       applied_dot->base_dd_multiplier = 0.0;
+
+      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      {
+        if ( active_2pc<MID3>() )
+          void_fire_aoe = new void_fire_t( p );
+      }
+    }
+
+    bool ready() override
+    {
+      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      {
+        if ( p()->buffs.wild_magic_soul_fire->check() )
+        {
+          // Logic copied from action_t::ready() but bypassing cooldown check
+          // TOCHECK: Keep this code updated, synced with action_t::ready()
+          if ( internal_cooldown->down() )
+            return false;
+
+          if ( player->is_moving() && !usable_moving() )
+            return false;
+
+          if ( !cost_affordable() )
+          {
+            if ( starved_proc )
+              starved_proc->occur();
+            return false;
+          }
+
+          if ( usable_while_casting )
+          {
+            if ( execute_time() > timespan_t::zero() )
+              return false;
+            if ( ( player->executing || player->channeling ) && gcd() > timespan_t::zero() && player->gcd_ready > sim->current_time() )
+              return false;
+          }
+
+          return true;
+        }
+      }
+
+      return warlock_spell_t::ready();
+    }
+
+    void queue_execute( execute_type et ) override
+    {
+      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      {
+        if ( et == execute_type::FOREGROUND && p()->buffs.wild_magic_soul_fire->check() )
+          schedule_execute();
+        else
+          warlock_spell_t::queue_execute( et );
+      }
+      else
+      {
+        warlock_spell_t::queue_execute( et );
+      }
+    }
+
+    void update_ready( timespan_t cd_duration ) override
+    {
+      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      {
+        // Recasting under Wild Magic: Soul Fire does not restart the cooldown
+        if ( p()->buffs.wild_magic_soul_fire->check() )
+          return;
+      }
+
+      warlock_spell_t::update_ready( cd_duration );
     }
 
     void execute() override
@@ -5129,46 +6044,135 @@ using namespace helpers;
 
       p()->buffs.backdraft->decrement();
 
+      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      {
+        const bool consume_wild_magic = p()->buffs.wild_magic_soul_fire->check();
+
+        if ( active_4pc<MID3>() )
+        {
+          // The Wild Magic enhanced spells appear to be selected via independent weighted rolls with replacement, with chances of 30/30/30/10 (CB/RoF/SB/SF)
+          enum wild_magic_enhanced_e { WILD_MAGIC_CHAOS_BOLT, WILD_MAGIC_RAIN_OF_FIRE, WILD_MAGIC_SHADOWBURN, WILD_MAGIC_SOUL_FIRE };
+          static constexpr std::array<wild_magic_enhanced_e, 10> enhanced_spells = {
+            WILD_MAGIC_CHAOS_BOLT, WILD_MAGIC_CHAOS_BOLT, WILD_MAGIC_CHAOS_BOLT,
+            WILD_MAGIC_RAIN_OF_FIRE, WILD_MAGIC_RAIN_OF_FIRE, WILD_MAGIC_RAIN_OF_FIRE,
+            WILD_MAGIC_SHADOWBURN, WILD_MAGIC_SHADOWBURN, WILD_MAGIC_SHADOWBURN,
+            WILD_MAGIC_SOUL_FIRE
+          };
+
+          const int n_enhanc = as<int>( p()->tier.wl_destruction_12_2_class_set_4pc->effectN( 1 ).base_value() );
+          for ( int i = 0; i < n_enhanc; i++ )
+          {
+            switch ( rng().range( enhanced_spells ) )
+            {
+              case WILD_MAGIC_CHAOS_BOLT:
+                p()->buffs.wild_magic_chaos_bolt->trigger();
+                break;
+              case WILD_MAGIC_RAIN_OF_FIRE:
+                p()->buffs.wild_magic_rain_of_fire->trigger();
+                break;
+              case WILD_MAGIC_SHADOWBURN:
+                p()->buffs.wild_magic_shadowburn->trigger();
+                break;
+              case WILD_MAGIC_SOUL_FIRE:
+                p()->buffs.wild_magic_soul_fire->trigger();
+                break;
+              default:
+                assert( false && "Unhandled wild_magic_enhanced_e value" );
+                break;
+            }
+          }
+        }
+
+        // Wild Magic buff decrement happens after Wild Magic buff gains
+        if ( consume_wild_magic )
+          p()->buffs.wild_magic_soul_fire->decrement();
+      }
+
       if ( p()->talents.avatar_of_destruction.ok() )
       {
         p()->summons.overfiend->execute();
         p()->procs.avatar_of_destruction->occur();
       }
     }
-  };
-
-  struct echo_of_sargeras_t : public warlock_spell_t
-  {
-    echo_of_sargeras_t( warlock_t* p, util::string_view name = "echo_of_sargeras", double effectiveness = 1.0 )
-      : warlock_spell_t( name, p, p->talents.echo_of_sargeras )
-    {
-      background = dual = true;
-      aoe = -1;
-      reduced_aoe_targets = as<int>( p->talents.echo_of_sargeras->effectN( 3 ).base_value() );
-
-      affected_by.chaotic_energies = true;
-
-      spell_power_mod.direct = p->talents.echo_of_sargeras->effectN( 1 ).sp_coeff();
-
-      base_dd_multiplier *= effectiveness;
-    }
-
-    double composite_da_multiplier( const action_state_t* s ) const override
-    {
-      double m = warlock_spell_t::composite_da_multiplier( s );
-
-      if ( s->chain_target != 0 )
-        m *= p()->talents.echo_of_sargeras->effectN( 2 ).sp_coeff() / p()->talents.echo_of_sargeras->effectN( 1 ).sp_coeff();
-
-      return m;
-    }
 
     void impact( action_state_t* s ) override
     {
       warlock_spell_t::impact( s );
 
-      if ( result_is_hit( s->result ) && active_4pc<MID2>() )
-        td( s->target )->debuffs.dark_titans_mark->trigger();
+      if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      {
+        if ( result_is_hit( s->result ) )
+        {
+          if ( active_2pc<MID3>() )
+          {
+            auto amount = s->result_amount;
+            amount *= p()->tier.wl_destruction_12_2_class_set_2pc->effectN( 3 ).percent();
+
+            void_fire_aoe->execute_on_target( s->target, amount );
+          }
+        }
+      }
+    }
+  };
+
+  struct echo_of_sargeras_t : public warlock_spell_t
+  {
+    struct echo_of_sargeras_dmg_t : public warlock_spell_t
+    {
+      echo_of_sargeras_dmg_t( warlock_t* p, util::string_view name = "echo_of_sargeras_dmg", double effectiveness = 1.0 )
+        : warlock_spell_t( name, p, p->talents.echo_of_sargeras_dmg )
+      {
+        background = dual = true;
+        aoe = -1;
+        reduced_aoe_targets = as<int>( p->talents.echo_of_sargeras_dmg->effectN( 3 ).base_value() );
+        // The main target (effect #1) takes unreduced damage, but it counts toward the target limit
+        full_amount_targets = 1;
+
+        affected_by.chaotic_energies = true;
+
+        spell_power_mod.direct = p->talents.echo_of_sargeras_dmg->effectN( 1 ).sp_coeff();
+
+        base_dd_multiplier *= effectiveness;
+      }
+
+      double composite_da_multiplier( const action_state_t* s ) const override
+      {
+        double m = warlock_spell_t::composite_da_multiplier( s );
+
+        if ( s->chain_target != 0 )
+          m *= p()->talents.echo_of_sargeras_dmg->effectN( 2 ).sp_coeff() / p()->talents.echo_of_sargeras_dmg->effectN( 1 ).sp_coeff();
+
+        return m;
+      }
+
+      void impact( action_state_t* s ) override
+      {
+        warlock_spell_t::impact( s );
+
+        if ( result_is_hit( s->result ) && active_4pc<MID2>() )
+          td( s->target )->debuffs.dark_titans_mark->trigger();
+      }
+    };
+
+    echo_of_sargeras_t( warlock_t* p, util::string_view name = "echo_of_sargeras", double effectiveness = 1.0 )
+      : warlock_spell_t( name, p, p->talents.echo_of_sargeras )
+    {
+      background = true;
+      callbacks = false;
+      may_miss = may_crit = false;
+
+      impact_action = new echo_of_sargeras_dmg_t( p, fmt::format( "{}_dmg", name ), effectiveness );
+
+      impact_action->stats = stats;
+      stats->action_list.push_back( impact_action );
+      add_child( impact_action );
+    }
+
+    void execute() override
+    {
+      warlock_spell_t::execute();
+
+      p()->buffs.vision_of_nihilam->trigger();
     }
   };
 
@@ -5206,6 +6210,7 @@ using namespace helpers;
 
       affected_by.havoc = true;
 
+      triggers.mayhem_secondary = true;
       triggers.fiendish_cruelty = p->talents.fiendish_cruelty.ok(); // Infernal Bolt crits can trigger Fiendish Cruelty
       triggers.embers_of_nihilam_1 = p->talents.embers_of_nihilam_1.ok(); // Infernal Bolt hits can trigger Embers of Nihilam 1
     }
@@ -5271,6 +6276,8 @@ using namespace helpers;
         background = dual = true;
         aoe = -1;
         reduced_aoe_targets = p->hero.ruination_cast->effectN( 2 ).base_value();
+        // The main target takes unreduced damage
+        full_amount_targets = 1;
 
         affected_by.chaotic_energies = true;
 
@@ -5293,6 +6300,10 @@ using namespace helpers;
             // Ruination appears to trigger a HoG-like meteor after a certain delay, which summons the Wild Imps.
             // This delay can be modeled fairly closely using a normal distribution.
             make_event( *sim, rng().gauss<395, 35>(), [ this, t = target ] {
+              // NOTE: Some effects only affect one of HoG's hits in AoE (bug?), randomly selected
+              hog_impact_spell->set_target( t );
+              const auto& tl = hog_impact_spell->target_list();
+              hog_impact_spell->state.last_hit_random_target = tl.empty() ? nullptr : rng().range( tl );
               hog_impact_spell->execute_on_target( t );
             } );
           }
@@ -5347,12 +6358,14 @@ using namespace helpers;
     eye_explosion_t( warlock_t* p )
       : warlock_spell_t( "Eye Explosion", p, p->hero.eye_explosion )
     {
-      // Affected by Chaotis Energies (Destruction Mastery)
+      // Affected by Chaotic Energies (Destruction Mastery)
       affected_by.chaotic_energies = destruction();
 
       background = true;
       aoe = -1;
-      reduced_aoe_targets = as<int>( p->hero.diabolic_oculi->effectN( 1 ).base_value() );
+      // NOTE: 2026-12-09 Eye Explosion does not deal reduced damage beyond any number of targets (bug?)
+      if ( !p->bugs )
+        reduced_aoe_targets = as<int>( p->hero.diabolic_oculi->effectN( 1 ).base_value() );
     }
 
     double composite_da_multiplier( const action_state_t* s ) const override
@@ -5381,7 +6394,7 @@ using namespace helpers;
     diabolic_gaze_1_t( warlock_t* p )
       : warlock_spell_t( "Diabolic Gaze (1)", p, p->hero.diabolic_gaze_dmg_1 )
     {
-      // Not affected by Chaotis Energies (Destruction Mastery)
+      // Not affected by Chaotic Energies (Destruction Mastery)
       // Excluded (not whitelisted) from many warlock talents/spells (bug?)
 
       background = true;
@@ -5393,7 +6406,7 @@ using namespace helpers;
     diabolic_gaze_2_t( warlock_t* p )
       : warlock_spell_t( "Diabolic Gaze (2)", p, p->hero.diabolic_gaze_dmg_2 )
     {
-      // Not affected by Chaotis Energies (Destruction Mastery)
+      // Not affected by Chaotic Energies (Destruction Mastery)
 
       background = true;
     }
@@ -5404,7 +6417,7 @@ using namespace helpers;
     diabolic_gaze_3_t( warlock_t* p )
       : warlock_spell_t( "Diabolic Gaze (3)", p, p->hero.diabolic_gaze_dmg_3 )
     {
-      // Not affected by Chaotis Energies (Destruction Mastery)
+      // Not affected by Chaotic Energies (Destruction Mastery)
       // Excluded (not whitelisted) from many warlock talents/spells (bug?)
 
       background = true;
@@ -5516,17 +6529,21 @@ using namespace helpers;
     if ( !p->buffs.succulent_soul->check() )
       return;
 
-    // Succulent Soul consume effects happen immediately, but the stack removal is delayed
     make_event( p->sim, 10_ms, [ p ] {
+      if ( !p->buffs.succulent_soul->check() )
+        return;
+
+      if ( p->hero.manifested_avarice.ok() && p->prd_rng.manifested_avarice->trigger() )
+      {
+        p->summons.manifested_demonic_soul->execute();
+        p->procs.manifested_avarice->occur();
+      }
+
       p->buffs.succulent_soul->decrement();
     } );
 
-    if ( p->hero.manifested_avarice.ok() && p->prd_rng.manifested_avarice->trigger() )
-    {
-      p->summons.manifested_demonic_soul->execute();
-      p->procs.manifested_avarice->occur();
-    }
-
+    // NOTE: 2026-12-09 For Demonology, the Demonic Soul damage is calculated before the Manifested Avarice roll,
+    // so the Demonic Soul that triggers Manifested Demonic Soul does not benefit from its Shared Vessel mastery
     if ( target )
       p->proc_actions.demonic_soul->execute_on_target( target );
   }
@@ -5613,10 +6630,11 @@ using namespace helpers;
 
   void helpers::trigger_echo_of_sargeras( warlock_t* p, player_t* target, action_t* echo_action, proc_t* proc )
   {
-    if ( p->cooldowns.echo_of_sargeras->down() )
+    const bool is_rof = proc == p->procs.echo_of_sargeras_rof;
+    if ( !is_rof && p->cooldowns.echo_of_sargeras->down() )
       return;
 
-    // NOTE: 2026-03-17 RoF does not proc Embers of Sargeras out of combat (bug?)
+    // NOTE: 2026-03-17 RoF does not proc Echo of Sargeras out of combat (bug?)
     if ( p->bugs && !p->in_combat && proc == p->procs.echo_of_sargeras_rof )
       return;
 
@@ -5644,8 +6662,32 @@ using namespace helpers;
 
     echo_action->execute_on_target( target );
     proc->occur();
-    p->buffs.vision_of_nihilam->trigger();
-    p->cooldowns.echo_of_sargeras->start();
+    if ( !is_rof )
+      p->cooldowns.echo_of_sargeras->start();
+  }
+
+  void helpers::trigger_cull_the_weak( warlock_t* p )
+  {
+    if ( !p->talents.cull_the_weak.ok() || p->cooldowns.cull_the_weak_icd->down() )
+      return;
+
+    p->cooldowns.dark_harvest->adjust( -p->talents.cull_the_weak->effectN( 1 ).time_value() );
+    if ( p->sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+    {
+      p->cooldowns.cull_the_weak_icd->start();
+    }
+  }
+
+  void helpers::trigger_compounding_horror( warlock_t* p )
+  {
+    if ( p->sim->dbc->wowv() < wowv_t( 12, 2, 0 ) || !p->talents.compounding_horror.ok() )
+      return;
+
+    if ( p->prd_rng.compounding_horror->trigger() )
+    {
+      p->procs.compounding_horror->occur();
+      p->buffs.compounding_horror->trigger();
+    }
   }
 
   void helpers::trigger_wrath_of_nathreza( warlock_t* p, player_t* target )
@@ -5699,6 +6741,12 @@ using namespace helpers;
       p->buffs.unstable_empowerment->decrement( -diff_stacks );
   }
 
+  void helpers::trigger_doom_proc( warlock_t* p, player_t* target, int stacks )
+  {
+    debug_cast<doom_t*>( p->proc_actions.doom_proc )->stacks_on_expire = stacks;
+    p->proc_actions.doom_proc->execute_on_target( target );
+  }
+
   // Event for spawning Wild Imps for Demonology
   imp_delay_event_t::imp_delay_event_t( warlock_t* p, double delay, double exp, int _index ) : player_event_t( *p, timespan_t::from_millis( delay ) )
   {
@@ -5734,10 +6782,10 @@ using namespace helpers;
   { return std::max( 0_ms, this->remains() + diff ); }
 
   // Event to handle UA stacks decreases
-  ua_stack_drop_event_t::ua_stack_drop_event_t( warlock_t* p, dot_t* _dot, timespan_t event_time, bool _is_seed_applied )
+  ua_stack_drop_event_t::ua_stack_drop_event_t( warlock_t* p, dot_t* _dot, timespan_t event_time, ua_application_e _application )
     : player_event_t( *p, event_time ),
     dot( _dot ),
-    is_seed_applied( _is_seed_applied )
+    application( _application )
   { }
 
   const char* ua_stack_drop_event_t::name() const
@@ -5759,21 +6807,13 @@ using namespace helpers;
     if ( dot->is_ticking() && dot->tick_event && dot->current_action && dot->remains() > 0_ms )
     {
       dot->decrement( 1 );
-      tdata->ua_stack_expired( is_seed_applied );
+      tdata->ua_stack_expired( application );
       assert( ( dot->is_ticking() && dot->current_stack() > 0 ) && "UA stack decrement event should not cancel the DoT" );
 
       if ( p->talents.fatal_echoes.ok() && !target->is_sleeping() && p->prd_rng.fatal_echoes->trigger() )
       {
         p->procs.fatal_echoes->occur();
-        unstable_affliction_t* ua_action = debug_cast<unstable_affliction_t*>( dot->current_action );
-        const bool prev_is_seed_applied = ua_action->is_seed_applied;
-        ua_action->set_target( target );
-        ua_action->time_to_execute = 0_ms;
-        ua_action->is_fatal_echoes_execute = true;
-        ua_action->is_seed_applied = false; // Fatal Echoes always applies a fully effective UA DoT stack
-        ua_action->execute();
-        ua_action->is_seed_applied = prev_is_seed_applied;
-        ua_action->is_fatal_echoes_execute = false;
+        debug_cast<unstable_affliction_t*>( dot->current_action )->execute_fatal_echoes( target );
       }
 
       if ( p->active_4pc<MID2>() )
@@ -5993,6 +7033,12 @@ using namespace helpers;
 
   void warlock_t::create_affliction_proc_actions()
   {
+    if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+    {
+      if ( talents.compounding_horror.ok() )
+        proc_actions.compounding_horror_ua_dmg = new compounding_horror_ua_dmg_t( this );
+    }
+
     if ( talents.shadow_of_nathreza_1.ok() )
       proc_actions.shadow_of_nathreza = new shadow_of_nathreza_dmg_t( this );
 

@@ -21,9 +21,11 @@ actions.assisted_combat+=/wither,if=!dot.wither.ticking&talent.wither&!dot.seed_
 actions.assisted_combat+=/corruption,if=!dot.wither.ticking&talent.wither&!dot.seed_of_corruption.ticking&buff.seed_of_corruption_is_out_dnt.down
 actions.assisted_combat+=/agony,if=!dot.agony.ticking
 actions.assisted_combat+=/unstable_affliction,if=soul_shard>=5
-actions.assisted_combat+=/infernal_bolt,if=buff.nightfall.stack>=2
+actions.assisted_combat+=/malefic_grasp,if=buff.nightfall.stack>=2
+actions.assisted_combat+=/drain_soul,if=buff.nightfall.stack>=2
 actions.assisted_combat+=/shadow_bolt,if=buff.nightfall.stack>=2
-actions.assisted_combat+=/infernal_bolt,if=buff.nightfall.up&buff.nightfall.remains<=3
+actions.assisted_combat+=/malefic_grasp,if=buff.nightfall.up&buff.nightfall.remains<=3
+actions.assisted_combat+=/drain_soul,if=buff.nightfall.up&buff.nightfall.remains<=3
 actions.assisted_combat+=/shadow_bolt,if=buff.nightfall.up&buff.nightfall.remains<=3
 actions.assisted_combat+=/haunt
 actions.assisted_combat+=/malevolence
@@ -33,9 +35,11 @@ actions.assisted_combat+=/unstable_affliction,if=soul_shard>=2,cooldown_allow_ca
 actions.assisted_combat+=/unstable_affliction
 # This is for Blizzard automation and is not included in the game's Assisted Combat system.
 actions.assisted_combat+=/summon_darkglare
-actions.assisted_combat+=/infernal_bolt,cooldown_allow_casting_success=1
+actions.assisted_combat+=/malefic_grasp,cooldown_allow_casting_success=1
+actions.assisted_combat+=/drain_soul,cooldown_allow_casting_success=1
 actions.assisted_combat+=/shadow_bolt,cooldown_allow_casting_success=1
-actions.assisted_combat+=/infernal_bolt
+actions.assisted_combat+=/malefic_grasp
+actions.assisted_combat+=/drain_soul
 actions.assisted_combat+=/shadow_bolt
 
 # Some cooldowns are not used by the Assisted Combat system. This simple default cooldown usage has been provided by simc.

@@ -328,6 +328,9 @@ class DataGenerator(object):
     def db(self, dbname):
         return dbc.db.datastore(self._options).get(dbname)
 
+    def db_exists(self, dbname):
+        return dbc.db.datastore(self._options).exists(dbname)
+
     def output_record(self, *args, fmt = None, comment = None):
         if fmt == None:
             fmt = '  {{ {} }},{}\n'
@@ -1577,6 +1580,18 @@ class SpellDataGenerator(DataGenerator):
          1305376, # Voracious Heart of Ula'tek
          1295898, 1295899, 1295900, 1295901, # Hunter's Ritual Stone
          1296890, # Ophidian Bone Whistle
+         # 12.2
+         1323899, # Worldsong Emitter
+         1328274, 1328230, 1328270, 1328290, # Scyphozoan Proliferator
+         1326645, # Enigmatic Constellation Carver
+         1326770, 1326778, # Harbinger's Eclipsing Onyx
+         1327217, 1327171, # Overloaded Titancore
+         1329517, # Critical Overpower
+         1329513, # Warding
+         1329460, # Reaping
+         1324165, 1324190, 1324177, 1324191, # Prototype Pocket Forge
+         1323699, # Echoes of Midnight
+         1318080, 1318081, 1318086, 1322111, 1322195, 1318120, # Midnight's Edge
         ),
 
         # Warrior:
@@ -2063,6 +2078,7 @@ class SpellDataGenerator(DataGenerator):
           ( 1282570, 0 ), # Forbidden Ritual
           ( 1292072, 0 ), # Lord of the Dead Summon
           ( 1294026, 0 ), # Summon Army Ghoul
+          ( 1325671, 0 ), # Frost S3 Howling Blast Echo
         ),
 
         # Shaman:
@@ -2123,6 +2139,7 @@ class SpellDataGenerator(DataGenerator):
           ( 408390, 0 ),                                # Elemental Weapons actual
           ( 1239170, 0 ),                               # TWW3 Enhancement 4 piece set bonus buff
           ( 383009, 0 ),                                 # Stormkeeper buff for tier set impl
+          ( 1326728, 0 ),                                # Void Surge (MID3 Elemental 2pc)
           ( 211094, 0 ),                                # Arc Discharge Chain Lightning
         ),
 
@@ -2196,6 +2213,9 @@ class SpellDataGenerator(DataGenerator):
           ( 1217750, 0 ),                           # Master of Flame hidden buff
           ( 1236209, 0 ),                           # Frostfire 4pc Glacial Spike
           ( 1243460, 0 ),                           # Arcane Pulse Echo
+          ( 1322837, 0 ),                           # Void Focus (Arcane 12.2 4pc buff)
+          ( 1329439, 0 ), ( 1329454, 0 ),           # Void Corrosion (Fire 12.2 2pc)
+          ( 1330222, 0 ),                           # Void Empowerment (Fire 12.2 4pc buff)
         ),
 
         # Warlock:
@@ -2587,6 +2607,7 @@ class SpellDataGenerator(DataGenerator):
           ( 424368, 3 ), # DF3 4pc Buff Trembling Earth
           ( 409276, 3 ), # Motes of Possibility Buff
           ( 1259172, 3 ), # Duplicate Eruption
+          ( 1323338, 3 ), # Mid3 4pc Spell
           # Flameshaper
           ( 444249, 0 ), # Firebreath copied by Travelling Flame
           ( 444089, 0 ), # Consume Flame Fire Breath Damage
@@ -2779,23 +2800,31 @@ class SpellDataGenerator(DataGenerator):
         282965, # Shadow Priest Testing Spell (DNT)
     ]
 
+    # TODO: Remove after 12.2
+    _spell_db_name = 'SpellName'
+
     def initialize(self):
         if not super().initialize():
             return False
 
-        self._data_store.link('SpellEffect',        'id_parent', 'SpellName', 'add_effect'    )
-        self._data_store.link('SpellMisc',          'id_parent', 'SpellName', 'misc'          )
-        self._data_store.link('SpellLevels',        'id_parent', 'SpellName', 'level'         )
-        self._data_store.link('SpellCooldowns',     'id_parent', 'SpellName', 'cooldown'      )
-        self._data_store.link('SpellScaling',       'id_spell',  'SpellName', 'scaling'       )
-        self._data_store.link('AzeritePower',       'id_spell',  'SpellName', 'azerite_power' )
+        if self.db_exists('SpellName'):
+            self._spell_db_name = 'SpellName'
+        else:
+            self._spell_db_name = 'Spell'
+
+        self._data_store.link('SpellEffect',        'id_parent', self._spell_db_name, 'add_effect'    )
+        self._data_store.link('SpellMisc',          'id_parent', self._spell_db_name, 'misc'          )
+        self._data_store.link('SpellLevels',        'id_parent', self._spell_db_name, 'level'         )
+        self._data_store.link('SpellCooldowns',     'id_parent', self._spell_db_name, 'cooldown'      )
+        self._data_store.link('SpellScaling',       'id_spell',  self._spell_db_name, 'scaling'       )
+        self._data_store.link('AzeritePower',       'id_spell',  self._spell_db_name, 'azerite_power' )
 
         if self._options.build >= dbc.WowVersion(8, 2, 0, 30080):
             self._data_store.link('AzeriteEssencePower', 'id_power', 'AzeriteEssence', 'powers')
-            self._data_store.link('AzeriteEssencePower', 'id_spell_major_base', 'SpellName', 'azerite_essence')
-            self._data_store.link('AzeriteEssencePower', 'id_spell_minor_base', 'SpellName', 'azerite_essence')
-            self._data_store.link('AzeriteEssencePower', 'id_spell_major_upgrade', 'SpellName', 'azerite_essence')
-            self._data_store.link('AzeriteEssencePower', 'id_spell_minor_upgrade', 'SpellName', 'azerite_essence')
+            self._data_store.link('AzeriteEssencePower', 'id_spell_major_base', self._spell_db_name, 'azerite_essence')
+            self._data_store.link('AzeriteEssencePower', 'id_spell_minor_base', self._spell_db_name, 'azerite_essence')
+            self._data_store.link('AzeriteEssencePower', 'id_spell_major_upgrade', self._spell_db_name, 'azerite_essence')
+            self._data_store.link('AzeriteEssencePower', 'id_spell_minor_upgrade', self._spell_db_name, 'azerite_essence')
 
         return True
 
@@ -2887,7 +2916,7 @@ class SpellDataGenerator(DataGenerator):
         return True
 
     def generate_spell_filter_list(self, spell_id, mask_class, mask_race, filter_list = { }, state = True):
-        spell = self.db('SpellName')[spell_id]
+        spell = self.db(self._spell_db_name)[spell_id]
         enabled_effects = [ True ] * ( spell.max_effect_index + 1 )
 
         if spell.id == 0:
@@ -2939,8 +2968,8 @@ class SpellDataGenerator(DataGenerator):
                         filter_list[k] = { 'mask_class': v['mask_class'], 'mask_race' : v['mask_race'], 'effect_list': v['effect_list'] }
 
         spell_text = self.db('Spell')[spell_id]
-        spell_refs = re.findall(SpellDataGenerator._spell_ref_rx, spell_text.desc or '')
-        spell_refs += re.findall(SpellDataGenerator._spell_ref_rx, spell_text.tt or '')
+        spell_refs = re.findall(SpellDataGenerator._spell_ref_rx, spell_text.description or '')
+        spell_refs += re.findall(SpellDataGenerator._spell_ref_rx, spell_text.aura_description or '')
 
         for link in spell.child_refs('SpellXDescriptionVariables'):
             data = link.ref('id_desc_var')
@@ -3297,9 +3326,9 @@ class SpellDataGenerator(DataGenerator):
                 type_ = getattr(enchant, 'type_{}'.format(index))
                 prop_ = getattr(enchant, 'id_property_{}'.format(index))
                 if type_ in [1, 3, 7] and prop_:
-                    enchant_spell = self.db('SpellName')[prop_]
+                    enchant_spell = self.db(self._spell_db_name)[prop_]
                     if enchant_spell.id != 0:
-                        enchant_spells.append(self.db('SpellName')[prop_])
+                        enchant_spells.append(self.db(self._spell_db_name)[prop_])
 
             for s in [spell] + enchant_spells:
                 self.process_spell(s.id, ids, 0, 0)
@@ -3308,7 +3337,7 @@ class SpellDataGenerator(DataGenerator):
         # generic spells from SpellDataGenerator._spell_id_list[0]
         for generic_spell_id in SpellDataGenerator._spell_id_list[0]:
             if generic_spell_id in ids.keys():
-                spell = self.db('SpellName')[generic_spell_id]
+                spell = self.db(self._spell_db_name)[generic_spell_id]
                 logging.debug('Whitelisted spell id %u (%s) already in the list of spells to be extracted',
                     generic_spell_id, spell.name)
             self.process_spell(generic_spell_id, ids, 0, 0)
@@ -3316,12 +3345,12 @@ class SpellDataGenerator(DataGenerator):
         for cls in range(1, len(SpellDataGenerator._spell_id_list)):
             for spell_tuple in SpellDataGenerator._spell_id_list[cls]:
                 if len(spell_tuple) == 2 and spell_tuple[0] in ids.keys():
-                    spell = self.db('SpellName')[spell_tuple[0]]
+                    spell = self.db(self._spell_db_name)[spell_tuple[0]]
                     logging.debug('Whitelisted spell id %u (%s) already in the list of spells to be extracted',
                         spell_tuple[0], spell.name)
                 self.process_spell(spell_tuple[0], ids, self._class_masks[cls], 0)
 
-        for spell_id, spell_data in self.db('SpellName').items():
+        for spell_id, spell_data in self.db(self._spell_db_name).items():
             for pattern in SpellDataGenerator._spell_name_whitelist:
                 if pattern.match(spell_data.name):
                     self.process_spell(spell_id, ids, 0, 0)
@@ -3330,7 +3359,7 @@ class SpellDataGenerator(DataGenerator):
         # and get all the relevant aura_ids for selected spells
         more_ids = { }
         for spell_id, spell_data in ids.items():
-            spell = self.db('SpellName')[spell_id]
+            spell = self.db(self._spell_db_name)[spell_id]
             for power in spell.children('SpellPower'):
                 aura_id = power.aura_id
                 if aura_id == 0:
@@ -3348,8 +3377,8 @@ class SpellDataGenerator(DataGenerator):
         # Spells with description that is entirely in the format $@spelldesc###### are assumed to be associated
         # with spell ###### and should be included.
         for spell_id, spell_data in self.db('Spell').items():
-            if spell_data.desc:
-                r = re.match(r"\$@spell(?:aura|desc|name|tooltip)(\d+)", spell_data.desc)
+            if spell_data.description:
+                r = re.match(r"\$@spell(?:aura|desc|name|tooltip)(\d+)", spell_data.description)
                 if r and (id := int(r.group(1))) in ids:
                     self.process_spell(spell_id, ids, ids[id]['mask_class'], ids[id]['mask_race'])
 
@@ -3375,7 +3404,7 @@ class SpellDataGenerator(DataGenerator):
         power_hotfix_data = HotfixDataGenerator('power')
 
         for id in id_keys:
-            spell = self.db('SpellName')[id]
+            spell = self.db(self._spell_db_name)[id]
 
             effect_ids = {} # effect index -> effect id
             for effect in spell._effects:
@@ -3420,7 +3449,7 @@ class SpellDataGenerator(DataGenerator):
 
         index = 0
         for id in id_keys:
-            spell = self.db('SpellName')[id]
+            spell = self.db(self._spell_db_name)[id]
 
             # Unused hotfix IDs: 1, 2, 5, 6, 7, 54
             # MAX hotfix id: 60
@@ -3739,6 +3768,20 @@ class SpellDataGenerator(DataGenerator):
         return ''
 
 class SpellIDListGenerator(DataGenerator):
+    # TODO: Remove after 12.2
+    _spell_db_name = 'SpellName'
+
+    def initialize(self):
+        if not super().initialize():
+            return False
+
+        if self.db_exists('SpellName'):
+            self._spell_db_name = 'SpellName'
+        else:
+            self._spell_db_name = 'Spell'
+
+        return True
+
     def check_spell(self, spell):
         family = spell.child_ref('SpellClassOptions', field='id_spell').family
         for class_entry in constants.CLASS_INFO:
@@ -3755,7 +3798,7 @@ class SpellIDListGenerator(DataGenerator):
     def generate(self, data = None):
         data = defaultdict(list)
 
-        for spell in self.db('SpellName').values():
+        for spell in self.db(self._spell_db_name).values():
             class_name, id = self.check_spell(spell)
             if id != -1:
                 data[class_name].append([id, spell.name])
@@ -3772,10 +3815,15 @@ class SpellTextGenerator(SpellDataGenerator):
     def filter(self):
         data = []
 
+        # TODO: Remove after 12.2
+        is_12_2 = not self.db_exists('SpellName')
+
         for spell_id in sorted(super().filter().keys()):
             entry = self.db('Spell')[spell_id]
             # skip entries with "empty" text
-            if entry.desc == 0 and entry.tt == 0 and entry.rank == 0:
+            if is_12_2 and entry.description == 0 and entry.aura_description == 0 and entry.name_subtext == 0:
+                continue
+            elif not is_12_2 and entry.description == 0 and entry.aura_description == 0 and entry.name == 0:
                 continue
             data.append(entry)
 
@@ -3791,18 +3839,36 @@ class SpellTextGenerator(SpellDataGenerator):
                 length = len(data))
 
         for entry in data:
-            self.output_record(entry.field( 'id', 'desc', 'tt', 'rank' ))
-            hotfix_data.add_single(entry.id, entry, ('desc', 0), ('tt', 1), ('rank', 2))
+            if hasattr(entry, 'name_subtext'):
+                self.output_record(entry.field( 'id', 'description', 'aura_description', 'name_subtext' ))
+                hotfix_data.add_single(entry.id, entry, ('description', 0), ('aura_description', 1), ('name_subtext', 2))
+            else:
+                self.output_record(entry.field( 'id', 'description', 'aura_description', 'name' ))
+                hotfix_data.add_single(entry.id, entry, ('description', 0), ('aura_description', 1), ('name', 2))
 
         self.output_footer()
         hotfix_data.output(self)
 
 class SpellDescVarGenerator(SpellDataGenerator):
+    # TODO: Remove after 12.2
+    _spell_db_name = 'SpellName'
+
+    def initialize(self):
+        if not super().initialize():
+            return False
+
+        if self.db_exists('SpellName'):
+            self._spell_db_name = 'SpellName'
+        else:
+            self._spell_db_name = 'Spell'
+
+        return True
+
     def filter(self):
         data = []
 
         for spell_id in sorted(super().filter().keys()):
-            spell = self.db('SpellName')[spell_id]
+            spell = self.db(self._spell_db_name)[spell_id]
             if spell.id != spell_id:
                 continue
 
@@ -3927,10 +3993,16 @@ class SpecializationSpellGenerator(DataGenerator):
             # Only export "Rank x" descriptions, so find_specialization_spell(
             # name, desc ) will match them, while find_specialization_spell(
             # name ) functions like before.
-            if spell.rank == 0 or 'Rank' in spell.rank:
-                fields += spell.field('rank')
+            if self.db_exists('SpellName'):
+                if spell.name == 0 or 'Rank' in spell.name:
+                    fields += spell.field('name')
+                else:
+                    fields += ['0',]
             else:
-                fields += ['0',]
+                if spell.name_subtext == 0 or 'Rank' in spell.name_subtext:
+                    fields += spell.field('name_subtext')
+                else:
+                    fields += ['0',]
 
             self.output_record(fields)
 
@@ -4093,7 +4165,17 @@ class SetBonusListGenerator(DataGenerator):
             'name'   : 'bite_of_zuljan',
             'bonuses': [ 2070 ],
             'tier'   : 'MID_BOZ'
-        }
+        },
+        {
+            'name'   : 'midnight_season_3',
+            'bonuses': [ 2116, 2117, 2118, 2119, 2120, 2121, 2122, 2123, 2124, 2125, 2126, 2127, 2128 ],
+            'tier'   : 'MID3'
+        },
+        {
+            'name'   : 'vestiges_of_the_void',
+            'bonuses': [ 2137 ],
+            'tier'   : 'MID_VOTV'
+        },
     ]
 
     @staticmethod
@@ -4135,16 +4217,22 @@ class SetBonusListGenerator(DataGenerator):
             # items to figure out the class (or many classes)
             else:
                 spec_ = -1
-                # TODO: Fetch from first available item if blizzard for some
-                # reason decides to not use _1 as the first one?
-                item_data = item_set.ref('id_item_1')
-                for idx in range(0, len(self._class_masks)):
-                    mask = self._class_masks[idx]
-                    if mask == None:
+                # Some items are missing from ItemSparse, so use the first one that has a class mask
+                for item_idx in range(1, 18):
+                    item_data = item_set.ref('id_item_{}'.format(item_idx))
+                    if not item_data.id:
                         continue
 
-                    if item_data.class_mask & mask:
-                        class_.add(idx)
+                    for idx in range(0, len(self._class_masks)):
+                        mask = self._class_masks[idx]
+                        if mask == None:
+                            continue
+
+                        if item_data.class_mask & mask:
+                            class_.add(idx)
+
+                    if len(class_) > 0:
+                        break
 
             tst = set_spell_data.ref('id_trait_sub_tree')
             if tst is not None and tst.id > 0:
@@ -4233,6 +4321,9 @@ class SetBonusListGenerator(DataGenerator):
         self._out.write('} };\n')
 
 class SpellItemEnchantmentGenerator(DataGenerator):
+    # TODO: Remove after 12.2
+    _spell_db_name = 'SpellName'
+
     def initialize(self):
         if not super().initialize():
             return False
@@ -4243,6 +4334,11 @@ class SpellItemEnchantmentGenerator(DataGenerator):
             self._spell_map[e.misc_value_1].append(e.id_parent)
                 for e in self.db('SpellEffect').values() if e.type == 53 and e.misc_value_1 > 0
         ]
+
+        if self.db_exists('SpellName'):
+            self._spell_db_name = 'SpellName'
+        else:
+            self._spell_db_name = 'Spell'
 
         return True
 
@@ -4278,9 +4374,9 @@ class SpellItemEnchantmentGenerator(DataGenerator):
                 data.field('coeff_1', 'coeff_2', 'coeff_3')) ]
 
             if len(self._spell_map[id]) >= 1:
-                fields += self.db('SpellName')[self._spell_map[id][0]].field('id')
+                fields += self.db(self._spell_db_name)[self._spell_map[id][0]].field('id')
             else:
-                fields += self.db('SpellName').default().field('id')
+                fields += self.db(self._spell_db_name).default().field('id')
 
             fields += data.field('desc')
 
@@ -4808,6 +4904,20 @@ class ActiveClassSpellGenerator(DataGenerator):
         self.output_footer()
 
 class ActivePetSpellGenerator(DataGenerator):
+    # TODO: Remove after 12.2
+    _spell_db_name = 'SpellName'
+
+    def initialize(self):
+        if not super().initialize():
+            return False
+
+        if self.db_exists('SpellName'):
+            self._spell_db_name = 'SpellName'
+        else:
+            self._spell_db_name = 'Spell'
+
+        return True
+
     def filter(self):
         return PetActiveSpellSet(self._options).get()
 
@@ -4822,7 +4932,7 @@ class ActivePetSpellGenerator(DataGenerator):
 
         for class_id, spell_id in data:
             fields = ['{:2d}'.format(class_id)]
-            fields += self.db('SpellName').get(spell_id).field('id', 'name')
+            fields += self.db(self._spell_db_name).get(spell_id).field('id', 'name')
 
             self.output_record(fields)
 
@@ -4856,7 +4966,10 @@ class RankSpellGenerator(DataGenerator):
         return RankSpellSet(self._options).get()
 
     def generate(self, data = None):
-        data.sort(key = lambda v: (v[0], v[1], v[2].name, self.db('Spell')[v[2].id].rank))
+        if self.db_exists('SpellName'):
+            data.sort(key = lambda v: (v[0], v[1], v[2].name, self.db('SpellName')[v[2].id].name))
+        else:
+            data.sort(key = lambda v: (v[0], v[1], v[2].name, self.db('Spell')[v[2].id].name_subtext))
 
         self.output_header(
                 header = 'Rank class spells',
@@ -4872,7 +4985,10 @@ class RankSpellGenerator(DataGenerator):
             fields += spell.field('name')
 
             spell_text = self.db('Spell')[spell.id]
-            fields += spell_text.field('rank')
+            if self.db_exists('SpellName'):
+                fields += spell_text.field('name')
+            else:
+                fields += spell_text.field('name_subtext')
 
             self.output_record(fields)
 
@@ -4900,6 +5016,20 @@ class TemporaryEnchantItemGenerator(DataGenerator):
         self.output_footer()
 
 class TraitGenerator(DataGenerator):
+    # TODO: Remove after 12.2
+    _spell_db_name = 'SpellName'
+
+    def initialize(self):
+        if not super().initialize():
+            return False
+
+        if self.db_exists('SpellName'):
+            self._spell_db_name = 'SpellName'
+        else:
+            self._spell_db_name = 'Spell'
+
+        return True
+
     def filter(self):
         return TraitSet(self._options).get()
 
@@ -4924,7 +5054,8 @@ class TraitGenerator(DataGenerator):
             if override := entry['definition'].override_name:
                 _name = override
                 if override.startswith('$@spellname') and override[11:].isnumeric():
-                    _name = self.db('SpellName')[int(override[11:])].name
+                    logging.info("It's me, bitch")
+                    _name = self.db(self._spell_db_name)[int(override[11:])].name
 
             fields.append("{:>40s}".format(f'"{_name}"'))
 
@@ -5276,6 +5407,26 @@ class ContentTuningGenerator(DataGenerator):
         for entry in data:
             record = entry.field('id', 'flags', 'id_expansion', 'min_level_squish', 'max_level_squish', 'i_level')
             self.output_record(record)
+
+        if not data:
+            self.output_record('')
+
+        self.output_footer()
+
+class SummonPropertiesGenerator(DataGenerator):
+    def generate(self, data = None):
+        data = sorted(self.db('SummonProperties').values(), key = lambda e: e.id)
+
+        self.output_header(
+            header = 'Summon Properties data',
+            type = 'summon_properties_data_t',
+            array = 'summon_properties',
+            length = len(data) if data else 1)
+
+        for entry in data:
+            fields = entry.field('id', 'control', 'id_faction', 'title', 'slot')
+            fields.append(f'{(entry.flags_1 | entry.flags_2 << 32):#018x}ULL')
+            self.output_record(fields)
 
         if not data:
             self.output_record('')

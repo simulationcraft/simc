@@ -7,7 +7,7 @@ timeofday=night
 role=spell
 position=back
 talents=CgcBAAAAAAAAAAAAAAAAAAAAAAAWMzMzMzMzMwMAAAAAAALzYMYGAAAAAAAAmxMMmZmZYmZGzsNzYsptFAEwAMjZmZbmZa2mZbmZMjBA
-omnium_talents=136822:1/136819:1/136817:1/136818:1/136814:1
+omnium_talents=136822:1/136819:1/136817:1/136818:1/141201:1
 
 head=abyssal_doomhounds_relentless_stare,id=271537,bonus_id=13668/13847,ilevel=344,gem_id=240967,enchant_id=7991,redirected_base_stats=271875
 neck=aqirbane_reliquary,id=268265,ilevel=344,bonus_id=13668/13708,gem_id=240908/240892
@@ -64,7 +64,7 @@ spec=havoc
 role=attack
 position=back
 talents=CEkAAAAAAAAAAAAAAAAAAAAAAYgZmZ2MmZmxMzkxMDAAAAAAYWegxsNDzMz2MzYZmxMWmZYmlZ2mBDjlNmkxMjhFAAAAAAAwMDwAAAAwA
-omnium_talents=136822:1/136816:1/136817:1/136815:1/136814:1
+omnium_talents=136822:1/136816:1/136817:1/136815:1/141201:1
 
 head=abyssal_doomhounds_relentless_stare,id=271537,bonus_id=4786/13692/13698/13847/13848,redirected_base_stats=271875
 neck=aqirbane_reliquary,id=268265,bonus_id=13662/13668/13708/13848,gem_id=240908/240908
@@ -92,7 +92,7 @@ race=blood_elf
 role=attack
 position=back
 talents=CEkAAAAAAAAAAAAAAAAAAAAAAYAzMzmxMzMmZmMmZAAAAAAAzyDMmtZYmxyMzYZm5BmZWmZWGjBWmFzYY200wMjhNAAAAAAAAmZwAAAAwA
-omnium_talents=136822:1/136819:1/136817:1/136815:1/136814:1
+omnium_talents=136822:1/136819:1/136817:1/136815:1/141201:1
 
 head=abyssal_doomhounds_relentless_stare,id=271537,bonus_id=13692/13698/13750/13847/13848,gem_id=240983,enchant_id=8017,redirected_base_stats=271875
 neck=aqirbane_reliquary,id=268265,bonus_id=13662/13668/13708/13848,gem_id=240908/240908

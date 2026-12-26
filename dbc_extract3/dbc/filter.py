@@ -17,6 +17,9 @@ class DataSet:
     def db(self, dbname):
         return db.datastore(self._options).get(dbname)
 
+    def db_exists(self, dbname):
+        return db.datastore(self._options).exists(dbname)
+
     def ids(self, **kwargs):
         raise NotImplementedError
 
@@ -128,7 +131,7 @@ class ActiveClassSpellSet(DataSet):
                 _data.append(entry)
 
         for active_spell in constants.ACTIVE_SPELL_WHITELIST:
-            spell = self.db('SpellName')[active_spell]
+            spell = self.db('Spell')[active_spell]
             if spell.id != active_spell:
                 continue
 
@@ -136,7 +139,7 @@ class ActiveClassSpellSet(DataSet):
             if class_id == -1:
                 continue
 
-            entry = (class_id, spell, self.db('SpellName').default())
+            entry = (class_id, spell, self.db('Spell').default())
 
             if entry not in _data:
                 _data.append(entry)
@@ -211,13 +214,20 @@ class RankSpellSet(DataSet):
     def _filter(self, **kwargs):
         _data = []
 
+        # TODO: Remove after 12.2
+        is_12_2 = not self.db_exists('SpellName')
+
         for data in self.db('SpecializationSpells').values():
             if data.ref('spec_id').class_id == 0:
                 continue
 
             spell_text = self.db('Spell')[data.spell_id]
-            if 'Rank' not in str(spell_text.rank):
-                continue
+            if is_12_2:
+                if 'Rank' not in str(spell_text.name_subtext):
+                    continue
+            else:
+                if 'Rank' not in str(spell_text.name):
+                    continue
 
             _data += [(
                 data.ref('spec_id').class_id,
@@ -233,8 +243,12 @@ class RankSpellSet(DataSet):
                 continue
 
             spell_text = self.db('Spell')[data.id_spell]
-            if 'Rank' not in str(spell_text.rank):
-                continue
+            if is_12_2:
+                if 'Rank' not in str(spell_text.name_subtext):
+                    continue
+            else:
+                if 'Rank' not in str(spell_text.name):
+                    continue
 
             entry = (
                 util.class_id(player_skill=data.id_skill),
@@ -251,6 +265,14 @@ class RankSpellSet(DataSet):
 class TemporaryEnchantItemSet(DataSet):
     def _filter(self, **kwargs):
         items = list()
+
+        # TODO: Remove after 12.2
+        _spell_db_name = 'SpellName'
+
+        if self.db_exists('SpellName'):
+            _spell_db_name = 'SpellName'
+        else:
+            _spell_db_name = 'Spell'
 
         for effect in self.db('ItemEffect').values():
             item = effect.child_ref('ItemXItemEffect').parent_record()
@@ -280,9 +302,9 @@ class TemporaryEnchantItemSet(DataSet):
                 type_ = getattr(enchant, 'type_{}'.format(index))
                 prop_ = getattr(enchant, 'id_property_{}'.format(index))
                 if type_ in [1, 3, 7] and prop_:
-                    spell = self.db('SpellName')[prop_]
+                    spell = self.db(_spell_db_name)[prop_]
                     if spell.id != 0:
-                        enchant_spells.append(self.db('SpellName')[prop_])
+                        enchant_spells.append(self.db(_spell_db_name)[prop_])
 
             # Skip any enchant that has a spell that modifies a skill
             mod_skill_effects = [
@@ -617,8 +639,8 @@ class TraitSet(DataSet):
         return [ v['spell'].id for v in self.get().values() ]
 
 class PermanentEnchantItemSet(DataSet):
-    def _get_enchant_effect(self, spell_id, effect_type):
-        _spell = self.db('SpellName')[spell_id]
+    def _get_enchant_effect(self, spell_db_name, spell_id, effect_type):
+        _spell = self.db(spell_db_name)[spell_id]
         if _spell.id == 0:
             return None
 
@@ -655,6 +677,14 @@ class PermanentEnchantItemSet(DataSet):
     def _filter(self, **kwargs):
         items = set()
 
+        # TODO: Remove after 12.2
+        _spell_db_name = 'SpellName'
+
+        if self.db_exists('SpellName'):
+            _spell_db_name = 'SpellName'
+        else:
+            _spell_db_name = 'Spell'
+
         # Professions + "Runeforging"
         _skill_line_ids = [ 164, 165, 171, 197, 202, 333, 755, 773, 960 ]
         _spells = []
@@ -671,10 +701,10 @@ class PermanentEnchantItemSet(DataSet):
 
             tokenized_name = util.tokenize(enchant_spell.name)
 
-            unranked_effect = self._get_enchant_effect(enchant_spell.id, 53)
-            unranked_item = self._get_enchant_effect(enchant_spell.id, 24)
-            ranked_effect = self._get_enchant_effect(enchant_spell.id, 301)
-            ranked_item = self._get_enchant_effect(enchant_spell.id, 288)
+            unranked_effect = self._get_enchant_effect(_spell_db_name, enchant_spell.id, 53)
+            unranked_item = self._get_enchant_effect(_spell_db_name, enchant_spell.id, 24)
+            ranked_effect = self._get_enchant_effect(_spell_db_name, enchant_spell.id, 301)
+            ranked_item = self._get_enchant_effect(_spell_db_name, enchant_spell.id, 288)
 
             if unranked_effect is not None:
                 _enchant = self.db('SpellItemEnchantment')[unranked_effect.misc_value_1]
@@ -697,7 +727,7 @@ class PermanentEnchantItemSet(DataSet):
                     if _spell.id == 0:
                         continue
 
-                    _effect = self._get_enchant_effect(_spell.id, 53)
+                    _effect = self._get_enchant_effect(_spell_db_name, _spell.id, 53)
                     if _effect is None:
                         continue
 
@@ -787,10 +817,9 @@ class ExpectedStatModSet(DataSet):
         xpac = maps[0].id_expansion
         maps = [m for m in maps if m.id_expansion == xpac]
 
-        # blizzard added The Dummy Dome in the 12.1 PTR, which is a raid instance without an associated journal
-        # so we'll filter that one out for the moment
+        # exclude The Dummy Dome and The Calibration Chamber (dummy raids used for testing on the PTR)
         # TODO: make this more elegant
-        maps = [m for m in maps if m.id != 3105]
+        maps = [m for m in maps if m.id != 3105 and m.id != 3183]
 
         # assume the latest raid has the highest order index in JournalTierXInstance for the map's JournalInstan ce
         maps.sort(key = lambda e: e.child_ref('JournalInstance').child_refs('JournalTierXInstance')[0].order, reverse = True)

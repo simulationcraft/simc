@@ -6,7 +6,7 @@ race=void_elf
 role=spell
 position=back
 talents=CgcBAAAAAAAAAAAAAAAAAAAAAAAWMzMzMzMzMwMAAAAAAALzYMYGAAAAAAAAmxMMmZmZYmZGzsNzYsptFAEwAMjZmZbmZa2mZbmZMjBA
-omnium_talents=136822:1/136819:1/136817:1/136818:1/136814:1
+omnium_talents=136822:1/136819:1/136817:1/136818:1/141201:1
 
 # Default consumables
 potion=potion_of_recklessness_2

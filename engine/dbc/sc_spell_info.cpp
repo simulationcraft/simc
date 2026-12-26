@@ -1864,6 +1864,61 @@ static constexpr auto _pet_stat_strings = util::make_static_map<int, std::string
   { 28, "Health Regen Rate"        },
 } );
 
+static constexpr auto _summon_properties_flags = util::make_static_map<uint64_t, std::string_view>( {
+  { SPF_NONE,                                    "None"                                    },
+  { SPF_ATTACK_SUMMONER,                         "Attack Summoner"                         },
+  { SPF_HELP_WHEN_SUMMONED,                      "Help When Summoned"                      },
+  { SPF_USE_LEVEL_OFFSET,                        "Use Level Offset"                        },
+  { SPF_DESPAWN_ON_SUMMONER_DEATH,               "Despawn On Summoner Death"               },
+  { SPF_ONLY_VISIBLE_TO_SUMMONER,                "Only Visible To Summoner"                },
+  { SPF_CANNOT_DISMISS,                          "Cannot Dismiss"                          },
+  { SPF_USE_DEMON_TIMEOUT,                       "Use Demon Timeout"                       },
+  { SPF_UNLIMITED_SUMMONS,                       "Unlimited Summons"                       },
+  { SPF_USE_CREATURE_LEVEL,                      "Use Creature Level"                      },
+  { SPF_JOIN_SUMMONERS_SPAWN_GROUP,              "Join Summoners Spawn Group"              },
+  { SPF_DO_NOT_TOGGLE,                           "Do Not Toggle"                           },
+  { SPF_DESPAWN_WHEN_EXPIRED,                    "Despawn When Expired"                    },
+  { SPF_USE_SUMMONER_FACTION,                    "Use Summoner Faction"                    },
+  { SPF_DONT_FOLLOW_MOUNTED_SUMMONER,            "Don't Follow Mounted Summoner"           },
+  { SPF_SAVE_PET_AUTOCASTS,                      "Save Pet Autocasts"                      },
+  { SPF_IGNORE_SUMMONERS_PHASE,                  "Ignore Summoners Phase"                  },
+  { SPF_ONLY_VISIBLE_TO_SUMMONER_AND_GROUP,      "Only Visible To Summoner And Group"      },
+  { SPF_DESPAWN_ON_SUMMONER_LOGOUT,              "Despawn On Summoner Logout"              },
+  { SPF_CAST_RIDE_VEHICLE_SPELL_ON_SUMMONER,     "Cast Ride Vehicle Spell On Summoner"     },
+  { SPF_GUARDIAN_ACTS_LIKE_PET,                  "Guardian Acts Like Pet"                  },
+  { SPF_DONT_SNAP_SESSILE_TO_GOUND,              "Don't Snap Sessile To Ground"            },
+  { SPF_BATTLE_PET_JOURNAL_SUMMON,               "Battle Pet Journal Summon"               },
+  { SPF_UNIT_CLUTTER,                            "Unit Clutter"                            },
+  { SPF_DEFAULT_NAME_C0LOR,                      "Default Name Color"                      },
+  { SPF_USE_OWN_INVISIBILITY_DETECTION,          "Use Own Invisibility Detection"          },
+  { SPF_DESPAWN_WHEN_REPLACED,                   "Despawn When Replaced"                   },
+  { SPF_DESPAWN_WHEN_TELEPORTING_OUT_OF_RANGE,   "Despawn When Teleporting Out Of Range"   },
+  { SPF_SUMMONED_AT_GROUP_FORMATION_POSITION,    "Summoned At Group Formation Position"    },
+  { SPF_DONT_DESPAWN_ON_SUMMONER_DEATH,          "Don't Despawn On Summoner Death"         },
+  { SPF_USE_TITLE_AS_CREATURE_NAME,              "Use Title As Creature Name"              },
+  { SPF_ATTACKABLE_BY_SUMMONER,                  "Attackable By Summoner"                  },
+  { SPF_DIONT_DISMISS_WHEN_ENCOUNTER_IS_ABORTED, "Don't Dismiss When Encounter Is Aborted" },
+} );
+
+static constexpr auto _summon_properties_control = util::make_static_map<int, std::string_view>( {
+  { SPC_NONE,              "None"              },
+  { SPC_GUARDIAN,          "Guardian"          },
+  { SPC_PET,               "Pet"               },
+  { SPC_POSSESSED,         "Possessed"         },
+  { SPC_POSSESSED_VEHICLE, "Possessed Vehicle" },
+  { SPC_VEHICLE,           "Vehicle"           },
+} );
+
+static constexpr auto _summon_properties_slot = util::make_static_map<int, std::string_view>( {
+  { SPS_NONE,    "None"    },
+  { SPS_TOTEM_1, "Totem 1" },
+  { SPS_TOTEM_2, "Totem 2" },
+  { SPS_TOTEM_3, "Totem 3" },
+  { SPS_TOTEM_4, "Totem 4" },
+  { SPS_CRITTER, "Critter" },
+  { SPS_QUEST,   "Quest"   },
+} );
+
 std::string label_str( int label, const dbc_t& dbc, size_t wrap )
 {
   auto it = _label_strings.find( label );
@@ -2283,6 +2338,10 @@ std::ostringstream& spell_info::effect_to_str( const dbc_t& dbc, const spell_dat
     {
       tokens.emplace_back( fmt::format( "Stat: {}", map_string( _pet_stat_strings, e->misc_value1() ) ) );
     }
+    else if ( e->type() == E_SUMMON && e->misc_value1() != 0 )
+    {
+      tokens.emplace_back( fmt::format( "Summon NPC ID: {}", e->misc_value1() ) );
+    }
     else
     {
       tokens.emplace_back( fmt::format( "Misc Value: {}", e->misc_value1() ) );
@@ -2291,40 +2350,52 @@ std::ostringstream& spell_info::effect_to_str( const dbc_t& dbc, const spell_dat
 
   if ( e->misc_value2() != 0 )
   {
-    switch( e->subtype() )
+    if ( e->type() == E_SUMMON && e->misc_value2() != 0 )
     {
-    case A_MOD_TOTAL_STAT_PERCENTAGE:
-    {
-      auto misc2 = e->misc_value2();
-      size_t idx = 0;
-      while ( misc2 )
-      {
-        if ( misc2 & 0b1 )
-          tokens.emplace_back( fmt::format( "Stat: {}", util::stat_type_abbrev( static_cast<stat_e>( idx + 1 ) ) ) );
-
-        misc2 >>= 1;
-        idx++;
-      }
+      summon_properties_data_t summon_properties = dbc.summon_properties( e->misc_value2() );
+      tokens.emplace_back( fmt::format( "Summon Properties ID: {}", summon_properties.id ) );
+      tokens.emplace_back( fmt::format( "Control Type: {}", map_string( _summon_properties_control, summon_properties.control ) ) );
+      tokens.emplace_back( fmt::format( "Slot: {}", map_string( _summon_properties_slot, summon_properties.slot ) ) );
     }
-    break;
-    case A_ADD_PCT_LABEL_MODIFIER:
-    case A_ADD_FLAT_LABEL_MODIFIER:
-    case A_MOD_PCT_LABEL_PVP_MULTIPLIER:
-    case A_MOD_FLAT_LABEL_PVP_MULTIPLIER:
-      tokens.emplace_back( fmt::format( "Misc Value 2: {} (Label)", e->misc_value2() ) );
-      break;
-    case A_PCT_RATING_ADDED_TO_RATING:
-      tokens.emplace_back(
-        fmt::format( "To Rating: {}", util::stat_type_abbrev( util::translate_rating_mod( e->misc_value2() ) ) ) );
-      break;
-    case A_TRIGGER_SPELL_ON_STACK_AMOUNT:
-      tokens.emplace_back( fmt::format( "Max Stack Count: {}", e->misc_value2() ) );
-      break;
-    case A_MOD_PET_STAT:
-      tokens.emplace_back( fmt::format( "NPC ID: {}", e->misc_value2() ) );
-      break;
-    default: tokens.emplace_back( fmt::format( "Misc Value 2: {}", e->misc_value2() ) );
-      break;
+    else
+    {
+      switch ( e->subtype() )
+      {
+        case A_MOD_TOTAL_STAT_PERCENTAGE:
+        {
+          auto misc2 = e->misc_value2();
+          size_t idx = 0;
+          while ( misc2 )
+          {
+            if ( misc2 & 0b1 )
+              tokens.emplace_back(
+                  fmt::format( "Stat: {}", util::stat_type_abbrev( static_cast<stat_e>( idx + 1 ) ) ) );
+
+            misc2 >>= 1;
+            idx++;
+          }
+        }
+        break;
+        case A_ADD_PCT_LABEL_MODIFIER:
+        case A_ADD_FLAT_LABEL_MODIFIER:
+        case A_MOD_PCT_LABEL_PVP_MULTIPLIER:
+        case A_MOD_FLAT_LABEL_PVP_MULTIPLIER:
+          tokens.emplace_back( fmt::format( "Misc Value 2: {} (Label)", e->misc_value2() ) );
+          break;
+        case A_PCT_RATING_ADDED_TO_RATING:
+          tokens.emplace_back( fmt::format(
+              "To Rating: {}", util::stat_type_abbrev( util::translate_rating_mod( e->misc_value2() ) ) ) );
+          break;
+        case A_TRIGGER_SPELL_ON_STACK_AMOUNT:
+          tokens.emplace_back( fmt::format( "Max Stack Count: {}", e->misc_value2() ) );
+          break;
+        case A_MOD_PET_STAT:
+          tokens.emplace_back( fmt::format( "NPC ID: {}", e->misc_value2() ) );
+          break;
+        default:
+          tokens.emplace_back( fmt::format( "Misc Value 2: {}", e->misc_value2() ) );
+          break;
+      }
     }
   }
 
@@ -2369,6 +2440,22 @@ std::ostringstream& spell_info::effect_to_str( const dbc_t& dbc, const spell_dat
   s << wrap_join( tokens, wrap, " | ", " |\n                   " ) << std::endl;
 
   // Print third optional line
+  if ( e->type() == E_SUMMON && e->misc_value2() != 0 )
+  {
+    summon_properties_data_t summon_properties = dbc.summon_properties( e->misc_value2() );
+    std::vector<std::string> sp_flag_str;
+    for ( unsigned flag = 0; flag < 64; flag++ )
+      if ( const uint64_t mask = uint64_t{ 1 } << flag; summon_properties.flags & mask )
+      {
+        auto it = _summon_properties_flags.find( mask );
+        if ( it != _summon_properties_flags.end() )
+          sp_flag_str.push_back( fmt::format( "{} ({})", it->second, flag ) );
+        else
+          sp_flag_str.push_back( fmt::format( "Unknown({})", flag ) );
+      }
+    if ( !sp_flag_str.empty() )
+      fmt::print( s, "                   Summon Flags: {}\n", fmt::join( sp_flag_str, ", " ) );
+  }
   if ( e->type() == E_APPLY_AURA && e->affected_schools() != 0U )
   {
     s << "                   Affected School(s): ";

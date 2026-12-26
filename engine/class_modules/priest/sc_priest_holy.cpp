@@ -117,6 +117,7 @@ struct apotheosis_t final : public priest_spell_t
     priest_spell_t::execute();
 
     priest().buffs.apotheosis->trigger();
+    priest().trigger_automatic_halo();
     priest().cooldowns.holy_word_chastise->reset( false );
     priest().cooldowns.holy_word_serenity->reset( false, 1 );
     priest().cooldowns.holy_word_sanctify->reset( false, 1 );

@@ -6,7 +6,7 @@ race=void_elf
 role=spell
 position=back
 talents=C4DAAAAAAAAAAAAAAAAAAAAAAYGGLzMzswMDamZGAAAGAwMz0sssMDAEbAAAzMzM2sMzMzyMGjZmBLMjZmZAAGAAgBYmBMDAGmZG
-omnium_talents=136822:1/136817:1/136821:1/136814:1
+omnium_talents=136822:1/136817:1/136821:1/141201:1
 
 # Default consumables
 potion=lights_potential_2

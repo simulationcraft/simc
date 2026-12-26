@@ -1519,6 +1519,11 @@ void judgment_t::execute()
   if ( p()->talents.glory_of_the_vanguard_1->ok() && p()->rng().roll( 0.2 ) )
   {
     p()->buffs.vanguard->trigger();
+    if ( p()->sets->has_set_bonus(PALADIN_PROTECTION, MID3, B4) )
+    {
+      p()->cooldowns.avengers_shield->reset( true );
+      p()->procs.as_mid3_4pc->occur();
+    }
   }
   if ( crit_any_target )
   {
@@ -1681,6 +1686,8 @@ hammer_of_wrath_t::hammer_of_wrath_t( paladin_t* p, util::string_view name, util
                                       const spell_data_t* s )
   : judgment_base_t( p, name, options_str, s ), echo( nullptr )
 {
+  background = !p->talents.hammer_of_wrath->ok();
+
   if ( p->talents.adjudication->ok() )
   {
     add_child( p->active.background_blessed_hammer );
@@ -3219,9 +3226,13 @@ paladin_td_t::paladin_td_t( player_t* target, paladin_t* paladin ) : actor_targe
   debuff.execution_sentence = make_buff<buffs::execution_sentence_debuff_t>( this );
   debuff.execution_sentence_gather = make_buff( *this, "execution_sentence_gather", paladin->find_spell( 1260251 ) );
 
-  debuff.judgment              = make_buff( *this, "judgment", paladin->spells.judgment_debuff )
-                                 ->set_default_value_from_effect( 1 )
-                                 ->set_stack_behavior( buff_stack_behavior::ASYNCHRONOUS );
+  auto j_name = "judgment";
+  if (paladin->sets->has_set_bonus(PALADIN_RETRIBUTION, MID3, B2))
+    j_name = "corrupted_judgment"; // Giving it a different name for clarity
+
+  debuff.judgment = make_buff( *this, j_name, paladin->spells.judgment_debuff )
+                        ->set_default_value_from_effect( 1 )
+                        ->set_stack_behavior( buff_stack_behavior::ASYNCHRONOUS );
 
   debuff.sanctify          = make_buff( *this, "sanctify", paladin->spells.sanctify );
   debuff.crusaders_resolve     = make_buff( *this, "crusaders_resolve", paladin->find_spell( 383843 ) );
@@ -3358,6 +3369,12 @@ void paladin_t::create_actions()
   active.guided_prayer = new word_of_glory_guided_prayer_t( this );
 
   player_t::create_actions();
+
+  if (specialization() == PALADIN_PROTECTION)
+  {
+    action_t* avs                  = find_action( "avengers_shield" );
+    active.void_infused_echo->aoe  = avs->aoe;
+  }
 }
 
 // paladin_t::create_action =================================================
@@ -3555,6 +3572,7 @@ void paladin_t::init_procs()
   procs.as_grand_crusader_ror_hb = get_proc( "Grand Crusader: Reflection of Radiance Holy Bulwark" );
   procs.as_grand_crusader_avoid   = get_proc( "Grand Crusader: Parry/Dodge/Miss" );
   procs.as_grand_crusader_cs      = get_proc( "Grand Crusader: CS/BH/HotR" );
+  procs.as_mid3_4pc               = get_proc( "Avenger's Shield: MID3 4pc" );
 
   procs.divine_inspiration = get_proc( "Divine Inspiration" );
 
@@ -3920,6 +3938,9 @@ void paladin_t::apply_action_effects( action_t* a ) {
   action->parse_effects( buffs.empyrean_power, CONSUME_BUFF );
   action->parse_effects( buffs.art_of_war, CONSUME_BUFF );
   action->parse_effects( buffs.righteous_cause, CONSUME_BUFF );
+
+  action->parse_effects( buffs.corrupted );
+  action->parse_effects( buffs.corrupted_empowered );
 
   // Prot
   action->parse_effects( buffs.sentinel );
@@ -4614,8 +4635,11 @@ double paladin_t::composite_melee_haste() const
   if ( buffs.rush_of_light->up() )
     h /= 1.0 + talents.rush_of_light->effectN( 1 ).percent();
 
+  if ( buffs.corrupted->up() )
+    h /= 1.0 + sets->set( PALADIN_RETRIBUTION, MID3, B2 )->effectN( 2 ).percent();
+
   if ( buffs.avenging_wrath->up() && talents.crusade->ok() )
-    h /= 1.0 + (buffs.avenging_wrath->stack() * talents.crusade->effectN( 1 ).percent());
+    h /= 1.0 + ( buffs.avenging_wrath->stack() * talents.crusade->effectN( 1 ).percent() );
 
   if ( buffs.templar.undisputed_ruling->up() )
     h /= 1.0 + buffs.templar.undisputed_ruling->value();
@@ -4644,8 +4668,11 @@ double paladin_t::composite_spell_haste() const
   if ( buffs.rush_of_light->up() )
     h /= 1.0 + talents.rush_of_light->effectN( 1 ).percent();
 
+  if ( buffs.corrupted->up() )
+    h /= 1.0 + sets->set( PALADIN_RETRIBUTION, MID3, B2 )->effectN( 2 ).percent();
+
   if ( buffs.avenging_wrath->up() && talents.crusade->ok() )
-    h /= 1.0 + (buffs.avenging_wrath->stack() * talents.crusade->effectN( 1 ).percent());
+    h /= 1.0 + ( buffs.avenging_wrath->stack() * talents.crusade->effectN( 1 ).percent() );
 
   if ( buffs.templar.undisputed_ruling->up() )
     h /= 1.0 + buffs.templar.undisputed_ruling->value();

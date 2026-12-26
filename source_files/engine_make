@@ -93,6 +93,7 @@ SRC += \
     dbc$(PATHSEP)spell_data.cpp \
     dbc$(PATHSEP)spell_item_enchantment.cpp \
     dbc$(PATHSEP)spelltext_data.cpp \
+    dbc$(PATHSEP)summon_properties.cpp \
     dbc$(PATHSEP)temporary_enchant.cpp \
     dbc$(PATHSEP)trait_data.cpp \
     dbc$(PATHSEP)wow_version.cpp \

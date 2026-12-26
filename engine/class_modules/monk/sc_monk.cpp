@@ -162,10 +162,17 @@ void monk_action_t<Base>::apply_buff_effects()
   parse_effects( p()->buff.dance_of_chiji );
 
   // Conduit of the Celestials
-  parse_effects( p()->buff.heart_of_the_jade_serpent,
-                 [ & ] { return !p()->buff.heart_of_the_jade_serpent_unity_within->check(); } );
-  parse_effects( p()->buff.heart_of_the_jade_serpent_yulons_avatar );
-  parse_effects( p()->buff.heart_of_the_jade_serpent_unity_within );
+  if ( p()->dbc->wowv() < "12.2" )
+  {
+    parse_effects( p()->buff.heart_of_the_jade_serpent,
+                   [ & ] { return !p()->buff.heart_of_the_jade_serpent_unity_within->check(); } );
+    parse_effects( p()->buff.heart_of_the_jade_serpent_yulons_avatar );
+    parse_effects( p()->buff.heart_of_the_jade_serpent_unity_within );
+  }
+
+  if ( p()->dbc->wowv() >= "12.2" )
+    parse_effects( p()->buff.heart_of_the_jade_serpent );
+
   parse_effects( p()->buff.jade_sanctuary );
   if ( p()->talent.conduit_of_the_celestials.restore_balance->ok() )
     parse_effects( p()->buff.invoke_xuen, effect_mask_t( false ).enable( 4, 5 ), "Restore Balance" );
@@ -1153,7 +1160,7 @@ struct rushing_wind_kick_t : monk_melee_attack_t
     {
       background = dual = true;
 
-      may_combo_strike = true;
+      // ww_mastery = true from combined_type_t
       aoe              = -1;
       split_aoe_damage = true;
 
@@ -1167,7 +1174,8 @@ struct rushing_wind_kick_t : monk_melee_attack_t
     {
       double cam = combined_type_t::composite_aoe_multiplier( state );
 
-      double count = std::min( as<double>( state->n_targets ),
+      // Currently the per target hit multiplier starts AFTER the first target in-game, so single taraget there is 0% amplification.
+      double count = std::min( as<double>( state->n_targets ) - (p()->bugs ? 1.0 : 0.0),
                                p()->talent.windwalker.rushing_wind_kick_action->effectN( 2 ).base_value() );
       double mult  = 1.0 + count * p()->talent.windwalker.rushing_wind_kick_action->effectN( 1 ).percent();
       cam *= mult;
@@ -1176,8 +1184,38 @@ struct rushing_wind_kick_t : monk_melee_attack_t
     }
   };
 
+  struct mid3_ww_2pc_t : monk_spell_t
+  {
+    mid3_ww_2pc_t( monk_t *player ) : monk_spell_t( player, "void_explosion", player->tier.mid3.ww_2pc_damage )
+    {
+      background = dual   = true;
+      aoe                 = -1;
+      reduced_aoe_targets = player->sets->set( MONK_WINDWALKER, MID3, B2 )->effectN( 2 ).base_value();
+
+      if ( const auto &effect = player->sets->set( MONK_WINDWALKER, MID3, B2 )->effectN( 1 ); effect.ok() )
+        add_parse_entry( da_multiplier_effects )
+            .set_func( []() { return false; } )
+            .set_value( effect.percent() )
+            .set_note( "Primary target scaling" )
+            .set_eff( &effect );
+    }
+
+    double composite_aoe_multiplier( const action_state_t *state ) const override
+    {
+      double cam = monk_spell_t::composite_aoe_multiplier( state );
+
+      if ( state->chain_target == 0 )
+        cam *= 1.0 + p()->sets->set( MONK_WINDWALKER, MID3, B2 )->effectN( 1 ).percent();
+
+      return cam;
+    }
+  };
+
+  action_t *mid3_ww_2pc;
+
   rushing_wind_kick_t( monk_t *player, std::string_view options_str )
-    : monk_melee_attack_t( player, "rushing_wind_kick", player->talent.windwalker.rushing_wind_kick_action )
+    : monk_melee_attack_t( player, "rushing_wind_kick", player->talent.windwalker.rushing_wind_kick_action ),
+      mid3_ww_2pc( nullptr )
   {
     parse_options( options_str );
 
@@ -1186,8 +1224,15 @@ struct rushing_wind_kick_t : monk_melee_attack_t
     if ( !player->talent.windwalker.rushing_wind_kick->ok() )
       return;
 
-    execute_action = new damage_t( player );
+    may_combo_strike = true;
+    execute_action   = new damage_t( player );
     add_child( execute_action );
+
+    if ( !player->sets->has_set_bonus( MONK_WINDWALKER, MID3, B2 ) )
+      return;
+
+    mid3_ww_2pc = new mid3_ww_2pc_t( player );
+    add_child( mid3_ww_2pc );
   }
 
   bool ready() override
@@ -1202,6 +1247,9 @@ struct rushing_wind_kick_t : monk_melee_attack_t
   {
     monk_melee_attack_t::execute();
     p()->buff.rushing_wind_kick->expire();
+
+    if ( mid3_ww_2pc )
+      mid3_ww_2pc->execute_on_target( target );
   }
 };
 
@@ -1824,6 +1872,13 @@ struct fists_of_fury_t : monk_melee_attack_t
 
     p()->action.flurry_strikes->execute( flurry_strikes_t::FLURRY_STRIKES );
     p()->buff.whirling_dragon_punch->trigger();
+
+    double rwk_chance = p()->sets->set( MONK_WINDWALKER, MID3, B4 )->effectN( 1 ).percent();
+    if ( p()->rng().roll( rwk_chance ) )
+    {
+      p()->cooldown.rising_sun_kick->reset( true );
+      p()->buff.rushing_wind_kick->trigger();
+    }
   }
 
   void last_tick( dot_t *dot ) override
@@ -2567,13 +2622,13 @@ struct keg_smash_t : monk_melee_attack_t
       add_child( fuel_on_the_fire );
     }
 
-    if ( player->sets->set( MONK_BREWMASTER, MID2, B2 ) )
+    if ( player->sets->has_set_bonus( MONK_BREWMASTER, MID2, B2 ) )
     {
       mid2_brm_2pc = new mid2_brm_2pc_t( player );
       add_child( mid2_brm_2pc );
     }
 
-    if ( player->sets->set( MONK_BREWMASTER, MID2, B4 ) && player->tier.mid2.brm_4pc_damage->ok() )
+    if ( player->sets->has_set_bonus( MONK_BREWMASTER, MID2, B4 ) && player->tier.mid2.brm_4pc_damage->ok() )
       mid2_brm_4pc = new mid2_brm_4pc_t( player, this );
   }
 
@@ -3566,8 +3621,7 @@ struct courage_of_the_white_tiger_t : conduit_of_the_celestials_container_t
       time_to_travel = 2_s;
 
       if ( source == CELESTIAL )
-        if ( const auto &effect = player->talent.conduit_of_the_celestials.unity_within_dmg_mult->effectN( 1 );
-             effect.ok() )
+        if ( const auto &effect = player->talent.conduit_of_the_celestials.unity_within->effectN( 1 ); effect.ok() )
           add_parse_entry( da_multiplier_effects ).set_value( effect.percent() - 1.0 ).set_eff( &effect );
     }
 
@@ -3671,8 +3725,7 @@ struct strength_of_the_black_ox_t : conduit_of_the_celestials_container_t
           player->talent.conduit_of_the_celestials.strength_of_the_black_ox->effectN( 2 ).base_value();
 
       if ( source == CELESTIAL )
-        if ( const auto &effect = player->talent.conduit_of_the_celestials.unity_within_dmg_mult->effectN( 1 );
-             effect.ok() )
+        if ( const auto &effect = player->talent.conduit_of_the_celestials.unity_within->effectN( 1 ); effect.ok() )
           add_parse_entry( da_multiplier_effects ).set_value( effect.percent() - 1.0 ).set_eff( &effect );
     }
 
@@ -3721,8 +3774,7 @@ struct flight_of_the_red_crane_t : conduit_of_the_celestials_container_t
       aoe        = data().effectN( 1 ).chain_target();
 
       if ( source == CELESTIAL )
-        if ( const auto &effect = player->talent.conduit_of_the_celestials.unity_within_dmg_mult->effectN( 1 );
-             effect.ok() )
+        if ( const auto &effect = player->talent.conduit_of_the_celestials.unity_within->effectN( 1 ); effect.ok() )
           add_parse_entry( da_multiplier_effects ).set_value( effect.percent() - 1.0 ).set_eff( &effect );
     }
   };
@@ -3908,15 +3960,30 @@ struct zenith_stomp_t : monk_spell_t
       trigger_gcd       = 0_ms;
     }
 
-    aoe = -1;
-    // 2026-07-11 Zenith Stomp is erroneously referencing effect 1 for sqrt scaling
-    // in tooltip, which instead is used to set up the Zenith Stomp buff that controls
-    // whether or not the action is available.
-    // reduced_aoe_targets = player->talent.monk.zenith_stomp->effectN( 1 ).base_value();
-    reduced_aoe_targets = 5.0;
-    may_combo_strike    = player->wowv_ge( { 12, 1, 0 } );
-    ww_mastery          = true;
+    aoe                 = -1;
+    reduced_aoe_targets = player->talent.monk.zenith_stomp->effectN( 1 ).base_value();
+    may_combo_strike = ww_mastery = true;
     CAST_DURING( SPINNING_CRANE_KICK_IDS, CELESTIAL_CONDUIT_IDS );
+
+    if ( p()->dbc->wowv() < "12.2" )
+      return;
+
+    if ( const auto &effect = p()->talent.windwalker.tigereye_brew_3->effectN( 2 ); effect.ok() )
+      add_parse_entry( da_multiplier_effects )
+          .set_func( []() { return false; } )
+          .set_value( effect.percent() )
+          .set_note( "One target scaling" )
+          .set_eff( &effect );
+  }
+
+  double composite_da_multiplier( const action_state_t *state ) const override
+  {
+    double cdm = monk_spell_t::composite_da_multiplier( state );
+
+    if ( p()->dbc->wowv() >= "12.2" && state->n_targets == 1 )
+      cdm *= 1.0 + p()->talent.windwalker.tigereye_brew_3->effectN( 2 ).percent();
+
+    return cdm;
   }
 
   void init() override
@@ -3966,6 +4033,8 @@ struct zenith_t : public monk_spell_t
     parse_options( options_str );
     may_combo_strike = true;
 
+    CAST_DURING( SPINNING_CRANE_KICK_IDS, CELESTIAL_CONDUIT_IDS, p()->talent.windwalker.fists_of_fury->id() );
+
     if ( player->talent.monk.zenith_stomp->ok() )
     {
       zenith_stomp = new zenith_stomp_t( player, zenith_stomp_t::ZENITH_STOMP_TRIGGER, "" );
@@ -3983,14 +4052,28 @@ struct zenith_t : public monk_spell_t
 
   void execute() override
   {
-    p()->buff.heart_of_the_jade_serpent_yulons_avatar->trigger(
-        p()->talent.conduit_of_the_celestials.yulons_avatar->effectN( 1 ).time_value() );
+    if ( p()->dbc->wowv() < "12.2" )
+      p()->buff.heart_of_the_jade_serpent_yulons_avatar->trigger(
+          p()->talent.conduit_of_the_celestials.yulons_avatar->effectN( 1 ).time_value() );
+
+    if ( p()->dbc->wowv() >= "12.2" )
+      p()->buff.heart_of_the_jade_serpent->trigger(
+          p()->talent.conduit_of_the_celestials.yulons_avatar->effectN( 1 ).time_value() );
 
     monk_spell_t::execute();
 
-    p()->buff.zenith_stomp->trigger();
+    if ( p()->dbc->wowv() >= "12.2" )
+    {
+      if ( p()->buff.zenith->cooldown->up() )
+        p()->buff.zenith_stomp->trigger();
+      p()->buff.zenith->execute();
+    }
+    else
+    {
+      p()->buff.zenith_stomp->trigger();
+      p()->buff.zenith->execute();
+    }
 
-    p()->buff.zenith->trigger();
     p()->cooldown.rising_sun_kick->reset( true );
     p()->buff.stand_ready->trigger();
 
@@ -4584,15 +4667,15 @@ struct zenith_t : monk_buff_t<>
       set_pct_buff_type( STAT_PCT_BUFF_CRIT );
   }
 
-  bool trigger( int stacks = -1, double = DEFAULT_VALUE(), double chance = -1.0,
-                timespan_t duration = timespan_t::min() ) override
+  void execute( int stacks = -1, double = DEFAULT_VALUE(), timespan_t duration = timespan_t::min() ) override
   {
     double value = 0;
     int stack    = std::min( p().buff.tigereye_brew_1->stack(),
                              as<int>( p().talent.windwalker.tigereye_brew_1->effectN( 3 ).base_value() ) );
     value        = p().buff.tigereye_brew_1->value() * stack;
     p().buff.tigereye_brew_1->decrement( stack );
-    return monk_buff_t::trigger( stacks, value, chance, duration );
+
+    monk_buff_t::execute( stacks, value, duration );
   }
 };
 
@@ -5240,16 +5323,6 @@ monk_t::monk_t( sim_t *sim, std::string_view name, race_e r )
   user_options.chi_burst_healing_targets = 8;
 }
 
-bool monk_t::wowv_l( wowv_t value ) const
-{
-  return sim->dbc->wowv() < value;
-}
-
-bool monk_t::wowv_ge( wowv_t value ) const
-{
-  return sim->dbc->wowv() >= value;
-}
-
 void monk_t::parse_player_effects()
 {
   /*
@@ -5306,10 +5379,17 @@ void monk_t::parse_player_effects()
 
   effect_mask_t em = talent.conduit_of_the_celestials.flowing_wisdom->ok() ? effect_mask_t( true )
                                                                            : effect_mask_t( true ).disable( 8 );
-  parse_effects( buff.heart_of_the_jade_serpent, em,
-                 [ & ] { return !buff.heart_of_the_jade_serpent_unity_within->check(); } );
-  parse_effects( buff.heart_of_the_jade_serpent_yulons_avatar, em );
-  parse_effects( buff.heart_of_the_jade_serpent_unity_within, em );
+
+  if ( dbc->wowv() < "12.2" )
+  {
+    parse_effects( buff.heart_of_the_jade_serpent, em,
+                   [ & ] { return !buff.heart_of_the_jade_serpent_unity_within->check(); } );
+    parse_effects( buff.heart_of_the_jade_serpent_yulons_avatar, em );
+    parse_effects( buff.heart_of_the_jade_serpent_unity_within, em );
+  }
+
+  if ( dbc->wowv() >= "12.2" )
+    parse_effects( buff.heart_of_the_jade_serpent, em );
 
   // Midnight S1 Set Effects
   // Midnight S2 Set Effects
@@ -5903,9 +5983,10 @@ void monk_t::init_spells()
     talent.conduit_of_the_celestials.flowing_wisdom                    = _HT( "Flowing Wisdom" );
     talent.conduit_of_the_celestials.unity_within                      = _HT( "Unity Within" );
     talent.conduit_of_the_celestials.unity_within_buff                 = find_spell( 443592 );
-    talent.conduit_of_the_celestials.unity_within_heart_of_the_jade_serpent_buff = find_spell( 443616 );
-    talent.conduit_of_the_celestials.unity_within_dmg_mult                       = find_spell( 443591 );
-    talent.conduit_of_the_celestials.flight_of_the_red_crane_damage              = find_spell( 443611 );
+    if ( dbc->wowv() < "12.2" )
+      talent.conduit_of_the_celestials.unity_within_heart_of_the_jade_serpent_buff = find_spell( 443616 );
+    talent.conduit_of_the_celestials.unity_within_dmg_mult          = find_spell( 443591 );
+    talent.conduit_of_the_celestials.flight_of_the_red_crane_damage = find_spell( 443611 );
   }
 
   // monk_t::talent::master_of_harmony
@@ -5977,18 +6058,21 @@ void monk_t::init_spells()
 
     tier.mid2.ww_4pc_buff = sets->set( MONK_WINDWALKER, MID2, B4 )->effectN( 1 ).trigger();
 
-    if ( sets->set( MONK_BREWMASTER, MID2, B2 ) )
+    if ( sets->has_set_bonus( MONK_BREWMASTER, MID2, B2 ) )
     {
       tier.mid2.brm_2pc_buff   = find_spell( 1301477 );
       tier.mid2.brm_2pc_damage = find_spell( 1301619 );
     }
 
-    if ( sets->set( MONK_BREWMASTER, MID2, B4 ) )
+    if ( sets->has_set_bonus( MONK_BREWMASTER, MID2, B4 ) )
     {
       tier.mid2.brm_4pc_action = find_spell( 1301417 );
       tier.mid2.brm_4pc_damage = find_spell( 1301418 );
       tier.mid2.brm_4pc_debuff = find_spell( 1301410 );
     }
+
+    if ( sets->has_set_bonus( MONK_WINDWALKER, MID3, B2 ) )
+      tier.mid3.ww_2pc_damage = find_spell( 1323890 );
   }
 
   // Register passives
@@ -6421,8 +6505,6 @@ void monk_t::create_buffs()
 
   buff.zenith_stomp = make_buff_fallback( talent.windwalker.tigereye_brew_3->ok(), this, "zenith_stomp",
                                           talent.monk.zenith_stomp_buff );
-  if ( wowv_l( { 12, 1, 0 } ) && !buff.zenith_stomp->is_fallback )
-    buff.zenith_stomp->modify_initial_stack( 1 );
 
   buff.rushing_wind_kick = make_buff_fallback( talent.windwalker.rushing_wind_kick->ok(), this, "rushing_wind_kick",
                                                talent.windwalker.rushing_wind_kick_buff );
@@ -6458,18 +6540,21 @@ void monk_t::create_buffs()
       talent.conduit_of_the_celestials.heart_of_the_jade_serpent->ok(), this, "heart_of_the_jade_serpent",
       talent.conduit_of_the_celestials.heart_of_the_jade_serpent_buff );
 
-  buff.heart_of_the_jade_serpent_yulons_avatar = make_buff_fallback(
-      talent.conduit_of_the_celestials.yulons_avatar->ok(), this, "heart_of_the_jade_serpent_yulons_avatar",
-      talent.conduit_of_the_celestials.yulons_avatar_buff );
+  if ( dbc->wowv() < "12.2" )
+  {
+    buff.heart_of_the_jade_serpent_yulons_avatar = make_buff_fallback(
+        talent.conduit_of_the_celestials.yulons_avatar->ok(), this, "heart_of_the_jade_serpent_yulons_avatar",
+        talent.conduit_of_the_celestials.yulons_avatar_buff );
 
-  buff.heart_of_the_jade_serpent_unity_within =
-      make_buff_fallback( talent.conduit_of_the_celestials.unity_within->ok(), this,
-                          "heart_of_the_jade_serpent_unity_within",
-                          talent.conduit_of_the_celestials.unity_within_heart_of_the_jade_serpent_buff )
-          ->set_stack_change_callback( [ & ]( buff_t *, int old_, int new_ ) {
-            if ( new_ && !old_ )
-              buff.heart_of_the_jade_serpent->expire();
-          } );
+    buff.heart_of_the_jade_serpent_unity_within =
+        make_buff_fallback( talent.conduit_of_the_celestials.unity_within->ok(), this,
+                            "heart_of_the_jade_serpent_unity_within",
+                            talent.conduit_of_the_celestials.unity_within_heart_of_the_jade_serpent_buff )
+            ->set_stack_change_callback( [ & ]( buff_t *, int old_, int new_ ) {
+              if ( new_ && !old_ )
+                buff.heart_of_the_jade_serpent->expire();
+            } );
+  }
 
   buff.inner_compass_crane_stance =
       make_buff_fallback( talent.conduit_of_the_celestials.inner_compass->ok(), this, "crane_stance",
@@ -6503,7 +6588,10 @@ void monk_t::create_buffs()
                             action.courage_of_the_white_tiger.celestial->execute();
                             action.flight_of_the_red_crane.celestial->execute();
 
-                            buff.heart_of_the_jade_serpent_unity_within->trigger();
+                            if ( dbc->wowv() < "12.2" )
+                              buff.heart_of_the_jade_serpent_unity_within->trigger();
+                            if ( dbc->wowv() >= "12.2" )
+                              buff.heart_of_the_jade_serpent->trigger();
                           } );
 
   buff.aspect_of_harmony.construct_buffs( this );
@@ -7435,10 +7523,8 @@ public:
     ReportIssue( "The ETL cache for both tigers resets to 0 when either spawn", "2023-08-03", true );
     ReportIssue( "Chi Burst consumes both stacks of the buff on use", "2024-08-09", true );
     ReportIssue( "Press the Advantage Tiger Palm does not trigger Overwhelming Force", "2026-02-09", true );
-    ReportIssue(
-        "Zenith Stomp erroneously references effect 1 for sqrt scaling in tooltip, which is instead used to modify the "
-        "Zenith Stomp charge buff.",
-        "2026-07-11", true );
+    ReportIssue( "Zenith does not grant Zenith Stomp charges when reused before the Zenith buff cooldown elapses.",
+                 "2026-12-16", true );
 
     os << "<div class=\"player-section\">\n";
     os << "<h3 class=\"toggle\">Known Bugs and Issues</h3>\n";

@@ -29,6 +29,7 @@
 #include "dbc/spell_data.hpp"
 #include "dbc/spell_item_enchantment.hpp"
 #include "dbc/spelltext_data.hpp"
+#include "dbc/summon_properties.hpp"
 #include "sc_enums.hpp"
 #include "specialization.hpp"
 #include "util/allocator.hpp"
@@ -460,6 +461,9 @@ public:
 
   const content_tuning_data_t& content_tuning( unsigned id ) const
   { return content_tuning_data_t::find( id, ptr ); }
+
+  const summon_properties_data_t& summon_properties( unsigned id ) const
+  { return summon_properties_data_t::find( id, ptr ); }
 
   template <typename T, typename = std::enable_if_t<std::is_invocable_v<T, expected_stat_mod_t>>>
   double expected_stat_mod( difficulty_e difficulty, T field ) const

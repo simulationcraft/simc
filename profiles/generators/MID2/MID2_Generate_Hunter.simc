@@ -5,7 +5,7 @@ spec=beast_mastery
 role=attack
 position=ranged_back
 talents=C0PAAAAAAAAAAAAAAAAAAAAAAAMmxwCsAzwQDbAAYGGzsMzwMmZYYmxYmxMzYGzsYmZMjZwYaGAAAAwMAAAMmZGgZ2IbwsA2GAGA
-omnium_talents=136822:1/136819:1/136817:1/136821:1/136814:1
+omnium_talents=136822:1/136819:1/136817:1/136821:1/141294:1/141201:1/141198:1
 flask=flask_of_the_blood_knights_2
 
 head=,id=271441,enchant_id=7961,gem_id=240983,bonus_id=12854/13695,crafted_stats=36/49,ilevel=334
@@ -33,7 +33,7 @@ spec=marksmanship
 role=attack
 position=ranged_back
 talents=C4PAAAAAAAAAAAAAAAAAAAAAAwCMwMGzYZAjZwGAAAAAAAAYGzYmFzYmZMDGTzYwYbZmZmZmZmZWYmlBzAAAGzMjBwM22gBYjZ2mxAA
-omnium_talents=136822:1/136819:1/136817:1/136815:1/136814:1
+omnium_talents=136822:1/136819:1/136817:1/136815:1/141294:1/141201:1/141198:1
 
 head=,id=271441,enchant_id=7961,gem_id=240967,bonus_id=12854/13695,crafted_stats=40/32,ilevel=334
 neck=,id=268265,gem_id=240914/240890,bonus_id=13987/13668,ilevel=344
@@ -60,7 +60,7 @@ spec=survival
 role=attack
 position=back
 talents=C8PAAAAAAAAAAAAAAAAAAAAAAMWgBmxoxyAYmgtZMzMGzyAAAAAAwMmxMLmxYGzgx0MAAAADAmZ2WmZmFMzMjZmBAzYZDGDjNDAA
-omnium_talents=136822:1/136819:1/136817:1/136821:1/136814:1
+omnium_talents=136822:1/136819:1/136817:1/136821:1/141294:1/141201:1/141198:1
 flask=flask_of_the_shattered_sun_2
 
 head=,id=271441,enchant_id=7961,gem_id=240983,bonus_id=12854/13695,crafted_stats=36/32,ilevel=334
