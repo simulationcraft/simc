@@ -6902,10 +6902,40 @@ void druid_action_t<Base>::init()
 
 namespace spells
 {
+struct voidfire_t final : public druid_spell_t
+{
+  const spell_data_t* four_piece;
+  double energize;
+
+  voidfire_t( druid_t* p ) : druid_spell_t( "voidfire", p, p->find_spell( 1325798 ) ),
+    four_piece( p->sets->set( DRUID_BALANCE, MID3, B4 ) ),
+    energize( p->find_spell( 1326000 )->effectN( 1 ).resource( RESOURCE_ASTRAL_POWER ) )
+  {
+    background = proc = true;
+    aoe = -1;
+    full_amount_targets = 1;
+    reduced_aoe_targets = data().effectN( 3 ).base_value();
+    base_aoe_multiplier = data().effectN( 2 ).sp_coeff() / data().effectN( 1 ).sp_coeff();
+    spell_power_mod.direct = data().effectN( 1 ).sp_coeff();
+  }
+
+  void execute() override
+  {
+    druid_spell_t::execute();
+    if ( four_piece->ok() )
+    {
+      p()->resource_gain( RESOURCE_ASTRAL_POWER, energize, gain, this );
+      if ( p()->cooldown.eclipse )
+        p()->cooldown.eclipse->adjust( four_piece->effectN( 2 ).time_value(), true, false );
+    }
+  }
+};
+
 struct ap_spender_t : public druid_spell_t
 {
 protected:
   using base_t = ap_spender_t;
+  action_t* voidfire = nullptr;
   buff_t* weaver_buff = nullptr;
   double mid1_4pc_chance;
 
@@ -6915,6 +6945,9 @@ public:
   ap_spender_t( std::string_view n, druid_t* p, const spell_data_t* s, flag_e f )
     : druid_spell_t( n, p, s, f ), mid1_4pc_chance( p->sets->set( DRUID_BALANCE, MID1, B4 )->effectN( 2 ).percent() )
   {
+    if ( p->sets->has_set_bonus( DRUID_BALANCE, MID3, B2 ) )
+      voidfire = p->get_secondary_action<voidfire_t>( "voidfire" );
+
     if ( p->talent.hail_of_stars.ok() )
     {
       if ( is_free() )
@@ -6927,6 +6960,10 @@ public:
   void consume_resource() override
   {
     druid_spell_t::consume_resource();
+
+    // UNVERIFIED: estimated from paid Astral Power casts on the 12.2 PTR.
+    if ( voidfire && last_resource_cost > 0 && rng().roll( std::min( 1.0, last_resource_cost * 0.018 ) ) )
+      voidfire->execute_on_target( target );
 
     p()->buff.blooming_infusion_heal_counter->trigger( this );
 
