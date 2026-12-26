@@ -9239,8 +9239,6 @@ struct totem_pulse_action_t : public T
         this->stats = ( *it )->get_stats( this->name(), this );
       }
     }
-
-    this->snapshot_flags = this->update_flags = this->snapshot_flags & ~( STATE_MUL_PET | STATE_TGT_MUL_PET );
   }
 
   shaman_t* o() const
@@ -9486,8 +9484,6 @@ struct surging_totem_pulse_t : public spell_totem_action_t
         this->stats = ( *it )->get_stats( this->name(), this );
       }
     }
-
-    snapshot_flags = update_flags = snapshot_flags | STATE_MUL_PET;
   }
 
   double action_multiplier() const override
@@ -9514,14 +9510,6 @@ struct surging_bolt_t : public spell_totem_action_t
     : spell_totem_action_t( "surging_bolt", totem, totem->find_spell( 458267 ) )
   {
     background = true;
-  }
-
-  void init() override
-  {
-    spell_totem_action_t::init();
-
-    // Surging Bolt appears to be special and actually inherit guardian modifiers, so enable them
-    snapshot_flags = update_flags = snapshot_flags | STATE_MUL_PET;
   }
 
   double action_da_multiplier() const override
@@ -9662,8 +9650,6 @@ struct searing_totem_pulse_t : public spell_totem_action_t
         this->stats = ( *it )->get_stats( this->name(), this );
       }
     }
-
-    snapshot_flags = update_flags = snapshot_flags | STATE_MUL_PET;
   }
 };
 
@@ -9687,8 +9673,6 @@ struct searing_volley_t : public spell_totem_action_t
         this->stats = ( *it )->get_stats( this->name(), this );
       }
     }
-
-    snapshot_flags = update_flags = snapshot_flags | STATE_MUL_PET;
   }
 };
 
