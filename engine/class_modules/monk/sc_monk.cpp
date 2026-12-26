@@ -1246,7 +1246,7 @@ struct rushing_wind_kick_t : monk_melee_attack_t
   void execute() override
   {
     monk_melee_attack_t::execute();
-    p()->buff.rushing_wind_kick->expire();
+    p()->buff.rushing_wind_kick->decrement();
 
     if ( mid3_ww_2pc )
       mid3_ww_2pc->execute_on_target( target );
