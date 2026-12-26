@@ -4500,6 +4500,13 @@ struct lightning_rod_damage_t : public shaman_spell_t
     background = true;
     may_crit = false;
   }
+
+  void init() override
+  {
+    shaman_spell_t::init();
+
+    snapshot_flags &= ~STATE_VERSATILITY;
+  }
 };
 
 struct flametongue_weapon_spell_t : public shaman_spell_t  // flametongue_attack
