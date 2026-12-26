@@ -54,6 +54,7 @@ aoe_finisher->add_action( "ferocious_bite,target_if=min:dot.rip.remains,if=combo
 aoe_finisher->add_action( "primal_wrath,if=combo_points>=5","fallback primal wrath" );
 aoe_finisher->add_action( "ferocious_bite,target_if=min:dot.rip.remains,if=combo_points>=5","if we dont have primal wrath then bite here" );
 
+builder->add_action( "swipe_cat,if=buff.void_slash.up" );
 builder->add_action( "prowl,if=!buff.shadowmeld.up&(action.rake.pmultiplier<1.6|dot.rake.refreshable)" );
 builder->add_action( "shadowmeld,if=!buff.prowl.up&(action.rake.pmultiplier<1.6|dot.rake.refreshable)" );
 builder->add_action( "rake,if=(buff.tigers_fury.up|remains<variable.tfRemains)&(refreshable&persistent_multiplier>=pmultiplier|remains<2|persistent_multiplier>pmultiplier)","freely upgrade rakes" );
