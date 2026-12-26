@@ -1636,7 +1636,7 @@ struct evoker_t : public player_t
     player_talent_t duplicate1;
     const spell_data_t* duplicate_eruption_spell;     // 1259172
     const spell_data_t* duplicate_fire_breath_charge_spell;  // 1283718
-    const spell_data_t* duplicate_fire_breath_release_spell;  // 431164
+    const spell_data_t* duplicate_fire_breath_release_spell;  // 1283719
     const spell_data_t* duplicate_upheaval_spell;     // 396288
     player_talent_t duplicate2;
     player_talent_t duplicate3;
@@ -3004,7 +3004,10 @@ public:
     auto af_mask = effect_mask_t( true ).disable( 2 );
     parse_effects( p()->buff.ancient_flame, af_mask );
     parse_effects( p()->buff.burnout );
-    parse_effects( p()->buff.essence_burst );
+    parse_effects( p()->buff.essence_burst, effect_mask_t( true ).disable( 5 ) );
+    if ( p()->talent.ignition_rush.enabled() )
+      parse_effects( p()->buff.essence_burst, effect_mask_t( false ).enable( 5 ),
+                     p()->talent.ignition_rush->effectN( 3 ).percent() );
     parse_effects( p()->buff.tip_the_scales );
 
     if ( p()->talent.imminent_destruction.enabled() )
@@ -3980,7 +3983,8 @@ struct duplicate_t : evoker_pet_t
       action_t* chrono_flames;
 
       fire_breath_damage_t( duplicate_t* p, std::string_view name )
-        : empowered_pet_release_t( p, name, p->evoker()->spec.fire_breath_damage ), dot_dur_per_emp( 6_s )
+        : empowered_pet_release_t( p, name, p->evoker()->talent.duplicate_fire_breath_release_spell ),
+          dot_dur_per_emp( 6_s )
       {
         aoe                 = -1;  // TODO: actually a cone so we need to model it if possible
         reduced_aoe_targets = 5.0;
@@ -10522,7 +10526,7 @@ void evoker_t::init_spells()
   talent.symbiotic_bloom    = ST( "Symbiotic Bloom" );
   talent.reactive_hide      = ST( "Reactive Hide" );
   talent.reactive_hide_buff = find_spell( 410256 );
-  // Hoarded Power - Devas Has
+  talent.hoarded_power   = ST( "Hoarded Power" );
   talent.ignition_rush   = ST( "Ignition Rush" );
   talent.prescience      = ST( "Prescience" );
   talent.prescience_buff = find_spell( 410089 );
@@ -10547,14 +10551,14 @@ void evoker_t::init_spells()
   talent.clairvoyant        = ST( "Clairvoyant" );
 
   // Apex
-  talent.duplicate1                  = find_talent_spell( talent_tree::SPECIALIZATION, 1259173 );
-  talent.duplicate_eruption_spell    = find_spell( 1259172 );
-  talent.duplicate_fire_breath_charge_spell = find_spell( 1283718 );
-  talent.duplicate_fire_breath_release_spell = find_spell( 431164 );
-  talent.duplicate_upheaval_spell    = find_spell( 396288 );
-  talent.duplicate2                  = find_talent_spell( talent_tree::SPECIALIZATION, 1259174 );
-  talent.duplicate3                  = find_talent_spell( talent_tree::SPECIALIZATION, 1259175 );
-  talent.duplicate3_buff             = find_spell( 1259171 );
+  talent.duplicate1                          = find_talent_spell( talent_tree::SPECIALIZATION, 1259173 );
+  talent.duplicate_eruption_spell            = find_spell( 1259172 );
+  talent.duplicate_fire_breath_charge_spell  = find_spell( 1283718 );
+  talent.duplicate_fire_breath_release_spell = find_spell( 1283719 );
+  talent.duplicate_upheaval_spell            = find_spell( 396288 );
+  talent.duplicate2                          = find_talent_spell( talent_tree::SPECIALIZATION, 1259174 );
+  talent.duplicate3                          = find_talent_spell( talent_tree::SPECIALIZATION, 1259175 );
+  talent.duplicate3_buff                     = find_spell( 1259171 );
 
   // Set up Essence Bursts for Preservation and Augmentation
   if ( talent.essence_burst.ok() )
@@ -11124,6 +11128,13 @@ void evoker_t::create_buffs()
           ->set_pct_buff_type( STAT_PCT_BUFF_HASTE )
           ->set_default_value_from_effect( 2 )
           ->set_reverse( true );
+
+  if ( specialization() == EVOKER_AUGMENTATION )
+  {
+    buff.temporal_burst->set_tick_time_callback( [ this ]( const buff_t* b, unsigned ) {
+      return b->buff_period * ( 1.0 + cache.mastery() * spec.mastery->effectN( 4 ).mastery_value() );
+    } );
+  }
 
   if ( talent.chronowarden.energy_cycles.ok() )
   {
