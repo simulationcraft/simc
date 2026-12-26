@@ -5506,7 +5506,7 @@ void overloaded_titancore( special_effect_t& effect )
       else
       {
         // Resets back to 1 stack after the proc.
-        stat_buff_t::bump( check() - 1, v );
+        stat_buff_t::bump( -( check() - 1 ), v );
 
         titanic_strikes_cast++;
         titanic_strike_stacks++; // Oddly increases the stacks required by 1 every time.
