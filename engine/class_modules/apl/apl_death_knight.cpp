@@ -359,7 +359,7 @@ void unholy( player_t* p )
 
   aoe->add_action( "festering_strike,target_if=min:health.pct,if=talent.festering_scythe&(buff.festering_scythe.up&(buff.festering_scythe.remains<=3*gcd|buff.festering_scythe_tt.remains<3*gcd)|!buff.festering_scythe.up&buff.festering_scythe_tt.remains<3*gcd)", "Aoe Rotation" );
   aoe->add_action( "putrefy,if=buff.dark_transformation.up|charges=max_charges" );
-  aoe->add_action( "soul_reaper,target_if=is_boss,if=buff.dark_transformation.up&cooldown.dark_transformation.remains<38|target.health.pct<35" );
+  aoe->add_action( "soul_reaper,target_if=target.is_boss,if=buff.dark_transformation.up&cooldown.dark_transformation.remains<38|target.health.pct<35" );
   aoe->add_action( "epidemic,if=variable.epidemic_prio&(buff.sudden_doom.react|runic_power.deficit<15|buff.essence_of_the_blood_queen.stack>=buff.essence_of_the_blood_queen.max_stack-1|buff.essence_of_the_blood_queen.remains<7&!buff.vampiric_strike.react|rune<2)" );
   aoe->add_action( "festering_strike,target_if=min:health.pct,if=buff.lesser_ghoul_ready.stack<3" );
   aoe->add_action( "scourge_strike,target_if=min:health.pct,if=buff.lesser_ghoul_ready.stack>=1" );
@@ -434,7 +434,7 @@ void unholy( player_t* p )
 
   aoe->add_action( "festering_strike,target_if=min:health.pct,if=talent.festering_scythe&(buff.festering_scythe.up&(buff.festering_scythe.remains<=3*gcd|buff.festering_scythe_tt.remains<3*gcd)|!buff.festering_scythe.up&buff.festering_scythe_tt.remains<3*gcd)", "Aoe Rotation" );
   aoe->add_action( "putrefy,if=buff.dark_transformation.up|charges=max_charges" );
-  aoe->add_action( "soul_reaper,target_if=is_boss,if=buff.dark_transformation.up&cooldown.dark_transformation.remains<38|target.health.pct<35" );
+  aoe->add_action( "soul_reaper,target_if=target.is_boss,if=buff.dark_transformation.up&cooldown.dark_transformation.remains<38|target.health.pct<35" );
   aoe->add_action( "epidemic,if=variable.epidemic_prio&(buff.sudden_doom.react|runic_power.deficit<15|buff.essence_of_the_blood_queen.stack>=buff.essence_of_the_blood_queen.max_stack-1|buff.essence_of_the_blood_queen.remains<7&!buff.vampiric_strike.react|rune<2)" );
   aoe->add_action( "festering_strike,target_if=min:health.pct,if=buff.lesser_ghoul_ready.stack<3" );
   aoe->add_action( "scourge_strike,target_if=min:health.pct,if=buff.lesser_ghoul_ready.stack>=1" );
