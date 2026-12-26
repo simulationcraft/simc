@@ -1041,6 +1041,7 @@ public:
   buff_t* replacement_action_buff;
   bool always_replace;
   bool was_replaced;
+  bool add_replacement_executes;
   warrior_action_t( util::string_view n, warrior_t* player, const spell_data_t* s = spell_data_t::nil() )
     : ab( n, player, s ),
       usable_while_channeling( false ),
@@ -1052,7 +1053,8 @@ public:
       replacement_action( nullptr ),
       replacement_action_buff( nullptr ),
       always_replace( false ),
-      was_replaced( false )
+      was_replaced( false ),
+      add_replacement_executes( false )
   {
     ab::may_crit = true;
 
@@ -1328,9 +1330,13 @@ public:
       if ( this->always_replace || ( this->replacement_action_buff && this->replacement_action_buff->check() ) )
       {
         this->replacement_action->set_target( this->target );
+        this->replacement_action->time_to_execute = this->time_to_execute;
         this->replacement_action->execute();
 
-        if ( !this->always_replace )
+        if ( !this->background && !this->replacement_action->background )
+          p()->last_foreground_action = this->replacement_action;
+
+        if ( !this->always_replace && this->add_replacement_executes )
           this->stats->add_execute( 0_ms, this->target );
 
         this->was_replaced = true;
@@ -1558,7 +1564,7 @@ public:
     }
   }
 
-  void set_replacement_action( action_t* a, buff_t* buff = nullptr )
+  void set_replacement_action( action_t* a, buff_t* buff = nullptr, bool child = true )
   {
     if ( !a )
     {
@@ -1572,13 +1578,17 @@ public:
     if ( buff )
     {
       this->replacement_action_buff = buff;
-      this->add_child( a );
+      if ( child )
+      {
+        this->add_child( a );
+        this->add_replacement_executes = true;
+      }
     }
     else
       this->always_replace = true;
   }
 
-  void set_replacement_action( int id, buff_t* buff = nullptr )
+  void set_replacement_action( int id, buff_t* buff = nullptr, bool child = true )
   {
     action_t* a = find_action_by_id( id );
     if ( !a )
@@ -1588,10 +1598,10 @@ public:
           p()->name(), id, full_name().c_str() );
       return;
     }
-    set_replacement_action( a, buff );
+    set_replacement_action( a, buff, child );
   }
 
-  void set_replacement_action( std::string_view name, buff_t* buff = nullptr )
+  void set_replacement_action( std::string_view name, buff_t* buff = nullptr, bool child = true )
   {
     action_t* a = p()->find_action( name );
     if ( !a )
@@ -1601,7 +1611,7 @@ public:
           p()->name(), name.data(), full_name().c_str() );
       return;
     }
-    set_replacement_action( a, buff );
+    set_replacement_action( a, buff, child );
   }
 
   action_t* find_action_by_id( int id )
@@ -3660,10 +3670,11 @@ struct slam_t : public slam_base_t
   {
     parse_options( options_str );
     // If we have heroic strike used in the apl, re-use that one, if not, create a new one
+    // Heroic Strike is reported separately from Slam rather than as a stats child.
     if ( p->find_action( "heroic_strike" ) )
-      set_replacement_action( "heroic_strike", p->buff.master_of_warfare_proc );
+      set_replacement_action( "heroic_strike", p->buff.master_of_warfare_proc, false );
     else
-      set_replacement_action( new heroic_strike_t( p, options_str ), p->buff.master_of_warfare_proc );
+      set_replacement_action( new heroic_strike_t( p, options_str ), p->buff.master_of_warfare_proc, false );
   }
 
   slam_t( util::string_view name, warrior_t* p )
