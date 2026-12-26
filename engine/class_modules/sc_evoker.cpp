@@ -4023,14 +4023,14 @@ struct duplicate_t : evoker_pet_t
         return da + ticks * tick_damage;
       }
 
-      double calculate_tick_amount( action_state_t* s, double m ) const override
-      {
-        auto n = std::clamp( as<double>( s->n_targets ), reduced_aoe_targets, 20.0 );
+      //double calculate_tick_amount( action_state_t* s, double m ) const override
+      //{
+      //  auto n = std::clamp( as<double>( s->n_targets ), reduced_aoe_targets, 20.0 );
 
-        m *= std::sqrt( reduced_aoe_targets / n );
+      //  m *= std::sqrt( reduced_aoe_targets / n );
 
-        return base_t::calculate_tick_amount( s, m );
-      }
+      //  return base_t::calculate_tick_amount( s, m );
+      //}
 
       void execute() override
       {
