@@ -13741,6 +13741,8 @@ void player_t::create_options()
                             midnight_opts.permafrost_essence_use_health_threshold ) );
   add_option(    opt_float( "midnight.worldsong_emitter_uptime", 
                             midnight_opts.worldsong_emitter_uptime, 0.0, 1.0 ) );
+  add_option(   opt_string( "midnight.cosmic_communicator_events",
+                            midnight_opts.cosmic_communicator_events ) );
   add_option(     opt_bool( "midnight.experimental_midnights_edge",
                             midnight_opts.experimental_midnights_edge ) );
 }

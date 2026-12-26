@@ -831,6 +831,7 @@ struct player_t : public actor_t
     bool permafrost_essence_use_health_threshold = false;
     // Worldsong Emitter average uptime. Default 70% based on feels.
     double worldsong_emitter_uptime = 0.7;
+    std::string cosmic_communicator_events;
     // Midnight's Edge
     bool experimental_midnights_edge = false;
   } midnight_opts;
