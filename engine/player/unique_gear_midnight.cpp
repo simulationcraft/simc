@@ -5541,6 +5541,35 @@ void overloaded_titancore( special_effect_t& effect )
   new dbc_proc_callback_t( effect.player, effect );
 }
 
+// Keeper's Forgebeacon
+// 1319398 Use Driver & Buff (Titanforged: 8s duration, 2s periodic trigger -> 1328148, tank only)
+// 1327980 Equip Driver (e1: Nature damage per lightning arc)
+// 1328148 Arc Damage (Nature, 12 yd AoE)
+void keepers_forgebeacon( special_effect_t& effect )
+{
+  if ( effect.player->primary_role() != ROLE_TANK )
+  {
+    effect.type = SPECIAL_EFFECT_NONE;
+    return;
+  }
+
+  auto equip = find_special_effect( effect.player, 1327980 );
+  assert( equip && "Keeper's Forgebeacon missing equip effect" );
+
+  auto arc = create_proc_action<generic_proc_t>( "keepers_forgebeacon", effect, effect.player->find_spell( 1328148 ) );
+  arc->aoe = -1;
+  arc->base_dd_min = arc->base_dd_max = equip->driver()->effectN( 1 ).average( effect );
+
+  auto buff = create_buff<buff_t>( effect.player, effect.driver() )
+                  ->set_period( effect.driver()->effectN( 2 ).period() )
+                  ->set_tick_zero( false )
+                  ->set_tick_callback( [ arc ]( buff_t* b, int, timespan_t ) {
+                    arc->execute_on_target( b->player->target );
+                  } );
+
+  effect.custom_buff = buff;
+}
+
 }  // namespace trinkets
 
 namespace weapons
@@ -7410,6 +7439,8 @@ void register_special_effects()
   register_special_effect( 1312060, trinkets::flickering_azerite_corestone );
   register_special_effect( 1319600, trinkets::worldsong_emitter );
   register_special_effect( 1319654, trinkets::overloaded_titancore );
+  register_special_effect( 1327980, DISABLED_EFFECT );  // Keeper's Forgebeacon equip driver
+  register_special_effect( 1319398, trinkets::keepers_forgebeacon );
   reset_version_check();
   // Weapons
   register_special_effect( { 1253357, 1253359 }, weapons::torments_duality );  // umbral sabre & radiant foil
