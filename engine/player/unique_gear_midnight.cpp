@@ -5541,6 +5541,63 @@ void overloaded_titancore( special_effect_t& effect )
   new dbc_proc_callback_t( effect.player, effect );
 }
 
+// Prism of the Endless Cosmos
+// 1319472 Equip Driver (e1: per-tick damage, e2: primary stat, e4: max enemies for Lingering Power)
+// 1327566 Use Driver (2s align cast, 180s cd)
+// 1327596 Cosmic DoT (6s duration, 1s period -> 6 ticks)
+// 1327671 Lingering Power (15s primary stat buff if <= 3 enemies struck)
+void prism_of_the_endless_cosmos( special_effect_t& effect )
+{
+  auto equip = find_special_effect( effect.player, 1319472 );
+  assert( equip && "Prism of the Endless Cosmos missing equip effect" );
+
+  auto dot_spell  = effect.player->find_spell( 1327596 );
+  auto buff_spell = effect.player->find_spell( 1327671 );
+
+  auto dot = create_proc_action<generic_proc_t>( "prism_of_the_endless_cosmos_orb", effect, dot_spell );
+  dot->aoe = -1;
+  dot->hasted_ticks = false;
+  dot->base_td = equip->driver()->effectN( 1 ).average( effect );
+  dot->base_td_multiplier *= role_mult( effect );
+
+  auto lingering_power = create_buff<stat_buff_t>( effect.player, buff_spell )
+                             ->set_stat_from_effect_type( A_MOD_STAT, equip->driver()->effectN( 2 ).average( effect ) );
+
+  int max_targets = as<int>( equip->driver()->effectN( 4 ).base_value() );
+
+  struct prism_of_the_endless_cosmos_t : public proc_spell_t
+  {
+    action_t* orb_dot;
+    buff_t* lingering_power;
+    int max_targets;
+
+    prism_of_the_endless_cosmos_t( const special_effect_t& e, action_t* d, buff_t* b, int max_t )
+      : proc_spell_t( "prism_of_the_endless_cosmos", e.player, e.driver(), e.item ),
+        orb_dot( d ),
+        lingering_power( b ),
+        max_targets( max_t )
+    {
+      harmful = true;
+      base_execute_time = e.driver()->cast_time();
+      add_child( orb_dot );
+    }
+
+    void execute() override
+    {
+      proc_spell_t::execute();
+
+      orb_dot->execute_on_target( target );
+
+      if ( as<int>( orb_dot->target_list().size() ) <= max_targets )
+      {
+        lingering_power->trigger();
+      }
+    }
+  };
+
+  effect.execute_action = new prism_of_the_endless_cosmos_t( effect, dot, lingering_power, max_targets );
+}
+
 }  // namespace trinkets
 
 namespace weapons
@@ -7410,6 +7467,8 @@ void register_special_effects()
   register_special_effect( 1312060, trinkets::flickering_azerite_corestone );
   register_special_effect( 1319600, trinkets::worldsong_emitter );
   register_special_effect( 1319654, trinkets::overloaded_titancore );
+  register_special_effect( 1319472, DISABLED_EFFECT );  // Prism of the Endless Cosmos equip driver
+  register_special_effect( 1327566, trinkets::prism_of_the_endless_cosmos );
   reset_version_check();
   // Weapons
   register_special_effect( { 1253357, 1253359 }, weapons::torments_duality );  // umbral sabre & radiant foil
