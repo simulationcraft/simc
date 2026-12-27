@@ -1682,7 +1682,6 @@ struct void_detonation_t : public warrior_action_t<spell_t>
     background = true;
     aoe = -1;
     reduced_aoe_targets = data().effectN( 2 ).base_value();
-    target_filter_callback = secondary_targets_only();
   }
 
   double composite_da_multiplier( const action_state_t* state ) const override
@@ -6627,12 +6626,11 @@ struct tough_as_nails_t : public warrior_attack_t
   {
     double m = warrior_attack_t::composite_da_multiplier( state );
 
-    // TODO this does not seem to currently work on PTR, so stub it out
-    // if ( p()->sim->dbc->wowv() > wowv_t { 11, 2, 0 } )
-    // {
-    //   if ( critical_block )
-    //     m *= 2.0;  // Not in spelldata, but critical blocks deal double damage
-    // }
+    if ( p()->sim->dbc->wowv() > wowv_t { 11, 2, 0 } )
+    {
+      if ( critical_block )
+        m *= 2.0;  // Not in spelldata, but critical blocks deal double damage
+    }
 
     return m;
   }
@@ -9913,7 +9911,6 @@ void warrior_t::parse_player_effects()
       parse_effects( buff.into_the_fray );
     parse_effects( buff.avatar, effect_mask_t( false ).enable( 8 ) );
     parse_effects( buff.shield_wall );
-    parse_effects( spec.vanguard, PARSE_PASSIVE );
 
     parse_target_effects( d_fn( &warrior_td_t::debuffs_demoralizing_shout ), talents.protection.demoralizing_shout );
     parse_target_effects( d_fn( &warrior_td_t::debuffs_punish ), talents.protection.punish->effectN( 2 ).trigger() );
