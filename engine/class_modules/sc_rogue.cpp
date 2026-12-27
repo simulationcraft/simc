@@ -10776,8 +10776,11 @@ void rogue_t::init_spells()
   // Summarily Dispatched effect 2 needs special handling due to the dynamic modifier from Between the Eyes
   register_passive_effect_mask( talent.outlaw.summarily_dispatched, effect_mask_t( true ).disable( 2 ) );
 
-  // Improved Secret Technique doesn't double dip on the pet modifier
-  register_passive_affect_list( talent.subtlety.improved_secret_technique, affect_list_t( 1 ).remove_spell( 282449 ) );
+  // Secret Technique clones gain these from the guardian modifier and do not double dip with the direct modifier
+  // This applies to both the normal clones (282449) and the MID3 4pc clone (1331102)
+  register_passive_affect_list( spec.subtlety_rogue, affect_list_t( 1 ).remove_spell( 282449, 1331102 ) );
+  register_passive_affect_list( talent.subtlety.improved_secret_technique,
+                                affect_list_t( 1 ).remove_spell( 282449, 1331102 ) );
 
   // Corrupt the blood effects are exclusive per spec
   register_passive_effect_mask( talent.deathstalker.corrupt_the_blood, specialization() == ROGUE_ASSASSINATION ?
