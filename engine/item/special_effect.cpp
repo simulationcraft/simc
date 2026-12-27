@@ -353,6 +353,44 @@ stat_buff_t* special_effect_t::initialize_stat_buff() const
     buff->set_reverse_stack_count( reverse_stack_reduction );
   }
 
+  // Check if the buff has values set for stat buffs
+  if ( !buff->stats.empty() )
+  {
+    int buff_trigger_effect_idx = -1;
+    for ( auto& effect : driver()->effects() )
+    {
+      if ( effect.trigger()->id() == 0 )
+        continue;
+
+      if ( effect.trigger()->id() == buff->data().id() )
+      {
+        buff_trigger_effect_idx = effect.index() + 1;
+        break;
+      }
+    }
+
+    double value = 0.0;
+    if ( buff_trigger_effect_idx != -1 )
+    {
+      if ( driver()->effectN( buff_trigger_effect_idx ).m_coefficient() > 0 )
+      {
+        value = driver()->effectN( buff_trigger_effect_idx ).average( *this );
+      }
+    }
+
+    if ( value > 0 )
+    {
+      for ( auto& stat : buff->stats )
+      {
+        // If the stat amount is 0, try to set it from the driver spell effect that triggers the buff spell.
+        if ( stat.amount == 0.0 )
+        {
+          stat.amount = value;
+        }
+      }
+    }
+  }
+
   return buff;
 }
 
