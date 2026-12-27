@@ -2691,15 +2691,18 @@ struct arcane_orb_t final : public arcane_mage_spell_t
     arcane_mage_spell_t::execute();
 
     p()->trigger_arcane_charge();
-
-    // Not in spelldata: The cap is listed as a tooltip variable in the description, rather than a data field
-    int salvo = as<int>( p()->talents.expanded_mind->effectN( 2 ).base_value() * std::min( 3, num_targets_hit ) );
-    p()->trigger_arcane_salvo( salvo_source, salvo );
   }
 
   void impact( action_state_t* s ) override
   {
     arcane_mage_spell_t::impact( s );
+
+    // Not in spelldata: The cap is listed as a tooltip variable in the description, rather than a data field
+    if ( s->chain_target < 3 )
+    {
+      int salvo = as<int>( p()->talents.expanded_mind->effectN( 2 ).base_value() );
+      p()->trigger_arcane_salvo( salvo_source, salvo );
+    }
 
     if ( p()->talents.splintering_orbs.ok() )
     {
