@@ -1,5 +1,5 @@
 // Spell text, wow build 12.2.0.71601
-static constexpr std::array<spelltext_data_t, 30197> __ptr_spelltext_data { {
+static constexpr std::array<spelltext_data_t, 30199> __ptr_spelltext_data { {
   {      17, "Shields an ally for $d, absorbing $s1 damage.", "Absorbs $w1 damage.", 0 },
   {      53, "Stab the target, causing ${$s2*$<mult>} Physical damage. Damage increased by $s4% when you are behind your target$?s319949[, and critical strikes apply Find Weakness for $319949s1 sec][].\r\n\r\n|cFFFFFFFFAwards $s3 combo $lpoint:points;.|r", 0, 0 },
   {      56, "Stuns target for $d.", "Stunned.", 0 },
@@ -29864,8 +29864,10 @@ static constexpr std::array<spelltext_data_t, 30197> __ptr_spelltext_data { {
   { 1324900, "Your harmful spells and abilities have a low chance to cause the splinter to blast your current target, dealing $s1 Fire damage.\r\n\r\nIf this effect kills its target, gain up to $s2 Critical Strike based on excess damage dealt.", 0, 0 },
   { 1324904, "When your Core Rune ($?a1279599[Unleashed Fire][Void-Touched Orbs]) deals damage or healing, it has a chance to $?a1279599[blast the area dealing $<fireAOEDmg> Fire damage split among enemies or restore $<fireAOEHealing> health split among allies within $1325140a1 yards][call down $1325431q1 orbs that deal $<voidAOEDmg> Void damage split among enemies or restore $<voidAOEHealing> health split among allies within $1325431a1 yards].  ", 0, 0 },
   { 1325048, "Heal the caster. Any overhealing is converted to Haste.", 0, 0 },
+  { 1325133, "Increases your Haste for $d.", "Haste increased by $w1.", 0 },
   { 1325134, "Increases your Mastery for $d.", "Mastery increased by $w1.", 0 },
   { 1325135, "Increases your Versatility for $d.", "Versatility increased by $w1.", 0 },
+  { 1325136, "Increases your Critical Strike for $d.\r\n", "Critical Strike increased by $w1.", 0 },
   { 1325140, "Your Rune of Unleashed Fire has a chance to trigger an inferno dealing $<fireAOEDmg> Fire damage split among enemies within $a1 yards. ", 0, 0 },
   { 1325152, "$@spelldesc1322268", "Shadow Conduit Totem is active.", 0 },
   { 1325154, "$@spelldesc1322268", 0, 0 },

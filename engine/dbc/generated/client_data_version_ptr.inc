@@ -9,8 +9,8 @@ static const wowv_t __ptr_client_data_version { 12, 2, 0, 71601 };
 
 // Hotfix data versioning information
 
-#define PTR_CLIENT_DATA_HOTFIX_DATE "2026-12-22"
+#define PTR_CLIENT_DATA_HOTFIX_DATE "2026-12-27"
 #define PTR_CLIENT_DATA_HOTFIX_BUILD (71601)
-#define PTR_CLIENT_DATA_HOTFIX_HASH "24c982650cbedaae78f1274885d317790f6efafe53863e04796559a20d0ff5c4"
+#define PTR_CLIENT_DATA_HOTFIX_HASH "ee68776f9efdf2a36541157b935e31d93f2629fa6fcd9594e32b37317f63743c"
 
 #endif /* PTR_CLIENT_DATA_VERSION_INC*/
