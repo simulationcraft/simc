@@ -4720,20 +4720,6 @@ struct void_immolation_t : public demon_hunter_spell_t
           dh()->spawn_soul_fragment( dh()->proc.soul_fragment_from_fallout, soul_fragment::LESSER, 1 );
         }
 
-        if ( dh()->talent.vengeance.charred_flesh->ok() )
-        {
-          auto duration_extension        = dh()->talent.vengeance.charred_flesh->effectN( 1 ).time_value();
-          demon_hunter_td_t* target_data = td( s->target );
-          if ( target_data->dots.fiery_brand->is_ticking() )
-          {
-            target_data->dots.fiery_brand->adjust_duration( duration_extension );
-          }
-          if ( target_data->dots.sigil_of_flame->is_ticking() )
-          {
-            target_data->dots.sigil_of_flame->adjust_duration( duration_extension );
-          }
-        }
-
         if ( s->result == RESULT_CRIT && dh()->talent.vengeance.volatile_flameblood->ok() &&
              dh()->cooldown.volatile_flameblood_icd->up() )
         {
