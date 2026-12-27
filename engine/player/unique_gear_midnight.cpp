@@ -5859,6 +5859,70 @@ void oblivions_severed_claw( special_effect_t& effect )
   new dbc_proc_callback_t( effect.player, effect );
 }
 
+// Prism of the Endless Cosmos
+// 1319472 Values
+// 1327566 Driver/Area Trigger
+// 1327596 DoT
+// 1327671 Buff
+void prism_of_the_endless_cosmos( special_effect_t& effect )
+{
+  auto equip = effect.player->find_spell( 1319472 );
+
+  assert( equip && "Prism of the Endless Cosmos missing equip effect" );
+
+  struct prism_of_the_endless_cosmos_dot_t : public generic_proc_t
+  {
+    int max_stat_targets;
+    buff_t* buff;
+    bool triggered;
+
+    prism_of_the_endless_cosmos_dot_t( const special_effect_t& e, const spell_data_t* equip )
+      : generic_proc_t( e, "prism_of_the_endless_cosmos", e.player->find_spell( 1327596 ) ),
+        max_stat_targets( 0 ),
+        buff( nullptr ),
+        triggered( false )
+    {
+      base_td            = equip->effectN( 1 ).average( e );
+      base_td_multiplier = role_mult( e );
+      aoe                = -1;
+      hasted_ticks       = false;
+      max_stat_targets   = as<int>( equip->effectN( 4 ).base_value() );
+
+      buff = create_buff<stat_buff_t>( e.player, "lingering_power", e.player->find_spell( 1327671 ) )
+                 ->set_stat_from_effect_type( A_MOD_STAT, equip->effectN( 2 ).average( e ) );
+    }
+
+    void tick( dot_t* d ) override
+    {
+      generic_proc_t::tick( d );
+      if ( !triggered && d->state->n_targets <= max_stat_targets )
+      {
+        triggered = true;
+        // Buff seems to trigger ~3s after the first tick where the conditions were met
+        make_event( *sim, 3_s, [ & ]() { buff->trigger(); } );
+      }
+    }
+
+    void last_tick( dot_t* d ) override
+    {
+      generic_proc_t::last_tick( d );
+      triggered = false;
+    }
+
+    void reset() override
+    {
+      generic_proc_t::reset();
+      triggered = false;
+    }
+  };
+
+  auto dot = create_proc_action<prism_of_the_endless_cosmos_dot_t>( "prism_of_the_endless_cosmos", effect, equip );
+  auto cast = create_proc_action<generic_proc_t>( "prism_of_the_endless_cosmos_cast", effect, effect.driver() );
+  cast->execute_action = dot;
+
+  effect.execute_action = cast;
+}
+
 }  // namespace trinkets
 
 namespace weapons
@@ -7741,6 +7805,7 @@ void register_special_effects()
   register_special_effect( 1324899, trinkets::warding_soulsplinter );
   register_special_effect( 1324900, trinkets::burning_soulsplinter );
   register_special_effect( 1319843, trinkets::oblivions_severed_claw );
+  register_special_effect( 1327566, trinkets::prism_of_the_endless_cosmos );
   reset_version_check();
   // Weapons
   register_special_effect( { 1253357, 1253359 }, weapons::torments_duality );  // umbral sabre & radiant foil
