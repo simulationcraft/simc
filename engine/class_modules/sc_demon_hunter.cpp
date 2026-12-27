@@ -5596,6 +5596,7 @@ struct spirit_bomb_t : public demon_hunter_spell_t
       damage->set_target( target );
       action_state_t* damage_state = damage->get_state();
       damage_state->target         = target;
+      damage_state->n_targets      = target_list().size();
       damage->snapshot_state( damage_state, result_amount_type::DMG_DIRECT );
       damage_state->da_multiplier *= 1.0 + ( data().effectN( 1 ).percent() * fragments_consumed );
       damage->schedule_execute( damage_state );
@@ -8420,7 +8421,7 @@ struct soul_cleave_t
     soul_cleave_damage_t( util::string_view name, demon_hunter_t* p, const spell_data_t* s )
       : base_t( name, p, s ), extends_sigil_of_flame( p->set_bonuses.mid2_vengeance_2pc->ok() )
     {
-      background = dual = true;
+      background = dual   = true;
       aoe                 = -1;
       reduced_aoe_targets = as<int>( data().effectN( 2 ).base_value() );
     }
