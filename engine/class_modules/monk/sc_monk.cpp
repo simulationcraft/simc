@@ -1238,7 +1238,7 @@ struct rushing_wind_kick_t : monk_melee_attack_t
 
   bool ready() override
   {
-    if ( p()->buff.rushing_wind_kick->up() )
+    if ( p()->buff.rushing_wind_kick->check() )
       return monk_melee_attack_t::ready();
 
     return false;
@@ -1461,6 +1461,7 @@ struct blackout_kick_t : overwhelming_force_t<charred_passions_t<teachings_of_th
       {
         p()->cooldown.rising_sun_kick->reset( true );
         p()->buff.rushing_wind_kick->trigger();
+        p()->proc.rushing_wind_kick_cb_proc->occur();
       }
 
       double eb_chance = p()->talent.windwalker.energy_burst->effectN( 1 ).percent();
@@ -1879,6 +1880,7 @@ struct fists_of_fury_t : monk_melee_attack_t
     {
       p()->cooldown.rising_sun_kick->reset( true );
       p()->buff.rushing_wind_kick->trigger();
+      p()->proc.rushing_wind_kick_mid3_proc->occur();
     }
   }
 
@@ -6649,6 +6651,8 @@ void monk_t::init_procs()
   proc.blackout_combo_keg_smash       = get_proc( "Blackout Combo - Keg Smash" );
   proc.charred_passions               = get_proc( "Charred Passions" );
   proc.elusive_footwork_proc          = get_proc( "Elusive Footwork" );
+  proc.rushing_wind_kick_cb_proc      = get_proc( "Rushing Wind Kick - Combo Breaker" );
+  proc.rushing_wind_kick_mid3_proc    = get_proc( "Rushing Wind Kick - Midnight 3 Four-Piece" );
   proc.salsalabims_strength           = get_proc( "Sal'salabim Breath of Fire Reset" );
   proc.tranquil_spirit_expel_harm     = get_proc( "Tranquil Spirit - Expel Harm" );
   proc.tranquil_spirit_goto           = get_proc( "Tranquil Spirit - Gift of the Ox" );
