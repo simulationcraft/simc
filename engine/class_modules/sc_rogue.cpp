@@ -5541,12 +5541,6 @@ struct secret_technique_t : public rogue_attack_t
     {
       double m = rogue_attack_t::composite_da_multiplier( state );
 
-      if ( secondary_trigger_type == secondary_trigger::SECRET_TECHNIQUE_CLONE )
-      {
-        // Secret Technique clones count as pets and benefit from pet modifiers
-        m *= p()->cache.pet_damage_multiplier( state, true );
-      }
-
       if ( p()->buffs.mid3_subtlety_2pc->check() )
       {
         m *= p()->spec.mid3_subtlety_2pc_buff->effectN( 1 ).percent(); // Scripted value
@@ -10775,12 +10769,6 @@ void rogue_t::init_spells()
 
   // Summarily Dispatched effect 2 needs special handling due to the dynamic modifier from Between the Eyes
   register_passive_effect_mask( talent.outlaw.summarily_dispatched, effect_mask_t( true ).disable( 2 ) );
-
-  // Secret Technique clones gain these from the guardian modifier and do not double dip with the direct modifier
-  // This applies to both the normal clones (282449) and the MID3 4pc clone (1331102)
-  register_passive_affect_list( spec.subtlety_rogue, affect_list_t( 1 ).remove_spell( 282449, 1331102 ) );
-  register_passive_affect_list( talent.subtlety.improved_secret_technique,
-                                affect_list_t( 1 ).remove_spell( 282449, 1331102 ) );
 
   // Corrupt the blood effects are exclusive per spec
   register_passive_effect_mask( talent.deathstalker.corrupt_the_blood, specialization() == ROGUE_ASSASSINATION ?
