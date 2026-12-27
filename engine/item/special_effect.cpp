@@ -364,14 +364,19 @@ stat_buff_t* special_effect_t::initialize_stat_buff() const
 
       if ( effect.trigger()->id() == buff->data().id() )
       {
-        buff_trigger_effect_idx = effect.index();
+        buff_trigger_effect_idx = effect.index() + 1;
         break;
       }
     }
 
     double value = 0.0;
     if ( buff_trigger_effect_idx != -1 )
-      value = driver()->effectN( buff_trigger_effect_idx + 1 ).average( *this );
+    {
+      if ( driver()->effectN( buff_trigger_effect_idx ).m_coefficient() > 0 )
+      {
+        value = driver()->effectN( buff_trigger_effect_idx ).average( *this );
+      }
+    }
 
     if ( value > 0 )
     {
