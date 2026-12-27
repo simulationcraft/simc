@@ -4880,9 +4880,16 @@ struct horseman_pet_t : public death_knight_pet_t
     main_hand_weapon.type     = WEAPON_BEAST_2H;
     owner_coeff.ap_from_ap    = 0.70125;
     resource_regeneration     = regen_type::DISABLED;
-    auto_attack_multiplier    = 0.75;
+    auto_attack_multiplier    = 0.5;
     affected_by.grave_mastery = true;
   }
+
+  void update_stats() override
+  {
+    // Horsemen inheriet auto attack speed, unlike other pets. skip the base death_knight_pet_t::update_stats() call
+    pet_t::update_stats();
+  }
+
 
   void arise() override
   {
