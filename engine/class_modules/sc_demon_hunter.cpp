@@ -3245,26 +3245,6 @@ struct hungering_slash_trigger_t : BASE
 };
 
 template <typename BASE>
-struct voidrush_trigger_t : BASE
-{
-  using base_t = voidrush_trigger_t<BASE>;
-
-  voidrush_trigger_t( util::string_view n, demon_hunter_t* p, const spell_data_t* s = spell_data_t::nil(),
-                      util::string_view o = {} )
-    : BASE( n, p, s, o )
-  {
-  }
-
-  void execute() override
-  {
-    BASE::execute();
-
-    if ( BASE::dh()->talent.devourer.voidrush->ok() )
-      BASE::dh()->buff.voidrush->trigger();
-  }
-};
-
-template <typename BASE>
 struct doomsayer_trigger_t : public BASE
 {
   using base_t = doomsayer_trigger_t<BASE>;
@@ -5710,9 +5690,8 @@ struct the_hunt_dot_t : public demon_hunter_spell_t
   }
 };
 
-struct the_hunt_base_t
-  : public voidrush_trigger_t<hungering_slash_trigger_t<
-        unbound_chaos_trigger_t<inertia_trigger_trigger_t<exergy_trigger_t<demon_hunter_spell_t>>>>>
+struct the_hunt_base_t : public hungering_slash_trigger_t<
+                             unbound_chaos_trigger_t<inertia_trigger_trigger_t<exergy_trigger_t<demon_hunter_spell_t>>>>
 {
   struct the_hunt_damage_t : public demon_hunter_spell_t
   {
@@ -5791,6 +5770,15 @@ struct predators_wake_t : public voidsurge_trigger_t<voidsurge_ability::PREDATOR
   {
     if ( sim->dbc->wowv() >= wowv_t( 12, 1, 5 ) )
       cooldown = p->cooldown.the_hunt;
+  }
+
+  void execute() override
+  {
+    base_t::execute();
+
+    // 2026-12-26 -- Predator's Wake triggers Voidrush for 1s
+    if ( dh()->talent.devourer.voidrush->ok() )
+      dh()->buff.voidrush->trigger( 1_s );
   }
 
   bool action_ready() override
@@ -6067,7 +6055,7 @@ struct consume_t : public consume_base_t
   }
 };
 
-struct voidblade_base_t : public voidrush_trigger_t<hungering_slash_trigger_t<demon_hunter_spell_t>>
+struct voidblade_base_t : public hungering_slash_trigger_t<demon_hunter_spell_t>
 {
   struct voidblade_damage_t : public burning_blades_trigger_t<demon_hunter_spell_t>
   {
@@ -6116,6 +6104,15 @@ struct pierce_the_veil_t : public voidsurge_trigger_t<voidsurge_ability::PIERCE_
   pierce_the_veil_t( demon_hunter_t* p, util::string_view o )
     : base_t( "pierce_the_veil", p, p->hero_spec.pierce_the_veil, o )
   {
+  }
+
+  void execute() override
+  {
+    base_t::execute();
+
+    // 2026-12-26 -- Pierce the Veil triggers Voidrush for 0.5s
+    if ( dh()->talent.devourer.voidrush->ok() )
+      dh()->buff.voidrush->trigger( 0.5_s );
   }
 
   bool action_ready() override
@@ -10223,9 +10220,8 @@ void demon_hunter_t::create_buffs()
   buff.voidstep->reactable = true;
 
   // TODO: Measure this slow duration instead of guessing.
-  buff.voidrush = make_buff( this, "voidrush", talent.devourer.voidrush )
-                      ->set_duration( 0.5_s )
-                      ->set_refresh_behavior( buff_refresh_behavior::DURATION );
+  buff.voidrush =
+      make_buff( this, "voidrush", talent.devourer.voidrush )->set_refresh_behavior( buff_refresh_behavior::DURATION );
 
   buff.entropy_out_of_combat =
       make_buff( this, "entropy_out_of_combat" )
