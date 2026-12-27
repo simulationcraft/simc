@@ -6547,6 +6547,8 @@ struct void_ray_t
     {
       background = dual = true;
       aoe               = -1;
+      // 2026-12-26 -- Not available in spell data but measured from logs.
+      reduced_aoe_targets = 8;
     }
 
     double composite_da_multiplier( const action_state_t* s ) const override
