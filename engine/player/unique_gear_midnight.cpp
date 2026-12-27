@@ -5816,6 +5816,49 @@ void burning_soulsplinter( special_effect_t& effect )
   new dbc_proc_callback_t( effect.player, effect );
 }
 
+// Oblivions Severed Claw
+// 1319843 Driver
+// 1324592 Damage
+// 1324601 Buff
+void oblivions_severed_claw( special_effect_t& effect )
+{
+  auto buff = create_buff<stat_buff_t>( effect.player, "abyssal_might", effect.player->find_spell( 1324601 ) )
+                  ->set_stat_from_effect_type( A_MOD_RATING, effect.driver()->effectN( 2 ).average( effect ) );
+
+  struct abyssal_crush_t : public generic_proc_t
+  {
+    buff_t* buff;
+    double pct_increase;
+
+    abyssal_crush_t( const special_effect_t& e, buff_t* b )
+      : generic_proc_t( e, "abyssal_crush", e.player->find_spell( 1324592 ) ), buff( b ), pct_increase( 0.0 )
+    {
+      base_dd_min = base_dd_max = e.driver()->effectN( 1 ).average( e );
+      aoe                       = -1;
+      pct_increase              = e.driver()->effectN( 3 ).percent();
+    }
+
+    double composite_da_multiplier( const action_state_t* s ) const override
+    {
+      double mult = generic_proc_t::composite_da_multiplier( s );
+      if ( s->n_targets == 1 )
+        mult *= 1.0 + pct_increase;
+      return mult;
+    }
+
+    void impact( action_state_t* s ) override
+    {
+      generic_proc_t::impact( s );
+      if ( s->n_targets == 1 )
+        buff->trigger();
+    }
+  };
+
+  effect.execute_action = create_proc_action<abyssal_crush_t>( "abyssal_crush", effect, buff );
+
+  new dbc_proc_callback_t( effect.player, effect );
+}
+
 }  // namespace trinkets
 
 namespace weapons
@@ -7697,6 +7740,7 @@ void register_special_effects()
   register_special_effect( 1324898, trinkets::mending_soulsplinter );
   register_special_effect( 1324899, trinkets::warding_soulsplinter );
   register_special_effect( 1324900, trinkets::burning_soulsplinter );
+  register_special_effect( 1319843, trinkets::oblivions_severed_claw );
   reset_version_check();
   // Weapons
   register_special_effect( { 1253357, 1253359 }, weapons::torments_duality );  // umbral sabre & radiant foil
