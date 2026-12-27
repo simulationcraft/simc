@@ -8498,9 +8498,17 @@ struct soul_cleave_t
     action_state_t* damage_state = damage->get_state();
     damage_state->target         = target;
     damage->snapshot_state( damage_state, result_amount_type::DMG_DIRECT );
-    // Read per-fragment % from parent spell effectN(1), which Untethered Rage (1270448) effect#1 modifies.
-    // The damage sub-spell 228478 effectN(3) has a stale base value (20) that UR2 does not reach.
-    damage_state->da_multiplier *= 1.0 + ( data().effectN( 1 ).percent() * fragments_consumed );
+
+    // Soul Cleave damage increase per Soul Fragment should be coming from damage eff 3, not eff 1.
+    // UR2 modifies Soul Cleave parent data to increase eff 1 by 5, but is scripted to increase
+    // damage eff 3 (20 -> 25 -> 30).
+    double per_fragment_increase = damage->data().effectN( 3 ).percent();
+    if ( dh()->talent.vengeance.untethered_rage_2->ok() )
+    {
+      per_fragment_increase += dh()->talent.vengeance.untethered_rage_2->effectN( 1 ).percent();
+    }
+
+    damage_state->da_multiplier *= 1.0 + per_fragment_increase * fragments_consumed;
     damage->schedule_execute( damage_state );
     damage->execute_event->reschedule( timespan_t::from_millis( data().effectN( 2 ).misc_value1() ) );
 
