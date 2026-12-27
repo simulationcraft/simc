@@ -8421,6 +8421,8 @@ struct soul_cleave_t
       : base_t( name, p, s ), extends_sigil_of_flame( p->set_bonuses.mid2_vengeance_2pc->ok() )
     {
       background = dual = true;
+      aoe                 = -1;
+      reduced_aoe_targets = as<int>( data().effectN( 2 ).base_value() );
     }
 
     void impact( action_state_t* s ) override
@@ -9710,7 +9712,7 @@ struct void_immolation_buff_t : public demon_hunter_buff_t<buff_t>
     set_cooldown( timespan_t::zero() );
     set_partial_tick( true );
     set_quiet( true );
-    set_default_value_from_effect( 6, 0.01 ); // spell data has it as 4 but it should be 0.04
+    set_default_value_from_effect( 6, 0.01 );  // spell data has it as 4 but it should be 0.04
 
     if ( p->sets->has_set_bonus( DEMON_HUNTER_VENGEANCE, MID3, B4 ) )
     {
