@@ -5926,6 +5926,18 @@ void echoes_of_midnight( special_effect_t& effect )
   new echoes_of_midnight_cb_t( effect );
 }
 
+// 1323376 Driver
+// 1323455 Buff
+void celestial_earthshaper( special_effect_t& effect )
+{
+  auto idx     = effect.player->convert_hybrid_stat( STAT_STR_AGI ) == STAT_STRENGTH ? 1 : 3;
+
+  effect.custom_buff = create_buff<stat_buff_t>( effect.player, "stellar_might", effect.trigger() )
+                           ->set_stat_from_effect( idx, effect.driver()->effectN( 1 ).average( effect ) );
+
+  new dbc_proc_callback_t( effect.player, effect );
+}
+
 }  // namespace weapons
 
 namespace armors
@@ -7424,6 +7436,7 @@ void register_special_effects()
   register_special_effect( 1318086, weapons::midnights_edge, true );  // Midnight's Edge Active
   register_special_effect( 1323362, weapons::echoes_of_midnight );
   register_special_effect( 1323468, DISABLED_EFFECT );  // Vestiges of the Void 2pc, handled by echoes_of_midnight
+  register_special_effect( 1323376, weapons::celestial_earthshaper );
   reset_version_check();
   // Armor
   register_special_effect( 1271211, armors::eternal_voidsong_chain );
