@@ -2699,9 +2699,7 @@ struct arcane_orb_t final : public arcane_mage_spell_t
 
     // Not in spelldata: The cap is listed as a tooltip variable in the description, rather than a data field
     if ( s->chain_target < 3 )
-    {
       p()->trigger_arcane_salvo( salvo_source, as<int>( p()->talents.expanded_mind->effectN( 2 ).base_value() ) );
-    }
 
     if ( p()->talents.splintering_orbs.ok() )
     {
