@@ -5871,6 +5871,9 @@ struct consume_base_t : public shattered_souls_trigger_t<voidfall_building_trigg
     {
       background = dual = true;
       aoe               = -1;
+      // 2026-12-26 -- Not available in spell data but measured from logs.
+      reduced_aoe_targets = 5;
+      full_amount_targets = 1;
     }
 
     void execute() override
