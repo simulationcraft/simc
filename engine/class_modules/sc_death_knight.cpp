@@ -12274,7 +12274,13 @@ struct putrefy_damage_base_t : public death_knight_spell_t
         else
           background_action = p()->background_actions.virulent_plague_erupt;
       }
-      background_action->execute_on_target( t, dot->tick_damage_over_time( blightburst_dur ) * blightburst_mult );
+
+      auto damage = dot->tick_damage_over_time( blightburst_dur );
+
+      if( p()->bugs )
+        damage /= dot->state->target_ta_multiplier;
+
+      background_action->execute_on_target( t, damage * blightburst_mult );
 
       dot->adjust_duration( blightburst_dur );
     }
