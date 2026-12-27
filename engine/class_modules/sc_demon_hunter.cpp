@@ -6905,6 +6905,8 @@ struct meteor_shower_t : public demon_hunter_spell_t
     {
       background = dual = true;
       aoe               = -1;
+      // 2026-12-26 -- Not available in spell data but measured from logs.
+      reduced_aoe_targets = 8;
     }
 
     void execute() override
