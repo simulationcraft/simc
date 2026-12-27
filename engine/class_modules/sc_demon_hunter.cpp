@@ -11749,13 +11749,14 @@ void demon_hunter_t::init_spells()
       break;
   }
 
-  // Reap variants and The Hunt are not hasted
+  // Reap variants, The Hunt, and Soul Immolation do not have hasted cooldowns
   register_passive_affect_list( spec.devourer_demon_hunter, affect_list_t( 6 )
                                                                 .remove_spell( spec.reap->id() )
                                                                 .remove_spell( spec.cull->id() )
                                                                 .remove_spell( spec.eradicate->id() )
                                                                 .remove_spell( spec.the_hunt->id() )
-                                                                .remove_spell( hero_spec.pierce_the_veil->id() ) );
+                                                                .remove_spell( hero_spec.pierce_the_veil->id() )
+                                                                .remove_spell( talent.devourer.soul_immolation->id() ) );
 
   // Blind Focus is done via parse_effects
   deregister_passive_spell( talent.scarred.blind_focus );
