@@ -199,6 +199,7 @@ enum magus_of_the_dead_e
   MAGUS_ARMY_OF_THE_DEAD,
   MAGUS_LOTD,
   MAGUS_LOTD_FK,
+  MAGUS_LOTD_SR,
 };
 
 enum putrefy_source_e
@@ -1031,6 +1032,7 @@ public:
     propagate_const<action_t*> sr_ghoul;
     propagate_const<action_t*> lotd_magus;
     propagate_const<action_t*> fk_lotd_magus;
+    propagate_const<action_t*> sr_lotd_magus;
     propagate_const<action_t*> army_magus;
     propagate_const<action_t*> raise_skulker;
     propagate_const<action_t*> lord_of_the_dead;
@@ -3747,6 +3749,7 @@ struct lesser_ghoul_pet_t final : public base_ghoul_pet_t
         case PUTREFY_SOURCE_SOUL_REAPER:
           if ( dk()->sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B2 ) )
           {
+            magus_summon_action = dk()->pet_summon.sr_lotd_magus;
             unholy_devotion_duration *= dk()->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 3 ).percent();
             cycle_of_death_cdr *= dk()->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 3 ).percent();
           }
@@ -6838,6 +6841,10 @@ struct summon_magus_t : public death_knight_summon_spell_t
         duration = p->talent.unholy.lord_of_the_dead->effectN( 2 ).time_value() *
                    p->talent.unholy.forbidden_knowledge_3->effectN( 2 ).percent();
         break;
+      case MAGUS_LOTD_SR:
+        duration = p->talent.unholy.lord_of_the_dead->effectN( 2 ).time_value() *
+                   p->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 3 ).percent();
+        break;
       default:
         break;
     }
@@ -6858,6 +6865,7 @@ struct summon_magus_t : public death_knight_summon_spell_t
           break;
         case magus_of_the_dead_e::MAGUS_LOTD:
         case magus_of_the_dead_e::MAGUS_LOTD_FK:
+        case magus_of_the_dead_e::MAGUS_LOTD_SR:
           p()->pets.lotd_magus.spawn( duration );
           break;
       }
@@ -14466,9 +14474,14 @@ void death_knight_t::create_actions()
     {
       pet_summon.lotd_magus = get_action<summon_magus_t>(
           "lotd_magus", this, spell.summon_lotd_magus, magus_of_the_dead_e::MAGUS_LOTD );
+
       if ( talent.unholy.forbidden_knowledge_3.ok() )
         pet_summon.fk_lotd_magus = get_action<summon_magus_t>(
             "fk_lotd_magus", this, spell.summon_lotd_magus, magus_of_the_dead_e::MAGUS_LOTD_FK );
+
+      if ( sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B2 ) )
+        pet_summon.sr_lotd_magus = get_action<summon_magus_t>( "sr_lotd_magus", this, spell.summon_lotd_magus,
+                                                               magus_of_the_dead_e::MAGUS_LOTD_SR );
 
       if ( talent.unholy.lord_of_the_dead.ok() )
         pet_summon.lord_of_the_dead = get_action<summon_lotd_t>( "lord_of_the_dead", this );
