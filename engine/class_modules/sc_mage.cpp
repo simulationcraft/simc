@@ -1974,10 +1974,12 @@ public:
 
     if ( p()->bugs && s->result == RESULT_CRIT )
     {
-      double spell_bonus  = composite_crit_damage_bonus_multiplier() * composite_target_crit_damage_bonus_multiplier( s->target );
+      // Crits contribute 210% of their non-crit damage to Ignite. Crit damage bonuses
+      // (Charm of Aegwynn, Dualcasting Adept) have no effect on this. The source is unknown.
+      double ignite_crit_mult = 2.0 * 1.05;
       double global_bonus = composite_player_critical_multiplier( s );
       trigger_dmg /= 1.0 + s->result_crit_bonus;
-      trigger_dmg *= ( 1.0 + spell_bonus ) * global_bonus;
+      trigger_dmg *= ignite_crit_mult * global_bonus;
       // TODO: This calculation is incomplete because it doesn't take into
       // account crit_bonus or the pvp rules. However, in normal situations
       // it's pretty close to what happens in game.
