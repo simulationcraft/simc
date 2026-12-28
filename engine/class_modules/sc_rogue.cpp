@@ -5030,24 +5030,10 @@ struct kingsbane_t : public rogue_attack_t
   {
     double m = rogue_attack_t::composite_da_multiplier( state );
 
-    // 2028-08-31 -- Currently appears to double-dip from both Mastery and Implacable in-game
+    // 2026-12-27 -- Currently appears to double-dip from Mastery in-game
     if ( p()->bugs )
     {
       m *= 1.0 + p()->cache.mastery_value();
-      m *= 1.0 + p()->talent.assassination.implacable_2->effectN( 2 ).percent();
-    }
-
-    return m;
-  }
-
-  double composite_ta_multiplier( const action_state_t* state ) const override
-  {
-    double m = rogue_attack_t::composite_ta_multiplier( state );
-
-    // 2028-08-31 -- Currently appears to double-dip from Implacable in-game
-    if ( p()->bugs )
-    {
-      m *= 1.0 + p()->talent.assassination.implacable_2->effectN( 3 ).percent();
     }
 
     return m;
