@@ -7592,7 +7592,7 @@ void reaping( special_effect_t& effect )
   effect.player->callbacks.register_callback_execute_function(
       effect.spell_id, [ dmg, heal, dmg_multiplier, heal_multiplier ]( dbc_proc_callback_t* e, const spell_data_t*, player_t* t, action_state_t* s ) {
         auto is_dmg = t->is_enemy();
-        auto amount = s->result_amount * is_dmg ? dmg_multiplier : heal_multiplier;
+        auto amount = s->result_amount * ( is_dmg ? dmg_multiplier : heal_multiplier );
 
         if ( is_dmg )
           dmg->execute_on_target( t, amount );
