@@ -7701,12 +7701,11 @@ void trigger_elemental_blast_proc( shaman_t* p )
   if ( !p->buff.elemental_blast_crit->check() || !p->buff.elemental_blast_haste->check() ||
        !p->buff.elemental_blast_mastery->check() )
   {
-    // EB can no longer proc the same buff twice
-    while ( ( b == 0 && p->buff.elemental_blast_crit->check() ) ||
-            ( b == 1 && p->buff.elemental_blast_haste->check() ) ||
-            ( b == 2 && p->buff.elemental_blast_mastery->check() ) )
+    // If the first draw is already up, pick one of the other two
+    const std::array<buff_t*, 3> buffs = { p->buff.elemental_blast_crit, p->buff.elemental_blast_haste, p->buff.elemental_blast_mastery };
+    if ( buffs[ b ]->check() )
     {
-      b = static_cast<unsigned>( p->rng().range( 0, 3 ) );
+      b = ( b + 1 + p->rng().range( 0, 2 ) ) % 3;
     }
   }
 
