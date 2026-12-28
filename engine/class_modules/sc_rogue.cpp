@@ -237,7 +237,7 @@ public:
   {
     return as<int>( range::count_if( poison_dots, []( dot_t* d ) { return d->is_ticking(); } ) +
                     range::count_if( lethal_poison_debuffs, []( buff_t* b ) { return b->check(); } ) +
-                    lethal_only ? 0 : range::count_if( nonlethal_poison_debuffs, []( buff_t* b ) { return b->check(); } ) );
+                    ( lethal_only ? 0 : range::count_if( nonlethal_poison_debuffs, []( buff_t* b ) { return b->check(); } ) ) );
   }
 
   // Total count of active DoT effects that contribute towards the Lethal Dose talent
@@ -6867,7 +6867,10 @@ struct mass_casualty_t : public rogue_attack_t
     if ( p->specialization() == ROGUE_ASSASSINATION )
     {
       base_multiplier *= p->talent.deathstalker.mass_casualty->effectN( 1 ).percent();
-      target_filter_callback = secondary_rupture_targets_only();
+      if ( !p->bugs )
+      {
+        target_filter_callback = secondary_rupture_targets_only();
+      }
     }
     else
     {
@@ -6878,6 +6881,8 @@ struct mass_casualty_t : public rogue_attack_t
 
   size_t available_targets( std::vector<player_t*>& tl ) const override
   {
+    rogue_attack_t::available_targets( tl );
+
     // 2026-12-27 -- Logs show a random target is left out, with or without Rupture, not always the marked target
     if ( p()->bugs && p()->specialization() == ROGUE_ASSASSINATION )
     {
@@ -6886,10 +6891,9 @@ struct mass_casualty_t : public rogue_attack_t
         tl.erase( tl.begin() + rng().range( tl.size() ) );
         range::erase_remove( tl, [ this ]( player_t* t ) { return !td( t )->dots.rupture->is_ticking(); } );
       }
-      return tl.size();
     }
 
-    return rogue_attack_t::available_targets( tl );
+    return tl.size();
   }
 
   void execute() override
@@ -12046,7 +12050,7 @@ void rogue_t::init_special_effects()
           return;
 
         // 2026-12-27 -- Logs show that Caustic Spatter does not trigger this, despite the tooltip including all damage
-        if ( rogue->bugs && spell->id() == rogue->spec.caustic_spatter_damage->id() )
+        if ( rogue->bugs && s->action->special && spell->id() == rogue->spec.caustic_spatter_damage->id() )
           return;
 
         rogue->active.deathstalker.singular_focus->trigger_residual_action( s, multiplier, false, false, debuff->player );
