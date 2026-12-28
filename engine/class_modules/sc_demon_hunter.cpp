@@ -5626,7 +5626,7 @@ struct spirit_bomb_t : public demon_hunter_spell_t
     if ( fragments_consumed > 0 )
     {
       damage->set_target( target );
-      auto damage_state = debug_cast<spirit_bomb_state_t*>( damage->get_state() );
+      auto damage_state                     = debug_cast<spirit_bomb_state_t*>( damage->get_state() );
       damage_state->soul_fragments_consumed = fragments_consumed;
       damage->schedule_execute( damage_state );
       damage->execute_event->reschedule( timespan_t::from_seconds( 1.0 ) );
@@ -6286,11 +6286,45 @@ struct soul_immolation_heal_t : public demon_hunter_heal_t
 struct reap_base_t
   : public soulburst_trigger_t<voidfall_spending_trigger_t<meteoric_fall_trigger_t<demon_hunter_spell_t>>>
 {
+  struct reap_state_t : public soul_fragment_consuming_state_t
+  {
+    reap_state_t( action_t* a, player_t* t ) : soul_fragment_consuming_state_t( a, t )
+    {
+    }
+  };
+
   struct reap_damage_t : public shattered_souls_trigger_t<demon_hunter_spell_t>
   {
     reap_damage_t( util::string_view n, demon_hunter_t* p, const spell_data_t* s ) : base_t( n, p, s, "" )
     {
       background = dual = true;
+    }
+
+    action_state_t* new_state() override
+    {
+      return new reap_state_t( this, target );
+    }
+
+    void snapshot_internal( action_state_t* state, unsigned, result_amount_type rt ) override
+    {
+      // 2026-12-27 -- Always snapshot using `snapshot_flags` because this is only triggered
+      //               from a scheduled execute of the parent cast, which shoves a pre-execute
+      //               state in, which doesn't allow re-snapshotting DA mult, which we need for
+      //               soul fragment multipliers.
+      return base_t::snapshot_internal( state, snapshot_flags, rt );
+    }
+
+    double composite_da_multiplier( const action_state_t* s ) const override
+    {
+      double m = base_t::composite_da_multiplier( s );
+
+      auto state = debug_cast<const reap_state_t*>( s );
+      if ( dh()->talent.devourer.soulshaper->ok() )
+      {
+        m *= 1.0 + dh()->talent.devourer.soulshaper->effectN( 1 ).percent() * state->soul_fragments_consumed;
+      }
+
+      return m;
     }
   };
 
@@ -6393,20 +6427,12 @@ struct reap_base_t
 
     base_t::execute();
 
+    damage_action->set_target( target );
+    auto damage_state                     = debug_cast<reap_state_t*>( damage_action->get_state() );
+    damage_state->soul_fragments_consumed = fragments_consumed;
+    damage_action->schedule_execute( damage_state );
     // TOCHECK: This delay is a guess based on averages in logs as there is no spelldata
-    make_event( *dh()->sim, 220_ms, [ this, fragments_consumed ] {
-      damage_action->set_target( target );
-      action_state_t* damage_state = damage_action->get_state();
-      damage_state->target         = target;
-      damage_action->snapshot_state( damage_state, result_amount_type::DMG_DIRECT );
-
-      if ( dh()->talent.devourer.soulshaper->ok() )
-      {
-        damage_state->da_multiplier *=
-            1.0 + fragments_consumed * dh()->talent.devourer.soulshaper->effectN( 1 ).percent();
-      }
-      damage_action->schedule_execute( damage_state );
-    } );
+    damage_action->execute_event->reschedule( 220_ms );
 
     dh()->buff.moment_of_craving->expire();
   }
@@ -8581,7 +8607,7 @@ struct soul_cleave_t
     // TOCHECK: Do the souls instantly consume?
     const int fragments_consumed = dh()->consume_soul_fragments( soul_fragment::ANY, true, max_fragments_consumed );
     damage->set_target( target );
-    auto damage_state = debug_cast<soul_cleave_state_t*>( damage->get_state() );
+    auto damage_state                     = debug_cast<soul_cleave_state_t*>( damage->get_state() );
     damage_state->soul_fragments_consumed = fragments_consumed;
     damage->schedule_execute( damage_state );
     damage->execute_event->reschedule( timespan_t::from_millis( data().effectN( 2 ).misc_value1() ) );
