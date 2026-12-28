@@ -242,7 +242,9 @@ public:
   // Total count of active DoT effects that contribute towards the Lethal Dose talent
   int lethal_dose_count() const
   {
-    return total_bleeds() + total_poisons();
+    // 2026-12-27 -- Logs show that non-lethal poisons do not contribute
+    return total_bleeds() + dots.deadly_poison->is_ticking() +
+           ( debuffs.amplifying_poison->check() > 0 ) + ( debuffs.wound_poison->check() > 0 );
   }
 };
 
