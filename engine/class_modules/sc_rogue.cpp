@@ -383,6 +383,7 @@ public:
     damage_buff_t* jackpot;
     // Subtlety
     buff_t* ancient_arts;
+    damage_buff_t* danse_macabre;
     buff_t* find_weakness;
     buff_t* shadow_blades;
     buff_t* shadow_dance;
@@ -701,6 +702,7 @@ public:
 
     const spell_data_t* ancient_arts_buff;
     const spell_data_t* black_powder_shadow_attack;
+    const spell_data_t* danse_macabre_buff;
     const spell_data_t* deepening_shadows_buff;
     const spell_data_t* eviscerate_shadow_attack;
     const spell_data_t* find_weakness_buff;
@@ -1899,6 +1901,7 @@ public:
     register_damage_buff( p()->buffs.acrobatic_strikes );
     register_damage_buff( p()->buffs.between_the_eyes );
     register_damage_buff( p()->buffs.cold_blood );
+    register_damage_buff( p()->buffs.danse_macabre );
     register_damage_buff( p()->buffs.fatebound_coin_heads );
     register_damage_buff( p()->buffs.finish_the_job );
     register_damage_buff( p()->buffs.flawless_form );
@@ -1947,6 +1950,8 @@ public:
                                                     ab::data().id() != p()->spec.secret_technique->id() &&
                                                     ab::data().id() != p()->talent.outlaw.killing_spree->id() &&
                                                     ab::data().id() != p()->spell.coup_de_grace->id() &&
+                                                    secondary_trigger_type != secondary_trigger::SHADOW_CLONE &&
+                                                    secondary_trigger_type != secondary_trigger::SHADOWED_FINISHERS &&
                                                     ( secondary_trigger_type != secondary_trigger::COUP_DE_GRACE ||
                                                       ab::data().id() == p()->spell.coup_de_grace_damage_3->id() ) ),
                            cold_blood_consumed_proc, 1_ms );
@@ -5503,7 +5508,9 @@ struct secret_technique_t : public rogue_attack_t
 
       if ( p()->buffs.mid3_subtlety_2pc->check() )
       {
-        m *= p()->spec.mid3_subtlety_2pc_buff->effectN( 1 ).percent(); // Scripted value
+        // 2026-12-28 -- PTR TOCHECK - These script values are currently mismatched on PTR
+        // m *= p()->spec.mid3_subtlety_2pc_buff->effectN( 1 ).percent(); // Scripted value
+        m *= p()->set_bonuses.mid3_subtlety_2pc->effectN( 2 ).percent(); // Scripted value
       }
 
       return m;
@@ -5549,7 +5556,9 @@ struct secret_technique_t : public rogue_attack_t
 
       if ( p()->buffs.mid3_subtlety_2pc->check() )
       {
-        m *= p()->spec.mid3_subtlety_2pc_buff->effectN( 1 ).percent(); // Scripted value
+        // 2026-12-28 -- PTR TOCHECK - These script values are currently mismatched on PTR
+        // m *= p()->spec.mid3_subtlety_2pc_buff->effectN( 1 ).percent(); // Scripted value
+        m *= p()->set_bonuses.mid3_subtlety_2pc->effectN( 2 ).percent(); // Scripted value
       }
 
       return m;
@@ -6769,6 +6778,10 @@ struct goremaws_bite_t : public rogue_attack_t
     stats->school = SCHOOL_SHADOWSTRIKE; // Fix HTML Reporting
   }
 
+  // 2026-08-05 -- Still procs some energize effects like Premeditation and Shadow Techniques
+  bool procs_cold_blood( const action_state_t* ) const override
+  { return p()->bugs; }
+
   // 2026-08-01 -- TOCHECK: Still triggers this even though it is not a generator
   rogue_attack_t* shadow_clone_attack() const override
   { return p()->active.shadow_clone_attack.goremaws_bite; }
@@ -7025,6 +7038,7 @@ struct coup_de_grace_t : public rogue_attack_t
     coup_de_grace_shadow_clone_t( util::string_view name, rogue_t* p, const spell_data_t* s ) :
       shadow_clone_t( name, p, s )
     {
+      base_multiplier *= 1.3; // 2026-12-28 -- Scripted, as it shares the same Eviscerate clone spell
       affected_by.lingering_shadow.direct = p->set_bonuses.mid2_subtlety_4pc->ok();
       affected_by.lingering_shadow.direct_percent = p->set_bonuses.mid2_subtlety_4pc->effectN( 1 ).percent();
     }
@@ -7773,6 +7787,10 @@ struct shadow_dance_t : public stealth_like_buff_t<buff_t>
     if ( rogue->talent.subtlety.danse_macabre->ok() )
     {
       rogue->danse_macabre_tracker.clear();
+      if ( rogue->bugs )
+      {
+        rogue->buffs.danse_macabre->trigger();
+      }
     }
 
     rogue->buffs.the_first_dance->expire();
@@ -7791,6 +7809,10 @@ struct shadow_dance_t : public stealth_like_buff_t<buff_t>
     if ( rogue->talent.subtlety.danse_macabre->ok() )
     {
       rogue->danse_macabre_tracker.clear();
+      if ( rogue->bugs )
+      {
+        rogue->buffs.danse_macabre->expire();
+      }
     }
 
     // These buffs do not persist after Shadow Dance expires, unlike normal Stealth
@@ -8820,9 +8842,14 @@ void actions::rogue_action_t<Base>::trigger_relentless_strikes( const action_sta
   if ( !p()->talent.subtlety.relentless_strikes->ok() || !affected_by.relentless_strikes )
     return;
 
-  double grant_energy = cast_state( state )->get_combo_points() *
-    p()->spec.relentless_strikes_energize->effectN( 1 ).resource( RESOURCE_ENERGY );
+  // 2026-12-28 -- Coup de Grace CP bonus does not appear to work on Relentless Strikes
+  int cp_spend = cast_state( state )->get_combo_points();
+  if ( p()->bugs && ab::data().id() == p()->spell.coup_de_grace->id() )
+  {
+    cp_spend -= as<int>( p()->talent.trickster.coup_de_grace->effectN( 3 ).base_value() );
+  }
 
+  double grant_energy = cp_spend * p()->spec.relentless_strikes_energize->effectN( 1 ).resource( RESOURCE_ENERGY );
   if ( grant_energy > 0 )
   {
     p()->resource_gain( RESOURCE_ENERGY, grant_energy, p()->gains.relentless_strikes, state->action );
@@ -9392,7 +9419,7 @@ void actions::rogue_action_t<Base>::trigger_goremaws_bite( const action_state_t*
     return;
 
   // Damage multiplier is handled in the base_multiplier of goremaws_bite_finisher_damage_t
-  p()->active.goremaws_bite->trigger_residual_action( state );
+  p()->active.goremaws_bite->trigger_residual_action( state, 1.0, false );
 }
 
 // ==========================================================================
@@ -10740,6 +10767,7 @@ void rogue_t::init_spells()
   // Subtlety
   spec.ancient_arts_buff = talent.subtlety.ancient_arts_3->ok() ? find_spell( 1269163 ) : spell_data_t::not_found();
   spec.black_powder_shadow_attack = talent.subtlety.shadowed_finishers->ok() ? find_spell( 319190 ) : spell_data_t::not_found();
+  spec.danse_macabre_buff = talent.subtlety.danse_macabre->ok() ? find_spell( 393969 ) : spell_data_t::not_found();
   spec.deepening_shadows_buff = talent.subtlety.deepening_shadows->ok() ? find_spell( 1271702 ) : spell_data_t::not_found();
   spec.eviscerate_shadow_attack = talent.subtlety.shadowed_finishers->ok() ? find_spell( 328082 ) : spell_data_t::not_found();
   spec.find_weakness_buff = talent.subtlety.find_weakness->ok() ? find_spell( 1264521 ) : spell_data_t::not_found();
@@ -11319,6 +11347,11 @@ void rogue_t::create_buffs()
   // Subtlety ===============================================================
 
   buffs.ancient_arts = make_buff( this, "ancient_arts", spec.ancient_arts_buff );
+
+  buffs.danse_macabre = make_buff<damage_buff_t>( this, "danse_macabre", spec.danse_macabre_buff );
+  buffs.danse_macabre
+    ->set_constant_behavior( buff_constant_behavior::NEVER_CONSTANT )
+    ->set_duration( sim->max_time / 2 );
 
   buffs.find_weakness = make_buff( this, "find_weakness", spec.find_weakness_buff )
     ->set_default_value_from_effect_type( A_MOD_TARGET_ARMOR_PCT );
