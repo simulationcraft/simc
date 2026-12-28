@@ -6871,6 +6871,7 @@ struct singular_focus_t : public rogue_attack_t
     rogue_attack_t( name, p, p->spell.singular_focus_damage )
   {
     callbacks = false;
+    affected_by.zoldyck_insignia = false; // 2026-12-27 -- Logs show no increase below 35% health
   }
 
   bool procs_caustic_spatter() const override
