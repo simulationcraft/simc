@@ -3979,6 +3979,7 @@ struct glacial_assault_t final : public frost_mage_spell_t
   {
     background = proc = true;
     aoe = -1;
+    reduced_aoe_targets = 8; // Not present in spelldata at all
     freezing_stacks = as<int>( p->talents.glacial_assault->effectN( 2 ).base_value() );
     affected_by.freeze_and_shatter_1 = true; // TODO: Technically, this is effect 5 that does it by label
   }
