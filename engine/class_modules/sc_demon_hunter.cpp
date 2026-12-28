@@ -3576,6 +3576,35 @@ struct demon_hunter_ranged_attack_t : public wounded_quarry_accumulator_t<demon_
   }
 };
 
+struct soul_fragment_consuming_state_t : public action_state_t
+{
+  int soul_fragments_consumed;
+
+  soul_fragment_consuming_state_t( action_t* a, player_t* t ) : action_state_t( a, t ), soul_fragments_consumed( 0 )
+  {
+  }
+
+  void initialize() override
+  {
+    action_state_t::initialize();
+    soul_fragments_consumed = 0;
+  }
+
+  void copy_state( const action_state_t* o ) override
+  {
+    action_state_t::copy_state( o );
+    auto other              = debug_cast<const soul_fragment_consuming_state_t*>( o );
+    soul_fragments_consumed = other->soul_fragments_consumed;
+  }
+
+  std::ostringstream& debug_str( std::ostringstream& s ) override
+  {
+    action_state_t::debug_str( s );
+    s << " soul_fragments_consumed=" << soul_fragments_consumed;
+    return s;
+  }
+};
+
 // ==========================================================================
 // Demon Hunter heals
 // ==========================================================================
@@ -8403,6 +8432,13 @@ struct inner_demon_t : public demon_hunter_spell_t
 struct soul_cleave_t
   : public art_of_the_glaive_trigger_t<art_of_the_glaive_ability::GLAIVE_FLURRY, demon_hunter_attack_t>
 {
+  struct soul_cleave_state_t : public soul_fragment_consuming_state_t
+  {
+    soul_cleave_state_t( action_t* a, player_t* t ) : soul_fragment_consuming_state_t( a, t )
+    {
+    }
+  };
+
   struct soul_cleave_damage_t
     : public voidfall_spending_trigger_t<meteoric_fall_trigger_t<burning_blades_trigger_t<demon_hunter_attack_t>>>
   {
@@ -8414,6 +8450,11 @@ struct soul_cleave_t
       background = dual   = true;
       aoe                 = -1;
       reduced_aoe_targets = as<int>( data().effectN( 2 ).base_value() );
+    }
+
+    action_state_t* new_state() override
+    {
+      return new soul_cleave_state_t( this, target );
     }
 
     void impact( action_state_t* s ) override
@@ -8439,9 +8480,30 @@ struct soul_cleave_t
       }
     }
 
+    void snapshot_internal( action_state_t* state, unsigned, result_amount_type rt ) override
+    {
+      // 2026-12-27 -- Always snapshot using `snapshot_flags` because this is only triggered
+      //               from a scheduled execute of the parent cast, which shoves a pre-execute
+      //               state in, which doesn't allow re-snapshotting DA mult, which we need for
+      //               soul fragment multipliers.
+      return base_t::snapshot_internal( state, snapshot_flags, rt );
+    }
+
     double composite_da_multiplier( const action_state_t* s ) const override
     {
       double m = base_t::composite_da_multiplier( s );
+
+      auto state = debug_cast<const soul_cleave_state_t*>( s );
+
+      // Soul Cleave damage increase per Soul Fragment should be coming from damage eff 3, not eff 1.
+      // UR2 modifies Soul Cleave parent data to increase eff 1 by 5, but is scripted to increase
+      // damage eff 3 (20 -> 25 -> 30).
+      double per_fragment_increase = data().effectN( 3 ).percent();
+      if ( dh()->talent.vengeance.untethered_rage_2->ok() )
+      {
+        per_fragment_increase += dh()->talent.vengeance.untethered_rage_2->effectN( 1 ).percent();
+      }
+      m *= 1.0 + per_fragment_increase * state->soul_fragments_consumed;
 
       if ( s->chain_target == 0 && dh()->talent.vengeance.focused_cleave->ok() )
       {
@@ -8488,20 +8550,8 @@ struct soul_cleave_t
     // TOCHECK: Do the souls instantly consume?
     const int fragments_consumed = dh()->consume_soul_fragments( soul_fragment::ANY, true, max_fragments_consumed );
     damage->set_target( target );
-    action_state_t* damage_state = damage->get_state();
-    damage_state->target         = target;
-    damage->snapshot_state( damage_state, result_amount_type::DMG_DIRECT );
-
-    // Soul Cleave damage increase per Soul Fragment should be coming from damage eff 3, not eff 1.
-    // UR2 modifies Soul Cleave parent data to increase eff 1 by 5, but is scripted to increase
-    // damage eff 3 (20 -> 25 -> 30).
-    double per_fragment_increase = damage->data().effectN( 3 ).percent();
-    if ( dh()->talent.vengeance.untethered_rage_2->ok() )
-    {
-      per_fragment_increase += dh()->talent.vengeance.untethered_rage_2->effectN( 1 ).percent();
-    }
-
-    damage_state->da_multiplier *= 1.0 + per_fragment_increase * fragments_consumed;
+    auto damage_state = debug_cast<soul_cleave_state_t*>( damage->get_state() );
+    damage_state->soul_fragments_consumed = fragments_consumed;
     damage->schedule_execute( damage_state );
     damage->execute_event->reschedule( timespan_t::from_millis( data().effectN( 2 ).misc_value1() ) );
 
@@ -11750,13 +11800,14 @@ void demon_hunter_t::init_spells()
   }
 
   // Reap variants, The Hunt, and Soul Immolation do not have hasted cooldowns
-  register_passive_affect_list( spec.devourer_demon_hunter, affect_list_t( 6 )
-                                                                .remove_spell( spec.reap->id() )
-                                                                .remove_spell( spec.cull->id() )
-                                                                .remove_spell( spec.eradicate->id() )
-                                                                .remove_spell( spec.the_hunt->id() )
-                                                                .remove_spell( hero_spec.pierce_the_veil->id() )
-                                                                .remove_spell( talent.devourer.soul_immolation->id() ) );
+  register_passive_affect_list( spec.devourer_demon_hunter,
+                                affect_list_t( 6 )
+                                    .remove_spell( spec.reap->id() )
+                                    .remove_spell( spec.cull->id() )
+                                    .remove_spell( spec.eradicate->id() )
+                                    .remove_spell( spec.the_hunt->id() )
+                                    .remove_spell( hero_spec.pierce_the_veil->id() )
+                                    .remove_spell( talent.devourer.soul_immolation->id() ) );
 
   // Blind Focus is done via parse_effects
   deregister_passive_spell( talent.scarred.blind_focus );
