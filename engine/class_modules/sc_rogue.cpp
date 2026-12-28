@@ -2183,6 +2183,9 @@ public:
   virtual bool procs_deadly_poison() const
   { return procs_poison(); }
 
+  virtual bool procs_nonlethal_poison() const
+  { return procs_poison(); }
+
   // Generic rules for proccing Main Gauche, used by rogue_t::trigger_main_gauche()
   virtual bool procs_main_gauche() const
   { return false; }
@@ -4982,6 +4985,12 @@ struct kingsbane_t : public rogue_attack_t
 
       bool procs_poison() const override
       { return true; }
+
+      bool procs_nonlethal_poison() const override
+      { return false; }
+
+      double composite_poison_flat_modifier( const action_state_t* ) const override
+      { return 1.0; }
 
       bool procs_cold_blood( const action_state_t* ) const override
       { return true; }
@@ -8169,7 +8178,7 @@ void actions::rogue_action_t<Base>::trigger_poisons( const action_state_t* state
   trigger_lethal_poison( p()->active.lethal_poison );
   trigger_lethal_poison( p()->active.lethal_poison_dtb );
 
-  if ( procs_poison() )
+  if ( procs_nonlethal_poison() )
   {
     if ( p()->active.nonlethal_poison )
       p()->active.nonlethal_poison->trigger( state );
