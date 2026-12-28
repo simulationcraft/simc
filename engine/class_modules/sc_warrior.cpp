@@ -205,6 +205,7 @@ public:
   bool first_rampage_attack_missed;
   int slayers_strike_attempts_since_last_proc;
   int master_of_warfare_attempts_since_last_proc;
+  int reap_the_storm_attempts_since_last_proc;
   int fury_mid2_2pc_extensions;
 
   auto_dispose<std::vector<data_t*> > cd_waste_exec, cd_waste_cumulative;
@@ -893,6 +894,7 @@ public:
     never_surrender_percentage = 70;
     slayers_strike_attempts_since_last_proc = 0;
     master_of_warfare_attempts_since_last_proc = 0;
+    reap_the_storm_attempts_since_last_proc = 0;
     fury_mid2_2pc_extensions = 0;
     resource_regeneration = regen_type::DISABLED;
   }
@@ -1694,6 +1696,7 @@ struct warrior_attack_t : public warrior_action_t<melee_attack_t>
 {  // Main Warrior Attack Class
   double slayers_strike_proc_chance;
   double master_of_warfare_proc_chance;
+  double reap_the_storm_proc_chance;
   bool proc_slayers_strike;
   bool proc_slayers_strike_per_target;
   bool applies_void_burn;
@@ -1701,6 +1704,7 @@ struct warrior_attack_t : public warrior_action_t<melee_attack_t>
     : base_t( n, p, s ),
     slayers_strike_proc_chance( 0 ),
     master_of_warfare_proc_chance( 0 ),
+    reap_the_storm_proc_chance( 0 ),
     proc_slayers_strike( false ),
     proc_slayers_strike_per_target( false ),
     applies_void_burn( true )
@@ -1720,6 +1724,12 @@ struct warrior_attack_t : public warrior_action_t<melee_attack_t>
 
     if ( p->talents.arms.master_of_warfare_1.ok() )
       master_of_warfare_proc_chance = prd::find_constant( 0.15 );  // Not in spelldata
+
+    if ( p->talents.slayer.reap_the_storm->ok() )
+      reap_the_storm_proc_chance = prd::find_constant(
+          p->specialization() == WARRIOR_ARMS ? p->talents.slayer.reap_the_storm->effectN( 3 ).percent()
+                                             : p->talents.slayer.reap_the_storm->effectN( 4 ).percent() );
+
     special = true;
   }
 
@@ -3800,8 +3810,11 @@ struct cleave_t : public warrior_attack_t
 
     if ( p()->talents.slayer.reap_the_storm->ok() )
     {
-      if ( p()->cooldown.reap_the_storm_icd->is_ready() && execute_state->n_targets >= p()->talents.slayer.reap_the_storm->effectN( 2 ).base_value() && rng().roll( p()->talents.slayer.reap_the_storm->effectN( 3 ).percent() ) )
+      if ( p()->cooldown.reap_the_storm_icd->is_ready() &&
+           execute_state->n_targets >= p()->talents.slayer.reap_the_storm->effectN( 2 ).base_value() &&
+           rng().roll( reap_the_storm_proc_chance * ++p()->reap_the_storm_attempts_since_last_proc ) )
       {
+        p()->reap_the_storm_attempts_since_last_proc = 0;
         reap_the_storm->execute();
         p()->cooldown.reap_the_storm_icd->start();
       }
@@ -4501,6 +4514,7 @@ struct execute_arms_t : public warrior_attack_t
       {
         reap_the_storm->execute();
         p()->cooldown.reap_the_storm_icd->start();
+        p()->reap_the_storm_attempts_since_last_proc = 0;
       }
 
       if ( p()->talents.slayer.unrelenting_onslaught->ok() && p()->buff.executioner->up() )
@@ -4726,6 +4740,7 @@ struct execute_fury_t : public warrior_attack_t
       {
         reap_the_storm->execute();
         p()->cooldown.reap_the_storm_icd->start();
+        p()->reap_the_storm_attempts_since_last_proc = 0;
       }
 
       if ( p()->talents.slayer.unrelenting_onslaught->ok() && p()->buff.executioner->up() )
@@ -5761,8 +5776,9 @@ struct rampage_attack_t : public rampage_attack_base_t
       if ( sim->dbc->wowv() >= wowv_t( 12, 0, 5 ) && p()->talents.fury.improved_whirlwind.ok() &&
           p()->cooldown.reap_the_storm_icd->is_ready() && reap_the_storm &&
           execute_state->n_targets >= p()->talents.slayer.reap_the_storm->effectN( 2 ).base_value() &&
-          rng().roll( p()->talents.slayer.reap_the_storm->effectN( 4 ).percent() ) )
+          rng().roll( reap_the_storm_proc_chance * ++p()->reap_the_storm_attempts_since_last_proc ) )
       {
+        p()->reap_the_storm_attempts_since_last_proc = 0;
         reap_the_storm->execute();
         p()->cooldown.reap_the_storm_icd->start();
       }
@@ -5828,8 +5844,9 @@ struct rampage_attack_aoe_t : public rampage_attack_base_t
       if ( sim->dbc->wowv() >= wowv_t( 12, 0, 5 ) && p()->talents.fury.improved_whirlwind.ok() &&
           p()->cooldown.reap_the_storm_icd->is_ready() && reap_the_storm &&
           execute_state->n_targets >= p()->talents.slayer.reap_the_storm->effectN( 2 ).base_value() &&
-          rng().roll( p()->talents.slayer.reap_the_storm->effectN( 4 ).percent() ) )
+          rng().roll( reap_the_storm_proc_chance * ++p()->reap_the_storm_attempts_since_last_proc ) )
       {
+        p()->reap_the_storm_attempts_since_last_proc = 0;
         reap_the_storm->execute();
         p()->cooldown.reap_the_storm_icd->start();
       }
@@ -9402,6 +9419,7 @@ void warrior_t::reset()
   first_rampage_attack_missed = false;
   slayers_strike_attempts_since_last_proc = 0;
   master_of_warfare_attempts_since_last_proc = 0;
+  reap_the_storm_attempts_since_last_proc = 0;
   fury_mid2_2pc_extensions = 0;
 
   for ( auto* td : target_data.get_entries() )
