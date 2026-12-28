@@ -7553,9 +7553,12 @@ void critical_overpower( special_effect_t& effect )
   auto dmg  = create_proc_action<generic_proc_t>( "critical_overpower",      effect, effect.player->find_spell( 1329517 ) );
   auto heal = create_proc_action<generic_heal_t>( "critical_overpower_heal", effect, effect.player->find_spell( 1329517 ) );
 
+  auto multiplier = effect.driver()->effectN( 1 ).percent();
+
   effect.player->callbacks.register_callback_execute_function(
-      effect.spell_id, [ dmg, heal ]( dbc_proc_callback_t* e, const spell_data_t*, player_t* t, action_state_t* s ) {
-        auto amount = s->result_amount * e->effect.driver()->effectN( 1 ).percent();
+      effect.spell_id,
+      [ dmg, heal, multiplier ]( dbc_proc_callback_t*, const spell_data_t*, player_t* t, action_state_t* s ) {
+        auto amount = s->result_amount * multiplier;
         if ( t->is_enemy() )
           dmg->execute_on_target( t, amount );
         else
@@ -7574,17 +7577,22 @@ void reaping( special_effect_t& effect )
 
   effect.proc_flags2_ = PF2_ALL_HIT;
 
+  double health_threshold = effect.driver()->effectN( 1 ).base_value();
+
   effect.player->callbacks.register_callback_trigger_function(
       effect.spell_id, dbc_proc_callback_t::trigger_fn_type::CONDITION,
-      []( dbc_proc_callback_t* e, const proc_data_t&, player_t* t, action_state_t*, proc_trigger_type_e ) {
-        return t->health_percentage() <= e->effect.driver()->effectN( 1 ).base_value();
+      [ health_threshold ]( dbc_proc_callback_t* e, const proc_data_t&, player_t* t, action_state_t*,
+                            proc_trigger_type_e ) {
+        return t->health_percentage() <= health_threshold;
       } );
 
+  auto dmg_multiplier  = effect.driver()->effectN( 2 ).percent();
+  auto heal_multiplier = effect.driver()->effectN( 3 ).percent();
+  
   effect.player->callbacks.register_callback_execute_function(
-      effect.spell_id, [ dmg, heal ]( dbc_proc_callback_t* e, const spell_data_t*, player_t* t, action_state_t* s ) {
+      effect.spell_id, [ dmg, heal, dmg_multiplier, heal_multiplier ]( dbc_proc_callback_t* e, const spell_data_t*, player_t* t, action_state_t* s ) {
         auto is_dmg = t->is_enemy();
-        auto hit_fraction = e->effect.driver()->effectN( is_dmg ? 2 : 3 ).percent();
-        auto amount = s->result_amount * hit_fraction;
+        auto amount = s->result_amount * is_dmg ? dmg_multiplier : heal_multiplier;
 
         if ( is_dmg )
           dmg->execute_on_target( t, amount );
