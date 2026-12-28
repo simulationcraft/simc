@@ -228,7 +228,7 @@ struct searing_light_t : public periodic_base_t
     : residual_action_t( n, p, p.talents.discipline.searing_light_dot )
   {
     triggers_atonement = true;
-    may_crit           = false;
+    tick_may_crit = may_crit = false;
   }
 };
 
