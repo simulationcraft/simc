@@ -1084,25 +1084,6 @@ public:
     return a;
   }
 
-  unsigned int specialization_aura_id()
-  {
-    switch ( specialization() )
-    {
-      case PRIEST_SHADOW:
-        return specs.shadow_priest->id();
-        break;
-      case PRIEST_DISCIPLINE:
-        return specs.discipline_priest->id();
-        break;
-      case PRIEST_HOLY:
-        return specs.holy_priest->id();
-        break;
-      default:
-        return specs.priest->id();
-        break;
-    }
-  }
-
   std::string default_potion() const override;
   std::string default_flask() const override;
   std::string default_food() const override;
