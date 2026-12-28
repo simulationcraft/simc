@@ -2000,20 +2000,16 @@ public:
       // it's pretty close to what happens in game.
     }
 
-    double base_amount = trigger_dmg / m * composite_ignite_multiplier( s );
+    double amount = trigger_dmg / m * p()->cache.mastery_value();
+    if ( amount <= 0.0 )
+      return;
 
-    // Mastery buffs granted by a hit also affect its own Ignite.
-    make_event( *sim, [ this, t = s->target, base_amount ]
-    {
-      double amount = base_amount * p()->cache.mastery_value();
-      if ( amount <= 0.0 )
-        return;
+    amount *= composite_ignite_multiplier( s );
 
-      if ( !p()->action.ignite->get_dot( t )->is_ticking() )
-        p()->procs.ignite_applied->occur();
+    if ( !p()->action.ignite->get_dot( s->target )->is_ticking() )
+      p()->procs.ignite_applied->occur();
 
-      residual_action::trigger( p()->action.ignite, t, amount );
-    } );
+    residual_action::trigger( p()->action.ignite, s->target, amount );
   }
 
   // Simplified version of trigger_ignite for the Frostfire Frost version.
@@ -4836,6 +4832,10 @@ struct meteor_impact_t final : public fire_mage_spell_t
 
   void execute() override
   {
+    // Void Empowerment's mastery buff affects the Ignites from the same Meteor.
+    for ( auto t : target_list() )
+      p()->trigger_void_corrosion( t );
+
     fire_mage_spell_t::execute();
 
     p()->ground_aoe_expiration[ AOE_METEOR_BURN ] = sim->current_time() + meteor_burn_duration;
@@ -4848,9 +4848,6 @@ struct meteor_impact_t final : public fire_mage_spell_t
 
     if ( result_is_hit( s->result ) && p()->action.shatter.meteor )
       p()->trigger_shatter( s->target, p()->action.shatter.meteor, freezing_consume, shatter_source );
-
-    if ( result_is_hit( s->result ) )
-      p()->trigger_void_corrosion( s->target );
   }
 };
 
@@ -4958,6 +4955,13 @@ struct meteorite_impact_t final : public mage_spell_t
 
   void execute() override
   {
+    // Bug: Meteorites also triggers Void Corrosion
+    if ( p()->bugs )
+    {
+      for ( auto t : target_list() )
+        p()->trigger_void_corrosion( t );
+    }
+
     mage_spell_t::execute();
 
     if ( !p()->talents.pyrocosm.ok() )
@@ -4966,15 +4970,6 @@ struct meteorite_impact_t final : public mage_spell_t
     if ( p()->specialization() == MAGE_FIRE )
       // TODO: Double check apply_recharge_rate
       p()->cooldowns.fire_blast->adjust( -p()->talents.pyrocosm->effectN( 4 ).time_value(), true, false );
-  }
-
-  void impact( action_state_t* s ) override
-  {
-    mage_spell_t::impact( s );
-
-    // Bug: Meteorite also triggers Void Corrosion.
-    if ( p()->bugs && result_is_hit( s->result ) )
-      p()->trigger_void_corrosion( s->target );
   }
 };
 
