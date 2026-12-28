@@ -7750,12 +7750,9 @@ struct elemental_blast_overload_t : public elemental_overload_spell_t
   {
     double m = elemental_overload_spell_t::action_multiplier();
 
-
     if ( is_variant( spell_variant::FUSION_OF_ELEMENTS ) )
     {
       m *= p()->talent.fusion_of_elements->effectN( 1 ).percent();
-      m /= p()->talent.mountains_will_fall->effectN( 1 )
-               .percent();  // Remove MWTF multiplier, cause bug
     }
     return m;
   }
