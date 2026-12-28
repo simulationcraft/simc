@@ -5640,7 +5640,6 @@ void mending_soulsplinter( special_effect_t& effect )
 
   struct mending_soulsplinter_cb_t : public dbc_proc_callback_t
   {
-    ;
     action_t* heal;
 
     mending_soulsplinter_cb_t( const special_effect_t& e, buff_t* b )
