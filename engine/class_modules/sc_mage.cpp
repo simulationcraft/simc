@@ -2577,8 +2577,17 @@ struct burnout_t final : public spell_t
   {
     spell_t::init();
 
-    // TODO: Check this this is correct in all cases.
     snapshot_flags &= STATE_NO_MULTIPLIER;
+    snapshot_flags |= STATE_MUL_SPELL_DA;
+  }
+
+  double action_multiplier() const override
+  {
+    double m = spell_t::action_multiplier();
+
+    m *= 1.0 + debug_cast<mage_t*>( player )->buffs.spellfire_sphere->check_stack_value();
+
+    return m;
   }
 };
 
