@@ -6516,26 +6516,10 @@ struct cheap_shot_t : public rogue_attack_t
 // Note: Uses spell_t instead of rogue_spell_t to avoid action_state casting issues
 struct doomblade_t : public residual_action::residual_periodic_action_t<spell_t>
 {
-  rogue_t* rogue;
-
   doomblade_t( util::string_view name, rogue_t* p ) :
-    residual_action_t( name, p, p->spec.doomblade_debuff ), rogue( p )
+    residual_action_t( name, p, p->spec.doomblade_debuff )
   {
     dual = true;
-  }
-
-  double composite_da_multiplier( const action_state_t* state ) const override
-  {
-    double m = residual_action_t::composite_da_multiplier( state );
-
-    // 2023-11-10 -- Doomblade is intended to be dynamically affected by Lethal Dose
-    if ( rogue->talent.assassination.lethal_dose->ok() )
-    {
-      m *= 1.0 + ( rogue->talent.assassination.lethal_dose->effectN( 1 ).percent() *
-                   rogue->get_target_data( state->target )->lethal_dose_count() );
-    }
-
-    return m;
   }
 };
 
@@ -8265,7 +8249,26 @@ void actions::rogue_action_t<Base>::trigger_doomblade( const action_state_t* sta
   if ( !p()->talent.assassination.doomblade->ok() || !ab::result_is_hit( state->result ) )
     return;
 
-  const double dot_damage = state->result_amount * p()->talent.assassination.doomblade->effectN( 1 ).percent();
+  double dot_damage = state->result_amount * p()->talent.assassination.doomblade->effectN( 1 ).percent();
+
+  // 2026-12-27 -- Logs show that these are applied when the damage is banked and do not change existing ticks
+  if ( p()->talent.assassination.lethal_dose->ok() )
+  {
+    dot_damage *= 1.0 + ( p()->talent.assassination.lethal_dose->effectN( 1 ).percent() *
+                          td( state->target )->lethal_dose_count() );
+  }
+
+  if ( p()->talent.assassination.zoldyck_recipe->ok() &&
+       state->target->health_percentage() < p()->spec.zoldyck_insignia->effectN( 2 ).base_value() )
+  {
+    dot_damage *= 1.0 + p()->spec.zoldyck_insignia->effectN( 1 ).percent();
+  }
+
+  if ( p()->set_bonuses.mid2_assassination_4pc->ok() && td( state->target )->dots.deadly_poison->is_ticking() )
+  {
+    dot_damage *= 1.0 + p()->set_bonuses.mid2_assassination_4pc->effectN( 1 ).percent();
+  }
+
   residual_action::trigger( p()->active.doomblade, state->target, dot_damage );
 }
 
