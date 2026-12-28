@@ -1589,8 +1589,10 @@ struct mage_spell_t : public spell_t
   } triggers;
 
   bool calculate_on_impact;
+  const spell_data_t* impact_spell_data = nullptr;
   unsigned impact_flags;
   double base_ignite_multiplier = 1.0;
+  double overflowing_energy_bonus = 0.0;
 
   double freezing_chance = 1.0;
   int freezing_stacks = 0;
@@ -1679,6 +1681,16 @@ public:
 
     if ( !harmful )
       default_target = target = player;
+
+    for ( const auto& eff : p()->buffs.overflowing_energy->data().effects() )
+    {
+      assert( eff.type() == E_APPLY_AURA && eff.subtype() == A_ADD_FLAT_MODIFIER && eff.misc_value1() == 7 );
+
+      // TODO: The effects aren't properly masked off, so FFB is affected by Frost's and Fire's effects,
+      // giving it a total of +30% increase per stack.
+      if ( data().affected_by( eff ) || ( impact_spell_data && impact_spell_data->affected_by( eff ) ) )
+        overflowing_energy_bonus += eff.percent();
+    }
   }
 
   void init_finished() override
@@ -1738,7 +1750,7 @@ public:
       c += p()->buffs.combustion->data().effectN( 1 ).percent();
 
     if ( affected_by.overflowing_energy )
-      c += p()->buffs.overflowing_energy->check_stack_value();
+      c += p()->buffs.overflowing_energy->check() * overflowing_energy_bonus;
 
     return c;
   }
@@ -1787,6 +1799,7 @@ public:
   {
     calculate_on_impact = true;
     auto spell = player->find_spell( spell_id );
+    impact_spell_data = spell;
 
     // Radius is given by the parent spell, not by the child.
     // Restore it after parse_effect_data finishes.
@@ -6700,8 +6713,6 @@ void mage_t::create_buffs()
                                ->set_pct_buff_type( STAT_PCT_BUFF_INTELLECT )
                                ->set_chance( talents.brainstorm.ok() );
   buffs.overflowing_energy = make_buff( this, "overflowing_energy", find_spell( 394195 ) )
-                               // TODO: ABar value?
-                               ->set_default_value_from_effect( specialization() == MAGE_FIRE ? 1 : 2 )
                                ->set_chance( talents.overflowing_energy.ok() );
 
 
