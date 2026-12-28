@@ -11442,7 +11442,8 @@ void rogue_t::create_buffs()
         {
           // 2026-05-02 -- Lucky Coin buff application is delayed due to projectile animation
           // Logs show this causes tracker stacks to get cleared again if they proc during the delay
-          make_event( sim, 1.2_s, [ this ] {
+          // 2026-12-27 -- Logs show a median delay of ~1.3s
+          make_event( sim, 1.3_s, [ this ] {
             buffs.fatebound_lucky_coin->trigger();
             buffs.fatebound_coin_flips->expire();
           } );
