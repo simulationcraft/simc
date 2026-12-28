@@ -4199,6 +4199,7 @@ struct storm_elemental_t : public primal_elemental_t
       : super( player, "stormfury_aoe", player->find_spell( 269005 ), options )
     {
       aoe        = -1;
+      reduced_aoe_targets = 5;
       background = true;
 
       // parent spell (stormfury_t) has the damage increase percentage
