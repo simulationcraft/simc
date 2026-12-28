@@ -1987,16 +1987,20 @@ public:
       // it's pretty close to what happens in game.
     }
 
-    double amount = trigger_dmg / m * p()->cache.mastery_value();
-    if ( amount <= 0.0 )
-      return;
+    double base_amount = trigger_dmg / m * composite_ignite_multiplier( s );
 
-    amount *= composite_ignite_multiplier( s );
+    // Mastery buffs granted by a hit also affect its own Ignite.
+    make_event( *sim, [ this, t = s->target, base_amount ]
+    {
+      double amount = base_amount * p()->cache.mastery_value();
+      if ( amount <= 0.0 )
+        return;
 
-    if ( !p()->action.ignite->get_dot( s->target )->is_ticking() )
-      p()->procs.ignite_applied->occur();
+      if ( !p()->action.ignite->get_dot( t )->is_ticking() )
+        p()->procs.ignite_applied->occur();
 
-    residual_action::trigger( p()->action.ignite, s->target, amount );
+      residual_action::trigger( p()->action.ignite, t, amount );
+    } );
   }
 
   // Simplified version of trigger_ignite for the Frostfire Frost version.
