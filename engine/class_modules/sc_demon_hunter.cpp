@@ -6305,15 +6305,6 @@ struct reap_base_t
       return new reap_state_t( this, target );
     }
 
-    void snapshot_internal( action_state_t* state, unsigned, result_amount_type rt ) override
-    {
-      // 2026-12-27 -- Always snapshot using `snapshot_flags` because this is only triggered
-      //               from a scheduled execute of the parent cast, which shoves a pre-execute
-      //               state in, which doesn't allow re-snapshotting DA mult, which we need for
-      //               soul fragment multipliers.
-      return base_t::snapshot_internal( state, snapshot_flags, rt );
-    }
-
     double composite_da_multiplier( const action_state_t* s ) const override
     {
       double m = base_t::composite_da_multiplier( s );
@@ -6430,6 +6421,7 @@ struct reap_base_t
     damage_action->set_target( target );
     auto damage_state                     = debug_cast<reap_state_t*>( damage_action->get_state() );
     damage_state->soul_fragments_consumed = fragments_consumed;
+    damage_action->snapshot_state( damage_state, amount_type( damage_state ) );
     damage_action->schedule_execute( damage_state );
     // TOCHECK: This delay is a guess based on averages in logs as there is no spelldata
     damage_action->execute_event->reschedule( 220_ms );
@@ -6441,11 +6433,45 @@ struct reap_base_t
 struct eradicate_t
   : public soulburst_trigger_t<voidfall_spending_trigger_t<meteoric_fall_trigger_t<demon_hunter_spell_t>>>
 {
+  struct eradicate_state_t : public soul_fragment_consuming_state_t
+  {
+    eradicate_state_t( action_t* a, player_t* t ) : soul_fragment_consuming_state_t( a, t )
+    {
+    }
+  };
+
   struct eradicate_damage_t : public shattered_souls_trigger_t<demon_hunter_spell_t>
   {
     eradicate_damage_t( util::string_view n, demon_hunter_t* p, const spell_data_t* s ) : base_t( n, p, s, "" )
     {
       background = dual = true;
+    }
+
+    action_state_t* new_state() override
+    {
+      return new eradicate_state_t( this, target );
+    }
+
+    void snapshot_internal( action_state_t* state, unsigned, result_amount_type rt ) override
+    {
+      // 2026-12-27 -- Always snapshot using `snapshot_flags` because this is only triggered
+      //               from a scheduled execute of the parent cast, which shoves a pre-execute
+      //               state in, which doesn't allow re-snapshotting DA mult, which we need for
+      //               soul fragment multipliers.
+      return base_t::snapshot_internal( state, snapshot_flags, rt );
+    }
+
+    double composite_da_multiplier( const action_state_t* s ) const override
+    {
+      double m = base_t::composite_da_multiplier( s );
+
+      auto state = debug_cast<const eradicate_state_t*>( s );
+      if ( dh()->talent.devourer.soulshaper->ok() )
+      {
+        m *= 1.0 + dh()->talent.devourer.soulshaper->effectN( 1 ).percent() * state->soul_fragments_consumed;
+      }
+
+      return m;
     }
   };
 
@@ -6563,16 +6589,8 @@ struct eradicate_t
     auto damage = dh()->buff.metamorphosis->up() ? damage_action_meta : damage_action;
 
     damage->set_target( target );
-    action_state_t* damage_state = damage->get_state();
-    damage_state->target         = target;
-    damage->snapshot_state( damage_state, result_amount_type::DMG_DIRECT );
-
-    if ( dh()->talent.devourer.soulshaper->ok() )
-    {
-      damage_state->da_multiplier *=
-          1.0 + fragments_consumed * dh()->talent.devourer.soulshaper->effectN( 1 ).percent();
-    }
-
+    auto damage_state                     = debug_cast<eradicate_state_t*>( damage->get_state() );
+    damage_state->soul_fragments_consumed = fragments_consumed;
     damage->schedule_execute( damage_state );
 
     dh()->buff.moment_of_craving->expire();
