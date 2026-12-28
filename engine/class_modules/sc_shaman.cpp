@@ -3369,7 +3369,7 @@ struct shaman_spell_t : public shaman_spell_base_t<spell_t>
             break;
       }
 
-      trigger_elemental_overload( s, 1.0 );
+      trigger_elemental_overload( s, 1.0, true );
     }
 
     base_t::schedule_travel( s );
