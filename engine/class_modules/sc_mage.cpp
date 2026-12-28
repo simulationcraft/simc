@@ -1576,6 +1576,7 @@ struct mage_spell_t : public spell_t
   struct triggers_t
   {
     bool clearcasting = false;
+    bool fevered_incantation = true;
     bool from_the_ashes = false;
     bool frostfire_empowerment = false;
     bool ignite = false;
@@ -1910,7 +1911,8 @@ public:
     if ( affected_by.overflowing_energy )
       p()->trigger_merged_buff( p()->buffs.overflowing_energy, s->result != RESULT_CRIT );
 
-    if ( p()->talents.fevered_incantation.ok() && s->result_type == result_amount_type::DMG_DIRECT )
+    if ( triggers.fevered_incantation && p()->talents.fevered_incantation.ok()
+      && s->result_type == result_amount_type::DMG_DIRECT )
       p()->trigger_merged_buff( p()->buffs.fevered_incantation, s->result == RESULT_CRIT );
   }
 
@@ -4680,6 +4682,7 @@ struct conflagration_t final : public mage_spell_t
   {
     aoe = as<int>( p->talents.conflagration->effectN( 1 ).base_value() );
     background = proc = true;
+    triggers.fevered_incantation = false;
   }
 };
 
@@ -4709,6 +4712,8 @@ struct fire_blast_t final : public fire_mage_spell_t
 
   void execute() override
   {
+    p()->buffs.feel_the_burn->trigger();
+
     fire_mage_spell_t::execute();
 
     // Fire Blast is now Fire only, so a spec check is no longer necessary
@@ -4717,8 +4722,6 @@ struct fire_blast_t final : public fire_mage_spell_t
       trigger_meteorite( target, as<int>( p()->talents.glorious_incandescence->effectN( 1 ).base_value() ) );
       p()->buffs.glorious_incandescence->decrement();
     }
-
-    p()->buffs.feel_the_burn->trigger();
   }
 
   void impact( action_state_t* s ) override
@@ -6599,6 +6602,7 @@ void mage_t::create_buffs()
                                      ->set_default_value_from_effect( 1 )
                                      ->set_pct_buff_type( STAT_PCT_BUFF_MASTERY )
                                      ->set_cooldown( find_spell( 383391 )->internal_cooldown() )
+                                     ->set_activated( true )
                                      ->set_chance( talents.feel_the_burn.ok() );
   buffs.fevered_incantation      = make_buff( this, "fevered_incantation", find_spell( 383811 ) )
                                      ->set_default_value( talents.fevered_incantation->effectN( 1 ).percent() )
