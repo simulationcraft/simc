@@ -7,6 +7,8 @@
 #include "util/util.hpp"
 #include "class_modules/apl/apl_rogue.hpp"
 
+#include <optional>
+
 namespace { // UNNAMED NAMESPACE
 
 // Forward Declarations
@@ -2287,12 +2289,14 @@ public:
   void trigger_doomblade( const action_state_t* );
   void trigger_echoing_reprimand( const action_state_t* state );
   void trigger_fatal_flourish( const action_state_t* );
-  void trigger_fatebound_coinflip( const action_state_t* state, fatebound_t::coinflip_e result, timespan_t delay = timespan_t::zero() );
+  void flip_fatebound_coin( player_t* target, bool biased, int num_coins,
+                            std::optional<fatebound_t::coinflip_e> streak_ender = std::nullopt );
+  void trigger_fatebound_coinflip( player_t* target, fatebound_t::coinflip_e result );
   void trigger_fatebound_edge_case( const action_state_t* state );
   void trigger_fazed( const action_state_t* state );
   void trigger_find_weakness( const action_state_t* state, timespan_t duration = timespan_t::min() );
   void trigger_goremaws_bite( const action_state_t* state );
-  void trigger_hand_of_fate( const action_state_t*, bool biased = false, timespan_t current_delay = timespan_t::zero() );
+  void trigger_hand_of_fate( const action_state_t*, bool biased = false, int num_coins = 1 );
   void trigger_keep_it_rolling();
   void trigger_lingering_shadow( const action_state_t* state );
   void trigger_main_gauche( const action_state_t* );
@@ -3815,19 +3819,13 @@ struct dispatch_t: public rogue_attack_t
     if ( !is_secondary_action() )
     {
       trigger_restless_blades( execute_state );
-      trigger_hand_of_fate( execute_state, true );
-
-      if ( p()->talent.fatebound.overflowing_purse->ok() )
+      int num_coins = 1;
+      if ( p()->talent.fatebound.overflowing_purse->ok() &&
+           p()->rng().roll( p()->talent.fatebound.overflowing_purse->effectN( 2 ).percent() ) )
       {
-        unsigned int num_coins = as<int>( p()->talent.fatebound.overflowing_purse->effectN( 1 ).base_value() );
-        if ( p()->rng().roll( p()->talent.fatebound.overflowing_purse->effectN( 2 ).percent() ) )
-        {
-          for ( unsigned i = 1; i < num_coins; i++ )
-          {
-            trigger_hand_of_fate( execute_state, true, 200_ms * i );
-          }
-        }
+        num_coins = as<int>( p()->talent.fatebound.overflowing_purse->effectN( 1 ).base_value() );
       }
+      trigger_hand_of_fate( execute_state, true, num_coins );
     }
 
     trigger_cut_to_the_chase( execute_state );
@@ -4419,19 +4417,13 @@ struct envenom_t : public rogue_attack_t
     rogue_attack_t::execute();
 
     trigger_poison_bomb( execute_state );
-    trigger_hand_of_fate( execute_state, true );
-
-    if ( p()->talent.fatebound.overflowing_purse->ok() )
+    int num_coins = 1;
+    if ( p()->talent.fatebound.overflowing_purse->ok() &&
+         p()->rng().roll( p()->talent.fatebound.overflowing_purse->effectN( 3 ).percent() ) )
     {
-      unsigned int num_coins = as<int>( p()->talent.fatebound.overflowing_purse->effectN( 1 ).base_value() );
-      if ( p()->rng().roll( p()->talent.fatebound.overflowing_purse->effectN( 3 ).percent() ) )
-      {
-        for ( unsigned i = 1; i < num_coins; i++ )
-        {
-          trigger_hand_of_fate( execute_state, true, 200_ms * i );
-        }
-      }
+      num_coins = as<int>( p()->talent.fatebound.overflowing_purse->effectN( 1 ).base_value() );
     }
+    trigger_hand_of_fate( execute_state, true, num_coins );
 
     // PTR TOCHECK -- Does this work with Supercharger correctly?
     if( p()->set_bonuses.mid3_assassination_4pc->ok() &&
@@ -8636,7 +8628,7 @@ void actions::rogue_action_t<Base>::trigger_restless_blades( const action_state_
 }
 
 template <typename Base>
-void actions::rogue_action_t<Base>::trigger_hand_of_fate( const action_state_t* state, bool biased, timespan_t current_delay )
+void actions::rogue_action_t<Base>::trigger_hand_of_fate( const action_state_t* state, bool biased, int num_coins )
 {
   if ( !p()->talent.fatebound.hand_of_fate->ok() )
     return;
@@ -8647,6 +8639,13 @@ void actions::rogue_action_t<Base>::trigger_hand_of_fate( const action_state_t* 
   if ( cast_state( state )->get_combo_points() < p()->talent.fatebound.hand_of_fate->effectN( 1 ).base_value() )
     return;
 
+  flip_fatebound_coin( state->target, biased, num_coins );
+}
+
+template <typename Base>
+void actions::rogue_action_t<Base>::flip_fatebound_coin( player_t* target, bool biased, int num_coins,
+                                                       std::optional<fatebound_t::coinflip_e> streak_ender )
+{
   fatebound_t::coinflip_e result;
 
   // No stacks of either buff or equal stacks of both buffs (thanks to only using edge case)
@@ -8682,27 +8681,47 @@ void actions::rogue_action_t<Base>::trigger_hand_of_fate( const action_state_t* 
       current_is_heads ? fatebound_t::coinflip_e::TAILS : fatebound_t::coinflip_e::HEADS;
   }
 
-  trigger_fatebound_coinflip( state, result, current_delay );
-
   if ( p()->talent.fatebound.controlled_chaos->ok() )
   {
     int streak = as<int>( p()->talent.fatebound.controlled_chaos->effectN( 1 ).base_value() );
     if ( ( p()->buffs.fatebound_coin_tails->total_stack() >= streak && result == fatebound_t::coinflip_e::HEADS ) ||
          ( p()->buffs.fatebound_coin_heads->total_stack() >= streak && result == fatebound_t::coinflip_e::TAILS ) )
     {
-      // 250ms so it does not coincide with an Overflowing Purse roll at the same time for now
-      trigger_fatebound_coinflip( state, result, 250_ms + current_delay );
-      p()->procs.controlled_chaos->occur();
+      streak_ender = result;
     }
+  }
+
+  trigger_fatebound_coinflip( target, result );
+
+  // 2026-12-27 -- Logs show a 320ms delay between coins, with each matching against the coin before it
+  //               Outlaw logs show a mix of 260ms and 320ms
+  const timespan_t delay = 320_ms;
+  if ( num_coins > 1 )
+  {
+    make_event( *p()->sim, delay, [ this, target, biased, num_coins, streak_ender ] {
+      flip_fatebound_coin( target, biased, num_coins - 1, streak_ender );
+    } );
+  }
+  else if ( streak_ender )
+  {
+    // 2026-12-27 -- Logs show Controlled Chaos flips once after all other coins and matches the last one,
+    //               rather than the coin that ended the streak as the tooltip suggests
+    if ( !p()->bugs )
+      result = *streak_ender;
+
+    make_event( *p()->sim, delay, [ this, target, result ] {
+      trigger_fatebound_coinflip( target, result );
+      p()->procs.controlled_chaos->occur();
+    } );
   }
 }
 
 template <typename Base>
-void actions::rogue_action_t<Base>::trigger_fatebound_coinflip( const action_state_t* state, fatebound_t::coinflip_e result, timespan_t delay )
+void actions::rogue_action_t<Base>::trigger_fatebound_coinflip( player_t* target, fatebound_t::coinflip_e result )
 {
-  auto coin_target = state->target->is_enemy() ? state->target : p()->target;
-  make_event( *p()->sim, delay, [ this, coin_target, result, delay ] {
-    p()->sim->print_log( "{} triggered fatebound coinflip with result '{}' and {} delay", *p(), fatebound_t::coinflip_string( result ), delay );
+  auto coin_target = target->is_enemy() ? target : p()->target;
+  make_event( *p()->sim, [ this, coin_target, result ] {
+    p()->sim->print_log( "{} triggered fatebound coinflip with result '{}'", *p(), fatebound_t::coinflip_string( result ) );
     if ( result == fatebound_t::coinflip_e::HEADS || result == fatebound_t::coinflip_e::EDGE )
     {
       p()->buffs.fatebound_coin_heads->increment();
@@ -8752,7 +8771,7 @@ void actions::rogue_action_t<Base>::trigger_fatebound_edge_case( const action_st
   if ( !p()->talent.fatebound.edge_case->ok() )
     return;
 
-  trigger_fatebound_coinflip( state, fatebound_t::coinflip_e::EDGE );
+  trigger_fatebound_coinflip( state->target, fatebound_t::coinflip_e::EDGE );
 }
 
 template <typename Base>
