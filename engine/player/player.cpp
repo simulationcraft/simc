@@ -4850,7 +4850,7 @@ void player_t::create_buffs()
   // Infinite-Stacking Buffs and De-Buffs for everyone
   buffs.stunned = make_buff( this, "stunned" )
     ->set_max_stack( 1 )
-    ->set_expire_callback( [ this ]( buff_t*, int, timespan_t d )
+    ->set_expire_callback( [ this ]( buff_t*, int, timespan_t )
       {
         if ( !sim->event_mgr.canceled )
           schedule_ready();

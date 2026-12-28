@@ -2294,7 +2294,7 @@ public:
     {
       ab::parse_target_effects(
           d_fn( &demon_hunter_td_t::debuffs_t::frailty, false ), dh()->spec.frailty_debuff,
-          effect_mask_t( false ).enable( 4, 5 ), [ this ]( double v ) {
+          effect_mask_t( false ).enable( 4, 5 ), [ this ]( double ) {
             double vulnerability_value   = dh()->talent.vengeance.vulnerability->effectN( 1 ).percent();
             double soulcrush_value       = dh()->talent.vengeance.soulcrush->effectN( 4 ).percent();
             double void_immolation_value = 0.0;

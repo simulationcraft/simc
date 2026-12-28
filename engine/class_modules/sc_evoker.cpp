@@ -1819,7 +1819,6 @@ struct evoker_t : public player_t
 
   // Character Definitions
   void validate_sim_options() override;
-  unsigned int specialization_aura_id();
   void init_action_list() override;
   void init_blizzard_action_list() override;
   parsed_assisted_combat_rule_t parse_assisted_combat_rule( const assisted_combat_rule_data_t& rule,
@@ -5813,7 +5812,7 @@ struct azure_strike_t : public azure_strike_base_t
 
   bool action_ready() override
   {
-    if ( p()->buff.azure_sweep->check() || p()->buff.void_infusion->check() && p()->specialization() == EVOKER_AUGMENTATION )
+    if ( p()->buff.azure_sweep->check() || ( p()->buff.void_infusion->check() && p()->specialization() == EVOKER_AUGMENTATION ) )
       return false;
 
     return azure_strike_base_t::action_ready();
@@ -9557,25 +9556,6 @@ void evoker_t::validate_sim_options()
       sim->error( "Single actor batch is not supported for Augmentation, disabling." );
       sim->single_actor_batch = false;
     }
-  }
-}
-
-unsigned int evoker_t::specialization_aura_id()
-{
-  switch ( specialization() )
-  {
-    case EVOKER_DEVASTATION:
-      return spec.devastation->id();
-      break;
-    case EVOKER_PRESERVATION:
-      return spec.preservation->id();
-      break;
-    case EVOKER_AUGMENTATION:
-      return spec.augmentation->id();
-      break;
-    default:
-      return 356816;
-      break;
   }
 }
 

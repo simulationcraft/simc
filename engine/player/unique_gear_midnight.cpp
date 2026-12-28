@@ -5126,7 +5126,7 @@ void experimental_azerite_infuser( special_effect_t& effect )
     {
     }
 
-    void execute( const spell_data_t*, player_t* t, action_state_t* ) override
+    void execute( const spell_data_t*, player_t*, action_state_t* ) override
     {
       stat_e chosen_stat = rng().range( available_ratings );
 
@@ -5170,7 +5170,7 @@ void experimental_azerite_infuser( special_effect_t& effect )
 // 1328270 Pet Aura
 void scyphozoan_proliferator( special_effect_t& effect )
 {
-  auto buff = create_buff<stat_buff_t>( effect.player, effect.player->find_spell( 1328290 ) )
+  create_buff<stat_buff_t>( effect.player, effect.player->find_spell( 1328290 ) )
                   ->add_stat_from_effect_type( A_MOD_RATING, effect.driver()->effectN( 2 ).average( effect ) )
                   ->set_refresh_behavior( buff_refresh_behavior::DISABLED );
 
@@ -5455,7 +5455,7 @@ void worldsong_emitter( special_effect_t& effect )
     {
     }
 
-    void execute( const spell_data_t*, player_t* t, action_state_t* ) override
+    void execute( const spell_data_t*, player_t*, action_state_t* ) override
     {
       timespan_t rng_duration = rng().gauss_ab( base_duration * listener->midnight_opts.worldsong_emitter_uptime,
                                                 base_duration * 0.15, 100_ms, base_duration );
@@ -5640,7 +5640,6 @@ void mending_soulsplinter( special_effect_t& effect )
 
   struct mending_soulsplinter_cb_t : public dbc_proc_callback_t
   {
-    ;
     action_t* heal;
 
     mending_soulsplinter_cb_t( const special_effect_t& e, buff_t* b )
@@ -5895,7 +5894,7 @@ void prism_of_the_endless_cosmos( special_effect_t& effect )
     void tick( dot_t* d ) override
     {
       generic_proc_t::tick( d );
-      if ( !triggered && d->state->n_targets <= max_stat_targets )
+      if ( !triggered && d->state->n_targets <= as<unsigned int>( max_stat_targets ) )
       {
         triggered = true;
         // Buff seems to trigger ~3s after the first tick where the conditions were met
@@ -7496,7 +7495,7 @@ namespace fabled
 // 1328946 Driver
 void readiness( special_effect_t& effect )
 {
-  effect.player->register_init_finished_callback( [ &effect ]( player_t* p ) {
+  effect.player->register_init_finished_callback( [ &effect ]( player_t* ) {
     for ( auto action : effect.player->action_list )
     {
       if ( action->item && action->cooldown &&
