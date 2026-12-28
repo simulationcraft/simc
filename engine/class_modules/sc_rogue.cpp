@@ -6835,7 +6835,10 @@ struct mass_casualty_t : public rogue_attack_t
     if ( p->specialization() == ROGUE_ASSASSINATION )
     {
       base_multiplier *= p->talent.deathstalker.mass_casualty->effectN( 1 ).percent();
-      target_filter_callback = secondary_rupture_targets_only();
+      if ( !p->bugs )
+      {
+        target_filter_callback = secondary_rupture_targets_only();
+      }
     }
     else
     {
@@ -6846,10 +6849,18 @@ struct mass_casualty_t : public rogue_attack_t
 
   void execute() override
   {
-    // Always invalidate the target cache when using the Rupture callback filter
-    if ( target_filter_callback )
+    // Always invalidate the target cache as the targets depend on Rupture
+    target_cache.is_valid = false;
+
+    // 2026-12-27 -- Logs show a random target is left out, with or without Rupture, not always the marked target
+    if ( p()->bugs && p()->specialization() == ROGUE_ASSASSINATION )
     {
-      target_cache.is_valid = false;
+      auto& tl = target_list();
+      if ( !tl.empty() )
+      {
+        tl.erase( tl.begin() + rng().range( tl.size() ) );
+        range::erase_remove( tl, [ this ]( player_t* t ) { return !td( t )->dots.rupture->is_ticking(); } );
+      }
     }
 
     rogue_attack_t::execute();
