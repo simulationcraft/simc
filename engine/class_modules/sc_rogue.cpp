@@ -2987,7 +2987,9 @@ struct rogue_poison_t : public rogue_attack_t
   {
     rogue_attack_t::impact( state );
 
-    if ( is_lethal && state->result_amount > 0 )
+    // 2026-12-27 -- Logs show this triggers per application, including the initial Deadly Poison which deals no damage
+    //               Applications are procs, while Deadly Poison's DoT and instant damage are triggered from impact
+    if ( is_lethal && proc && result_is_hit( state->result ) )
     {
       if ( td( state->target )->dots.kingsbane->is_ticking() )
         p()->buffs.kingsbane->trigger();
