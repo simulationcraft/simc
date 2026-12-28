@@ -6899,6 +6899,7 @@ struct fatebound_coin_tails_t : public rogue_attack_t
     rogue_attack_t( name, p, p->spell.fatebound_coin_tails )
   {
     affected_by.zoldyck_insignia = true; // 2026-01-04 -- Noted in Midnight patch notes
+    affected_by.lethal_dose = p->bugs; // 2026-12-27 -- Not in tooltip, but logs show it scales
   }
 
   double action_multiplier() const override
