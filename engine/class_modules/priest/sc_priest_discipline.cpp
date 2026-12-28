@@ -355,11 +355,6 @@ protected:
 
     void execute() override
     {
-      if ( priest().talents.discipline.holy_ray.enabled() )
-      {
-        priest().buffs.holy_ray->trigger();
-      }
-
       priest_spell_t::execute();
 
       if ( priest().talents.discipline.weal_and_woe.enabled() )
@@ -419,11 +414,6 @@ protected:
     void execute() override
     {
       priest_heal_t::execute();
-
-      if ( priest().talents.discipline.holy_ray.enabled() )
-      {
-        priest().buffs.holy_ray->trigger();
-      }
 
       if ( priest().talents.discipline.weal_and_woe.enabled() )
       {
@@ -544,9 +534,19 @@ public:
         heal->snapshot_state( state, heal->amount_type( state ) );
 
         heal->schedule_execute( state );
+
+        if ( priest().talents.discipline.holy_ray.enabled() )
+        {
+          priest().buffs.holy_ray->trigger();
+        }
       }
 
       priest().expand_entropic_rift();
+            
+      if ( priest().talents.discipline.holy_ray.enabled() )
+      {
+        priest().buffs.holy_ray->trigger();
+      }
 
       damage->set_target( d->state->target );
 
