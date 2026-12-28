@@ -4989,6 +4989,13 @@ struct kingsbane_t : public rogue_attack_t
         rogue_attack_t( name, p, s )
       {
         dual = true;
+        affected_by.lethal_dose = false;
+
+        // 2026-12-27 -- Logs show no increase below 35% health, despite the tooltip including all Nature damage
+        if ( p->bugs )
+        {
+          affected_by.zoldyck_insignia = false;
+        }
       }
     };
 
