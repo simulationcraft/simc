@@ -4994,6 +4994,10 @@ struct kingsbane_t : public rogue_attack_t
 
       bool procs_cold_blood( const action_state_t* ) const override
       { return true; }
+
+      // 2026-12-27 -- Logs show that this does not trigger despite generating a combo point
+      bool procs_seal_fate() const override
+      { return !p()->bugs; }
     };
 
     struct implacable_strike_nature_t : public rogue_attack_t
