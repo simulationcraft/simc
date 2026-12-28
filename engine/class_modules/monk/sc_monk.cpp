@@ -4062,18 +4062,8 @@ struct zenith_t : public monk_spell_t
 
     monk_spell_t::execute();
 
-    if ( p()->dbc->wowv() >= "12.2" )
-    {
-      if ( p()->buff.zenith->cooldown->up() )
-        p()->buff.zenith_stomp->trigger();
-      p()->buff.zenith->execute();
-    }
-    else
-    {
-      p()->buff.zenith_stomp->trigger();
-      p()->buff.zenith->execute();
-    }
-
+    p()->buff.zenith_stomp->trigger();
+    p()->buff.zenith->execute();
     p()->cooldown.rising_sun_kick->reset( true );
     p()->buff.stand_ready->trigger();
 
@@ -7528,8 +7518,6 @@ public:
     ReportIssue( "The ETL cache for both tigers resets to 0 when either spawn", "2023-08-03", true );
     ReportIssue( "Chi Burst consumes both stacks of the buff on use", "2024-08-09", true );
     ReportIssue( "Press the Advantage Tiger Palm does not trigger Overwhelming Force", "2026-02-09", true );
-    ReportIssue( "Zenith does not grant Zenith Stomp charges when reused before the Zenith buff cooldown elapses.",
-                 "2026-12-16", true );
 
     os << "<div class=\"player-section\">\n";
     os << "<h3 class=\"toggle\">Known Bugs and Issues</h3>\n";
