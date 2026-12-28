@@ -1238,10 +1238,7 @@ struct rushing_wind_kick_t : monk_melee_attack_t
 
   bool ready() override
   {
-    if ( p()->buff.rushing_wind_kick->check() )
-      return monk_melee_attack_t::ready();
-
-    return false;
+    return p()->buff.rushing_wind_kick->check();
   }
 
   void execute() override
