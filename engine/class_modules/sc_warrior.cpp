@@ -1738,7 +1738,7 @@ struct warrior_attack_t : public warrior_action_t<melee_attack_t>
       return;
 
     if ( p()->sets->has_set_bonus( WARRIOR_ARMS, MID3, B4 ) && s->proc_type() == PROC1_MELEE_ABILITY &&
-         applies_void_burn && s->result == RESULT_CRIT && p()->active.void_detonation_crit &&
+         applies_void_burn && s->result == RESULT_CRIT && s->result_amount > 0 && p()->active.void_detonation_crit &&
          p()->active.void_burn )
     {
       dot_t* dot = p()->active.void_burn->get_dot( s->target );
@@ -1751,7 +1751,8 @@ struct warrior_attack_t : public warrior_action_t<melee_attack_t>
     }
 
     if ( p()->buff.void_infusion && p()->buff.void_infusion->up() && p()->active.void_burn &&
-         s->proc_type() == PROC1_MELEE_ABILITY && applies_void_burn && result_is_hit( s->result ) )
+         s->proc_type() == PROC1_MELEE_ABILITY && applies_void_burn && result_is_hit( s->result ) &&
+         s->result_amount > 0 )
     {
       cooldown_t* icd = p()->cooldown.void_burn_icd->get_cooldown( s->target );
       if ( icd->up() )
@@ -1927,6 +1928,7 @@ struct reap_the_storm_t : public warrior_attack_t
     background = true;
     aoe = -1;
     reduced_aoe_targets = p->talents.slayer.reap_the_storm->effectN( 1 ).base_value();
+    applies_void_burn = false;
     weapon = &( p->main_hand_weapon );
   }
 
@@ -2484,6 +2486,7 @@ struct slayers_strike_t : public warrior_attack_t
   {
     special = true;
     background = true;
+    applies_void_burn = false;
 
     if( p->talents.slayer.imminent_demise -> ok() && p->talents.shared.sudden_death->ok() )
       imminent_demise_trigger_threshold = as<int>( p->talents.slayer.imminent_demise -> effectN( 1 ).base_value() );
@@ -2496,6 +2499,7 @@ struct slayers_strike_t : public warrior_attack_t
   {
     special = true;
     background = true;
+    applies_void_burn = false;
 
     if( p->talents.slayer.imminent_demise -> ok() && p->talents.shared.sudden_death->ok() )
       imminent_demise_trigger_threshold = as<int>( p->talents.slayer.imminent_demise -> effectN( 1 ).base_value() );
@@ -3640,6 +3644,7 @@ struct heroic_strike_t : public slam_base_t
     : slam_base_t( name, p, p->spell.heroic_strike )
   {
     background = true;
+    applies_void_burn = false;
   }
 
   void execute() override
@@ -3680,6 +3685,7 @@ struct slam_t : public slam_base_t
   : slam_base_t( name, p, p->spell.slam )
   {
     background = true;
+    applies_void_burn = false;
     std::string heroic_strike_name = "heroic_strike_";
     if ( util::starts_with( name, "slam_") )
       heroic_strike_name += name.substr(5);
@@ -3956,6 +3962,7 @@ struct demolish_damage_t : public warrior_attack_t
   {
     background = true;
     dual = true;
+    applies_void_burn = false;
     // Third attack is aoe
     if ( data().id() == 440888 )
     {
@@ -4569,6 +4576,7 @@ struct fatality_t : public warrior_attack_t
   fatality_t( warrior_t* p ) : warrior_attack_t( "fatality", p, p->find_spell( 383706 ) )
   {
     background = true;
+    applies_void_burn = false;
   }
 
   double composite_target_multiplier( player_t* target ) const override
@@ -4838,7 +4846,6 @@ struct heroic_leap_t : public warrior_attack_t
     parse_options( options_str );
     ignore_false_positive = true;
     aoe                   = -1;
-    applies_void_burn     = false;
     may_dodge = may_parry = may_miss = may_block = false;
     movement_directionality                      = movement_direction_type::OMNI;
     base_teleport_distance                       = data().max_range();
@@ -5572,6 +5579,7 @@ struct dreadnaught_t : warrior_attack_t
     aoe = -1;
     reduced_aoe_targets = 5.0;
     background  = true;
+    applies_void_burn = false;
     if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) )
       target_filter_callback = secondary_targets_only();
   }
@@ -6592,6 +6600,7 @@ struct storm_bolt_t : public warrior_attack_t
     : warrior_attack_t( "storm_bolt", p, p->talents.warrior.storm_bolt )
   {
     parse_options( options_str );
+    applies_void_burn = false;
     may_dodge = may_parry = may_block = false;
     aoe = 1 + as<int>( data().effectN( 2 ).base_value() );
     if ( p->talents.slayer.unrelenting_onslaught->ok() )
