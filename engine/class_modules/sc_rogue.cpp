@@ -2278,6 +2278,7 @@ public:
   void trigger_cold_blood( const action_state_t* state );
   void trigger_cut_to_the_chase( const action_state_t* state );
   void trigger_danse_macabre( const action_state_t* state );
+  void trigger_deal_fate();
   void trigger_deathstalkers_mark( const action_state_t* state, bool ignore_cp = false );
   bool trigger_deathstalkers_mark_debuff( const action_state_t* state, bool from_darkest_night = false );
   void trigger_doomblade( const action_state_t* );
@@ -4612,12 +4613,15 @@ struct fan_of_knives_t: public rogue_attack_t
     {
       p()->buffs.momentum_of_despair->trigger();
     }
+
+    // 2026-12-27 -- Logs show that this only rolls once per cast, regardless of the number of critical strikes
+    if ( crit_any_target && p()->talent.assassination.seal_fate->ok() )
+    {
+      trigger_deal_fate();
+    }
   }
 
   bool procs_poison() const override
-  { return true; }
-
-  bool procs_deal_fate() const override
   { return true; }
 };
 
@@ -5283,9 +5287,6 @@ struct mutilate_t : public rogue_attack_t
     bool procs_seal_fate() const override
     { return true; }
 
-    bool procs_deal_fate() const override
-    { return true; }
-
     bool procs_cold_blood( const action_state_t* ) const override
     { return true; }
   };
@@ -5320,6 +5321,13 @@ struct mutilate_t : public rogue_attack_t
     {
       mh_strike->execute_on_target( execute_state->target );
       oh_strike->execute_on_target( execute_state->target );
+
+      // 2026-12-27 -- Logs show that this only rolls once per cast, even if both strikes trigger Seal Fate
+      if ( p()->talent.assassination.seal_fate->ok() &&
+           ( mh_strike->execute_state->result == RESULT_CRIT || oh_strike->execute_state->result == RESULT_CRIT ) )
+      {
+        trigger_deal_fate();
+      }
 
       trigger_blindside( execute_state );
       trigger_echoing_reprimand( execute_state );
@@ -8189,13 +8197,22 @@ void actions::rogue_action_t<Base>::trigger_seal_fate( const action_state_t* sta
   trigger_combo_point_gain( as<int>( p()->talent.assassination.seal_fate->effectN( 2 ).trigger()->effectN( 1 ).base_value() ),
                             p()->gains.seal_fate );
 
-  if ( p()->talent.fatebound.deal_fate->ok() && procs_deal_fate() )
+  if ( procs_deal_fate() )
   {
-    if ( !p()->rng().roll( p()->talent.fatebound.deal_fate->effectN( 1 ).percent() ) )
-      return;
-
-    trigger_combo_point_gain( as<int>( p()->spell.deal_fate_energize->effectN( 1 ).base_value() ), p()->gains.deal_fate );
+    trigger_deal_fate();
   }
+}
+
+template <typename Base>
+void actions::rogue_action_t<Base>::trigger_deal_fate()
+{
+  if ( !p()->talent.fatebound.deal_fate->ok() )
+    return;
+
+  if ( !p()->rng().roll( p()->talent.fatebound.deal_fate->effectN( 1 ).percent() ) )
+    return;
+
+  trigger_combo_point_gain( as<int>( p()->spell.deal_fate_energize->effectN( 1 ).base_value() ), p()->gains.deal_fate );
 }
 
 template <typename Base>
