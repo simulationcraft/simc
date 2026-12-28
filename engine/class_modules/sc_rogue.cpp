@@ -2617,7 +2617,7 @@ public:
         c += 1.0 + p()->spell.darkest_night_buff->effectN( 4 ).percent();
       }
       // No CP state available this early as crit chance is calculated during state creation
-      else if ( p()->current_effective_cp( true ) >= p()->consume_cp_max() )
+      else if ( p()->current_effective_cp( true ) >= COMBO_POINT_MAX )
       {
         c += 1.0 + p()->spell.darkest_night_buff->effectN( 4 ).percent();
       }
