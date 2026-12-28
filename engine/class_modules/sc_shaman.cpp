@@ -3392,9 +3392,8 @@ struct shaman_spell_t : public shaman_spell_base_t<spell_t>
       chance += p()->cache.mastery_value();
     }
 
-    // Add excessive amount to ensure overload proc with SK,
-    // since chain spells divide chance by X
-    if ( affected_by_stormkeeper_cast_time && p()->buff.stormkeeper->check() )
+    // Stormkeeper only guarantees overloads for Chain Lightning, not Lightning Bolt
+    if ( affected_by_stormkeeper_cast_time && p()->buff.stormkeeper->check() && id == 188445 )
     {
       chance += 10.0;
     }
