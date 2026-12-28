@@ -3847,11 +3847,8 @@ struct filler_spell_t : custom_state_spell_t<Base, frostfire_data_t>
 
     if ( this->result_is_hit( s->result ) && apply_frostfire_empowerment( s ) )
     {
-      double amount = s->result_total;
-      // TODO: Doesn't seem to benefit from crits on the main target
-      if ( this->p()->bugs )
-        amount /= 1.0 + s->result_crit_bonus;
-      this->p()->action.frostfire_empowerment->execute_on_target( s->target, this->p()->talents.frostfire_empowerment->effectN( 2 ).percent() * amount );
+      this->p()->action.frostfire_empowerment->execute_on_target(
+          s->target, this->p()->talents.frostfire_empowerment->effectN( 2 ).percent() * s->result_total );
     }
   }
 
