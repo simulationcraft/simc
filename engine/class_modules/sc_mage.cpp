@@ -3045,6 +3045,7 @@ struct arcane_pulse_t final : public arcane_mage_spell_t
     triggers.clearcasting = triggers.spellfire_sphere = triggers.mana_cascade = !echo;
     affected_by.illuminated_thoughts = true;
     reduced_aoe_targets = data().effectN( 2 ).base_value();
+    full_amount_targets = 1;
 
     if ( echo )
     {
@@ -3076,8 +3077,10 @@ struct arcane_pulse_t final : public arcane_mage_spell_t
     player_t* effect_target = target;
     if ( !background )
     {
-      // Not in spelldata: The cap is listed as a tooltip variable in the description, rather than a data field
-      int salvo = as<int>( p()->talents.expanded_mind->effectN( 4 ).base_value() * std::min( 4, num_targets_hit ) );
+      // Not in spelldata: The cap is listed as a tooltip variable in the description, rather than a data field.
+      // Bug: The tooltip variable mentions a cap of 4, but ingame behavior caps at 5 salvo at 5 targets.
+      int salvo_targets = std::min( p()->bugs ? 5 : 4, num_targets_hit );
+      int salvo = as<int>( p()->talents.expanded_mind->effectN( 4 ).base_value() * salvo_targets );
       p()->trigger_arcane_salvo( salvo_source, salvo );
 
       effect_target = rng().range( target_list() );
