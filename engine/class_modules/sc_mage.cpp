@@ -2560,10 +2560,10 @@ struct void_corrosion_t final : public spell_t
 
 // TODO: This spell hasn't yet been hotfixed on beta.
 //       Double check the behavior once this hotfix is in.
-struct burnout_t final : public spell_t
+struct burnout_t final : public mage_spell_t
 {
   burnout_t( std::string_view n, mage_t* p ) :
-    spell_t( n, p, p->find_spell( 1271335 ) )
+    mage_spell_t( n, p, p->find_spell( 1271335 ) )
   {
     background = proc = true;
     base_dd_min = base_dd_max = 1.0;
@@ -2571,19 +2571,10 @@ struct burnout_t final : public spell_t
 
   void init() override
   {
-    spell_t::init();
+    mage_spell_t::init();
 
     snapshot_flags &= STATE_NO_MULTIPLIER;
     snapshot_flags |= STATE_MUL_SPELL_DA;
-  }
-
-  double action_multiplier() const override
-  {
-    double m = spell_t::action_multiplier();
-
-    m *= 1.0 + debug_cast<mage_t*>( player )->buffs.spellfire_sphere->check_stack_value();
-
-    return m;
   }
 };
 
