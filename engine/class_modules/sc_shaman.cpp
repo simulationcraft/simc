@@ -3728,6 +3728,19 @@ struct pet_action_t : public T_ACTION
   {
     double m = T_ACTION::action_da_multiplier();
 
+    if ( o()->talent.lightning_capacitor.ok() &&
+         T_ACTION::data().affected_by( o()->talent.lightning_capacitor->effectN( 1 ) ) &&
+         o()->buff.lightning_shield->check() )
+    {
+      m *= 1.0 + o()->talent.lightning_capacitor->effectN( 3 ).percent();
+    }
+
+    if ( T_ACTION::data().id() == 269005 )
+    {
+      m *= 1.0 + o()->cache.mastery() *
+          o()->mastery.elemental_overload->effectN( 3 ).mastery_value();
+    }
+
     if ( affected_by_elemental_unity_fe_da && o()->talent.elemental_unity.ok() &&
          o()->buff.fire_elemental->check())
     {
@@ -6720,18 +6733,17 @@ struct chain_lightning_t : public chained_base_t
   void execute() override
   {
     bool stormkeeper_empowered = is_variant( spell_variant::NORMAL ) &&
-        p()->specialization() == SHAMAN_ELEMENTAL && p()->buff.stormkeeper->up();
+        p()->specialization() == SHAMAN_ELEMENTAL && p()->buff.stormkeeper->up() && !p()->sk_during_cast;
 
     if ( is_variant( spell_variant::NORMAL ) )
     {
       p()->buff.mid2_ele_4pc_builder->decrement();
     }
-    chained_base_t::execute();
-
     if ( stormkeeper_empowered )
     {
-      p()->trigger_mid3_elemental_4pc( execute_state->target );
+      p()->trigger_mid3_elemental_4pc( target );
     }
+    chained_base_t::execute();
 
     if ( is_variant( spell_variant::NORMAL ) && p()->specialization() == SHAMAN_ELEMENTAL )
     {
@@ -6861,6 +6873,11 @@ struct void_meteor_t : public shaman_spell_t
     background = true;
     callbacks = false;
   }
+
+  double spell_direct_power_coefficient( const action_state_t* s ) const override
+  {
+    return data().effectN( s->chain_target == 0 ? 1 : 2 ).sp_coeff();
+  }
 };
 
 // Lava Burst Spell =========================================================
@@ -6887,7 +6904,6 @@ struct lava_burst_overload_t : public elemental_overload_spell_t
   {
     spell_power_mod.direct = data().effectN( 1 ).sp_coeff();
     travel_speed = player->find_spell( 77451 )->missile_speed();
-    affected_by_mid2_dmg   = true;
   }
 
   static lava_burst_state_t* cast_state( action_state_t* s )
@@ -6954,9 +6970,9 @@ struct lava_burst_overload_t : public elemental_overload_spell_t
     return m;
   }
 
-  double composite_damage_multiplier( const action_state_t* s ) const override
+  double composite_da_multiplier( const action_state_t* s ) const override
   {
-    double m = elemental_overload_spell_t::composite_damage_multiplier( s );
+    double m = elemental_overload_spell_t::composite_da_multiplier( s );
     
     if ( cast_state( s )->power_of_the_maelstrom )
     {
@@ -7323,9 +7339,9 @@ struct lava_burst_t : public shaman_spell_t
     return m;
   }
 
-  double composite_damage_multiplier( const action_state_t* s ) const override
+  double composite_da_multiplier( const action_state_t* s ) const override
   {
-    double m = shaman_spell_t::composite_damage_multiplier( s );
+    double m = shaman_spell_t::composite_da_multiplier( s );
     
     if ( cast_state( s )->power_of_the_maelstrom )
     {
@@ -7368,14 +7384,40 @@ struct lava_burst_t : public shaman_spell_t
 
   void execute() override
   {
-    bool void_surge_active = is_variant( spell_variant::NORMAL ) && p()->buff.void_surge->up();
     bool had_ancestral_swiftness_buff = p()->buff.ancestral_swiftness->check();
+    bool normal_cast = is_variant( spell_variant::NORMAL );
+    bool void_surge_active = ( normal_cast || is_variant( spell_variant::ASCENDANCE ) ) &&
+        p()->buff.void_surge->check() && !had_ancestral_swiftness_buff &&
+        ( !normal_cast || !p()->lava_surge_during_lvb );
+    std::vector<player_t*> meteor_targets;
+    if ( void_surge_active )
+    {
+      if ( normal_cast )
+      {
+        meteor_targets.push_back( target );
+      }
+      else
+      {
+        const auto& targets = target_list();
+        const auto count = std::min( targets.size(), as<size_t>( aoe ) );
+        meteor_targets.assign( targets.begin(), targets.begin() + count );
+      }
+
+      if ( p()->sets->has_set_bonus( SHAMAN_ELEMENTAL, MID3, B4 ) )
+      {
+        for ( size_t i = 0; i < meteor_targets.size(); ++i )
+        {
+          p()->buff.elemental_void->trigger();
+        }
+      }
+    }
+
     shaman_spell_t::execute();
     bool ancestral_swiftness_consumed = had_ancestral_swiftness_buff && !p()->buff.ancestral_swiftness->check();
 
-    if ( void_surge_active )
+    for ( auto* meteor_target : meteor_targets )
     {
-      p()->action.void_meteor->execute_on_target( execute_state->target );
+      p()->action.void_meteor->execute_on_target( meteor_target );
     }
 
     if ( is_variant( spell_variant::NORMAL ) && p()->talent.master_of_the_elements->ok() )
@@ -7391,12 +7433,15 @@ struct lava_burst_t : public shaman_spell_t
       p()->buff.lava_surge->decrement();
     }
 
-    if ( void_surge_active && !p()->lava_surge_during_lvb && p()->buff.void_surge->up() )
+    if ( void_surge_active && normal_cast && p()->buff.void_surge->check() )
     {
       p()->buff.void_surge->decrement();
     }
 
-    p()->lava_surge_during_lvb = false;
+    if ( normal_cast )
+    {
+      p()->lava_surge_during_lvb = false;
+    }
 
     if ( p()->talent.routine_communication.ok() && p()->rng_obj.routine_communication->trigger() &&
          is_variant( spell_variant::NORMAL ) )
@@ -7464,7 +7509,6 @@ struct lightning_bolt_overload_t : public elemental_overload_spell_t
     maelstrom_gain  = p->spec.maelstrom->effectN( 2 ).resource( RESOURCE_MAELSTROM );
 
     affected_by_master_of_the_elements = true;
-    affected_by_mid2_dmg               = true;
     // Stormkeeper affected by flagging is applied to the Energize spell ...
     affected_by_stormkeeper_damage = p->talent.stormkeeper.ok() && p->specialization() == SHAMAN_ELEMENTAL;
     affected_by_stormkeeper_damage_tier = p->talent.stormkeeper.ok() && p->specialization() == SHAMAN_ELEMENTAL;
@@ -7566,8 +7610,12 @@ struct lightning_bolt_t : public shaman_spell_t
   void execute() override
   {
     bool stormkeeper_empowered = is_variant( spell_variant::NORMAL ) &&
-        p()->specialization() == SHAMAN_ELEMENTAL && p()->buff.stormkeeper->up();
+        p()->specialization() == SHAMAN_ELEMENTAL && p()->buff.stormkeeper->up() && !p()->sk_during_cast;
 
+    if ( stormkeeper_empowered )
+    {
+      p()->trigger_mid3_elemental_4pc( target );
+    }
     shaman_spell_t::execute();
     p()->buff.mid2_ele_4pc_builder->decrement();
     if ( is_variant( spell_variant::NORMAL ) && p()->specialization() == SHAMAN_ELEMENTAL )
@@ -7577,11 +7625,6 @@ struct lightning_bolt_t : public shaman_spell_t
         p()->buff.stormkeeper->decrement();
       }
       p()->sk_during_cast = false;
-
-      if ( stormkeeper_empowered )
-      {
-        p()->trigger_mid3_elemental_4pc( execute_state->target );
-      }
 
       if ( p()->talent.routine_communication.ok() && p()->rng_obj.routine_communication->trigger() )
       {
@@ -8569,22 +8612,37 @@ public:
     if ( p()->spec.lava_surge->ok() )
     {
       double active_flame_shocks = p()->get_active_dots( d );
-      p()->lava_surge_attempts_normalized += 1.0/active_flame_shocks;
-      double proc_chance =
-          std::max( 0.0, 0.6-std::pow(1.16, -2*(p()->lava_surge_attempts_normalized-5)));
-      proc_chance *= 1.0 + p()->talent.mystic_knowledge->effectN( 1 ).percent();
-      ;
 
-      if ( p()->spec.restoration_shaman->ok() )
+      if ( p()->specialization() == SHAMAN_ELEMENTAL )
       {
-        proc_chance += p()->spec.restoration_shaman->effectN( 7 ).percent();
+        p()->lava_surge_attempts_normalized += rng().real() * 0.2 *
+          ( 1.0 + p()->talent.mystic_knowledge->effectN( 1 ).percent() ) / std::pow( active_flame_shocks, 0.9 );
+        double proc_chance = p()->lava_surge_attempts_normalized >= 1.0 ? 1.0 : 0.0;
+
+        if ( rng().roll( proc_chance ) )
+        {
+          p()->trigger_lava_surge();
+          p()->lvs_samples.add( p()->lava_surge_attempts_normalized );
+          p()->lava_surge_attempts_normalized -= 1.0;
+        }
       }
-
-      if ( rng().roll( proc_chance ) )
+      else
       {
-        p()->trigger_lava_surge();
-        p()->lvs_samples.add( p()->lava_surge_attempts_normalized );
-        p()->lava_surge_attempts_normalized = 0.0;
+        p()->lava_surge_attempts_normalized += 1.0 / active_flame_shocks;
+        double proc_chance =
+            std::max( 0.0, 0.6 - std::pow( 1.16, -2 * ( p()->lava_surge_attempts_normalized - 5 ) ) );
+
+        if ( p()->spec.restoration_shaman->ok() )
+        {
+          proc_chance += p()->spec.restoration_shaman->effectN( 7 ).percent();
+        }
+
+        if ( rng().roll( proc_chance ) )
+        {
+          p()->trigger_lava_surge();
+          p()->lvs_samples.add( p()->lava_surge_attempts_normalized );
+          p()->lava_surge_attempts_normalized = 0.0;
+        }
       }
     }
 
@@ -10273,12 +10331,16 @@ struct voltaic_blaze_t : public shaman_spell_t
     {
       p()->action.fire_nova->execute_on_target( execute_state->target );
     }
-    auto tl = target_list();
-    for ( size_t i = 0; i < tl.size(); ++i )
+    if ( p()->talent.routine_communication.ok() )
     {
-      if ( p()->talent.routine_communication.ok() && p()->rng_obj.routine_communication->trigger() )
+      int num_targets = std::min( static_cast<int>( target_list().size() ),
+                                  1 + as<int>( p()->talent.voltaic_blaze->effectN( 4 ).base_value() ) );
+      for ( int i = 0; i < num_targets; ++i )
       {
-        p()->summon_ancestor();
+        if ( p()->rng_obj.routine_communication->trigger() )
+        {
+          p()->summon_ancestor();
+        }
       }
     }
 
@@ -12181,8 +12243,8 @@ void shaman_t::trigger_mid3_elemental_4pc( player_t* target )
     return;
   }
 
-  action.void_meteor->execute_on_target( target );
   buff.elemental_void->trigger();
+  action.void_meteor->execute_on_target( target );
 }
 
 void shaman_t::trigger_elemental_assault( const action_state_t* state )
@@ -12868,6 +12930,7 @@ void shaman_t::create_buffs()
     ->set_trigger_spell( spell.mid3_elemental_2p );
   buff.elemental_void = make_buff( this, "elemental_void", find_spell( 1326788 ) )
     ->set_default_value_from_effect( 1 )
+    ->set_activated( true )
     ->set_stack_behavior( buff_stack_behavior::ASYNCHRONOUS )
     ->set_trigger_spell( spell.mid3_elemental_4p );
 
