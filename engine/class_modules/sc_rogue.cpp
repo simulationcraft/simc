@@ -5518,6 +5518,8 @@ struct secret_technique_t : public rogue_attack_t
 
   struct secret_technique_attack_t : public rogue_attack_t
   {
+    player_t* mid3_2pc_target = nullptr;
+
     secret_technique_attack_t( util::string_view name, rogue_t* p, const spell_data_t* s ) :
       rogue_attack_t( name, p, s )
     {
@@ -5537,11 +5539,27 @@ struct secret_technique_t : public rogue_attack_t
       }
     }
 
+    // 2026-12-28 -- PTR logs show the player attack is only reduced on one random target, the clones on all targets
+    bool mid3_2pc_single_target() const
+    { return p()->bugs && secondary_trigger_type == secondary_trigger::SECRET_TECHNIQUE; }
+
     double composite_da_multiplier( const action_state_t* state ) const override
     {
       double m = rogue_attack_t::composite_da_multiplier( state );
 
-      if ( p()->buffs.mid3_subtlety_2pc->check() )
+      if ( p()->buffs.mid3_subtlety_2pc->check() && !mid3_2pc_single_target() )
+      {
+        m *= p()->set_bonuses.mid3_subtlety_2pc->effectN( 2 ).percent(); // Scripted value
+      }
+
+      return m;
+    }
+
+    double composite_aoe_multiplier( const action_state_t* state ) const override
+    {
+      double m = rogue_attack_t::composite_aoe_multiplier( state );
+
+      if ( state->target == mid3_2pc_target )
       {
         m *= p()->set_bonuses.mid3_subtlety_2pc->effectN( 2 ).percent(); // Scripted value
       }
@@ -5566,6 +5584,10 @@ struct secret_technique_t : public rogue_attack_t
 
     void execute() override
     {
+      mid3_2pc_target = nullptr;
+      if ( mid3_2pc_single_target() && p()->buffs.mid3_subtlety_2pc->check() && !target_list().empty() )
+        mid3_2pc_target = rng().range( target_list() );
+
       rogue_attack_t::execute();
 
       if ( hit_any_target && secondary_trigger_type == secondary_trigger::SECRET_TECHNIQUE_CLONE &&
