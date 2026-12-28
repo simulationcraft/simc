@@ -4216,14 +4216,14 @@ struct void_comet_t final : public frost_mage_spell_t
   }
 };
 
-struct void_bolt_t final : public frost_mage_spell_t
+struct void_bolt_t final : public spell_t
 {
   action_t* comet = nullptr;
   double comet_chance = 0.0;
   timespan_t comet_icd = 0_ms;
 
   void_bolt_t( std::string_view n, mage_t* p ) :
-    frost_mage_spell_t( n, p, p->find_spell( 1329980 ) )
+    spell_t( n, p, p->find_spell( 1329980 ) )
   {
     background = proc = true;
 
@@ -4237,11 +4237,13 @@ struct void_bolt_t final : public frost_mage_spell_t
 
   void impact( action_state_t* s ) override
   {
-    frost_mage_spell_t::impact( s );
+    spell_t::impact( s );
 
-    if ( comet && result_is_hit( s->result ) && p()->cooldowns.void_comet->up() && rng().roll( comet_chance ) )
+    auto p = debug_cast<mage_t*>( player );
+
+    if ( comet && result_is_hit( s->result ) && p->cooldowns.void_comet->up() && rng().roll( comet_chance ) )
     {
-      p()->cooldowns.void_comet->start( comet_icd );
+      p->cooldowns.void_comet->start( comet_icd );
       comet->execute_on_target( s->target );
     }
   }
