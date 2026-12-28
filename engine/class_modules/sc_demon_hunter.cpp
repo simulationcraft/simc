@@ -8947,8 +8947,6 @@ struct vengeful_retreat_t
     void execute() override
     {
       demon_hunter_spell_t::execute();
-
-      dh()->buff.voidstep->expire();
     }
   };
 
@@ -9000,7 +8998,7 @@ struct vengeful_retreat_t
 
   void execute() override
   {
-    // base_t::execute() will expire the voidstep buff so we do the damage before
+    // base_t::execute() will call update_ready() which will expire the voidstep buff so we do the damage before
     if ( dh()->buff.voidstep->up() )
     {
       voidstep->execute_on_target( target );
@@ -9046,7 +9044,7 @@ struct vengeful_retreat_t
     // charge. Therefore update_ready needs to not be called in that case.
     if ( dh()->buff.voidstep->up() )
     {
-      dh()->buff.voidstep->decrement();
+      dh()->buff.voidstep->expire();
     }
     else
     {
