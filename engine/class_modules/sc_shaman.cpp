@@ -6867,8 +6867,11 @@ struct void_meteor_t : public shaman_spell_t
 
 struct lava_burst_state_t : public shaman_action_state_t
 {
+  int power_of_the_maelstrom;
+
   lava_burst_state_t( action_t* action_, player_t* target_ ) :
-    shaman_action_state_t( action_, target_ )
+    shaman_action_state_t( action_, target_ ),
+    power_of_the_maelstrom( 0 )
   { }
 };
 
@@ -7237,6 +7240,12 @@ struct lava_burst_t : public shaman_spell_t
   action_state_t* new_state() override
   { return new lava_burst_state_t( this, target ); }
 
+  void snapshot_state( action_state_t* s, result_amount_type rt ) override
+  {
+    shaman_spell_t::snapshot_state( s, rt );
+    cast_state( s )->power_of_the_maelstrom = p()->buff.power_of_the_maelstrom->check();
+  }
+
   void init() override
   {
     shaman_spell_t::init();
@@ -7297,6 +7306,18 @@ struct lava_burst_t : public shaman_spell_t
     if (player->specialization() == SHAMAN_ELEMENTAL)
     {
       m *= 1.0 + this->composite_crit_chance();
+    }
+
+    return m;
+  }
+
+  double composite_damage_multiplier( const action_state_t* s ) const override
+  {
+    double m = shaman_spell_t::composite_damage_multiplier( s );
+    
+    if ( cast_state( s )->power_of_the_maelstrom )
+    {
+      m *= 1.0 + p()->buff.power_of_the_maelstrom->value();
     }
 
     return m;
@@ -10200,6 +10221,11 @@ struct voltaic_blaze_t : public shaman_spell_t
       background = dual = true;
       stats = player->get_stats( "voltaic_blaze" );
       aoe = 1 + as<int>( player->talent.voltaic_blaze->effectN( 4 ).base_value() );
+      
+      if ( player->specialization() == SHAMAN_ELEMENTAL )
+      {
+        affected_by_master_of_the_elements = true;
+      }
     }
 
     double composite_target_crit_chance( player_t* /* t */ ) const override
@@ -10219,6 +10245,11 @@ struct voltaic_blaze_t : public shaman_spell_t
     shaman_spell_t( "voltaic_blaze", player, player->talent.voltaic_blaze )
   {
     parse_options( options_str );
+
+    if ( player->specialization() == SHAMAN_ELEMENTAL )
+    {
+      affected_by_master_of_the_elements = true;
+    }
 
     impact_action = new voltaic_blaze_damage_t( player );
   }
