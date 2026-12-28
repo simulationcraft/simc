@@ -7694,15 +7694,13 @@ struct soul_reaper_debuff_t final : public death_knight_debuff_t
   soul_reaper_debuff_t( death_knight_td_t& td, std::string_view name, const spell_data_t* spell )
     : death_knight_debuff_t( td, name, spell )
   {
-    set_tick_callback( [ & ]( buff_t* b, int, timespan_t ) {
+    set_tick_callback( [ & ]( buff_t*, int, timespan_t ) {
       if ( p()->sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B4 ) )
         p()->background_actions.soul_reaper_pulse->execute_on_target( td.target );
     } );
-      set_expire_callback( [ & ]( buff_t* b, int, timespan_t ) {
+    set_expire_callback( [ & ]( buff_t*, int, timespan_t ) {
       if ( p()->sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B2 ) )
-      {
         td.counter.sr_extended = 0;
-      }
     } );
   }
 
@@ -12664,7 +12662,10 @@ struct sanguinary_burst_t : public death_knight_spell_t
 struct scourge_strike_base_t : public death_knight_melee_attack_t
 {
   scourge_strike_base_t( std::string_view name, death_knight_t* p, const spell_data_t* spell )
-    : death_knight_melee_attack_t( name, p, spell ), summon_ghoul( nullptr ), errupt_mult( 1.0 ), max_targets( 0 )
+    : death_knight_melee_attack_t( name, p, spell ),
+      summon_ghoul( nullptr ),
+      max_targets( 0 ),
+      errupt_mult( 1.0 )
   {
     errupt_mult = p->talent.unholy.scourge_strike->effectN( 2 ).percent();
 
