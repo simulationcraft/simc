@@ -1501,8 +1501,7 @@ public:
           state->max_chain    = number_of_chains;
 
           child_death->snapshot_state( state, child_death->amount_type( state ) );
-
-          make_event( sim, 250_ms, [ child_death, state ] { child_death->schedule_execute( state ); } );          
+          child_death->schedule_execute( state );
         }
       }
 
@@ -3756,7 +3755,7 @@ void priest_t::init_background_actions()
 {
   player_t::init_background_actions();
 
-  background_actions.shadow_word_death = new actions::spells::shadow_word_death_t( *this, 200_ms );
+  background_actions.shadow_word_death = new actions::spells::shadow_word_death_t( *this, 250_ms );
   background_actions.atonement         = new actions::heals::atonement_t( *this );
   background_actions.halo              = new actions::spells::halo_t( *this, true );
   if ( is_ptr() && talents.archon.halo.enabled() )
