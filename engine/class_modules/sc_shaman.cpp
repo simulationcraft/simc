@@ -3270,7 +3270,7 @@ struct shaman_spell_t : public shaman_spell_base_t<spell_t>
   {
     double m = base_t::action_multiplier();
 
-    if ( affected_by_master_of_the_elements && p()->talent.master_of_the_elements.ok() )
+    if ( affected_by_master_of_the_elements && p()->talent.master_of_the_elements.ok() && id != 188389 )
     {
       m *= 1.0 + p()->buff.master_of_the_elements->value();
     }
@@ -4400,6 +4400,9 @@ struct ancestor_t : public shaman_pet_t
         background = true;
         spell_power_mod.direct = data().effectN( 1 ).sp_coeff();
     }
+
+    double composite_crit_damage_bonus_multiplier() const override
+    { return 1.0; }
 
     void execute() override
     {
@@ -7284,6 +7287,11 @@ struct lava_burst_t : public shaman_spell_t
     if ( is_variant( spell_variant::PURGING_FLAMES ) && p()->bugs )
     {
       m *= p()->buff.purging_flames->data().effectN( 1 ).percent();
+    }
+
+    if ( is_variant( spell_variant::ASCENDANCE ) )
+    {
+      m *= p()->spell.ascendance->effectN( 10 ).percent();
     }
 
     if (player->specialization() == SHAMAN_ELEMENTAL)
@@ -10342,16 +10350,6 @@ void ascendance_buff_t::ascendance( attack_t* mh, attack_t* oh )
           player->off_hand_attack->execute_event->reschedule( time_to_hit );
         }
       }
-    }
-  }
-  // Elemental simply resets the Lava Burst cooldown, Lava Beam replacement
-  // will be handled by action list and ready() in Chain Lightning / Lava
-  // Beam
-  else if ( player->specialization() == SHAMAN_ELEMENTAL )
-  {
-    if ( lava_burst )
-    {
-      lava_burst->cooldown->reset( false );
     }
   }
 }
