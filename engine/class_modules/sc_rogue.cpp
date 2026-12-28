@@ -4307,9 +4307,10 @@ struct deathmark_t : public rogue_attack_t
     rogue_attack_t::impact( state );
 
     td( state->target )->debuffs.deathmark->trigger();
-    p()->buffs.finish_the_job->trigger();
-
     trigger_fatebound_edge_case( state );
+
+    // 2026-12-27 -- Logs show that this applies after the Edge Case coin, which does not benefit from it
+    make_event( *p()->sim, 1_ms, [ this ] { p()->buffs.finish_the_job->trigger(); } );
   }
 
   void last_tick( dot_t* d ) override
