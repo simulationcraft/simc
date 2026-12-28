@@ -3527,6 +3527,10 @@ void priest_t::init_spells()
   // Oracle Hero Talents (Holy/Discipline)
   talents.oracle.guiding_light         = HT( "Guiding Light" );
   talents.oracle.preventive_measures   = HT( "Preventive Measures" );
+  if ( specialization() == PRIEST_DISCIPLINE )
+    register_passive_effect_mask( talents.oracle.preventive_measures, effect_mask_t( true ).disable( 1, 4, 5 ) );
+  if ( specialization() == PRIEST_HOLY )
+    register_passive_effect_mask( talents.oracle.preventive_measures, effect_mask_t( false ).enable( 1, 4, 5 ) );
   talents.oracle.preemptive_care       = HT( "Preemptive Care" );
   talents.oracle.waste_no_time         = HT( "Waste No Time" );
   talents.oracle.words_of_the_wise     = HT( "Words of the Wise" );

@@ -228,6 +228,7 @@ struct searing_light_t : public periodic_base_t
     : residual_action_t( n, p, p.talents.discipline.searing_light_dot )
   {
     triggers_atonement = true;
+    may_crit           = false;
   }
 };
 
@@ -354,12 +355,12 @@ protected:
 
     void execute() override
     {
-      priest_spell_t::execute();
-
       if ( priest().talents.discipline.holy_ray.enabled() )
       {
         priest().buffs.holy_ray->trigger();
       }
+
+      priest_spell_t::execute();
 
       if ( priest().talents.discipline.weal_and_woe.enabled() )
       {
@@ -417,12 +418,12 @@ protected:
   
     void execute() override
     {
-      priest_heal_t::execute();
-
       if ( priest().talents.discipline.holy_ray.enabled() )
       {
         priest().buffs.holy_ray->trigger();
       }
+
+      priest_heal_t::execute();
 
       if ( priest().talents.discipline.weal_and_woe.enabled() )
       {
@@ -722,6 +723,11 @@ protected:
       priest_spell_t::impact( s );
       priest_td_t& td = get_td( s->target );
       td.dots.shadow_word_pain->adjust_duration( dot_extension );
+      if ( p().talents.discipline.searing_light->ok() )
+      {
+        residual_action::trigger( p().background_actions.searing_light_dot, s->target,
+                                  s->result_amount * p().talents.discipline.searing_light->effectN( 1 ).percent() );
+      }
     }
   };
 

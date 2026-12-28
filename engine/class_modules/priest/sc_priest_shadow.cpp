@@ -2653,7 +2653,9 @@ void priest_t::init_background_actions_shadow()
 
   background_actions.shadow_weaving = new actions::spells::shadow_weaving_t( *this );
 
-  background_actions.shadow_word_pain = new actions::spells::shadow_word_pain_t( *this );
+  background_actions.shadow_word_pain = new actions::spells::shadow_word_pain_t( *this, specialization() != PRIEST_SHADOW );
+  if ( specialization() != PRIEST_SHADOW )
+    background_actions.shadow_word_pain->base_costs[ RESOURCE_MANA ] = 0.0;
 
   if ( talents.shadow.idol_of_nzoth.enabled() || talents.shadow.void_apparitions_3.enabled() )
   {
