@@ -12004,6 +12004,10 @@ void rogue_t::init_special_effects()
         if ( rogue->sim->active_enemies == 1 )
           return;
 
+        // 2026-12-27 -- Logs show that Caustic Spatter does not trigger this, despite the tooltip including all damage
+        if ( rogue->bugs && s->action == rogue->active.caustic_spatter )
+          return;
+
         buff_t* debuff = rogue->deathstalkers_mark_debuff;
         if ( !debuff || !debuff->check() || debuff->player == t || debuff->player->is_sleeping() )
           return;
