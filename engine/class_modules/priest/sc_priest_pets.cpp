@@ -345,10 +345,15 @@ struct priest_pet_spell_t : public parse_action_effects_t<spell_t>
 
   virtual double composite_atonement_multiplier( action_state_t* s )
   {
-    double mul = p().o().talents.discipline.atonement->effectN( 1 ).percent();
+    double mul = 1.0;
+
+    if ( p().o().talents.oracle.prophets_insight.enabled() &&
+         ( dbc::get_school_mask( s->action->school ) & SCHOOL_MASK_HOLY ) == SCHOOL_MASK_HOLY )
+      mul *= 1.0 + p().o().talents.oracle.prophets_insight->effectN( 4 ).percent();
 
     if ( p().o().talents.discipline.abyssal_reverie.enabled() &&
-         ( dbc::get_school_mask( s->action->school ) & SCHOOL_SHADOW ) != SCHOOL_SHADOW && affected_by_reveries )
+         ( dbc::get_school_mask( s->action->school ) & SCHOOL_MASK_SHADOW ) == SCHOOL_MASK_SHADOW &&
+         affected_by_reveries )
       mul *= 1 + p().o().talents.discipline.abyssal_reverie->effectN( 1 ).percent();
 
     if ( p().o().talents.voidweaver.voidheart.enabled() && p().o().buffs.voidheart->check() )
@@ -839,19 +844,16 @@ struct inescapable_torment_t final : public priest_pet_spell_t
     base_dd_min = base_dd_max = spell_power_mod.direct = 0.0;
   }
 
-  void trigger( player_t* target, bool deaths_torment_echo, double deaths_torment_mod )
+  void trigger( player_t* target, double deaths_torment_duration_mod, double deaths_torment_dmg_mod )
   {
     duration = data().effectN( 2 ).time_value();
 
-    if ( deaths_torment_echo )
-    {
-      duration *= deaths_torment_mod;
-    }
+    duration *= deaths_torment_duration_mod;
 
     set_target( target );
     execute();
 
-    damage->trigger( target, deaths_torment_mod );
+    damage->trigger( target, deaths_torment_dmg_mod );
   }
 
   void execute() override
@@ -1154,40 +1156,23 @@ namespace priestspace
 // Triggers all active "fiend" style pets to attack, can have all 3 out at once
 // TODO: refactor this
 // ==========================================================================
-void priest_t::trigger_inescapable_torment( player_t* target, bool echo, double mod )
+void priest_t::trigger_inescapable_torment( player_t* target, double duration_mod, double dmg_mod )
 {
   if ( !talents.shared.inescapable_torment.enabled() )
     return;
 
   // auto extend = talents.shared.inescapable_torment->effectN( 2 ).time_value() * mod;
 
-  if ( talents.shared.shadowfiend.enabled() && pets.shadowfiend.n_active_pets() > 0 )
+  for ( spawner::pet_spawner_t<pet_t, priest_t> pet_spawner : { pets.shadowfiend, pets.mindbender, pets.voidwraith } )
   {
-    for ( auto a_pet : pets.shadowfiend )
+    if ( pet_spawner.n_active_pets() > 0 )
     {
-      auto pet = debug_cast<fiend::base_fiend_pet_t*>( a_pet );
-      assert( pet->inescapable_torment );
-      pet->inescapable_torment->trigger( target, echo, mod );
-    }
-  }
-
-  if ( pets.mindbender.n_active_pets() > 0 )
-  {
-    for ( auto a_pet : pets.mindbender )
-    {
-      auto pet = debug_cast<fiend::base_fiend_pet_t*>( a_pet );
-      assert( pet->inescapable_torment );
-      pet->inescapable_torment->trigger( target, echo, mod );
-    }
-  }
-
-  if ( pets.voidwraith.n_active_pets() > 0 )
-  {
-    for ( auto a_pet : pets.voidwraith )
-    {
-      auto pet = debug_cast<fiend::base_fiend_pet_t*>( a_pet );
-      assert( pet->inescapable_torment );
-      pet->inescapable_torment->trigger( target, echo, mod );
+      for ( auto a_pet : pet_spawner )
+      {
+        auto pet = debug_cast<fiend::base_fiend_pet_t*>( a_pet );
+        assert( pet->inescapable_torment );
+        pet->inescapable_torment->trigger( target, duration_mod, dmg_mod );
+      }
     }
   }
 }
