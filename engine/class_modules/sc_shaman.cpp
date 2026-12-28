@@ -6954,6 +6954,18 @@ struct lava_burst_overload_t : public elemental_overload_spell_t
     return m;
   }
 
+  double composite_damage_multiplier( const action_state_t* s ) const override
+  {
+    double m = elemental_overload_spell_t::composite_damage_multiplier( s );
+    
+    if ( cast_state( s )->power_of_the_maelstrom )
+    {
+      m *= 1.0 + p()->buff.power_of_the_maelstrom->value();
+    }
+
+    return m;
+  }
+
   double composite_target_crit_chance( player_t* t ) const override
   {
     double m = shaman_spell_t::composite_target_crit_chance( t );
