@@ -5497,7 +5497,7 @@ struct secret_technique_t : public rogue_attack_t
 
       if ( p()->buffs.mid3_subtlety_2pc->check() )
       {
-        m *= p()->spec.mid3_subtlety_2pc_buff->effectN( 1 ).percent(); // Scripted value
+        m *= p()->set_bonuses.mid3_subtlety_2pc->effectN( 2 ).percent(); // Scripted value
       }
 
       return m;
@@ -5543,7 +5543,7 @@ struct secret_technique_t : public rogue_attack_t
 
       if ( p()->buffs.mid3_subtlety_2pc->check() )
       {
-        m *= p()->spec.mid3_subtlety_2pc_buff->effectN( 1 ).percent(); // Scripted value
+        m *= p()->set_bonuses.mid3_subtlety_2pc->effectN( 2 ).percent(); // Scripted value
       }
 
       return m;
