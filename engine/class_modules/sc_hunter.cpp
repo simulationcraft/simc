@@ -2815,7 +2815,7 @@ struct kill_command_bm_t: public hunter_pet_attack_t<hunter_main_pet_base_t>
 
     // TODO 16/2/25: Alpha Predator and Pack Mentality are being combined additively before being applied.
     // 2026-01-18:   Still present.
-    double bonus = o()->talents.alpha_predator->effectN( 2 ).percent();
+    double bonus = o()->talents.alpha_predator->effectN( 4 ).percent();
 
     if ( o()->buffs.howl_of_the_pack_leader_wyvern->check()
       || o()->buffs.howl_of_the_pack_leader_boar->check()
@@ -3233,6 +3233,27 @@ struct kill_command_wildspeaker_t: public hunter_pet_attack_t<dire_critter_t>
   kill_command_wildspeaker_t( dire_critter_t* p ) : hunter_pet_attack_t( "kill_command", p, p->o()->talents.wildspeaker_kill_command )
   {
     background = dual = proc = true;
+  }
+
+  double composite_da_multiplier( const action_state_t* s ) const override
+  {
+    double da = hunter_pet_attack_t::composite_da_multiplier( s );
+
+    double bonus = o()->talents.alpha_predator->effectN( 4 ).percent();
+
+    if ( o()->buffs.howl_of_the_pack_leader_wyvern->check()
+      || o()->buffs.howl_of_the_pack_leader_boar->check()
+      || o()->buffs.howl_of_the_pack_leader_bear->check() )
+    {
+      bonus += o()->talents.pack_mentality->effectN( 1 ).percent();
+    }
+
+    da *= 1 + bonus;
+
+    if ( o()->buffs.natures_ally_3->check() )
+      da *= 1 + o()->talents.natures_ally_3_buff->effectN( 1 ).percent();
+
+    return da;
   }
 
   void impact( action_state_t* s ) override
@@ -8247,6 +8268,9 @@ void hunter_t::init_spells()
                                                     : effect_mask_t( true ).disable( 2, 4 ) );
 
   register_passive_effect_mask( talents.hoof_and_blade, effect_mask_t( true ).disable( 3 ) );
+
+  // Kill Command damage combines Alpha Predator and Pack Mentality additively and is handled manually.
+  register_passive_affect_list( talents.alpha_predator, affect_list_t( 4 ).remove_spell( 83381, 1232922 ) );
 
   deregister_passive_spell( talents.penetrating_shots );
 
