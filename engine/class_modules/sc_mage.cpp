@@ -3868,11 +3868,8 @@ private:
 
 struct fireball_t final : public filler_spell_t<fire_mage_spell_t>
 {
-  double master_of_flame_mult;
-
   fireball_t( std::string_view n, mage_t* p, std::string_view options_str, bool frostfire_ = false ) :
-    filler_spell_t( frostfire_, n, p, frostfire_ ? p->talents.frostfire_bolt : p->find_specialization_spell( "Fireball" ) ),
-    master_of_flame_mult( 1.0 )
+    filler_spell_t( frostfire_, n, p, frostfire_ ? p->talents.frostfire_bolt : p->find_specialization_spell( "Fireball" ) )
   {
     parse_options( options_str );
     if ( frostfire )
@@ -3880,9 +3877,6 @@ struct fireball_t final : public filler_spell_t<fire_mage_spell_t>
     affected_by.overflowing_energy = true;
     triggers.hot_streak = TT_ALL_TARGETS;
     triggers.ignite = triggers.from_the_ashes = triggers.frostfire_empowerment = true;
-
-    if ( p->talents.master_of_flame.ok() )
-      master_of_flame_mult *= 1.0 + p->find_spell( 1217750 )->effectN( 1 ).percent();
 
     if ( data().ok() && p->talents.frostfire_empowerment.ok() )
       add_child( p->action.frostfire_empowerment );
@@ -3921,9 +3915,6 @@ struct fireball_t final : public filler_spell_t<fire_mage_spell_t>
   double composite_da_multiplier( const action_state_t* s ) const override
   {
     double m = filler_spell_t::composite_da_multiplier( s );
-
-    if ( !p()->buffs.combustion->check() )
-      m *= master_of_flame_mult;
 
     if ( fireball_execute_active( s->target ) )
       m *= 1.0 + p()->talents.scald->effectN( 1 ).percent();
