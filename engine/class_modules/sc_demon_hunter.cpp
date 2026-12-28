@@ -5527,6 +5527,13 @@ struct pick_up_fragment_t : public demon_hunter_spell_t
 
 struct spirit_bomb_t : public demon_hunter_spell_t
 {
+  struct spirit_bomb_state_t : public soul_fragment_consuming_state_t
+  {
+    spirit_bomb_state_t( action_t* a, player_t* t ) : soul_fragment_consuming_state_t( a, t )
+    {
+    }
+  };
+
   struct spirit_bomb_damage_t
     : public meteoric_fall_trigger_t<otherworldly_focus_benefit_t<dark_matter_trigger_t<demon_hunter_spell_t>>>
   {
@@ -5535,6 +5542,11 @@ struct spirit_bomb_t : public demon_hunter_spell_t
       background = dual   = true;
       aoe                 = -1;
       reduced_aoe_targets = p->talent.vengeance.spirit_bomb->effectN( 3 ).base_value();
+    }
+
+    action_state_t* new_state() override
+    {
+      return new spirit_bomb_state_t( this, target );
     }
 
     void execute() override
@@ -5558,6 +5570,31 @@ struct spirit_bomb_t : public demon_hunter_spell_t
       {
         td( s->target )->debuffs.frailty->trigger();
       }
+    }
+
+    void snapshot_internal( action_state_t* state, unsigned, result_amount_type rt ) override
+    {
+      // 2026-12-27 -- Always snapshot using `snapshot_flags` because this is only triggered
+      //               from a scheduled execute of the parent cast, which shoves a pre-execute
+      //               state in, which doesn't allow re-snapshotting DA mult, which we need for
+      //               soul fragment multipliers.
+      return base_t::snapshot_internal( state, snapshot_flags, rt );
+    }
+
+    double composite_da_multiplier( const action_state_t* s ) const override
+    {
+      double m = base_t::composite_da_multiplier( s );
+
+      auto state = debug_cast<const spirit_bomb_state_t*>( s );
+
+      double per_fragment_increase = data().effectN( 1 ).percent();
+      if ( dh()->talent.vengeance.untethered_rage_2->ok() )
+      {
+        per_fragment_increase += dh()->talent.vengeance.untethered_rage_2->effectN( 1 ).percent();
+      }
+      m *= 1.0 + per_fragment_increase * state->soul_fragments_consumed;
+
+      return m;
     }
   };
 
@@ -5589,24 +5626,18 @@ struct spirit_bomb_t : public demon_hunter_spell_t
     if ( fragments_consumed > 0 )
     {
       damage->set_target( target );
-      action_state_t* damage_state = damage->get_state();
-      damage_state->target         = target;
-      damage_state->n_targets      = target_list().size();
-      damage->snapshot_state( damage_state, result_amount_type::DMG_DIRECT );
-      damage_state->da_multiplier *= 1.0 + ( data().effectN( 1 ).percent() * fragments_consumed );
+      auto damage_state = debug_cast<spirit_bomb_state_t*>( damage->get_state() );
+      damage_state->soul_fragments_consumed = fragments_consumed;
       damage->schedule_execute( damage_state );
       damage->execute_event->reschedule( timespan_t::from_seconds( 1.0 ) );
-    }
 
-    trigger_untethered_rage( fragments_consumed );
+      trigger_untethered_rage( fragments_consumed );
+    }
   }
 
   bool action_ready() override
   {
-    if ( dh()->get_active_soul_fragments() < 1 )
-      return false;
-
-    return demon_hunter_spell_t::action_ready();
+    return dh()->get_active_soul_fragments() >= 1 && demon_hunter_spell_t::action_ready();
   }
 
   std::unique_ptr<expr_t> create_expression( util::string_view name ) override
