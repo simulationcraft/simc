@@ -347,6 +347,9 @@ struct priest_pet_spell_t : public parse_action_effects_t<spell_t>
   {
     double mul = 1.0;
 
+    if ( !p().o().options.discipline_in_raid )
+      mul *= 1 + p().o().talents.discipline.atonement->effectN( 3 ).percent();
+
     if ( p().o().talents.oracle.prophets_insight.enabled() &&
          ( dbc::get_school_mask( s->action->school ) & SCHOOL_MASK_HOLY ) == SCHOOL_MASK_HOLY )
       mul *= 1.0 + p().o().talents.oracle.prophets_insight->effectN( 4 ).percent();
