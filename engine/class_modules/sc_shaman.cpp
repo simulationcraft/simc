@@ -2854,24 +2854,24 @@ public:
   {
     double m = ab::action_ta_multiplier();
     if ( affected_by_elemental_unity_fe_ta && p()->talent.elemental_unity.ok() &&
-         !p()->talent.primal_elementalist.ok() )
+         !p()->talent.primal_elementalist.ok() && p()->buff.fire_elemental->check() )
     {
       m *= 1.0 + p()->buff.fire_elemental->data().effectN( 4 ).percent();
     }
     if ( affected_by_elemental_unity_fe_ta && p()->talent.elemental_unity.ok() &&
-         p()->talent.primal_elementalist.ok() )
+         p()->talent.primal_elementalist.ok() && p()->buff.fire_elemental->check() )
     {
       m *= 1.0 + p()->talent.elemental_unity->effectN( 2 ).percent();
     }
 
     if ( affected_by_elemental_unity_se_ta && p()->talent.elemental_unity.ok() &&
-         !p()->talent.primal_elementalist.ok() )
+         !p()->talent.primal_elementalist.ok() && p()->buff.storm_elemental->check() )
     {
       m *= 1.0 + p()->buff.storm_elemental->data().effectN( 4 ).percent();
     }
 
     if ( affected_by_elemental_unity_se_ta && p()->talent.elemental_unity.ok() &&
-        p()->talent.primal_elementalist.ok() )
+        p()->talent.primal_elementalist.ok() && p()->buff.storm_elemental->check() )
     {
       m *= 1.0 + p()->talent.elemental_unity->effectN( 2 ).percent();
     }
