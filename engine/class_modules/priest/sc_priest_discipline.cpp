@@ -418,12 +418,12 @@ protected:
   
     void execute() override
     {
+      priest_heal_t::execute();
+
       if ( priest().talents.discipline.holy_ray.enabled() )
       {
         priest().buffs.holy_ray->trigger();
       }
-
-      priest_heal_t::execute();
 
       if ( priest().talents.discipline.weal_and_woe.enabled() )
       {
@@ -533,7 +533,8 @@ public:
 
     if ( d->get_tick_factor() >= 1.0 )
     {
-      if ( p().talents.oracle.twinsight.enabled() && d->current_tick <= 3 )
+      // There is a tick zero, so < 3 is 3 bolts.
+      if ( p().talents.oracle.twinsight.enabled() && d->current_tick < 3 )
       {
         heal->set_target( rng().range( heal->target_list() ) );
 
