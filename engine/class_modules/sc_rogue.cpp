@@ -6750,6 +6750,10 @@ struct goremaws_bite_t : public rogue_attack_t
       impact_action = p->get_background_action<goremaws_bite_dot_t>( "goremaws_bite_dot" );
     }
 
+    // 2026-08-05 -- Still procs some energize effects like Premeditation and Shadow Techniques
+    bool procs_cold_blood( const action_state_t* ) const override
+    { return p()->bugs; }
+
     bool procs_poison() const override
     { return false; }
   };
@@ -6777,10 +6781,6 @@ struct goremaws_bite_t : public rogue_attack_t
     add_child( p()->active.goremaws_bite );
     stats->school = SCHOOL_SHADOWSTRIKE; // Fix HTML Reporting
   }
-
-  // 2026-08-05 -- Still procs some energize effects like Premeditation and Shadow Techniques
-  bool procs_cold_blood( const action_state_t* ) const override
-  { return p()->bugs; }
 
   // 2026-08-01 -- TOCHECK: Still triggers this even though it is not a generator
   rogue_attack_t* shadow_clone_attack() const override
@@ -6919,6 +6919,7 @@ struct singular_focus_t : public rogue_attack_t
   {
     callbacks = false;
     affected_by.zoldyck_insignia = false; // 2026-12-27 -- Logs show no increase below 35% health
+    affected_by.residual_shadow_multiplier = true;
   }
 
   bool procs_caustic_spatter() const override
