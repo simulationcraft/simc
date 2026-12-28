@@ -12008,6 +12008,11 @@ void rogue_t::init_special_effects()
         if ( rogue->bugs && s->action == rogue->active.caustic_spatter )
           return;
 
+        // 2026-12-27 -- Logs show that only auto attacks and Rogue spells trigger this, not items, runes or allies
+        if ( rogue->bugs && s->action->data().id() &&
+             s->action->data().class_family() != rogue->talent.deathstalker.singular_focus->class_family() )
+          return;
+
         buff_t* debuff = rogue->deathstalkers_mark_debuff;
         if ( !debuff || !debuff->check() || debuff->player == t || debuff->player->is_sleeping() )
           return;
