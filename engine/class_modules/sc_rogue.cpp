@@ -9146,14 +9146,9 @@ bool actions::rogue_action_t<Base>::trigger_deathstalkers_mark_debuff( const act
     return false;
 
   buff_t*& debuff = p()->deathstalkers_mark_debuff;
+  // 2026-12-27 -- Tooltips state this is only applied if no Deathstalker's Mark is active on any target
   if ( debuff && debuff->check() )
-  {
-    // 2024-06-25 -- Can no longer be re-applied if the target has a Deathstalker's Mark
-    if ( debuff->player == state->target )
-      return false;
-
-    debuff->expire();
-  }
+    return false;
 
   const int stacks = as<int>( from_darkest_night ? p()->spell.darkest_night_buff->effectN( 3 ).base_value() :
                               p()->talent.deathstalker.deathstalkers_mark->effectN( 1 ).base_value() );
