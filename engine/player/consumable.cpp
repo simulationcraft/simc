@@ -180,77 +180,6 @@ struct elixir_t : public action_t
 };
 
 // ==========================================================================
-// Mana Potion
-// ==========================================================================
-
-struct mana_potion_t : public action_t
-{
-  int trigger;
-  int min;
-  int max;
-
-  mana_potion_t( player_t* p, util::string_view options_str )
-    : action_t( ACTION_USE, "mana_potion", p ), trigger( 0 ), min( 0 ), max( 0 )
-  {
-    add_option( opt_int( "min", min ) );
-    add_option( opt_int( "max", max ) );
-    add_option( opt_int( "trigger", trigger ) );
-    parse_options( options_str );
-
-    if ( max <= 0 ) max = trigger;
-
-    if ( min < 0 ) min = 0;
-    if ( max < 0 ) max = 0;
-    if ( min > max ) std::swap( min, max );
-
-    if ( max <= 0 )
-    {
-      struct potion_entry_t { int level, value; };
-      potion_entry_t entries[] = { { 0, 1800 },
-                                   { 68, 2400 },
-                                   { 80, 4300 },
-                                   { 85, 10000 },
-                                   { 86, 30001 },};
-      for ( const auto& entry : entries )
-      {
-        min = max = entry.value;
-        if ( player->level() > entry.level )
-        {
-          break;
-        }
-      }
-    }
-
-    assert( max > 0 );
-
-    if ( trigger <= 0 ) trigger = max;
-    assert( max > 0 && trigger > 0 );
-
-    trigger_gcd = timespan_t::zero();
-    harmful = false;
-  }
-
-  void execute() override
-  {
-    sim->print_log( "{} uses Mana potion", player->name() );
-    double gain_mana = rng().range( min, max );
-    player->resource_gain( RESOURCE_MANA, gain_mana, gain );
-    player->potion_used = true;
-  }
-
-  bool ready() override
-  {
-    if ( player->potion_used )
-      return false;
-
-    if ( ( player->resources.max[ RESOURCE_MANA ] - player->resources.current[ RESOURCE_MANA ] ) < trigger )
-      return false;
-
-    return action_t::ready();
-  }
-};
-
-// ==========================================================================
 // Health Stone
 // ==========================================================================
 
@@ -1041,8 +970,6 @@ action_t* create_action( player_t* p, std::string_view name, std::string_view op
     return new elixir_t( p, options_str );
   if ( name == "health_stone" )
     return new health_stone_t( p, options_str );
-  if ( name == "mana_potion" )
-    return new mana_potion_t( p, options_str );
 
   // Misc consumables
   if ( name == "oralius_whispering_crystal" )
