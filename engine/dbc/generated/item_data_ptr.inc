@@ -176755,6 +176755,8 @@ static const std::array<dbc_item_data_t, 16384> __ptr_item_data_chunk6 { {
   { "Draught of Rampant Abandon", 241293, 0x00010040, 0x00006000, 0x00, 278, 81, 0, 0, 1, 0, 0, 1, 0, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 1 },
   { "Potion of Zealotry", 241296, 0x00010040, 0x00006000, 0x00, 295, 81, 0, 0, 1, 0, 0, 1, 0, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 2 },
   { "Potion of Zealotry", 241297, 0x00010040, 0x00006000, 0x00, 278, 81, 0, 0, 1, 0, 0, 1, 0, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 1 },
+  { "Lightfused Mana Potion", 241300, 0x00010040, 0x00006000, 0x00, 295, 81, 0, 0, 1, 0, 0, 1, 0, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 2 },
+  { "Lightfused Mana Potion", 241301, 0x00010040, 0x00006000, 0x00, 278, 81, 0, 0, 1, 0, 0, 1, 0, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 1 },
   { "Light's Potential", 241308, 0x00010040, 0x00006000, 0x00, 295, 81, 0, 0, 1, 0, 0, 1, 0, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 2 },
   { "Light's Potential", 241309, 0x00010040, 0x00006000, 0x00, 278, 81, 0, 0, 1, 0, 0, 1, 0, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 1 },
   { "Flask of Thalassian Resistance", 241320, 0x00010040, 0x00006000, 0x00, 295, 81, 0, 0, 1, 0, 0, 3, 0, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 2 },
@@ -183850,10 +183852,10 @@ static const std::array<dbc_item_data_t, 16384> __ptr_item_data_chunk6 { {
   { "Badlands Lawbringer's Tunic", 271587, 0x08008000, 0x00022000, 0x00, 1, 1, 0, 0, 3, 5, 4, 5, 1, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 0 },
   { "Badlands Lawbringer's Buckle", 271588, 0x08008000, 0x00022000, 0x00, 1, 1, 0, 0, 3, 6, 4, 5, 1, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 0 },
   { "Badlands Lawbringer's Trousers", 271589, 0x08008000, 0x00022000, 0x00, 1, 1, 0, 0, 3, 7, 4, 5, 1, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 0 },
+} };
+static const std::array<dbc_item_data_t, 2869> __ptr_item_data_chunk7 { {
   { "Badlands Lawbringer's Boots", 271590, 0x08008000, 0x00022000, 0x00, 1, 1, 0, 0, 3, 8, 4, 5, 1, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 0 },
   { "Badlands Lawbringer's Epaulets", 271591, 0x08008000, 0x00022000, 0x00, 1, 1, 0, 0, 3, 3, 4, 5, 1, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 0 },
-} };
-static const std::array<dbc_item_data_t, 2867> __ptr_item_data_chunk7 { {
   { "Badlands Lawbringer's Cloak", 271592, 0x08008000, 0x00022000, 0x00, 1, 1, 0, 0, 3, 16, 4, 5, 1, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 0 },
   { "Badlands Lawbringer's Gloves", 271593, 0x08008000, 0x00022000, 0x00, 1, 1, 0, 0, 3, 10, 4, 5, 1, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 0 },
   { "Midnight Outlaw's Headgear", 271595, 0x08008000, 0x00022000, 0x00, 1, 1, 0, 0, 3, 1, 4, 5, 1, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 0 },
