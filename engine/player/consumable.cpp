@@ -68,117 +68,6 @@ const dbc_item_data_t* find_consumable( const dbc_t& dbc, std::string_view name_
   return nullptr;
 }
 
-enum class elixir
-{
-  GUARDIAN,
-  BATTLE
-};
-
-struct elixir_data_t
-{
-  util::string_view name;
-  elixir type;
-  stat_e st;
-  int stat_amount;
-};
-
-static constexpr std::array<elixir_data_t, 2> elixir_data { {
-  // mop
-  { "mantid", elixir::GUARDIAN, STAT_BONUS_ARMOR, 256 },
-  { "mad_hozen", elixir::BATTLE, STAT_CRIT_RATING, 85 },
-} };
-
-struct elixir_t : public action_t
-{
-  gain_t* gain;
-  const elixir_data_t* data;
-  stat_buff_t* buff;
-
-  elixir_t( player_t* p, util::string_view options_str )
-    : action_t( ACTION_USE, "elixir", p ), gain( p->get_gain( "elixir" ) ), data( nullptr ), buff( nullptr )
-  {
-    std::string type_str;
-
-    add_option( opt_string( "type", type_str ) );
-    parse_options( options_str );
-
-    trigger_gcd = timespan_t::zero();
-    harmful = false;
-
-    for ( auto& elixir : elixir_data )
-    {
-      if ( elixir.name == type_str )
-      {
-        data = &elixir;
-        break;
-      }
-    }
-    if ( !data )
-    {
-      sim->error( "{} attempting to use unsupported elixir '{}'.", *player, type_str );
-      background = true;
-    }
-    else
-    {
-      double amount = data->stat_amount;
-      buff = make_buff<stat_buff_t>( player, fmt::format( "{}_elixir", data->name ) )->add_stat( data->st, amount );
-      buff->set_duration( timespan_t::from_minutes( 60 ) );
-      if ( data->type == elixir::BATTLE )
-      {
-        player->consumables.battle_elixir = buff;
-      }
-      else if ( data->type == elixir::GUARDIAN )
-      {
-        player->consumables.guardian_elixir = buff;
-      }
-    }
-  }
-
-  void execute() override
-  {
-    player_t& p = *player;
-
-    assert( buff );
-
-    buff->trigger();
-
-    if ( data->st == STAT_STAMINA )
-    {
-      // Cap Health for stamina elixir if used outside of combat
-      if ( !p.in_combat )
-      {
-        p.resource_gain( RESOURCE_HEALTH, p.resources.max[ RESOURCE_HEALTH ] - p.resources.current[ RESOURCE_HEALTH ] );
-      }
-    }
-
-    sim->print_log( "{} uses elixir {}.", p.name(), data->name );
-  }
-  bool ready() override
-  {
-    if ( !player->sim->allow_flasks )
-      return false;
-
-    if ( player->consumables.flask && player->consumables.flask->check() )
-      return false;
-
-    assert( data );
-
-    if ( data->type == elixir::BATTLE && player->consumables.battle_elixir &&
-         player->consumables.battle_elixir->check() )
-    {
-      return false;
-    }
-
-    if ( data->type == elixir::GUARDIAN && player->consumables.guardian_elixir &&
-         player->consumables.guardian_elixir->check() )
-    {
-      return false;
-    }
-
-    return action_t::ready();
-  }
-};
-
 // ==========================================================================
 // Health Stone
 // ==========================================================================
@@ -966,8 +855,6 @@ action_t* create_action( player_t* p, std::string_view name, std::string_view op
 
   if ( name == "potion" )
     return new potion_t( p, options_str );
-  if ( name == "elixir" )
-    return new elixir_t( p, options_str );
   if ( name == "health_stone" )
     return new health_stone_t( p, options_str );
 
