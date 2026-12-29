@@ -244,9 +244,6 @@ struct priest_pet_melee_t : public melee_attack_t
     //     ( dbc::get_school_mask( s->action->school ) & SCHOOL_SHADOW ) != SCHOOL_SHADOW )
     //  mul *= 1 + p().o().talents.discipline.abyssal_reverie->effectN( 1 ).percent();
 
-    if ( p().o().talents.voidweaver.voidheart.enabled() && p().o().buffs.voidheart->check() )
-      mul *= 1.0 + p().o().talents.voidweaver.voidheart->effectN( 2 ).percent();
-
     return mul;
   }
 };
@@ -358,9 +355,6 @@ struct priest_pet_spell_t : public parse_action_effects_t<spell_t>
          ( dbc::get_school_mask( s->action->school ) & SCHOOL_MASK_SHADOW ) == SCHOOL_MASK_SHADOW &&
          affected_by_reveries )
       mul *= 1 + p().o().talents.discipline.abyssal_reverie->effectN( 1 ).percent();
-
-    if ( p().o().talents.voidweaver.voidheart.enabled() && p().o().buffs.voidheart->check() )
-      mul *= 1.0 + p().o().talents.voidweaver.voidheart->effectN( 2 ).percent();
 
     return mul;
   }

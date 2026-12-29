@@ -908,7 +908,7 @@ void priest_t::init_spells_discipline()
   talents.discipline.pain_transformation    = ST( "Pain Transformation" );
   talents.discipline.protector_of_the_frail = ST( "Protector of the Frail" );
   talents.discipline.dark_indulgence        = ST( "Dark Indulgence" );
-  talents.discipline.encroaching_shadows    = ST( "Encroaching Shadows" );  // NYI
+  talents.discipline.encroaching_shadows    = ST( "Encroaching Shadows" );
   // Row 4
   talents.discipline.bright_pupil          = ST( "Bright Pupil" );
   talents.discipline.enduring_luminescence = ST( "Enduring Luminescence" );
@@ -918,17 +918,17 @@ void priest_t::init_spells_discipline()
   talents.discipline.painful_punishment    = ST( "Painful Punishment" );
   talents.discipline.revel_in_darkness     = ST( "Revel in Darkness" );
   // Row 5
-  talents.discipline.holy_ray            = ST( "Holy Ray" );  // NYI
+  talents.discipline.holy_ray            = ST( "Holy Ray" );
   talents.discipline.holy_ray_buff       = find_spell( 1235193 );
   talents.discipline.lenience            = ST( "Lenience" );
-  talents.discipline.shadow_tap          = ST( "Shadow Tap" );  // NYI
+  talents.discipline.shadow_tap          = ST( "Shadow Tap" );
   talents.discipline.encroaching_shadows = ST( "Encroaching Shadows" );
   // Row 6
   talents.discipline.purge_the_wicked   = ST( "Purge the Wicked" );
   talents.discipline.castigation        = ST( "Castigation" );
   talents.discipline.indemnity          = ST( "Indemnity" );
   talents.discipline.pain_and_suffering = ST( "Pain and Suffering" );
-  talents.discipline.occultist          = ST( "Occultist" );  // NYI
+  talents.discipline.occultist          = ST( "Occultist" );
   // Row 7
   talents.discipline.harsh_discipline      = ST( "Harsh Discipline" );
   talents.discipline.harsh_discipline_buff = find_spell( 373183 );
@@ -939,9 +939,9 @@ void priest_t::init_spells_discipline()
   talents.discipline.inner_focus       = ST( "Inner Focus" );
   talents.discipline.archangel         = ST( "Archangel" );
   talents.discipline.archangel_buff    = find_spell( 81700 );
-  talents.discipline.shadow_mend       = ST( "Shadow Mend" );  // NYI
+  talents.discipline.shadow_mend       = ST( "Shadow Mend" );
   // Row 9
-  talents.discipline.greater_smite      = ST( "Greater Smite" );  // NYI
+  talents.discipline.greater_smite      = ST( "Greater Smite" );
   talents.discipline.greater_smite_buff = find_spell( 1253725 );
   talents.discipline.divine_aegis       = ST( "Divine Aegis" );
   talents.discipline.divine_aegis_buff  = find_spell( 47753 );
@@ -951,7 +951,7 @@ void priest_t::init_spells_discipline()
   talents.discipline.eternal_barrier   = ST( "Eternal Barrier" );
   talents.discipline.weal_and_woe      = ST( "Weal and Woe" );
   talents.discipline.weal_and_woe_buff = find_spell( 390787 );
-  talents.discipline.searing_light     = ST( "Searing Light" );  // NYI
+  talents.discipline.searing_light     = ST( "Searing Light" );
   talents.discipline.searing_light_dot = find_spell( 1280134 );
   talents.discipline.expiation         = ST( "Expiation" );
   // Apex
@@ -966,7 +966,7 @@ void priest_t::init_spells_discipline()
   specs.penance_channel = find_spell( 47758 );  // Channel spell, triggered by 47540, executes 47666 every tick
   specs.penance_tick    = find_spell( 47666 );  // Not triggered from 47540, only 47758
 
-  specs.plea = find_spell( 200829 );
+  specs.plea = find_specialization_spell( 200829, PRIEST_DISCIPLINE );
 
   specs.contrition_heal      = find_spell( 270501 );
   specs.contrition_heal_crit = find_spell( 281469 );
