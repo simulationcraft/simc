@@ -1486,8 +1486,9 @@ struct secondary_action_trigger_t : public event_t
     else
     {
       // Update state after delay and pass in to the execute
-      action->update_state( state, update_flags, action->amount_type( state ) );
       action->pre_execute_state = state;
+      action->update_state( action->pre_execute_state, update_flags,
+                            action->amount_type( action->pre_execute_state ) );
     }
     
     action->execute();
@@ -2128,7 +2129,9 @@ public:
     // Shadow damage residuals like Shadow Blades now apply the modifier to Physical abilities
     // This also applies to multi-school Hero tree damage sources like Singular Focus
     // This is not applied to magic damage abilities to avoid double-dipping, as they are already modified
-    if ( affected_by.residual_magic_multiplier && dbc::is_school( s->action->get_school(), SCHOOL_PHYSICAL ) )
+    // 2026-12-29 -- Does not currently work for Assassination, even for shared Hero abilities
+    if ( affected_by.residual_magic_multiplier && dbc::is_school( s->action->get_school(), SCHOOL_PHYSICAL ) &&
+         p()->specialization() == ROGUE_SUBTLETY )
     {
       multiplier *= 1.0 + p()->talent.subtlety.deeper_daggers->effectN( 1 ).percent();
       multiplier *= 1.0 + p()->talent.subtlety.veiltouched->effectN( 1 ).percent();
@@ -2631,9 +2634,14 @@ public:
 
     if ( affected_by.darkest_night_crit && p()->buffs.darkest_night->up() )
     {
-      if ( ab::pre_execute_state && cast_state( ab::pre_execute_state )->get_combo_points() >= COMBO_POINT_MAX )
+      if ( ab::pre_execute_state )
       {
-        c += 1.0 + p()->spell.darkest_night_buff->effectN( 4 ).percent();
+        // As Darkest Night is snapshot on cast for clones, avoid updating it on update
+        if ( cast_state( ab::pre_execute_state )->get_combo_points() >= COMBO_POINT_MAX &&
+             secondary_trigger_type != secondary_trigger::SHADOW_CLONE )
+        {
+          c += 1.0 + p()->spell.darkest_night_buff->effectN( 4 ).percent();
+        }
       }
       // No CP state available this early as crit chance is calculated during state creation
       else if ( p()->current_effective_cp( true ) >= COMBO_POINT_MAX )
