@@ -4395,7 +4395,7 @@ void priest_t::trigger_idol_of_cthun( action_state_t* s )
 }
 
 // Trigger Atonement
-void priest_t::trigger_atonement( action_state_t* s, double mul )
+void priest_t::trigger_atonement( action_state_t* s, double mul, bool apply_sqrt )
 {
   if ( !talents.discipline.atonement.enabled() )
     return;
@@ -4411,7 +4411,21 @@ void priest_t::trigger_atonement( action_state_t* s, double mul )
   sim->print_debug( " {} triggers atonement from {}. Original damage: {}, raw damage: {}, atonement mul: {}, fed_base: {}", *this, *s->action, s->result_amount, r, mul, mul * r );
 
   background_actions.atonement->may_crit = s->result == RESULT_CRIT;
-  background_actions.atonement->execute_on_target( s->target, r * mul );
+
+  if ( !apply_sqrt )
+  {
+    auto old_reduced = background_actions.atonement->reduced_aoe_targets;
+
+    background_actions.atonement->reduced_aoe_targets = 20.0;
+
+    background_actions.atonement->execute_on_target( s->target, r * mul );
+
+    background_actions.atonement->reduced_aoe_targets = old_reduced;
+  }
+  else
+  {
+    background_actions.atonement->execute_on_target( s->target, r * mul );
+  }
 }
 
 // Trigger Divine Aegis

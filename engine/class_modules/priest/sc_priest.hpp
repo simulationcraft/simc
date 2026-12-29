@@ -1029,7 +1029,7 @@ public:
   double tick_damage_over_time( timespan_t duration, const dot_t* dot ) const;
   void trigger_inescapable_torment( player_t* target, double duration_mod = 1.0, double dmg_mod = 1.0 );
   void trigger_idol_of_cthun( action_state_t* );
-  void trigger_atonement( action_state_t*, double );
+  void trigger_atonement( action_state_t*, double, bool apply_sqrt = true );
   void trigger_divine_aegis( action_state_t* );
   void spawn_idol_of_cthun( action_state_t* );
   void trigger_shadowy_apparitions( proc_t* proc, player_t* target, double apparition_damage_mod = 1.0, bool triggers_shadeburst = true );

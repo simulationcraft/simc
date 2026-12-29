@@ -366,7 +366,7 @@ struct priest_pet_spell_t : public parse_action_effects_t<spell_t>
     if ( result_is_hit( s->result ) )
     {
       if ( triggers_atonement && s->chain_target == 0 )
-        p().o().trigger_atonement( s, composite_atonement_multiplier( s ) );
+        p().o().trigger_atonement( s, composite_atonement_multiplier( s ), false );
     }
   }
 
@@ -553,8 +553,6 @@ struct void_flay_t final : public priest_pet_spell_t
 
     if ( result_is_hit( s->result ) )
     {
-      p().o().trigger_atonement( s, composite_atonement_multiplier( s ) );
-
       if ( p().o().specialization() == PRIEST_SHADOW )
       {
         p().o().trigger_shadow_weaving( s );
@@ -756,7 +754,7 @@ struct fiend_melee_t : public priest_pet_melee_t
         p().o().trigger_shadow_weaving( s );
       }
 
-      p().o().trigger_atonement( s, composite_atonement_multiplier( s ) );
+      p().o().trigger_atonement( s, composite_atonement_multiplier( s ), false );
 
       if ( p().o().talents.shared.shadowfiend.enabled() || p().o().talents.shared.mindbender.enabled() )
       {
