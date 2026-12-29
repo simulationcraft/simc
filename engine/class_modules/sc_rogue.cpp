@@ -1900,7 +1900,9 @@ public:
 
     register_damage_buff( p()->buffs.acrobatic_strikes );
     register_damage_buff( p()->buffs.between_the_eyes );
-    register_damage_buff( p()->buffs.cold_blood );
+    // 2026-12-29 -- Expires before the delayed Shadow Clone attacks hit, except for Coup de Grace
+    if ( secondary_trigger_type != secondary_trigger::SHADOW_CLONE || affected_by.cold_blood )
+      register_damage_buff( p()->buffs.cold_blood );
     register_damage_buff( p()->buffs.danse_macabre );
     register_damage_buff( p()->buffs.fatebound_coin_heads );
     register_damage_buff( p()->buffs.finish_the_job );
@@ -5652,13 +5654,20 @@ struct secret_technique_t : public rogue_attack_t
 
     int cp = cast_state( execute_state )->get_combo_points();
 
-    // All attacks need to snapshot the state here due to the delayed attacks snapshotting Cold Blood
+    // All attacks need to snapshot the state here, but only the player attack benefits from Cold Blood
     // Hit of the main char happens right after the primary cast.
     auto player_state = player_attack->get_state();
     player_state->target = execute_state->target;
     player_attack->cast_state( player_state )->set_combo_points( cp, cp );
     player_attack->snapshot_internal( player_state, player_attack->snapshot_flags, player_attack->amount_type( player_state ) );
     player_attack->trigger_secondary_action( player_state );
+
+    // 2026-12-29 -- Manually expire Cold Blood before the clone attacks snapshot, as they no longer benefit from it
+    if ( p()->buffs.cold_blood->check() )
+    {
+      p()->buffs.cold_blood->expire();
+      cold_blood_consumed_proc->occur();
+    }
 
     // The clones seem to hit 1s and 1.3s later (no time reference in spell data though)
     // Trigger tracking buff for APL conditions until final clone's damage
@@ -5684,13 +5693,6 @@ struct secret_technique_t : public rogue_attack_t
                                                    mid3_subtlety_4pc_attack->amount_type( clone_state_4pc ) );
       mid3_subtlety_4pc_attack->trigger_secondary_action( clone_state_4pc, p()->buffs.ancient_arts->check() ?
                                                           base_delay : base_delay + clone_delay_mid3_subtlety_4pc );
-    }
-
-    // Manually expire Cold Blood due to special handling above
-    if ( p()->buffs.cold_blood->check() )
-    {
-      p()->buffs.cold_blood->expire();
-      cold_blood_consumed_proc->occur();
     }
 
     if ( p()->talent.trickster.flawless_form->ok() )
@@ -7044,6 +7046,7 @@ struct coup_de_grace_t : public rogue_attack_t
       shadow_clone_t( name, p, s )
     {
       base_multiplier *= 1.3; // 2026-12-28 -- Scripted, as it shares the same Eviscerate clone spell
+      affected_by.cold_blood = true; // 2026-12-29 -- Hits before the final Coup de Grace impact consumes the buff
       affected_by.lingering_shadow.direct = p->set_bonuses.mid2_subtlety_4pc->ok();
       affected_by.lingering_shadow.direct_percent = p->set_bonuses.mid2_subtlety_4pc->effectN( 1 ).percent();
     }
@@ -8619,7 +8622,7 @@ bool actions::rogue_action_t<Base>::trigger_shadow_clone( const action_state_t* 
   p()->sim->print_log( "{} triggers shadow clone attack {} on {} with {} cp and delay of {}",
                        *p(), *action, *state->target, trigger_cp, delay );
 
-  // Snapshot as clone attacks can benefit from buffs like Darkest Night and Cold Blood despite their delay
+  // Snapshot as clone attacks can benefit from buffs like Darkest Night despite their delay
   auto clone_state = action->get_state();
   clone_state->target = state->target;
   action->cast_state( clone_state )->set_combo_points( trigger_cp, trigger_cp );
