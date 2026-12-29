@@ -3655,6 +3655,7 @@ struct heroic_strike_t : public slam_base_t
   {
     background = true;
     applies_void_burn = false;
+    proc_slayers_strike = false;
   }
 
   void execute() override
@@ -3697,6 +3698,7 @@ struct slam_t : public slam_base_t
     background = true;
     from_fervor = is_fervor;
     applies_void_burn = false;
+    proc_slayers_strike = false;
     std::string heroic_strike_name = "heroic_strike_";
     if ( util::starts_with( name, "slam_") )
       heroic_strike_name += name.substr(5);
@@ -3841,6 +3843,7 @@ struct colossus_smash_t : public warrior_attack_t
     weapon = &( player->main_hand_weapon );
     aoe = -1;
     reduced_aoe_targets = p->talents.arms.colossus_smash->effectN( 3 ).base_value();
+    proc_slayers_strike = true;
   }
 
   void impact( action_state_t* s ) override
@@ -4936,6 +4939,7 @@ struct impending_victory_t : public warrior_attack_t
     aoe_targets( as<int>( p->spell.whirlwind_buff->effectN( 1 ).base_value() ) )
   {
     parse_options( options_str );
+    proc_slayers_strike = true;
     if ( p->non_dps_mechanics )
     {
       impending_victory_heal = new impending_victory_heal_t( p );
