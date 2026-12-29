@@ -3362,6 +3362,12 @@ struct bladestorm_t : public warrior_attack_t
     }
   }
 
+  void init() override
+  {
+    warrior_attack_t::init();
+    update_flags &= ~STATE_HASTE;
+  }
+
   void execute() override
   {
     warrior_attack_t::execute();
