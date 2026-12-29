@@ -65,6 +65,7 @@ CONSUMABLE_ITEM_WHITELIST = {
     259085,                            # Void-Touched Augment Rune
     271886, 271887,                    # Liquid Luster
     271889, 271890,                    # Alluring Nostrum
+    241300, 241301,                    # Lightfused Mana Potion
     ]
 }
 

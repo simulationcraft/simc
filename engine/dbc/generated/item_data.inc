@@ -175885,6 +175885,8 @@ static const std::array<dbc_item_data_t, 16384> __item_data_chunk6 { {
   { "Draught of Rampant Abandon", 241293, 0x00010040, 0x00006000, 0x00, 278, 81, 0, 0, 1, 0, 0, 1, 0, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 1 },
   { "Potion of Zealotry", 241296, 0x00010040, 0x00006000, 0x00, 295, 81, 0, 0, 1, 0, 0, 1, 0, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 2 },
   { "Potion of Zealotry", 241297, 0x00010040, 0x00006000, 0x00, 278, 81, 0, 0, 1, 0, 0, 1, 0, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 1 },
+  { "Lightfused Mana Potion", 241300, 0x00010040, 0x00006000, 0x00, 295, 81, 0, 0, 1, 0, 0, 1, 0, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 2 },
+  { "Lightfused Mana Potion", 241301, 0x00010040, 0x00006000, 0x00, 278, 81, 0, 0, 1, 0, 0, 1, 0, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 1 },
   { "Light's Potential", 241308, 0x00010040, 0x00006000, 0x00, 295, 81, 0, 0, 1, 0, 0, 1, 0, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 2 },
   { "Light's Potential", 241309, 0x00010040, 0x00006000, 0x00, 278, 81, 0, 0, 1, 0, 0, 1, 0, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 1 },
   { "Flask of Thalassian Resistance", 241320, 0x00010040, 0x00006000, 0x00, 295, 81, 0, 0, 1, 0, 0, 3, 0, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 2 },
@@ -182972,10 +182974,10 @@ static const std::array<dbc_item_data_t, 16384> __item_data_chunk6 { {
   { "Slippers of the Hissing Cult", 271435, 0x00000000, 0x00002000, 0x00, 219, 90, 0, 0, 4, 8, 4, 1, 1, 0, 0.000000f, 0.000000f, &__item_stats_data[67545], 4, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 0 },
   { "Slitherscale Girdle", 271436, 0x00000000, 0x00002000, 0x00, 219, 90, 0, 0, 4, 6, 4, 2, 1, 0, 0.000000f, 0.000000f, &__item_stats_data[67549], 4, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 0 },
   { "Righteous Lawbringer's Headgear", 271437, 0x08008000, 0x00022000, 0x00, 1, 1, 0, 0, 3, 1, 4, 5, 1, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 0 },
+} };
+static const std::array<dbc_item_data_t, 1660> __item_data_chunk7 { {
   { "Temple Delver's Mystic Helm", 271438, 0x00000000, 0x00002000, 0x00, 219, 90, 0, 0, 4, 1, 4, 2, 1, 0, 0.000000f, 0.000000f, &__item_stats_data[67553], 4, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 0 },
   { "Righteous Lawbringer's Tunic", 271439, 0x08008000, 0x00022000, 0x00, 1, 1, 0, 0, 3, 5, 4, 5, 1, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 0 },
-} };
-static const std::array<dbc_item_data_t, 1658> __item_data_chunk7 { {
   { "Greaves of the Noxious Depths", 271440, 0x00000000, 0x00002000, 0x00, 219, 90, 0, 0, 4, 8, 4, 3, 1, 0, 0.000000f, 0.000000f, &__item_stats_data[67557], 4, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 0 },
   { "Crushing Coiler Coif", 271441, 0x00000000, 0x00002000, 0x00, 219, 90, 0, 0, 4, 1, 4, 3, 1, 0, 0.000000f, 0.000000f, &__item_stats_data[67561], 4, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 0 },
   { "Righteous Lawbringer's Buckle", 271442, 0x08008000, 0x00022000, 0x00, 1, 1, 0, 0, 3, 6, 4, 5, 1, 0, 0.000000f, 0.000000f, 0, 0, 0xffff, 0xffffffffffffffff, { 0, 0, 0 }, 0, 0, 0, 0, 0, 0 },

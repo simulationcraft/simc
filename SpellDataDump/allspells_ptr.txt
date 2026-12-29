@@ -528830,6 +528830,19 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | Trigger Spell: 1324898 | Target: Self (1)
 Description      : Heal the caster. Any overhealing is converted to Haste.
 
+Name             : Mending Soul-Splinter (id=1325133) 
+School           : Fire
+Spell Type       : None
+Duration         : 10 seconds
+Labels           : 292
+                 : 3959: Item Effects
+Attributes       : Aura Points On Client (268), Scales with Casting Item's Level (354)
+Effects          :
+#1 (id=1362214)  : Apply Aura (6) | Modify Rating (189)
+                   Base Value: 0 | Scaled Value: 0 | Rating: Haste | Target: Self (1)
+Description      : Increases your Haste for $d.
+Tooltip          : Haste increased by $w1.
+
 Name             : World Soul's Fleeting Splinter (id=1325134) 
 School           : Fire
 Spell Type       : None
@@ -528858,6 +528871,21 @@ Effects          :
                    Base Value: 0 | Scaled Value: 0 | Rating: Vers | Target: Targeted Ally (21)
 Description      : Increases your Versatility for $d.
 Tooltip          : Versatility increased by $w1.
+
+Name             : Burning Soul-Splinter (id=1325136) 
+School           : Fire
+Spell Type       : None
+Duration         : 10 seconds
+Labels           : 292
+                 : 3959: Item Effects
+Mechanic         : Bleed
+Attributes       : No Aura Cancel (31), Aura Points On Client (268), Scales with Casting Item's Level (354)
+Effects          :
+#1 (id=1362217)  : Apply Aura (6) | Modify Rating (189)
+                   Base Value: 0 | Scaled Value: 0 | Rating: Crit | Target: Self (1)
+Description      : Increases your Critical Strike for $d.
+
+Tooltip          : Critical Strike increased by $w1.
 
 Name             : Rune of Critical Mass (id=1325140) 
 School           : Fire

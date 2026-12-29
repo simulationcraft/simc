@@ -681,8 +681,6 @@ void paladin_t::generate_action_prio_list_holy()
   // action priority list
   action_priority_list_t* def = get_action_priority_list( "default" );
 
-  def->add_action( "mana_potion,if=mana.pct<=75" );
-
   def->add_action( "auto_attack" );
 
   int num_items = (int)items.size();

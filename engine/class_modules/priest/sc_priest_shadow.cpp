@@ -313,11 +313,11 @@ struct shadowy_apparition_state_t : public action_state_t
 
   shadowy_apparition_state_t( action_t* a, player_t* t )
     : action_state_t( a, t ),
+      can_trigger_shadeburst( true ),
       number_spawned( 1.0 ),
       damage_modifier( 1.0 ),
       parent_target( nullptr ),
-      trigger_source_name( "unknown" ),
-      can_trigger_shadeburst( true )
+      trigger_source_name( "unknown" )
   {
   }
 
@@ -2653,7 +2653,9 @@ void priest_t::init_background_actions_shadow()
 
   background_actions.shadow_weaving = new actions::spells::shadow_weaving_t( *this );
 
-  background_actions.shadow_word_pain = new actions::spells::shadow_word_pain_t( *this );
+  background_actions.shadow_word_pain = new actions::spells::shadow_word_pain_t( *this, specialization() != PRIEST_SHADOW );
+  if ( specialization() != PRIEST_SHADOW )
+    background_actions.shadow_word_pain->base_costs[ RESOURCE_MANA ] = 0.0;
 
   if ( talents.shadow.idol_of_nzoth.enabled() || talents.shadow.void_apparitions_3.enabled() )
   {
@@ -2950,7 +2952,7 @@ void priest_t::spawn_thing_from_beyond( player_t* target )
   }
 }
 
-void priest_t::trigger_idol_of_yshaarj( player_t* target )
+void priest_t::trigger_idol_of_yshaarj( player_t* /* target */ )
 {
   pets.shadowfiend.spawn();
 

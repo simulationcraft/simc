@@ -904,13 +904,12 @@ struct crusading_strike_t : public paladin_melee_attack_t
   void execute() override
   {
     paladin_melee_attack_t::execute();
-    if ( result_is_hit( execute_state->result ) )
+
+    // Skyfury temporarily clears repeating on the parent swing. Its extra attack grants no Holy Power or Art of War.
+    if ( result_is_hit( execute_state->result ) && p()->main_hand_attack->repeating )
     {
-        p()->resource_gain(
-          RESOURCE_HOLY_POWER,
-          as<int>( p()->spells.crusading_strikes_data->effectN( 1 ).base_value() ),
-          p()->gains.hp_crusading_strikes
-        );
+      p()->resource_gain( RESOURCE_HOLY_POWER, as<int>( p()->spells.crusading_strikes_data->effectN( 1 ).base_value() ),
+                          p()->gains.hp_crusading_strikes );
       p()->trigger_aura_applied_callbacks( p()->proc_data_entries.crusading_strikes_energize, p() );
     }
 

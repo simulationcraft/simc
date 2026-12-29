@@ -141,7 +141,8 @@ class rogue_td_t : public actor_target_data_t
 {
   std::vector<dot_t*> bleeds;
   std::vector<dot_t*> poison_dots;
-  std::vector<buff_t*> poison_debuffs;
+  std::vector<buff_t*> lethal_poison_debuffs;
+  std::vector<buff_t*> nonlethal_poison_debuffs;
 
 public:
   struct dots_t
@@ -232,17 +233,17 @@ public:
     return as<int>( range::count_if( bleeds, []( dot_t* dot ) { return dot->is_ticking(); } ) );
   }
 
-  int total_poisons() const
+  int total_poisons( bool lethal_only = false ) const
   {
-    // TOCHECK -- Confirm all these things count as intended
     return as<int>( range::count_if( poison_dots, []( dot_t* d ) { return d->is_ticking(); } ) +
-                    range::count_if( poison_debuffs, []( buff_t* b ) { return b->check(); } ) );
+                    range::count_if( lethal_poison_debuffs, []( buff_t* b ) { return b->check(); } ) +
+                    ( lethal_only ? 0 : range::count_if( nonlethal_poison_debuffs, []( buff_t* b ) { return b->check(); } ) ) );
   }
 
   // Total count of active DoT effects that contribute towards the Lethal Dose talent
   int lethal_dose_count() const
   {
-    return total_bleeds() + total_poisons();
+    return total_bleeds() + total_poisons( true );
   }
 };
 
@@ -382,6 +383,7 @@ public:
     damage_buff_t* jackpot;
     // Subtlety
     buff_t* ancient_arts;
+    damage_buff_t* danse_macabre;
     buff_t* find_weakness;
     buff_t* shadow_blades;
     buff_t* shadow_dance;
@@ -469,6 +471,7 @@ public:
     cooldown_t* blind;
     cooldown_t* cloak_of_shadows;
     cooldown_t* dance_macabre_icd;
+    cooldown_t* deal_fate_icd;
     cooldown_t* deathmark;
     cooldown_t* evasion;
     cooldown_t* feint;
@@ -600,6 +603,7 @@ public:
     const spell_data_t* flawless_form_buff;
     const spell_data_t* hunt_them_down_damage;
     const spell_data_t* lingering_darkness_buff;
+    const spell_data_t* mark_for_death;
     const spell_data_t* mass_casualty_damage;
     const spell_data_t* momentum_of_despair_buff;
     const spell_data_t* nimble_flurry_damage;
@@ -698,6 +702,7 @@ public:
 
     const spell_data_t* ancient_arts_buff;
     const spell_data_t* black_powder_shadow_attack;
+    const spell_data_t* danse_macabre_buff;
     const spell_data_t* deepening_shadows_buff;
     const spell_data_t* eviscerate_shadow_attack;
     const spell_data_t* find_weakness_buff;
@@ -1188,6 +1193,7 @@ public:
     cooldowns.cloak_of_shadows          = get_cooldown( "cloak_of_shadows" );
     cooldowns.deathmark                 = get_cooldown( "deathmark" );
     cooldowns.dance_macabre_icd         = get_cooldown( "dance_macabre_icd" );
+    cooldowns.deal_fate_icd             = get_cooldown( "deal_fate_icd" );
     cooldowns.evasion                   = get_cooldown( "evasion" );
     cooldowns.feint                     = get_cooldown( "feint" );
     cooldowns.garrote                   = get_cooldown( "garrote" );
@@ -1895,6 +1901,7 @@ public:
     register_damage_buff( p()->buffs.acrobatic_strikes );
     register_damage_buff( p()->buffs.between_the_eyes );
     register_damage_buff( p()->buffs.cold_blood );
+    register_damage_buff( p()->buffs.danse_macabre );
     register_damage_buff( p()->buffs.fatebound_coin_heads );
     register_damage_buff( p()->buffs.finish_the_job );
     register_damage_buff( p()->buffs.flawless_form );
@@ -1943,6 +1950,8 @@ public:
                                                     ab::data().id() != p()->spec.secret_technique->id() &&
                                                     ab::data().id() != p()->talent.outlaw.killing_spree->id() &&
                                                     ab::data().id() != p()->spell.coup_de_grace->id() &&
+                                                    secondary_trigger_type != secondary_trigger::SHADOW_CLONE &&
+                                                    secondary_trigger_type != secondary_trigger::SHADOWED_FINISHERS &&
                                                     ( secondary_trigger_type != secondary_trigger::COUP_DE_GRACE ||
                                                       ab::data().id() == p()->spell.coup_de_grace_damage_3->id() ) ),
                            cold_blood_consumed_proc, 1_ms );
@@ -2179,6 +2188,9 @@ public:
 
   // 2022-10-23 -- As of the latest beta build it appears all expected abilities proc Deadly Poison
   virtual bool procs_deadly_poison() const
+  { return procs_poison(); }
+
+  virtual bool procs_nonlethal_poison() const
   { return procs_poison(); }
 
   // Generic rules for proccing Main Gauche, used by rogue_t::trigger_main_gauche()
@@ -2607,7 +2619,7 @@ public:
         c += 1.0 + p()->spell.darkest_night_buff->effectN( 4 ).percent();
       }
       // No CP state available this early as crit chance is calculated during state creation
-      else if ( p()->current_effective_cp( true ) >= p()->consume_cp_max() )
+      else if ( p()->current_effective_cp( true ) >= COMBO_POINT_MAX )
       {
         c += 1.0 + p()->spell.darkest_night_buff->effectN( 4 ).percent();
       }
@@ -2981,7 +2993,8 @@ struct rogue_poison_t : public rogue_attack_t
   {
     rogue_attack_t::impact( state );
 
-    if ( is_lethal && state->result_amount > 0 )
+    // 2026-12-27 -- Logs show this includes the initial Deadly Poison DoT application
+    if ( is_lethal && proc && result_is_hit( state->result ) )
     {
       if ( td( state->target )->dots.kingsbane->is_ticking() )
         p()->buffs.kingsbane->trigger();
@@ -4977,8 +4990,18 @@ struct kingsbane_t : public rogue_attack_t
       bool procs_poison() const override
       { return true; }
 
+      bool procs_nonlethal_poison() const override
+      { return false; }
+
+      double composite_poison_flat_modifier( const action_state_t* ) const override
+      { return 1.0; }
+
       bool procs_cold_blood( const action_state_t* ) const override
       { return true; }
+
+      // 2026-12-27 -- Logs show that this does not trigger despite generating a combo point
+      bool procs_seal_fate() const override
+      { return !p()->bugs; }
     };
 
     struct implacable_strike_nature_t : public rogue_attack_t
@@ -4987,6 +5010,8 @@ struct kingsbane_t : public rogue_attack_t
         rogue_attack_t( name, p, s )
       {
         dual = true;
+        affected_by.lethal_dose = false;
+        affected_by.zoldyck_insignia = !p->bugs; // 2026-12-27 -- Logs show no increase below 35% health
       }
     };
 
@@ -5030,24 +5055,10 @@ struct kingsbane_t : public rogue_attack_t
   {
     double m = rogue_attack_t::composite_da_multiplier( state );
 
-    // 2028-08-31 -- Currently appears to double-dip from both Mastery and Implacable in-game
+    // 2026-12-27 -- Currently appears to double-dip from Mastery in-game
     if ( p()->bugs )
     {
       m *= 1.0 + p()->cache.mastery_value();
-      m *= 1.0 + p()->talent.assassination.implacable_2->effectN( 2 ).percent();
-    }
-
-    return m;
-  }
-
-  double composite_ta_multiplier( const action_state_t* state ) const override
-  {
-    double m = rogue_attack_t::composite_ta_multiplier( state );
-
-    // 2028-08-31 -- Currently appears to double-dip from Implacable in-game
-    if ( p()->bugs )
-    {
-      m *= 1.0 + p()->talent.assassination.implacable_2->effectN( 3 ).percent();
     }
 
     return m;
@@ -5497,7 +5508,9 @@ struct secret_technique_t : public rogue_attack_t
 
       if ( p()->buffs.mid3_subtlety_2pc->check() )
       {
-        m *= p()->spec.mid3_subtlety_2pc_buff->effectN( 1 ).percent(); // Scripted value
+        // 2026-12-28 -- PTR TOCHECK - These script values are currently mismatched on PTR
+        // m *= p()->spec.mid3_subtlety_2pc_buff->effectN( 1 ).percent(); // Scripted value
+        m *= p()->set_bonuses.mid3_subtlety_2pc->effectN( 2 ).percent(); // Scripted value
       }
 
       return m;
@@ -5541,15 +5554,11 @@ struct secret_technique_t : public rogue_attack_t
     {
       double m = rogue_attack_t::composite_da_multiplier( state );
 
-      if ( secondary_trigger_type == secondary_trigger::SECRET_TECHNIQUE_CLONE )
-      {
-        // Secret Technique clones count as pets and benefit from pet modifiers
-        m *= p()->cache.pet_damage_multiplier( state, true );
-      }
-
       if ( p()->buffs.mid3_subtlety_2pc->check() )
       {
-        m *= p()->spec.mid3_subtlety_2pc_buff->effectN( 1 ).percent(); // Scripted value
+        // 2026-12-28 -- PTR TOCHECK - These script values are currently mismatched on PTR
+        // m *= p()->spec.mid3_subtlety_2pc_buff->effectN( 1 ).percent(); // Scripted value
+        m *= p()->set_bonuses.mid3_subtlety_2pc->effectN( 2 ).percent(); // Scripted value
       }
 
       return m;
@@ -6521,26 +6530,10 @@ struct cheap_shot_t : public rogue_attack_t
 // Note: Uses spell_t instead of rogue_spell_t to avoid action_state casting issues
 struct doomblade_t : public residual_action::residual_periodic_action_t<spell_t>
 {
-  rogue_t* rogue;
-
   doomblade_t( util::string_view name, rogue_t* p ) :
-    residual_action_t( name, p, p->spec.doomblade_debuff ), rogue( p )
+    residual_action_t( name, p, p->spec.doomblade_debuff )
   {
     dual = true;
-  }
-
-  double composite_da_multiplier( const action_state_t* state ) const override
-  {
-    double m = residual_action_t::composite_da_multiplier( state );
-
-    // 2023-11-10 -- Doomblade is intended to be dynamically affected by Lethal Dose
-    if ( rogue->talent.assassination.lethal_dose->ok() )
-    {
-      m *= 1.0 + ( rogue->talent.assassination.lethal_dose->effectN( 1 ).percent() *
-                   rogue->get_target_data( state->target )->lethal_dose_count() );
-    }
-
-    return m;
   }
 };
 
@@ -6757,6 +6750,10 @@ struct goremaws_bite_t : public rogue_attack_t
       impact_action = p->get_background_action<goremaws_bite_dot_t>( "goremaws_bite_dot" );
     }
 
+    // 2026-08-05 -- Still procs some energize effects like Premeditation and Shadow Techniques
+    bool procs_cold_blood( const action_state_t* ) const override
+    { return p()->bugs; }
+
     bool procs_poison() const override
     { return false; }
   };
@@ -6822,6 +6819,36 @@ struct deathstalkers_mark_t : public rogue_attack_t
   }
 };
 
+struct mark_for_death_t : public rogue_spell_t
+{
+  mark_for_death_t( util::string_view name, rogue_t* p, util::string_view options_str = {} ) :
+    rogue_spell_t( name, p, p->spell.mark_for_death )
+  {}
+
+  void execute() override
+  {
+    rogue_spell_t::execute();
+
+    buff_t*& debuff = p()->deathstalkers_mark_debuff;
+    if ( debuff && debuff->check() && debuff->player != execute_state->target )
+    {
+      const int stacks = debuff->check();
+      debuff->expire();
+      debuff = p()->get_target_data( execute_state->target )->debuffs.deathstalkers_mark;
+      debuff->trigger( stacks );
+    }
+  }
+
+  bool target_ready( player_t* candidate_target ) override
+  {
+    buff_t*& debuff = p()->deathstalkers_mark_debuff;
+    if ( !debuff || !debuff->check() || debuff->player == candidate_target )
+      return false;
+
+    return rogue_spell_t::target_ready( candidate_target );
+  }
+};
+
 struct mass_casualty_t : public rogue_attack_t
 {
   target_filter_callback_t secondary_rupture_targets_only()
@@ -6840,7 +6867,10 @@ struct mass_casualty_t : public rogue_attack_t
     if ( p->specialization() == ROGUE_ASSASSINATION )
     {
       base_multiplier *= p->talent.deathstalker.mass_casualty->effectN( 1 ).percent();
-      target_filter_callback = secondary_rupture_targets_only();
+      if ( !p->bugs )
+      {
+        target_filter_callback = secondary_rupture_targets_only();
+      }
     }
     else
     {
@@ -6849,14 +6879,26 @@ struct mass_casualty_t : public rogue_attack_t
     }
   }
 
-  void execute() override
+  size_t available_targets( std::vector<player_t*>& tl ) const override
   {
-    // Always invalidate the target cache when using the Rupture callback filter
-    if ( target_filter_callback )
+    rogue_attack_t::available_targets( tl );
+
+    // 2026-12-27 -- Logs show a random target is left out, with or without Rupture, not always the marked target
+    if ( p()->bugs && p()->specialization() == ROGUE_ASSASSINATION )
     {
-      target_cache.is_valid = false;
+      if ( !tl.empty() )
+      {
+        tl.erase( tl.begin() + rng().range( tl.size() ) );
+        range::erase_remove( tl, [ this ]( player_t* t ) { return !td( t )->dots.rupture->is_ticking(); } );
+      }
     }
 
+    return tl.size();
+  }
+
+  void execute() override
+  {
+    target_cache.is_valid = false;
     rogue_attack_t::execute();
   }
 };
@@ -6876,6 +6918,8 @@ struct singular_focus_t : public rogue_attack_t
     rogue_attack_t( name, p, p->spell.singular_focus_damage )
   {
     callbacks = false;
+    affected_by.zoldyck_insignia = false; // 2026-12-27 -- Logs show no increase below 35% health
+    affected_by.residual_shadow_multiplier = true;
   }
 
   bool procs_caustic_spatter() const override
@@ -6904,6 +6948,7 @@ struct fatebound_coin_tails_t : public rogue_attack_t
     rogue_attack_t( name, p, p->spell.fatebound_coin_tails )
   {
     affected_by.zoldyck_insignia = true; // 2026-01-04 -- Noted in Midnight patch notes
+    affected_by.lethal_dose = true; // 2026-12-27 -- Not in tooltip, but logs show it scales
   }
 
   double action_multiplier() const override
@@ -6998,6 +7043,7 @@ struct coup_de_grace_t : public rogue_attack_t
     coup_de_grace_shadow_clone_t( util::string_view name, rogue_t* p, const spell_data_t* s ) :
       shadow_clone_t( name, p, s )
     {
+      base_multiplier *= 1.3; // 2026-12-28 -- Scripted, as it shares the same Eviscerate clone spell
       affected_by.lingering_shadow.direct = p->set_bonuses.mid2_subtlety_4pc->ok();
       affected_by.lingering_shadow.direct_percent = p->set_bonuses.mid2_subtlety_4pc->effectN( 1 ).percent();
     }
@@ -7746,6 +7792,10 @@ struct shadow_dance_t : public stealth_like_buff_t<buff_t>
     if ( rogue->talent.subtlety.danse_macabre->ok() )
     {
       rogue->danse_macabre_tracker.clear();
+      if ( rogue->bugs )
+      {
+        rogue->buffs.danse_macabre->trigger();
+      }
     }
 
     rogue->buffs.the_first_dance->expire();
@@ -7764,6 +7814,10 @@ struct shadow_dance_t : public stealth_like_buff_t<buff_t>
     if ( rogue->talent.subtlety.danse_macabre->ok() )
     {
       rogue->danse_macabre_tracker.clear();
+      if ( rogue->bugs )
+      {
+        rogue->buffs.danse_macabre->expire();
+      }
     }
 
     // These buffs do not persist after Shadow Dance expires, unlike normal Stealth
@@ -8181,7 +8235,7 @@ void actions::rogue_action_t<Base>::trigger_poisons( const action_state_t* state
   trigger_lethal_poison( p()->active.lethal_poison );
   trigger_lethal_poison( p()->active.lethal_poison_dtb );
 
-  if ( procs_poison() )
+  if ( procs_nonlethal_poison() )
   {
     if ( p()->active.nonlethal_poison )
       p()->active.nonlethal_poison->trigger( state );
@@ -8211,6 +8265,12 @@ void actions::rogue_action_t<Base>::trigger_seal_fate( const action_state_t* sta
 
   if ( p()->talent.fatebound.deal_fate->ok() && procs_deal_fate() )
   {
+    // 2026-12-28 -- Only has an opportunity to trigger once per cast
+    if ( p()->cooldowns.deal_fate_icd->down() )
+      return;
+
+    p()->cooldowns.deal_fate_icd->start();
+
     if ( !p()->rng().roll( p()->talent.fatebound.deal_fate->effectN( 1 ).percent() ) )
       return;
 
@@ -8269,7 +8329,26 @@ void actions::rogue_action_t<Base>::trigger_doomblade( const action_state_t* sta
   if ( !p()->talent.assassination.doomblade->ok() || !ab::result_is_hit( state->result ) )
     return;
 
-  const double dot_damage = state->result_amount * p()->talent.assassination.doomblade->effectN( 1 ).percent();
+  double dot_damage = state->result_amount * p()->talent.assassination.doomblade->effectN( 1 ).percent();
+
+  // 2026-12-27 -- Logs show that these are applied when the damage is banked and do not change existing ticks
+  if ( p()->talent.assassination.lethal_dose->ok() )
+  {
+    dot_damage *= 1.0 + ( p()->talent.assassination.lethal_dose->effectN( 1 ).percent() *
+                          td( state->target )->lethal_dose_count() );
+  }
+
+  if ( p()->talent.assassination.zoldyck_recipe->ok() &&
+       state->target->health_percentage() < p()->spec.zoldyck_insignia->effectN( 2 ).base_value() )
+  {
+    dot_damage *= 1.0 + p()->spec.zoldyck_insignia->effectN( 1 ).percent();
+  }
+
+  if ( p()->set_bonuses.mid2_assassination_4pc->ok() && td( state->target )->dots.deadly_poison->is_ticking() )
+  {
+    dot_damage *= 1.0 + p()->set_bonuses.mid2_assassination_4pc->effectN( 1 ).percent();
+  }
+
   residual_action::trigger( p()->active.doomblade, state->target, dot_damage );
 }
 
@@ -8768,9 +8847,14 @@ void actions::rogue_action_t<Base>::trigger_relentless_strikes( const action_sta
   if ( !p()->talent.subtlety.relentless_strikes->ok() || !affected_by.relentless_strikes )
     return;
 
-  double grant_energy = cast_state( state )->get_combo_points() *
-    p()->spec.relentless_strikes_energize->effectN( 1 ).resource( RESOURCE_ENERGY );
+  // 2026-12-28 -- Coup de Grace CP bonus does not appear to work on Relentless Strikes
+  int cp_spend = cast_state( state )->get_combo_points();
+  if ( p()->bugs && ab::data().id() == p()->spell.coup_de_grace->id() )
+  {
+    cp_spend -= as<int>( p()->talent.trickster.coup_de_grace->effectN( 3 ).base_value() );
+  }
 
+  double grant_energy = cp_spend * p()->spec.relentless_strikes_energize->effectN( 1 ).resource( RESOURCE_ENERGY );
   if ( grant_energy > 0 )
   {
     p()->resource_gain( RESOURCE_ENERGY, grant_energy, p()->gains.relentless_strikes, state->action );
@@ -9096,11 +9180,7 @@ bool actions::rogue_action_t<Base>::trigger_deathstalkers_mark_debuff( const act
   buff_t*& debuff = p()->deathstalkers_mark_debuff;
   if ( debuff && debuff->check() )
   {
-    // 2024-06-25 -- Can no longer be re-applied if the target has a Deathstalker's Mark
-    if ( debuff->player == state->target )
-      return false;
-
-    debuff->expire();
+    return false;
   }
 
   const int stacks = as<int>( from_darkest_night ? p()->spell.darkest_night_buff->effectN( 3 ).base_value() :
@@ -9344,7 +9424,7 @@ void actions::rogue_action_t<Base>::trigger_goremaws_bite( const action_state_t*
     return;
 
   // Damage multiplier is handled in the base_multiplier of goremaws_bite_finisher_damage_t
-  p()->active.goremaws_bite->trigger_residual_action( state );
+  p()->active.goremaws_bite->trigger_residual_action( state, 1.0, false );
 }
 
 // ==========================================================================
@@ -9394,8 +9474,8 @@ rogue_td_t::rogue_td_t( player_t* target, rogue_t* source ) :
   // Type-Based Tracking for Accumulators
   bleeds = { dots.deathmark, dots.garrote, dots.internal_bleeding, dots.rupture, dots.mutilated_flesh };
   poison_dots = { dots.deadly_poison }; // 2026-08-31 -- Kingsbane no longer contributes
-  poison_debuffs = { debuffs.atrophic_poison, debuffs.crippling_poison, debuffs.numbing_poison,
-                     debuffs.wound_poison, debuffs.amplifying_poison };
+  lethal_poison_debuffs = { debuffs.wound_poison, debuffs.amplifying_poison };
+  nonlethal_poison_debuffs = { debuffs.atrophic_poison, debuffs.crippling_poison, debuffs.numbing_poison };
 
   // Callbacks ================================================================
 
@@ -9832,6 +9912,7 @@ action_t* rogue_t::create_action( util::string_view name, util::string_view opti
   if ( name == "kidney_shot"            ) return new kidney_shot_t            ( name, this, options_str );
   if ( name == "killing_spree"          ) return new killing_spree_t          ( name, this, options_str );
   if ( name == "kingsbane"              ) return new kingsbane_t              ( name, this, options_str );
+  if ( name == "mark_for_death"         ) return new mark_for_death_t         ( name, this, options_str );
   if ( name == "mutilate"               ) return new mutilate_t               ( name, this, options_str );
   if ( name == "pistol_shot"            ) return new pistol_shot_t            ( name, this, options_str );
   if ( name == "poisoned_knife"         ) return new poisoned_knife_t         ( name, this, options_str );
@@ -10602,6 +10683,7 @@ void rogue_t::init_spells()
   spell.deathstalkers_mark_debuff = talent.deathstalker.deathstalkers_mark->ok() ? find_spell( 457129 ) : spell_data_t::not_found();
   spell.hunt_them_down_damage = talent.deathstalker.hunt_them_down->ok() ? find_spell( 457193 ) : spell_data_t::not_found();
   spell.lingering_darkness_buff = talent.deathstalker.lingering_darkness->ok() ? find_spell( 457273 ) : spell_data_t::not_found();
+  spell.mark_for_death = talent.deathstalker.deathstalkers_mark->ok() ? find_spell( 1293340 ) : spell_data_t::not_found();
   spell.mass_casualty_damage = talent.deathstalker.mass_casualty->ok() ? find_spell( 1273061 ) : spell_data_t::not_found();
   spell.momentum_of_despair_buff = talent.deathstalker.momentum_of_despair->effectN( 1 ).trigger();
   spell.singular_focus_damage = talent.deathstalker.singular_focus->ok() ? find_spell( 457236 ) : spell_data_t::not_found();
@@ -10690,6 +10772,7 @@ void rogue_t::init_spells()
   // Subtlety
   spec.ancient_arts_buff = talent.subtlety.ancient_arts_3->ok() ? find_spell( 1269163 ) : spell_data_t::not_found();
   spec.black_powder_shadow_attack = talent.subtlety.shadowed_finishers->ok() ? find_spell( 319190 ) : spell_data_t::not_found();
+  spec.danse_macabre_buff = talent.subtlety.danse_macabre->ok() ? find_spell( 393969 ) : spell_data_t::not_found();
   spec.deepening_shadows_buff = talent.subtlety.deepening_shadows->ok() ? find_spell( 1271702 ) : spell_data_t::not_found();
   spec.eviscerate_shadow_attack = talent.subtlety.shadowed_finishers->ok() ? find_spell( 328082 ) : spell_data_t::not_found();
   spec.find_weakness_buff = talent.subtlety.find_weakness->ok() ? find_spell( 1264521 ) : spell_data_t::not_found();
@@ -10775,9 +10858,6 @@ void rogue_t::init_spells()
 
   // Summarily Dispatched effect 2 needs special handling due to the dynamic modifier from Between the Eyes
   register_passive_effect_mask( talent.outlaw.summarily_dispatched, effect_mask_t( true ).disable( 2 ) );
-
-  // Improved Secret Technique doesn't double dip on the pet modifier
-  register_passive_affect_list( talent.subtlety.improved_secret_technique, affect_list_t( 1 ).remove_spell( 282449 ) );
 
   // Corrupt the blood effects are exclusive per spec
   register_passive_effect_mask( talent.deathstalker.corrupt_the_blood, specialization() == ROGUE_ASSASSINATION ?
@@ -10983,6 +11063,11 @@ void rogue_t::init_spells()
 
     // Stats wrapper to group these for reporting purposes
     get_background_action<actions::hand_of_fate_t>( "hand_of_fate" );
+  }
+
+  if ( talent.fatebound.deal_fate->ok() )
+  {
+    cooldowns.deal_fate_icd->duration = 250_ms; // In server-side script, to prevent multiple triggers in one cast
   }
 
   // Trickster
@@ -11267,6 +11352,11 @@ void rogue_t::create_buffs()
   // Subtlety ===============================================================
 
   buffs.ancient_arts = make_buff( this, "ancient_arts", spec.ancient_arts_buff );
+
+  buffs.danse_macabre = make_buff<damage_buff_t>( this, "danse_macabre", spec.danse_macabre_buff );
+  buffs.danse_macabre
+    ->set_constant_behavior( buff_constant_behavior::NEVER_CONSTANT )
+    ->set_duration( sim->max_time / 2 );
 
   buffs.find_weakness = make_buff( this, "find_weakness", spec.find_weakness_buff )
     ->set_default_value_from_effect_type( A_MOD_TARGET_ARMOR_PCT );
@@ -11933,6 +12023,7 @@ void rogue_t::init_special_effects()
     singular_focus_driver->spell_id = talent.deathstalker.singular_focus->id();
     singular_focus_driver->proc_flags_ = talent.deathstalker.singular_focus->proc_flags();
     singular_focus_driver->proc_flags2_ = PF2_ALL_HIT | PF2_PERIODIC_DAMAGE;
+    singular_focus_driver->set_can_only_proc_from_class_abilities( true );
     special_effects.push_back( singular_focus_driver );
 
     struct singular_focus_cb_t : public dbc_proc_callback_t
@@ -11957,6 +12048,10 @@ void rogue_t::init_special_effects()
           return;
 
         if ( !rogue->active.deathstalker.singular_focus )
+          return;
+
+        // 2026-12-27 -- Logs show that Caustic Spatter does not trigger this, despite the tooltip including all damage
+        if ( rogue->bugs && s->action->special && spell->id() == rogue->spec.caustic_spatter_damage->id() )
           return;
 
         rogue->active.deathstalker.singular_focus->trigger_residual_action( s, multiplier, false, false, debuff->player );

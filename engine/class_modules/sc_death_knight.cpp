@@ -199,6 +199,7 @@ enum magus_of_the_dead_e
   MAGUS_ARMY_OF_THE_DEAD,
   MAGUS_LOTD,
   MAGUS_LOTD_FK,
+  MAGUS_LOTD_SR,
 };
 
 enum putrefy_source_e
@@ -1031,6 +1032,7 @@ public:
     propagate_const<action_t*> sr_ghoul;
     propagate_const<action_t*> lotd_magus;
     propagate_const<action_t*> fk_lotd_magus;
+    propagate_const<action_t*> sr_lotd_magus;
     propagate_const<action_t*> army_magus;
     propagate_const<action_t*> raise_skulker;
     propagate_const<action_t*> lord_of_the_dead;
@@ -3747,6 +3749,7 @@ struct lesser_ghoul_pet_t final : public base_ghoul_pet_t
         case PUTREFY_SOURCE_SOUL_REAPER:
           if ( dk()->sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B2 ) )
           {
+            magus_summon_action = dk()->pet_summon.sr_lotd_magus;
             unholy_devotion_duration *= dk()->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 3 ).percent();
             cycle_of_death_cdr *= dk()->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 3 ).percent();
           }
@@ -4877,9 +4880,16 @@ struct horseman_pet_t : public death_knight_pet_t
     main_hand_weapon.type     = WEAPON_BEAST_2H;
     owner_coeff.ap_from_ap    = 0.70125;
     resource_regeneration     = regen_type::DISABLED;
-    auto_attack_multiplier    = 0.75;
+    auto_attack_multiplier    = 0.5;
     affected_by.grave_mastery = true;
   }
+
+  void update_stats() override
+  {
+    // Horsemen inheriet auto attack speed, unlike other pets. skip the base death_knight_pet_t::update_stats() call
+    pet_t::update_stats();
+  }
+
 
   void arise() override
   {
@@ -6838,6 +6848,10 @@ struct summon_magus_t : public death_knight_summon_spell_t
         duration = p->talent.unholy.lord_of_the_dead->effectN( 2 ).time_value() *
                    p->talent.unholy.forbidden_knowledge_3->effectN( 2 ).percent();
         break;
+      case MAGUS_LOTD_SR:
+        duration = p->talent.unholy.lord_of_the_dead->effectN( 2 ).time_value() *
+                   p->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 3 ).percent();
+        break;
       default:
         break;
     }
@@ -6858,6 +6872,7 @@ struct summon_magus_t : public death_knight_summon_spell_t
           break;
         case magus_of_the_dead_e::MAGUS_LOTD:
         case magus_of_the_dead_e::MAGUS_LOTD_FK:
+        case magus_of_the_dead_e::MAGUS_LOTD_SR:
           p()->pets.lotd_magus.spawn( duration );
           break;
       }
@@ -7679,15 +7694,13 @@ struct soul_reaper_debuff_t final : public death_knight_debuff_t
   soul_reaper_debuff_t( death_knight_td_t& td, std::string_view name, const spell_data_t* spell )
     : death_knight_debuff_t( td, name, spell )
   {
-    set_tick_callback( [ & ]( buff_t* b, int, timespan_t ) {
+    set_tick_callback( [ & ]( buff_t*, int, timespan_t ) {
       if ( p()->sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B4 ) )
         p()->background_actions.soul_reaper_pulse->execute_on_target( td.target );
     } );
-      set_expire_callback( [ & ]( buff_t* b, int, timespan_t ) {
+    set_expire_callback( [ & ]( buff_t*, int, timespan_t ) {
       if ( p()->sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B2 ) )
-      {
         td.counter.sr_extended = 0;
-      }
     } );
   }
 
@@ -12266,7 +12279,13 @@ struct putrefy_damage_base_t : public death_knight_spell_t
         else
           background_action = p()->background_actions.virulent_plague_erupt;
       }
-      background_action->execute_on_target( t, dot->tick_damage_over_time( blightburst_dur ) * blightburst_mult );
+
+      auto damage = dot->tick_damage_over_time( blightburst_dur );
+
+      if( p()->bugs )
+        damage /= dot->state->target_ta_multiplier;
+
+      background_action->execute_on_target( t, damage * blightburst_mult );
 
       dot->adjust_duration( blightburst_dur );
     }
@@ -12643,7 +12662,10 @@ struct sanguinary_burst_t : public death_knight_spell_t
 struct scourge_strike_base_t : public death_knight_melee_attack_t
 {
   scourge_strike_base_t( std::string_view name, death_knight_t* p, const spell_data_t* spell )
-    : death_knight_melee_attack_t( name, p, spell ), summon_ghoul( nullptr ), errupt_mult( 1.0 ), max_targets( 0 )
+    : death_knight_melee_attack_t( name, p, spell ),
+      summon_ghoul( nullptr ),
+      max_targets( 0 ),
+      errupt_mult( 1.0 )
   {
     errupt_mult = p->talent.unholy.scourge_strike->effectN( 2 ).percent();
 
@@ -14466,9 +14488,14 @@ void death_knight_t::create_actions()
     {
       pet_summon.lotd_magus = get_action<summon_magus_t>(
           "lotd_magus", this, spell.summon_lotd_magus, magus_of_the_dead_e::MAGUS_LOTD );
+
       if ( talent.unholy.forbidden_knowledge_3.ok() )
         pet_summon.fk_lotd_magus = get_action<summon_magus_t>(
             "fk_lotd_magus", this, spell.summon_lotd_magus, magus_of_the_dead_e::MAGUS_LOTD_FK );
+
+      if ( sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B2 ) )
+        pet_summon.sr_lotd_magus = get_action<summon_magus_t>( "sr_lotd_magus", this, spell.summon_lotd_magus,
+                                                               magus_of_the_dead_e::MAGUS_LOTD_SR );
 
       if ( talent.unholy.lord_of_the_dead.ok() )
         pet_summon.lord_of_the_dead = get_action<summon_lotd_t>( "lord_of_the_dead", this );

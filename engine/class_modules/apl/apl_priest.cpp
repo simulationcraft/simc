@@ -339,7 +339,6 @@ void no_spec( player_t* p )
 
   precombat->add_action( "snapshot_stats", "Snapshot raid buffed stats before combat begins and pre-potting is done." );
   precombat->add_action( "smite" );
-  def->add_action( "mana_potion,if=mana.pct<=75" );
   def->add_action( "berserking" );
   def->add_action( "arcane_torrent,if=mana.pct<=90" );
   def->add_action( "shadow_word_pain,if=remains<tick_time|!ticking" );

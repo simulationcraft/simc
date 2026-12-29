@@ -2815,7 +2815,7 @@ struct kill_command_bm_t: public hunter_pet_attack_t<hunter_main_pet_base_t>
 
     // TODO 16/2/25: Alpha Predator and Pack Mentality are being combined additively before being applied.
     // 2026-01-18:   Still present.
-    double bonus = o()->talents.alpha_predator->effectN( 2 ).percent();
+    double bonus = o()->talents.alpha_predator->effectN( 4 ).percent();
 
     if ( o()->buffs.howl_of_the_pack_leader_wyvern->check()
       || o()->buffs.howl_of_the_pack_leader_boar->check()
@@ -3233,6 +3233,27 @@ struct kill_command_wildspeaker_t: public hunter_pet_attack_t<dire_critter_t>
   kill_command_wildspeaker_t( dire_critter_t* p ) : hunter_pet_attack_t( "kill_command", p, p->o()->talents.wildspeaker_kill_command )
   {
     background = dual = proc = true;
+  }
+
+  double composite_da_multiplier( const action_state_t* s ) const override
+  {
+    double da = hunter_pet_attack_t::composite_da_multiplier( s );
+
+    double bonus = o()->talents.alpha_predator->effectN( 4 ).percent();
+
+    if ( o()->buffs.howl_of_the_pack_leader_wyvern->check()
+      || o()->buffs.howl_of_the_pack_leader_boar->check()
+      || o()->buffs.howl_of_the_pack_leader_bear->check() )
+    {
+      bonus += o()->talents.pack_mentality->effectN( 1 ).percent();
+    }
+
+    da *= 1 + bonus;
+
+    if ( o()->buffs.natures_ally_3->check() )
+      da *= 1 + o()->talents.natures_ally_3_buff->effectN( 1 ).percent();
+
+    return da;
   }
 
   void impact( action_state_t* s ) override
@@ -5750,7 +5771,10 @@ struct aimed_shot_t : public aimed_shot_base_t
       
     if ( aspect_of_the_hydra && hydra_target )
     {
-      aspect_of_the_hydra->execute_on_target( hydra_target );
+      if ( replaced_by_void_shot )
+        void_shot->execute_on_target( hydra_target );
+      else
+        aspect_of_the_hydra->execute_on_target( hydra_target );
     }
 
     if ( p()->talents.pact_of_the_hollow.ok() )
@@ -6356,6 +6380,8 @@ struct raptor_strike_t : public raptor_strike_base_t
 {
   struct swipe_t final : raptor_strike_base_t
   {
+    int twilight_rot_spread_targets = 0;
+
     swipe_t( hunter_t* p ) : raptor_strike_base_t( "raptor_swipe", p, p->talents.raptor_swipe_spell )
     {
       aoe = -1;
@@ -6364,6 +6390,8 @@ struct raptor_strike_t : public raptor_strike_base_t
 
     void execute() override
     {
+      twilight_rot_spread_targets = 0;
+
       // Run before execute() as Tip is decremented in the base class
       if ( p()->talents.raptor_swipe_3.ok() && p()->buffs.tip_of_the_spear->check() )
         if ( auto pet = p()->pets.main )
@@ -6381,6 +6409,15 @@ struct raptor_strike_t : public raptor_strike_base_t
       if ( p()->tier_set.mid_s3_sv_4pc.ok() && s->action->result_is_hit( s->result ) &&
            td( s->target )->dots.twilight_rot->is_ticking() )
         p()->actions.twilight_nova->execute_on_target( s->target );
+
+      if ( p()->tier_set.mid_s3_sv_4pc.ok() && s->chain_target > 0 &&
+           twilight_rot_spread_targets < as<int>( p()->tier_set.mid_s3_sv_4pc->effectN( 2 ).base_value() ) &&
+           !td( s->target )->dots.twilight_rot->is_ticking() &&
+           td( target )->dots.twilight_rot->is_ticking() && s->action->result_is_hit( s->result ) )
+      {
+        td( target )->dots.twilight_rot->copy( s->target, DOT_COPY_START, p()->actions.twilight_rot );
+        ++twilight_rot_spread_targets;
+      }
     }
 
     double composite_da_multiplier( const action_state_t* s ) const override
@@ -6523,7 +6560,13 @@ struct boomstick_t : public hunter_spell_t
     hunter_spell_t::execute();
 
     if ( p()->tier_set.mid_s3_sv_2pc.ok() )
-      p()->actions.twilight_rot->execute_on_target( target );
+    {
+      dot_t* twilight_rot = p()->get_target_data( target )->dots.twilight_rot;
+      if ( twilight_rot->is_ticking() )
+        twilight_rot->adjust_duration( 16_s, 35_s );
+      else
+        p()->actions.twilight_rot->execute_on_target( target );
+    }
   }
 
   void tick( dot_t* dot ) override
@@ -6593,7 +6636,13 @@ struct takedown_t : public hunter_spell_t
     hunter_spell_t::execute();
 
     if ( p()->tier_set.mid_s3_sv_2pc.ok() )
-      p()->actions.twilight_rot->execute_on_target( target );
+    {
+      dot_t* twilight_rot = p()->get_target_data( target )->dots.twilight_rot;
+      if ( twilight_rot->is_ticking() )
+        twilight_rot->adjust_duration( 16_s, 35_s );
+      else
+        p()->actions.twilight_rot->execute_on_target( target );
+    }
 
     // Takedown's Buff is applied before the damage event
     p()->buffs.takedown->trigger();
@@ -7893,7 +7942,6 @@ void hunter_t::init_spells()
     talents.bullseye_buff                     = talents.bullseye->effectN( 1 ).trigger();
     talents.feathered_frenzy                  = find_talent_spell( talent_tree::SPECIALIZATION, "Feathered Frenzy", HUNTER_MARKSMANSHIP );
     talents.master_marksman                   = find_talent_spell( talent_tree::SPECIALIZATION, "Master Marksman", HUNTER_MARKSMANSHIP );
-    talents.master_marksman_bleed             = talents.master_marksman.ok() ? find_spell( 269576 ) : spell_data_t::not_found();
     talents.eagles_accuracy                   = find_talent_spell( talent_tree::SPECIALIZATION, "Eagle's Accuracy", HUNTER_MARKSMANSHIP );
 
     talents.unmatched_precision               = find_talent_spell( talent_tree::SPECIALIZATION, "Unmatched Precision", HUNTER_MARKSMANSHIP );
@@ -7917,6 +7965,9 @@ void hunter_t::init_spells()
     talents.blood_fletching                   = find_talent_spell( talent_tree::SPECIALIZATION, "Blood Fletching", HUNTER_MARKSMANSHIP );
     talents.blood_fletching_damage            = talents.blood_fletching.ok() ? find_spell( 1319015 ) : spell_data_t::not_found();
     talents.blood_fletching_debuff            = talents.blood_fletching.ok() ? find_spell( 1319016 ) : spell_data_t::not_found();
+    talents.master_marksman_bleed             = ( talents.master_marksman.ok() || talents.blood_fletching.ok() )
+                                                  ? find_spell( 269576 )
+                                                  : spell_data_t::not_found();
 
     talents.take_aim_1                        = find_talent_spell( talent_tree::SPECIALIZATION, "Take Aim", 1 );
     talents.take_aim_2                        = find_talent_spell( talent_tree::SPECIALIZATION, "Take Aim", 2 );
@@ -8019,7 +8070,6 @@ void hunter_t::init_spells()
     talents.bleak_arrows                = find_talent_spell( talent_tree::HERO, "Bleak Arrows" );
     talents.bleak_arrows_spell          = talents.bleak_arrows.ok() ? find_spell( 467718 ) : spell_data_t::not_found();
     talents.soul_drinker                = find_talent_spell( talent_tree::HERO, "Soul Drinker" );
-    talents.deathblow_buff              = ( talents.deathblow.ok() || talents.black_arrow.ok() || tier_set.mid_s3_mm_4pc.ok() ) ? find_spell( 378770 ) : spell_data_t::not_found();
     talents.bleak_powder                = find_talent_spell( talent_tree::HERO, "Bleak Powder" );
     talents.bleak_powder_spell          = talents.bleak_powder.ok() ? ( specialization() == HUNTER_MARKSMANSHIP ? find_spell( 467914 ) : find_spell( 472084 ) ) : spell_data_t::not_found();
     talents.corpsecaller                = find_talent_spell( talent_tree::HERO, "Corpsecaller" );
@@ -8175,6 +8225,11 @@ void hunter_t::init_spells()
   tier_set.mid_s3_sv_twilight_rot  = tier_set.mid_s3_sv_2pc.ok() ? find_spell( 1327054 ) : spell_data_t::not_found();
   tier_set.mid_s3_sv_twilight_nova = tier_set.mid_s3_sv_4pc.ok() ? find_spell( 1327047 ) : spell_data_t::not_found();
 
+  talents.deathblow_buff =
+    ( talents.deathblow.ok() || talents.black_arrow.ok() || tier_set.mid_s3_mm_4pc.ok() )
+      ? find_spell( 378770 )
+      : spell_data_t::not_found();
+
   // Cooldowns
   cooldowns.salvo->duration = talents.volley->duration();
 
@@ -8214,6 +8269,9 @@ void hunter_t::init_spells()
 
   register_passive_effect_mask( talents.hoof_and_blade, effect_mask_t( true ).disable( 3 ) );
 
+  // Kill Command damage combines Alpha Predator and Pack Mentality additively and is handled manually.
+  register_passive_affect_list( talents.alpha_predator, affect_list_t( 4 ).remove_spell( 83381, 1232922 ) );
+
   deregister_passive_spell( talents.penetrating_shots );
 
   parse_all_class_passives();
@@ -8245,6 +8303,9 @@ void hunter_t::init_base_stats()
 
 void hunter_t::create_actions()
 {
+  if ( tier_set.mid_s3_mm_2pc.ok() )
+    actions.void_shot = new attacks::void_shot_t( this );
+
   player_t::create_actions();
 
   if ( talents.laceration.ok() )
@@ -8267,9 +8328,6 @@ void hunter_t::create_actions()
 
   if ( tier_set.mid_s2_bm_4pc.ok() )
     actions.cobra_cleave = new attacks::cobra_cleave_t( this );
-
-  if ( tier_set.mid_s3_mm_2pc.ok() )
-    actions.void_shot = new attacks::void_shot_t( this );
 
   if ( tier_set.mid_s3_sv_2pc.ok() )
     actions.twilight_rot = new attacks::twilight_rot_t( this );
@@ -8844,7 +8902,7 @@ void hunter_t::init_special_effects()
     cb -> initialize();
   }
 
-  if ( talents.master_marksman.ok() )
+  if ( talents.master_marksman.ok() || talents.blood_fletching.ok() )
   {
     struct master_marksman_cb_t : public dbc_proc_callback_t
     {
@@ -8861,16 +8919,24 @@ void hunter_t::init_special_effects()
         if ( !t || !s )
           return;
 
-        const bool aimed_shot_crit = s->action && s->action->data().id() == owner->talents.aimed_shot->id();
+        const bool aimed_shot_crit =
+          s->action &&
+          ( s->action->data().id() == owner->talents.aimed_shot->id() ||
+            ( owner->tier_set.mid_s3_mm_void_shot.ok() &&
+              s->action->data().id() == owner->tier_set.mid_s3_mm_void_shot->id() ) );
         double bleed_amount = 0;
 
         if ( aimed_shot_crit && owner->talents.blood_fletching.ok() )
         {
           bleed_amount = owner->talents.blood_fletching->effectN( 1 ).percent();
         }
-        else
+        else if ( owner->talents.master_marksman.ok() )
         {
           bleed_amount = owner->talents.master_marksman->effectN( 1 ).percent();
+        }
+        else
+        {
+          return;
         }
 
         dbc_proc_callback_t::execute( spell, t, s );
@@ -8883,7 +8949,8 @@ void hunter_t::init_special_effects()
 
     auto const effect = new special_effect_t( this );
     effect -> name_str = "master_marksman";
-    effect -> spell_id = talents.master_marksman->id();
+    effect -> spell_id = talents.master_marksman.ok() ? talents.master_marksman->id()
+                                                       : talents.blood_fletching->id();
     effect -> proc_flags2_ = PF2_CRIT;
     special_effects.push_back( effect );
 

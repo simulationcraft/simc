@@ -162,7 +162,7 @@ struct expiation_t final : public priest_spell_t
 
     if ( dot_damage > 0 )
     {
-      sim->print_debug( "Expiation consumed {} seconds, dealing {}", consume_time, dot_damage );
+      sim->print_debug( "Expiation consumed {} seconds, dealing {} with multiplier {} for total {}", consume_time, dot_damage, damage_multiplier, dot_damage * damage_multiplier );
       base_dd_min = base_dd_max = dot_damage * damage_multiplier;
       dot->adjust_duration( -consume_time );
       priest_spell_t::execute();
@@ -1426,18 +1426,19 @@ public:
     if ( priest().talents.shared.inescapable_torment.enabled() )
     {
       auto mod = 1.0;
+      if ( cast_state( s )->chain_number > 0 )
+      {
+        mod *= priest().talents.shared.deaths_torment->effectN( 2 ).percent();
+      }
+
       if ( priest().specialization() == PRIEST_SHADOW )
       {
-        if ( cast_state( s )->chain_number > 0 )
-        {
-          mod *= priest().talents.shared.deaths_torment->effectN( 2 ).percent();
-        }
-        priest().trigger_inescapable_torment( s->target, cast_state( s )->chain_number > 0, mod );
+        priest().trigger_inescapable_torment( s->target, mod, mod );
       }
       else
       {
-        // Discipline does not get any negative malus from Death's Torment.
-        priest().trigger_inescapable_torment( s->target, false, 1.0 );
+        // Discipline does not get any negative dmg malus from Death's Torment.
+        priest().trigger_inescapable_torment( s->target, mod, 1.0 );
       }
     }
 
@@ -1500,7 +1501,6 @@ public:
           state->max_chain    = number_of_chains;
 
           child_death->snapshot_state( state, child_death->amount_type( state ) );
-
           child_death->schedule_execute( state );
         }
       }
@@ -1878,6 +1878,39 @@ struct flash_heal_t final : public priest_heal_t
       if ( s->result_amount > 0 && priest().talents.binding_heals.enabled() && binding_heals && s->target != player )
       {
         binding_heals->execute_on_target( player, s->result_amount * binding_heal_percent );
+      }
+    }
+  }
+};
+
+// ==========================================================================
+// Plea
+// ==========================================================================
+struct plea_t final : public priest_heal_t
+{
+  timespan_t atonement_duration;
+
+  plea_t( priest_t& p, util::string_view options_str )
+    : priest_heal_t( "plea", p, p.specs.plea ),
+      atonement_duration( ( p.talents.discipline.atonement_buff->duration() +
+                            p.talents.oracle.preemptive_care->effectN( 1 ).time_value() ) )
+  {
+    parse_options( options_str );
+    harmful = false;
+
+    disc_mastery = true;
+  }
+
+  void impact( action_state_t* s ) override
+  {
+    priest_heal_t::impact( s );
+
+    if ( result_is_hit( s->result ) )
+    {
+      if ( priest().talents.discipline.atonement.enabled() )
+      {
+        priest_td_t& td = get_td( s->target );
+        td.buffs.atonement->trigger( atonement_duration );
       }
     }
   }
@@ -2301,11 +2334,13 @@ struct atonement_t final : public priest_heal_t
       max_hp_targets( 0 ),
       missing_hp_targets( 0 )
   {
-    aoe       = -1;
+    aoe          = -1;
+    base_crit    = 1.0;
+    background   = true;
+    disc_mastery = true;
+    divine_aegis = false;
+
     may_dodge = may_parry = may_block = harmful = false;
-    background                                  = true;
-    disc_mastery                                = true;
-    divine_aegis                                = false;
 
     base_multiplier     = p.talents.discipline.atonement->effectN( 1 ).percent();
     reduced_aoe_targets = p.talents.discipline.atonement->effectN( 2 ).base_value();
@@ -2315,7 +2350,7 @@ struct atonement_t final : public priest_heal_t
   {
     priest_heal_t::init();
     snapshot_flags |= STATE_TGT_MUL_DA | STATE_MUL_SPELL_DA | STATE_MUL_PLAYER_DAM;
-    snapshot_flags &= ~( STATE_CRIT | STATE_VERSATILITY );
+    snapshot_flags &= ~( STATE_VERSATILITY );
   }
 
   int num_targets() const override
@@ -2335,12 +2370,12 @@ struct atonement_t final : public priest_heal_t
 
     amount *= state->composite_da_multiplier();
 
-    // AoE with static reduced damage per target
-    if ( state->chain_target > 0 )
-      amount *= base_aoe_multiplier;
+    //// AoE with static reduced damage per target
+    //if ( state->chain_target > 0 )
+    //  amount *= base_aoe_multiplier;
+    //amount *= composite_aoe_multiplier( state );
 
     auto atonement_scaler = p().dbc->wowv() >= wowv_t( 12, 2, 0 ) ? 0.5 : 0.75;
-
     if ( state->target->health_percentage() >= 100.0 && state->n_targets >= reduced_aoe_targets )
     {
       amount *= std::pow( reduced_aoe_targets / state->n_targets, atonement_scaler );
@@ -2350,13 +2385,8 @@ struct atonement_t final : public priest_heal_t
       amount *= std::pow( reduced_aoe_targets / missing_hp_targets, atonement_scaler );
     }
 
-    amount *= composite_aoe_multiplier( state );
-
     // Record initial amount to state
     state->result_raw = amount;
-
-    if ( !sim->average_range )
-      amount = floor( amount + rng().real() );
 
     if ( amount < 0 )
     {
@@ -2367,10 +2397,10 @@ struct atonement_t final : public priest_heal_t
     {
       sim->print_debug(
           "{} direct amount for {}: amount={:.6f} initial_amount={:.6f} s_mod={:.7g} "
-          "s_power={:.7g} a_mod={:.7g} a_power={:.7g} mult={:.7g}",
-          *player, *this, amount, state->result_raw, spell_direct_power_coefficient( state ),
+          "s_power={:.7g} a_mod={:.7g} a_power={:.7g} mult={:.7g} target_hp={:.2f}% missing_hp_t={} targets={}",
+          *player, *this, amount, base_da_max( state ), spell_direct_power_coefficient( state ),
           state->composite_spell_power(), attack_direct_power_coefficient( state ), state->composite_attack_power(),
-          state->composite_da_multiplier() );
+          state->composite_da_multiplier(), state->target->health_percentage(), missing_hp_targets, state->n_targets );
     }
 
     // Record total amount to state
@@ -3136,6 +3166,10 @@ action_t* priest_t::create_action( util::string_view name, util::string_view opt
   {
     return new smite_t( *this, options_str );
   }
+  if ( name == "plea" )
+  {
+    return new plea_t( *this, options_str );
+  }
   if ( name == "angelic_feather" )
   {
     return new angelic_feather_t( *this, options_str );
@@ -3380,9 +3414,17 @@ void priest_t::init_spells()
 
   [[maybe_unused]] auto sd_nf = spell_data_t::not_found();
 
+  sim->print_debug( "{} -- shadow spells start --", *this );
   init_spells_shadow();
+  sim->print_debug( "{} -- shadow spells end --", *this );
+
+  sim->print_debug( "{} -- disc spells start --", *this );
   init_spells_discipline();
+  sim->print_debug( "{} -- disc spells end --", *this );
+
+  sim->print_debug( "{} -- holy spells start --", *this );
   init_spells_holy();
+  sim->print_debug( "{} -- holy spells end --", *this );
 
   // Shared Spells
   talents.shared.mindbender          = ST( "Mindbender" );
@@ -3412,6 +3454,8 @@ void priest_t::init_spells()
   mastery_spells.echo_of_light  = find_mastery_spell( PRIEST_HOLY );
   mastery_spells.grace          = find_mastery_spell( PRIEST_DISCIPLINE );
   mastery_spells.shadow_weaving = find_mastery_spell( PRIEST_SHADOW );
+
+  sim->print_debug( "{} -- class spells start --", *this );
 
   // Priest Tree Talents
   // Row 1
@@ -3483,10 +3527,16 @@ void priest_t::init_spells()
   talents.phantom_reach     = CT( "Phantom Reach" );  // NYI
   talents.translucent_image = CT( "Translucent Image" );
 
+  sim->print_debug( "{} -- class spells end --", *this );
+  sim->print_debug( "{} -- pvp spells start --", *this );
+
   // PvP Talents
   talents.pvp.mindgames                  = find_spell( 375901 );
   talents.pvp.mindgames_healing_reversal = find_spell( 323707 );
   talents.pvp.mindgames_damage_reversal  = find_spell( 323706 );
+
+  sim->print_debug( "{} -- pvp spells end --", *this );
+  sim->print_debug( "{} -- archon spells start --", *this );
 
   // Archon Hero Talents (Holy/Shadow)
   talents.archon.halo                     = HT( "Halo" );
@@ -3522,25 +3572,35 @@ void priest_t::init_spells()
   talents.archon.focused_outburst         = HT( "Focused Outburst" );
   talents.archon.divine_halo              = HT( "Divine Halo" );
 
+  sim->print_debug( "{} -- archon spells end --", *this );
+  sim->print_debug( "{} -- oracle spells start --", *this );
+
   // Oracle Hero Talents (Holy/Discipline)
   talents.oracle.guiding_light         = HT( "Guiding Light" );
   talents.oracle.preventive_measures   = HT( "Preventive Measures" );
-  talents.oracle.preemptive_care       = HT( "Preemptive Care" );
-  talents.oracle.waste_no_time         = HT( "Waste No Time" );
-  talents.oracle.words_of_the_wise     = HT( "Words of the Wise" );
-  talents.oracle.assured_safety        = HT( "Assured Safety" );   // NYI
-  talents.oracle.divine_feathers       = HT( "Divine Feathers" );  // NYI
-  talents.oracle.save_the_day          = HT( "Save the Day" );     // NYI
-  talents.oracle.forseen_circumstances = HT( "Forseen Circumstances" );
-  talents.oracle.prophets_insight      = HT( "Prophets Insight" );    // NYI
-  talents.oracle.prophets_will         = HT( "Prophets Will" );       // NYI
-  talents.oracle.desperate_measures    = HT( "Desperate Measures" );
-  talents.oracle.prompt_prognosis      = HT( "Prompt Prognosis" );    // NYI
-  talents.oracle.piety                 = HT( "Piety" );               // NYI
-  talents.oracle.unfolding_vision      = HT( "Unfolding Vision" );    // NYI
-  talents.oracle.twinsight             = HT( "Twinsight" );
-  talents.oracle.twinsight_healing     = find_spell( 1232567 );
-  talents.oracle.twinsight_damage      = find_spell( 1232571 );
+  if ( specialization() == PRIEST_DISCIPLINE )
+    register_passive_effect_mask( talents.oracle.preventive_measures, effect_mask_t( true ).disable( 1, 4, 5 ) );
+  if ( specialization() == PRIEST_HOLY )
+    register_passive_effect_mask( talents.oracle.preventive_measures, effect_mask_t( false ).enable( 1, 4, 5 ) );
+  talents.oracle.preemptive_care        = HT( "Preemptive Care" );
+  talents.oracle.waste_no_time          = HT( "Waste No Time" );
+  talents.oracle.words_of_the_wise      = HT( "Words of the Wise" );
+  talents.oracle.assured_safety         = HT( "Assured Safety" );
+  talents.oracle.divine_feathers        = HT( "Divine Feathers" );
+  talents.oracle.save_the_day           = HT( "Save the Day" );
+  talents.oracle.foreseen_circumstances = HT( "Foreseen Circumstances" );
+  talents.oracle.prophets_insight       = HT( "Prophet's Insight" );
+  talents.oracle.prophets_will          = HT( "Prophet's Will" );
+  talents.oracle.desperate_measures     = HT( "Desperate Measures" );
+  talents.oracle.prompt_prognosis       = HT( "Prompt Prognosis" );
+  talents.oracle.piety                  = HT( "Piety" );
+  talents.oracle.unfolding_vision       = HT( "Unfolding Vision" );
+  talents.oracle.twinsight              = HT( "Twinsight" );
+  talents.oracle.twinsight_healing      = find_spell( 1232567 );
+  talents.oracle.twinsight_damage       = find_spell( 1232571 );
+    
+  sim->print_debug( "{} -- oracle spells end --", *this );
+  sim->print_debug( "{} -- voidweaver spells start --", *this );
 
   // Voidweaver Hero Talents (Discipline/Shadow)
   talents.voidweaver.void_torrent           = HT( "Void Torrent" );   // Shadow Only
@@ -3571,6 +3631,8 @@ void priest_t::init_spells()
   talents.voidweaver.overwhelming_shadows   = HT( "Overwhelming Shadows" );
   talents.voidweaver.collapsing_void        = HT( "Collapsing Void" );
   talents.voidweaver.collapsing_void_damage = find_spell( 448405 );
+
+  sim->print_debug( "{} -- voidweaver spells end --", *this );
 
  
   register_passive_affect_list( talents.discipline.inner_focus, affect_list_t( 1 ).add_spell( 17, 1253593 ) );
@@ -3750,7 +3812,7 @@ void priest_t::init_background_actions()
 {
   player_t::init_background_actions();
 
-  background_actions.shadow_word_death = new actions::spells::shadow_word_death_t( *this, 200_ms );
+  background_actions.shadow_word_death = new actions::spells::shadow_word_death_t( *this, 250_ms );
   background_actions.atonement         = new actions::heals::atonement_t( *this );
   background_actions.halo              = new actions::spells::halo_t( *this, true );
   if ( is_ptr() && talents.archon.halo.enabled() )
@@ -4333,7 +4395,7 @@ void priest_t::trigger_idol_of_cthun( action_state_t* s )
 }
 
 // Trigger Atonement
-void priest_t::trigger_atonement( action_state_t* s, double mul )
+void priest_t::trigger_atonement( action_state_t* s, double mul, bool apply_sqrt )
 {
   if ( !talents.discipline.atonement.enabled() )
     return;
@@ -4346,15 +4408,24 @@ void priest_t::trigger_atonement( action_state_t* s, double mul )
 
   auto r = s->result_raw;
 
-  r *= mul;
+  sim->print_debug( " {} triggers atonement from {}. Original damage: {}, raw damage: {}, atonement mul: {}, fed_base: {}", *this, *s->action, s->result_amount, r, mul, mul * r );
 
-  auto* state = background_actions.atonement->get_state();
-  background_actions.atonement->snapshot_state( state, background_actions.atonement->amount_type( state ) );
-  state->target      = this;
-  state->crit_chance = s->result == RESULT_CRIT ? 1.0 : 0.0;
+  background_actions.atonement->may_crit = s->result == RESULT_CRIT;
 
-  background_actions.atonement->base_dd_min = background_actions.atonement->base_dd_max = r;
-  background_actions.atonement->schedule_execute( state );
+  if ( !apply_sqrt )
+  {
+    auto old_reduced = background_actions.atonement->reduced_aoe_targets;
+
+    background_actions.atonement->reduced_aoe_targets = 20.0;
+
+    background_actions.atonement->execute_on_target( s->target, r * mul );
+
+    background_actions.atonement->reduced_aoe_targets = old_reduced;
+  }
+  else
+  {
+    background_actions.atonement->execute_on_target( s->target, r * mul );
+  }
 }
 
 // Trigger Divine Aegis

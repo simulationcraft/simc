@@ -597,7 +597,7 @@ public:
       player_talent_t assured_safety;
       player_talent_t divine_feathers;
       player_talent_t save_the_day;
-      player_talent_t forseen_circumstances;
+      player_talent_t foreseen_circumstances;
       player_talent_t prophets_insight;
       player_talent_t prophets_will;
       player_talent_t desperate_measures;
@@ -1027,10 +1027,9 @@ public:
                          bool affected_by_naaru = true );
   double generate_insanity( double num_amount, gain_t* g, action_t* action );
   double tick_damage_over_time( timespan_t duration, const dot_t* dot ) const;
-  void trigger_inescapable_torment( player_t* target, bool echo = false, double mod = 1.0 );
-  void idol_of_yshaarj_check_and_expire();
+  void trigger_inescapable_torment( player_t* target, double duration_mod = 1.0, double dmg_mod = 1.0 );
   void trigger_idol_of_cthun( action_state_t* );
-  void trigger_atonement( action_state_t*, double );
+  void trigger_atonement( action_state_t*, double, bool apply_sqrt = true );
   void trigger_divine_aegis( action_state_t* );
   void spawn_idol_of_cthun( action_state_t* );
   void trigger_shadowy_apparitions( proc_t* proc, player_t* target, double apparition_damage_mod = 1.0, bool triggers_shadeburst = true );
@@ -1082,25 +1081,6 @@ public:
     a->background = true;
     secondary_action_list.push_back( a );
     return a;
-  }
-
-  unsigned int specialization_aura_id()
-  {
-    switch ( specialization() )
-    {
-      case PRIEST_SHADOW:
-        return specs.shadow_priest->id();
-        break;
-      case PRIEST_DISCIPLINE:
-        return specs.discipline_priest->id();
-        break;
-      case PRIEST_HOLY:
-        return specs.holy_priest->id();
-        break;
-      default:
-        return specs.priest->id();
-        break;
-    }
   }
 
   std::string default_potion() const override;
@@ -1250,11 +1230,12 @@ public:
     // DISCIPLINE BUFF EFFECTS
     if ( p().specialization() == PRIEST_DISCIPLINE )
     {
-      parse_effects( p().buffs.weal_and_woe );
       parse_effects( p().buffs.archangel );
-      parse_effects( p().buffs.holy_ray );
       parse_effects( p().buffs.evangelism );
       parse_effects( p().buffs.greater_smite );
+      parse_effects( p().buffs.holy_ray );
+      parse_effects( p().buffs.voidheart );
+      parse_effects( p().buffs.weal_and_woe );
     }
 
     // HOLY BUFF EFFECTS
@@ -1570,9 +1551,6 @@ struct priest_spell_t : public priest_action_t<spell_t>
     if ( p().talents.oracle.prophets_insight.enabled() &&
          ( dbc::get_school_mask( s->action->school ) & SCHOOL_MASK_HOLY ) == SCHOOL_MASK_HOLY )
       mul *= 1.0 + p().talents.oracle.prophets_insight->effectN( 4 ).percent();
-
-    if ( p().talents.voidweaver.voidheart.enabled() && p().buffs.voidheart->check() )
-      mul *= 1.0 + p().talents.voidweaver.voidheart->effectN( 2 ).percent();
 
     return mul;
   }

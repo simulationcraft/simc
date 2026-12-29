@@ -1576,6 +1576,7 @@ struct mage_spell_t : public spell_t
   struct triggers_t
   {
     bool clearcasting = false;
+    bool fevered_incantation = true;
     bool from_the_ashes = false;
     bool frostfire_empowerment = false;
     bool ignite = false;
@@ -1588,8 +1589,10 @@ struct mage_spell_t : public spell_t
   } triggers;
 
   bool calculate_on_impact;
+  const spell_data_t* impact_spell_data = nullptr;
   unsigned impact_flags;
   double base_ignite_multiplier = 1.0;
+  double overflowing_energy_bonus = 0.0;
 
   double freezing_chance = 1.0;
   int freezing_stacks = 0;
@@ -1678,6 +1681,16 @@ public:
 
     if ( !harmful )
       default_target = target = player;
+
+    for ( const auto& eff : p()->buffs.overflowing_energy->data().effects() )
+    {
+      assert( eff.type() == E_APPLY_AURA && eff.subtype() == A_ADD_FLAT_MODIFIER && eff.misc_value1() == 7 );
+
+      // TODO: The effects aren't properly masked off, so FFB is affected by Frost's and Fire's effects,
+      // giving it a total of +30% increase per stack.
+      if ( data().affected_by( eff ) || ( impact_spell_data && impact_spell_data->affected_by( eff ) ) )
+        overflowing_energy_bonus += eff.percent();
+    }
   }
 
   void init_finished() override
@@ -1737,7 +1750,7 @@ public:
       c += p()->buffs.combustion->data().effectN( 1 ).percent();
 
     if ( affected_by.overflowing_energy )
-      c += p()->buffs.overflowing_energy->check_stack_value();
+      c += p()->buffs.overflowing_energy->check() * overflowing_energy_bonus;
 
     return c;
   }
@@ -1786,6 +1799,7 @@ public:
   {
     calculate_on_impact = true;
     auto spell = player->find_spell( spell_id );
+    impact_spell_data = spell;
 
     // Radius is given by the parent spell, not by the child.
     // Restore it after parse_effect_data finishes.
@@ -1910,7 +1924,8 @@ public:
     if ( affected_by.overflowing_energy )
       p()->trigger_merged_buff( p()->buffs.overflowing_energy, s->result != RESULT_CRIT );
 
-    if ( p()->talents.fevered_incantation.ok() && s->result_type == result_amount_type::DMG_DIRECT )
+    if ( triggers.fevered_incantation && p()->talents.fevered_incantation.ok()
+      && s->result_type == result_amount_type::DMG_DIRECT )
       p()->trigger_merged_buff( p()->buffs.fevered_incantation, s->result == RESULT_CRIT );
   }
 
@@ -1974,10 +1989,12 @@ public:
 
     if ( p()->bugs && s->result == RESULT_CRIT )
     {
-      double spell_bonus  = composite_crit_damage_bonus_multiplier() * composite_target_crit_damage_bonus_multiplier( s->target );
+      // Crits contribute 210% of their non-crit damage to Ignite. Crit damage bonuses
+      // (Charm of Aegwynn, Dualcasting Adept) have no effect on this. The source is unknown.
+      double ignite_crit_mult = 2.0 * 1.05;
       double global_bonus = composite_player_critical_multiplier( s );
       trigger_dmg /= 1.0 + s->result_crit_bonus;
-      trigger_dmg *= ( 1.0 + spell_bonus ) * global_bonus;
+      trigger_dmg *= ignite_crit_mult * global_bonus;
       // TODO: This calculation is incomplete because it doesn't take into
       // account crit_bonus or the pvp rules. However, in normal situations
       // it's pretty close to what happens in game.
@@ -2543,10 +2560,10 @@ struct void_corrosion_t final : public spell_t
 
 // TODO: This spell hasn't yet been hotfixed on beta.
 //       Double check the behavior once this hotfix is in.
-struct burnout_t final : public spell_t
+struct burnout_t final : public mage_spell_t
 {
   burnout_t( std::string_view n, mage_t* p ) :
-    spell_t( n, p, p->find_spell( 1271335 ) )
+    mage_spell_t( n, p, p->find_spell( 1271335 ) )
   {
     background = proc = true;
     base_dd_min = base_dd_max = 1.0;
@@ -2554,10 +2571,10 @@ struct burnout_t final : public spell_t
 
   void init() override
   {
-    spell_t::init();
+    mage_spell_t::init();
 
-    // TODO: Check this this is correct in all cases.
     snapshot_flags &= STATE_NO_MULTIPLIER;
+    snapshot_flags |= STATE_MUL_SPELL_DA;
   }
 };
 
@@ -2588,7 +2605,8 @@ struct ignite_t final : public residual_action::residual_periodic_action_t<spell
       debuff->current_value += d->state->result_amount * p->sets->set( MAGE_FIRE, MID3, B2 )->effectN( 1 ).percent();
     }
 
-    if ( !p->executing || p->executing->id != 2948 ) // Heat Shimmer cannot trigger while Scorch is casting
+    // Heat Shimmer cannot trigger while Scorch is casting
+    if ( !p->buffs.combustion->check() && ( !p->executing || p->executing->id != 2948 ) )
       p->buffs.heat_shimmer->trigger();
 
     if ( p->get_active_dots( d ) <= p->talents.intensifying_flame->effectN( 1 ).base_value() )
@@ -2644,6 +2662,7 @@ struct arcane_orb_t final : public arcane_mage_spell_t
     parse_options( options_str );
     may_miss = false;
     aoe = -1;
+    triggers.clearcasting = type == ao_type::NORMAL;
 
     std::string_view bolt_name;
     switch ( type )
@@ -2691,15 +2710,15 @@ struct arcane_orb_t final : public arcane_mage_spell_t
     arcane_mage_spell_t::execute();
 
     p()->trigger_arcane_charge();
-
-    // Not in spelldata: The cap is listed as a tooltip variable in the description, rather than a data field
-    int salvo = as<int>( p()->talents.expanded_mind->effectN( 2 ).base_value() * std::min( 3, num_targets_hit ) );
-    p()->trigger_arcane_salvo( salvo_source, salvo );
   }
 
   void impact( action_state_t* s ) override
   {
     arcane_mage_spell_t::impact( s );
+
+    // Not in spelldata: The cap is listed as a tooltip variable in the description, rather than a data field
+    if ( s->chain_target < 3 )
+      p()->trigger_arcane_salvo( salvo_source, as<int>( p()->talents.expanded_mind->effectN( 2 ).base_value() ) );
 
     if ( p()->talents.splintering_orbs.ok() )
     {
@@ -3044,6 +3063,7 @@ struct arcane_pulse_t final : public arcane_mage_spell_t
     triggers.clearcasting = triggers.spellfire_sphere = triggers.mana_cascade = !echo;
     affected_by.illuminated_thoughts = true;
     reduced_aoe_targets = data().effectN( 2 ).base_value();
+    full_amount_targets = 1;
 
     if ( echo )
     {
@@ -3075,8 +3095,10 @@ struct arcane_pulse_t final : public arcane_mage_spell_t
     player_t* effect_target = target;
     if ( !background )
     {
-      // Not in spelldata: The cap is listed as a tooltip variable in the description, rather than a data field
-      int salvo = as<int>( p()->talents.expanded_mind->effectN( 4 ).base_value() * std::min( 4, num_targets_hit ) );
+      // Not in spelldata: The cap is listed as a tooltip variable in the description, rather than a data field.
+      // Bug: The tooltip variable mentions a cap of 4, but ingame behavior caps at 5 salvo at 5 targets.
+      int salvo_targets = std::min( p()->bugs ? 5 : 4, num_targets_hit );
+      int salvo = as<int>( p()->talents.expanded_mind->effectN( 4 ).base_value() * salvo_targets );
       p()->trigger_arcane_salvo( salvo_source, salvo );
 
       effect_target = rng().range( target_list() );
@@ -3840,11 +3862,8 @@ struct filler_spell_t : custom_state_spell_t<Base, frostfire_data_t>
 
     if ( this->result_is_hit( s->result ) && apply_frostfire_empowerment( s ) )
     {
-      double amount = s->result_total;
-      // TODO: Doesn't seem to benefit from crits on the main target
-      if ( this->p()->bugs )
-        amount /= 1.0 + s->result_crit_bonus;
-      this->p()->action.frostfire_empowerment->execute_on_target( s->target, this->p()->talents.frostfire_empowerment->effectN( 2 ).percent() * amount );
+      this->p()->action.frostfire_empowerment->execute_on_target(
+          s->target, this->p()->talents.frostfire_empowerment->effectN( 2 ).percent() * s->result_total );
     }
   }
 
@@ -3864,11 +3883,8 @@ private:
 
 struct fireball_t final : public filler_spell_t<fire_mage_spell_t>
 {
-  double master_of_flame_mult;
-
   fireball_t( std::string_view n, mage_t* p, std::string_view options_str, bool frostfire_ = false ) :
-    filler_spell_t( frostfire_, n, p, frostfire_ ? p->talents.frostfire_bolt : p->find_specialization_spell( "Fireball" ) ),
-    master_of_flame_mult( 1.0 )
+    filler_spell_t( frostfire_, n, p, frostfire_ ? p->talents.frostfire_bolt : p->find_specialization_spell( "Fireball" ) )
   {
     parse_options( options_str );
     if ( frostfire )
@@ -3876,9 +3892,6 @@ struct fireball_t final : public filler_spell_t<fire_mage_spell_t>
     affected_by.overflowing_energy = true;
     triggers.hot_streak = TT_ALL_TARGETS;
     triggers.ignite = triggers.from_the_ashes = triggers.frostfire_empowerment = true;
-
-    if ( p->talents.master_of_flame.ok() )
-      master_of_flame_mult *= 1.0 + p->find_spell( 1217750 )->effectN( 1 ).percent();
 
     if ( data().ok() && p->talents.frostfire_empowerment.ok() )
       add_child( p->action.frostfire_empowerment );
@@ -3917,9 +3930,6 @@ struct fireball_t final : public filler_spell_t<fire_mage_spell_t>
   double composite_da_multiplier( const action_state_t* s ) const override
   {
     double m = filler_spell_t::composite_da_multiplier( s );
-
-    if ( !p()->buffs.combustion->check() )
-      m *= master_of_flame_mult;
 
     if ( fireball_execute_active( s->target ) )
       m *= 1.0 + p()->talents.scald->effectN( 1 ).percent();
@@ -3984,6 +3994,8 @@ struct glacial_assault_t final : public frost_mage_spell_t
   {
     background = proc = true;
     aoe = -1;
+    reduced_aoe_targets = 8; // Not present in spelldata at all
+    full_amount_targets = 1;
     freezing_stacks = as<int>( p->talents.glacial_assault->effectN( 2 ).base_value() );
     affected_by.freeze_and_shatter_1 = true; // TODO: Technically, this is effect 5 that does it by label
   }
@@ -4204,14 +4216,14 @@ struct void_comet_t final : public frost_mage_spell_t
   }
 };
 
-struct void_bolt_t final : public frost_mage_spell_t
+struct void_bolt_t final : public spell_t
 {
   action_t* comet = nullptr;
   double comet_chance = 0.0;
   timespan_t comet_icd = 0_ms;
 
   void_bolt_t( std::string_view n, mage_t* p ) :
-    frost_mage_spell_t( n, p, p->find_spell( 1329980 ) )
+    spell_t( n, p, p->find_spell( 1329980 ) )
   {
     background = proc = true;
 
@@ -4225,11 +4237,13 @@ struct void_bolt_t final : public frost_mage_spell_t
 
   void impact( action_state_t* s ) override
   {
-    frost_mage_spell_t::impact( s );
+    spell_t::impact( s );
 
-    if ( comet && result_is_hit( s->result ) && p()->cooldowns.void_comet->up() && rng().roll( comet_chance ) )
+    auto p = debug_cast<mage_t*>( player );
+
+    if ( comet && result_is_hit( s->result ) && p->cooldowns.void_comet->up() && rng().roll( comet_chance ) )
     {
-      p()->cooldowns.void_comet->start( comet_icd );
+      p->cooldowns.void_comet->start( comet_icd );
       comet->execute_on_target( s->target );
     }
   }
@@ -4683,6 +4697,7 @@ struct conflagration_t final : public mage_spell_t
   {
     aoe = as<int>( p->talents.conflagration->effectN( 1 ).base_value() );
     background = proc = true;
+    triggers.fevered_incantation = false;
   }
 };
 
@@ -4712,6 +4727,8 @@ struct fire_blast_t final : public fire_mage_spell_t
 
   void execute() override
   {
+    p()->buffs.feel_the_burn->trigger();
+
     fire_mage_spell_t::execute();
 
     // Fire Blast is now Fire only, so a spec check is no longer necessary
@@ -4720,8 +4737,6 @@ struct fire_blast_t final : public fire_mage_spell_t
       trigger_meteorite( target, as<int>( p()->talents.glorious_incandescence->effectN( 1 ).base_value() ) );
       p()->buffs.glorious_incandescence->decrement();
     }
-
-    p()->buffs.feel_the_burn->trigger();
   }
 
   void impact( action_state_t* s ) override
@@ -4810,6 +4825,10 @@ struct meteor_impact_t final : public fire_mage_spell_t
 
   void execute() override
   {
+    // Void Empowerment's mastery buff affects the Ignites from the same Meteor.
+    for ( auto t : target_list() )
+      p()->trigger_void_corrosion( t );
+
     fire_mage_spell_t::execute();
 
     p()->ground_aoe_expiration[ AOE_METEOR_BURN ] = sim->current_time() + meteor_burn_duration;
@@ -4822,9 +4841,6 @@ struct meteor_impact_t final : public fire_mage_spell_t
 
     if ( result_is_hit( s->result ) && p()->action.shatter.meteor )
       p()->trigger_shatter( s->target, p()->action.shatter.meteor, freezing_consume, shatter_source );
-
-    if ( result_is_hit( s->result ) )
-      p()->trigger_void_corrosion( s->target );
   }
 };
 
@@ -4932,6 +4948,13 @@ struct meteorite_impact_t final : public mage_spell_t
 
   void execute() override
   {
+    // Bug: Meteorites also triggers Void Corrosion
+    if ( p()->bugs )
+    {
+      for ( auto t : target_list() )
+        p()->trigger_void_corrosion( t );
+    }
+
     mage_spell_t::execute();
 
     if ( !p()->talents.pyrocosm.ok() )
@@ -4940,15 +4963,6 @@ struct meteorite_impact_t final : public mage_spell_t
     if ( p()->specialization() == MAGE_FIRE )
       // TODO: Double check apply_recharge_rate
       p()->cooldowns.fire_blast->adjust( -p()->talents.pyrocosm->effectN( 4 ).time_value(), true, false );
-  }
-
-  void impact( action_state_t* s ) override
-  {
-    mage_spell_t::impact( s );
-
-    // Bug: Meteorite also triggers Void Corrosion.
-    if ( p()->bugs && result_is_hit( s->result ) )
-      p()->trigger_void_corrosion( s->target );
   }
 };
 
@@ -6602,6 +6616,7 @@ void mage_t::create_buffs()
                                      ->set_default_value_from_effect( 1 )
                                      ->set_pct_buff_type( STAT_PCT_BUFF_MASTERY )
                                      ->set_cooldown( find_spell( 383391 )->internal_cooldown() )
+                                     ->set_activated( true )
                                      ->set_chance( talents.feel_the_burn.ok() );
   buffs.fevered_incantation      = make_buff( this, "fevered_incantation", find_spell( 383811 ) )
                                      ->set_default_value( talents.fevered_incantation->effectN( 1 ).percent() )
@@ -6695,8 +6710,6 @@ void mage_t::create_buffs()
                                ->set_pct_buff_type( STAT_PCT_BUFF_INTELLECT )
                                ->set_chance( talents.brainstorm.ok() );
   buffs.overflowing_energy = make_buff( this, "overflowing_energy", find_spell( 394195 ) )
-                               // TODO: ABar value?
-                               ->set_default_value_from_effect( specialization() == MAGE_FIRE ? 1 : 2 )
                                ->set_chance( talents.overflowing_energy.ok() );
 
 

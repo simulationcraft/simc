@@ -618,6 +618,8 @@ public:
     propagate_const<proc_t *> blackout_combo_keg_smash;
     propagate_const<proc_t *> charred_passions;
     propagate_const<proc_t *> elusive_footwork_proc;
+    propagate_const<proc_t *> rushing_wind_kick_cb_proc;
+    propagate_const<proc_t *> rushing_wind_kick_mid3_proc;
     propagate_const<proc_t *> salsalabims_strength;
     propagate_const<proc_t *> tranquil_spirit_expel_harm;
     propagate_const<proc_t *> tranquil_spirit_goto;

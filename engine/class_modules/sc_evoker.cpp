@@ -1819,7 +1819,6 @@ struct evoker_t : public player_t
 
   // Character Definitions
   void validate_sim_options() override;
-  unsigned int specialization_aura_id();
   void init_action_list() override;
   void init_blizzard_action_list() override;
   parsed_assisted_combat_rule_t parse_assisted_combat_rule( const assisted_combat_rule_data_t& rule,
@@ -5755,29 +5754,35 @@ struct eternity_surge_t : public empowered_charge_spell_t
 struct azure_strike_base_t : public evoker_spell_t
 {
   action_t* echoing_strike;
+  bool can_generate_burst;
   azure_strike_base_t( std::string_view name, evoker_t* p, const spell_data_t* spell, std::string_view options_str )
-    : evoker_spell_t( name, p, spell, options_str ), echoing_strike( this )
+    : evoker_spell_t( name, p, spell, options_str ), echoing_strike( this ), can_generate_burst( true )
   {
   }
 
   void execute() override
   {
     evoker_spell_t::execute();
-    double eb_chance =
-        p()->talent.azure_essence_burst->effectN( 1 ).percent() * ( 1.0 + p()->buff.inner_flame->check_stack_value() );
 
-    auto crit = ( composite_crit_chance() + composite_target_crit_chance( target ) ) * composite_crit_chance_multiplier();
+    if ( can_generate_burst )
+    {
+      double eb_chance = p()->talent.azure_essence_burst->effectN( 1 ).percent() *
+                         ( 1.0 + p()->buff.inner_flame->check_stack_value() );
 
-    if ( p()->talent.azure_essence_burst.ok() && ( p()->buff.dragonrage->up() || rng().roll( eb_chance ) ) )
-    {
-      p()->buff.essence_burst->trigger();
-      p()->proc.azure_essence_burst->occur();
-    }
-    else if ( p()->talent.flameshaper.titanic_precision.ok() && rng().roll( crit ) &&
-              rng().roll( rng().roll( eb_chance ) ) )
-    {
-      p()->buff.essence_burst->trigger();
-      p()->proc.titanic_precision_azure_essence_burst->occur();
+      auto crit =
+          ( composite_crit_chance() + composite_target_crit_chance( target ) ) * composite_crit_chance_multiplier();
+
+      if ( p()->talent.azure_essence_burst.ok() && ( p()->buff.dragonrage->up() || rng().roll( eb_chance ) ) )
+      {
+        p()->buff.essence_burst->trigger();
+        p()->proc.azure_essence_burst->occur();
+      }
+      else if ( p()->talent.flameshaper.titanic_precision.ok() && rng().roll( crit ) &&
+                rng().roll( rng().roll( eb_chance ) ) )
+      {
+        p()->buff.essence_burst->trigger();
+        p()->proc.titanic_precision_azure_essence_burst->occur();
+      }
     }
   }
 
@@ -5813,7 +5818,7 @@ struct azure_strike_t : public azure_strike_base_t
 
   bool action_ready() override
   {
-    if ( p()->buff.azure_sweep->check() || p()->buff.void_infusion->check() && p()->specialization() == EVOKER_AUGMENTATION )
+    if ( p()->buff.azure_sweep->check() || ( p()->buff.void_infusion->check() && p()->specialization() == EVOKER_AUGMENTATION ) )
       return false;
 
     return azure_strike_base_t::action_ready();
@@ -5831,6 +5836,9 @@ struct void_strike_t : public azure_strike_base_t
       duplicate_extension( p->sets->set( EVOKER_AUGMENTATION, MID3, B4 )->effectN( 2 ).time_value() )
   {
     aoe = as<int>( data().effectN( 1 ).base_value() );
+    
+    can_generate_burst = false; // Assumed bug, last tested 2026/12/29
+
     echoing_strike = p->get_secondary_action<azure_strike_t>( "azure_strike_echo", "azure_strike_echo", "" );
     add_child( echoing_strike );
   }
@@ -9557,25 +9565,6 @@ void evoker_t::validate_sim_options()
       sim->error( "Single actor batch is not supported for Augmentation, disabling." );
       sim->single_actor_batch = false;
     }
-  }
-}
-
-unsigned int evoker_t::specialization_aura_id()
-{
-  switch ( specialization() )
-  {
-    case EVOKER_DEVASTATION:
-      return spec.devastation->id();
-      break;
-    case EVOKER_PRESERVATION:
-      return spec.preservation->id();
-      break;
-    case EVOKER_AUGMENTATION:
-      return spec.augmentation->id();
-      break;
-    default:
-      return 356816;
-      break;
   }
 }
 
