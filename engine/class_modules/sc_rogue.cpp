@@ -5682,13 +5682,6 @@ struct secret_technique_t : public rogue_attack_t
       trigger_shadow_clone( execute_state, mid3_subtlety_4pc_attack, 1.0, base_delay + clone_delay_mid3_subtlety_4pc );
     }
 
-    // Manually expire Cold Blood due to special handling above
-    if ( p()->buffs.cold_blood->check() )
-    {
-      p()->buffs.cold_blood->expire();
-      cold_blood_consumed_proc->occur();
-    }
-
     if ( p()->talent.trickster.flawless_form->ok() )
     {
       p()->buffs.flawless_form->execute();
