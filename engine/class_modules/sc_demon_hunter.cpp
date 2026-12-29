@@ -9800,16 +9800,18 @@ struct student_of_suffering_buff_t : public demon_hunter_buff_t<buff_t>
   student_of_suffering_buff_t( demon_hunter_t* p )
     : base_t( *p, "student_of_suffering", p->hero_spec.student_of_suffering_buff )
   {
-    energize = p->get_background_action<actions::demon_hunter_energize_t>(
-        "student_of_suffering_energize", p->hero_spec.student_of_suffering_buff->effectN( 2 ).trigger() );
-
     set_default_value_from_effect_type( A_MOD_MASTERY_PCT );
     set_pct_buff_type( STAT_PCT_BUFF_MASTERY );
     set_tick_behavior( buff_tick_behavior::REFRESH );
     set_tick_on_application( false );
     set_period( 2_s );
 
-    set_tick_callback( [ this ]( buff_t*, int, timespan_t ) { energize->execute(); } );
+    if ( data().ok() )
+    {
+      energize = p->get_background_action<actions::demon_hunter_energize_t>(
+          "student_of_suffering_energize", p->hero_spec.student_of_suffering_buff->effectN( 2 ).trigger() );
+      set_tick_callback( [ this ]( buff_t*, int, timespan_t ) { energize->execute(); } );
+    }
   }
 };
 
@@ -11810,8 +11812,8 @@ void demon_hunter_t::init_spells()
       conditional_spell_lookup( specialization() == DEMON_HUNTER_DEVOURER && talent.devourer.the_hunt->ok() &&
                                     talent.scarred.demonic_intensity->ok(),
                                 1259431 );
-  hero_spec.pierce_the_veil = spec_talent_spell_lookup( DEMON_HUNTER_DEVOURER, talent.scarred.demonsurge, 1245483 );
-  hero_spec.reapers_toll    = spec_talent_spell_lookup( DEMON_HUNTER_DEVOURER, talent.scarred.demonsurge, 1245470 );
+  hero_spec.pierce_the_veil   = spec_talent_spell_lookup( DEMON_HUNTER_DEVOURER, talent.scarred.demonsurge, 1245483 );
+  hero_spec.reapers_toll      = spec_talent_spell_lookup( DEMON_HUNTER_DEVOURER, talent.scarred.demonsurge, 1245470 );
   hero_spec.reapers_toll_buff = spec_talent_spell_lookup( DEMON_HUNTER_DEVOURER, talent.scarred.demonsurge, 1245523 );
   hero_spec.volatile_instinct =
       spec_talent_spell_lookup( DEMON_HUNTER_DEVOURER, talent.scarred.volatile_instinct, 1272462 );
