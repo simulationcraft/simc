@@ -5153,6 +5153,7 @@ void experimental_azerite_infuser( special_effect_t& effect )
   buff_rppm->cooldown_ = 0_ms; // Handled by the use effect
   buff_rppm->cooldown_category_ = 0; // Handled by the use effect
   buff_rppm->proc_flags2_       = PF2_ALL_HIT;
+  buff_rppm->disable_buff();  // The callback swaps between the buffs created above
   effect.player->special_effects.push_back( buff_rppm );
 
   auto buff_cb = new unstable_infusion_cb_t( *buff_rppm, buffs, available_ratings );
@@ -7588,7 +7589,7 @@ void reaping( special_effect_t& effect )
 
   auto dmg_multiplier  = effect.driver()->effectN( 2 ).percent();
   auto heal_multiplier = effect.driver()->effectN( 3 ).percent();
-  
+
   effect.player->callbacks.register_callback_execute_function(
       effect.spell_id, [ dmg, heal, dmg_multiplier, heal_multiplier ]( dbc_proc_callback_t* e, const spell_data_t*, player_t* t, action_state_t* s ) {
         auto is_dmg = t->is_enemy();
