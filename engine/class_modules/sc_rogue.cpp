@@ -3999,10 +3999,10 @@ struct blade_flurry_attack_t : public rogue_attack_t
   {
     rogue_attack_t::init();
     
-    if ( p()->is_ptr() )
-      snapshot_flags &= STATE_TGT_MUL_DA;
-    else
+    if ( !p()->is_ptr() )
+    {
       snapshot_flags |= STATE_TGT_MUL_DA;
+    }
   }
 
   bool procs_poison() const override
@@ -6568,10 +6568,10 @@ struct caustic_spatter_t : public rogue_attack_t
   {
     rogue_attack_t::init();
 
-    if ( p()->is_ptr() )
-      snapshot_flags &= STATE_TGT_MUL_DA;
-    else
+    if ( !p()->is_ptr() )
+    {
       snapshot_flags |= STATE_TGT_MUL_DA;
+    }
   }
 
   bool procs_poison() const override
