@@ -7619,7 +7619,9 @@ void spirit( special_effect_t& effect )
     void tick( dot_t* d ) override
     {
       generic_heal_t::tick( d );
-      player->resource_gain( RESOURCE_MANA, player->resources.max[ RESOURCE_MANA ] * pct_mana_gain, gain, this );
+
+      if ( player->resources.active_resource[ RESOURCE_MANA ] )
+        player->resource_gain( RESOURCE_MANA, player->resources.max[ RESOURCE_MANA ] * pct_mana_gain, gain, this );
     }
   };
 
