@@ -7612,6 +7612,7 @@ void spirit( special_effect_t& effect )
     spirit_heal_t( const special_effect_t& e, const spell_data_t* s )
       : generic_heal_t( e, "spirit", s ), pct_mana_gain( e.driver()->effectN( 2 ).percent() / 100 )
     {
+      harmful      = false;
       dot_duration = e.player->sim->max_time * 2 * ( 1.0 + e.player->sim->vary_combat_length );
       base_td      = e.driver()->effectN( 1 ).average( e );
     }
