@@ -7128,7 +7128,8 @@ struct reapers_toll_t : public voidsurge_trigger_t<voidsurge_ability::REAPERS_TO
 
   bool action_ready() override
   {
-    if ( !dh()->buff.reapers_toll->check() )
+    // Dec 28 2026 Hotfix: Reapers Toll is no longer usable outside of meta, but the aura is not removed on meta exit.
+    if ( !dh()->buff.metamorphosis->check() )
     {
       return false;
     }
