@@ -543,11 +543,6 @@ public:
 
       priest().expand_entropic_rift();
             
-      if ( priest().talents.discipline.holy_ray.enabled() )
-      {
-        priest().buffs.holy_ray->trigger();
-      }
-
       damage->set_target( d->state->target );
 
       state_t* state       = damage->cast_state( damage->get_state() );
@@ -562,6 +557,12 @@ public:
       }
 
       damage->schedule_execute( state );
+      
+      if ( priest().talents.discipline.holy_ray.enabled() )
+      {
+        priest().buffs.holy_ray->trigger();
+      }
+
     }
   }
 
