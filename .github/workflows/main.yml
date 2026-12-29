@@ -199,7 +199,7 @@ jobs:
 
   spec-test:
     needs: [build, spec-test-selection]
-    if: github.base_ref == github.event.repository.default_branch || github.ref_name == github.event.repository.default_branch
+    if: ${{ ( github.base_ref == github.event.repository.default_branch || github.ref_name == github.event.repository.default_branch ) && ! cancelled() }}
     uses: ./.github/workflows/spec_test.yml
     with:
       cache-key: ubuntu-clang++-20-for_run-${{ github.sha }}-cpp-20
@@ -208,7 +208,7 @@ jobs:
 
   spec-test-ptr:
     needs: [build, spec-test-selection]
-    if: github.base_ref == github.event.repository.default_branch || github.ref_name == github.event.repository.default_branch
+    if: ${{ ( github.base_ref == github.event.repository.default_branch || github.ref_name == github.event.repository.default_branch ) && ! cancelled() }}
     uses: ./.github/workflows/spec_test.yml
     with:
       cache-key: ubuntu-clang++-20-for_run-${{ github.sha }}-cpp-20
