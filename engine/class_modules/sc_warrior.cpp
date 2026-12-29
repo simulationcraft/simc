@@ -3691,17 +3691,20 @@ struct slam_t : public slam_base_t
       set_replacement_action( new heroic_strike_t( p, options_str ), p->buff.master_of_warfare_proc, false );
   }
 
-  slam_t( util::string_view name, warrior_t* p )
+  slam_t( util::string_view name, warrior_t* p, bool is_fervor = false )
   : slam_base_t( name, p, p->spell.slam )
   {
     background = true;
+    from_fervor = is_fervor;
     applies_void_burn = false;
     std::string heroic_strike_name = "heroic_strike_";
     if ( util::starts_with( name, "slam_") )
       heroic_strike_name += name.substr(5);
     else
       heroic_strike_name += name;
-    set_replacement_action( get_action<heroic_strike_t>( heroic_strike_name, p ), p->buff.master_of_warfare_proc );
+    auto heroic_strike = debug_cast<heroic_strike_t*>( get_action<heroic_strike_t>( heroic_strike_name, p ) );
+    heroic_strike->from_fervor = is_fervor;
+    set_replacement_action( heroic_strike, p->buff.master_of_warfare_proc );
   }
 };
 
@@ -3732,8 +3735,7 @@ struct cleave_t : public warrior_attack_t
 
     if ( p->talents.arms.fervor_of_battle->ok() )
     {
-      fervor_slam                               = new slam_t( "slam_cleave_fervor_of_battle", p );
-      fervor_slam->from_fervor                  = true;
+      fervor_slam = new slam_t( "slam_cleave_fervor_of_battle", p, true );
       add_child( fervor_slam );
     }
     if ( p->talents.slayer.reap_the_storm->ok() )
@@ -6946,8 +6948,7 @@ struct arms_whirlwind_parent_t : public warrior_attack_t
 
       if ( p->talents.arms.fervor_of_battle->ok() )
       {
-        fervor_slam                               = new slam_t( "slam_whirlwind_fervor_of_battle", p );
-        fervor_slam->from_fervor                  = true;
+        fervor_slam = new slam_t( "slam_whirlwind_fervor_of_battle", p, true );
         add_child( fervor_slam );
       }
     }
