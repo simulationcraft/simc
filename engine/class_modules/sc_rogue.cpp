@@ -4179,6 +4179,8 @@ struct crimson_tempest_t : public rogue_attack_t
   {
     aoe = -1;
     reduced_aoe_targets = data().effectN( 4 ).base_value();
+    affected_by.lethal_dose = false;
+    affected_by.zoldyck_insignia = false;
 
     if ( p->talent.deathstalker.follow_the_blood->ok() )
     {
