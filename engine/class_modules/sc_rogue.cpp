@@ -6567,7 +6567,11 @@ struct caustic_spatter_t : public rogue_attack_t
   void init() override
   {
     rogue_attack_t::init();
-    snapshot_flags |= STATE_TGT_MUL_DA;
+
+    if ( p()->is_ptr() )
+      snapshot_flags &= STATE_TGT_MUL_DA;
+    else
+      snapshot_flags |= STATE_TGT_MUL_DA;
   }
 
   bool procs_poison() const override
@@ -6895,6 +6899,9 @@ struct mass_casualty_t : public rogue_attack_t
     target_cache.is_valid = false;
     rogue_attack_t::execute();
   }
+
+  bool procs_caustic_spatter() const override
+  { return false; }
 };
 
 struct hunt_them_down_t : public rogue_attack_t
