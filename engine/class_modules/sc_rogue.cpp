@@ -1441,15 +1441,17 @@ struct secondary_action_trigger_t : public event_t
 {
   Base* action;
   action_state_t* state;
+  unsigned update_flags;
   player_t* target;
   int cp;
 
-  secondary_action_trigger_t( action_state_t* s, timespan_t delay = timespan_t::zero() ) :
-    event_t( *s -> action -> sim, delay ), action( dynamic_cast<Base*>( s->action ) ), state( s ), target( nullptr ), cp( 0 )
+  secondary_action_trigger_t( action_state_t* s, unsigned update_flags, timespan_t delay = timespan_t::zero() ) :
+    event_t( *s->action->sim, delay ), action( dynamic_cast<Base*>( s->action ) ),
+    state( s ), update_flags( update_flags ), target( nullptr ), cp( 0 )
   {}
 
   secondary_action_trigger_t( player_t* target, Base* action, int cp, timespan_t delay = timespan_t::zero() ) :
-    event_t( *action -> sim, delay ), action( action ), state( nullptr ), target( target ), cp( cp )
+    event_t( *action -> sim, delay ), action( action ), state( nullptr ), update_flags( 0 ), target( target ), cp( cp )
   {}
 
   const char* name() const override
@@ -1483,6 +1485,8 @@ struct secondary_action_trigger_t : public event_t
     }
     else
     {
+      // Update state after delay and pass in to the execute
+      action->update_state( state, update_flags, action->amount_type( state ) );
       action->pre_execute_state = state;
     }
     
@@ -1947,7 +1951,6 @@ public:
     // Killing Spree does not consume until the last_tick
     // Delayed for 1ms as it apppears to work with Black Powder Shadow Damage
     register_consume_buff( p()->buffs.cold_blood, ( p()->buffs.cold_blood->is_affecting( &ab::data() ) &&
-                                                    ab::data().id() != p()->spec.secret_technique->id() &&
                                                     ab::data().id() != p()->talent.outlaw.killing_spree->id() &&
                                                     ab::data().id() != p()->spell.coup_de_grace->id() &&
                                                     secondary_trigger_type != secondary_trigger::SHADOW_CLONE &&
@@ -2096,10 +2099,15 @@ public:
     trigger_secondary_action( target, 0, delay );
   }
 
-  virtual void trigger_secondary_action( action_state_t* s, timespan_t delay = timespan_t::zero() )
+  virtual void trigger_secondary_action( action_state_t* s, unsigned update_flags, timespan_t delay = timespan_t::zero() )
   {
     assert( is_secondary_action() && s->action == this );
-    make_event<secondary_action_trigger_t<base_t>>( *ab::sim, s, delay );
+    make_event<secondary_action_trigger_t<base_t>>( *ab::sim, s, update_flags, delay );
+  }
+
+  virtual void trigger_secondary_action( action_state_t* s, timespan_t delay = timespan_t::zero() )
+  {
+    trigger_secondary_action( s, s->action->update_flags, delay );
   }
 
   // Residual Trigger Functions ===============================================
@@ -2125,6 +2133,7 @@ public:
       multiplier *= 1.0 + p()->talent.subtlety.veiltouched->effectN( 1 ).percent();
       multiplier *= 1.0 + p()->talent.subtlety.dark_brew->effectN( 2 ).percent();
       multiplier *= 1.0 + p()->talent.subtlety.ancient_arts_2->effectN( 2 ).percent();
+      multiplier *= p()->buffs.lingering_darkness->stack_value_direct();
     }
 
     const double amount = base_damage * multiplier * target_da_multiplier * target_crit_bonus_adjustment;
@@ -2315,7 +2324,7 @@ public:
   void trigger_seal_fate( const action_state_t* );
   void trigger_secondary_poisoning( const action_state_t* state );
   void trigger_shadow_blades_attack( const action_state_t* );
-  bool trigger_shadow_clone( const action_state_t* state, rogue_attack_t* action = nullptr, double chance = 0.0, timespan_t delay = 0_ms );
+  bool trigger_shadow_clone( const action_state_t* state, rogue_attack_t* action = nullptr, double chance = 1.0, timespan_t delay = 0_ms );
   void trigger_shadow_techniques( const action_state_t* );
   void trigger_shadow_techniques_buff( const action_state_t*, bool ignore_shadowcraft = false );
   void trigger_shadow_techniques_cp( const action_state_t* );
@@ -2371,6 +2380,22 @@ public:
     }
 
     return 1.0;
+  }
+
+  virtual double composite_persistent_multiplier( const action_state_t* state ) const override
+  {
+    double m = ab::composite_persistent_multiplier( state );
+
+    // Darkest Night - Appears to snapshot at cast, regardless of travel delay
+    if ( affected_by.darkest_night )
+    {
+      if ( p()->buffs.darkest_night->up() && cast_state( state )->get_combo_points() >= COMBO_POINT_MAX )
+      {
+        m *= 1.0 + p()->spell.darkest_night_buff->effectN( 2 ).percent();
+      }
+    }
+
+    return m;
   }
 
   double composite_da_multiplier( const action_state_t* state ) const override
@@ -2475,15 +2500,6 @@ public:
     {
       m *= 1.0 + p()->spell.unshakeable_drive_buff->effectN( 2 ).percent() *
         ( p()->buffs.unshakeable_drive->is_stacking ? p()->buffs.unshakeable_drive->stack() : p()->buffs.unshakeable_drive->up() );
-    }
-
-    // Darkest Night
-    if ( affected_by.darkest_night )
-    {
-      if ( p()->buffs.darkest_night->up() && cast_state( state )->get_combo_points() >= COMBO_POINT_MAX )
-      {
-        m *= 1.0 + p()->spell.darkest_night_buff->effectN( 2 ).percent();
-      }
     }
 
     // Delivered Doom
@@ -5502,9 +5518,9 @@ struct secret_technique_t : public rogue_attack_t
       reduced_aoe_targets = p->spec.secret_technique->effectN( 6 ).base_value() - 1;
     }
 
-    double composite_da_multiplier( const action_state_t* state ) const override
+    double composite_persistent_multiplier( const action_state_t* state ) const override
     {
-      double m = shadow_clone_t::composite_da_multiplier( state );
+      double m = shadow_clone_t::composite_persistent_multiplier( state );
 
       if ( p()->buffs.mid3_subtlety_2pc->check() )
       {
@@ -5550,9 +5566,9 @@ struct secret_technique_t : public rogue_attack_t
       }
     }
 
-    double composite_da_multiplier( const action_state_t* state ) const override
+    double composite_persistent_multiplier( const action_state_t* state ) const override
     {
-      double m = rogue_attack_t::composite_da_multiplier( state );
+      double m = rogue_attack_t::composite_persistent_multiplier( state );
 
       if ( p()->buffs.mid3_subtlety_2pc->check() )
       {
@@ -5623,10 +5639,8 @@ struct secret_technique_t : public rogue_attack_t
 
     player_attack = p->get_secondary_trigger_action<secret_technique_attack_t>(
       secondary_trigger::SECRET_TECHNIQUE, "secret_technique_player", p->spec.secret_technique_attack );
-    player_attack->update_flags &= ~STATE_CRIT; // Hotfixed to snapshot in Cold Blood on delayed attacks
     clone_attack = p->get_secondary_trigger_action<secret_technique_attack_t>(
       secondary_trigger::SECRET_TECHNIQUE_CLONE, "secret_technique_clones", p->spec.secret_technique_clone_attack );
-    clone_attack->update_flags &= ~STATE_CRIT; // Hotfixed to snapshot in Cold Blood on delayed clone attacks
 
     add_child( player_attack );
     add_child( clone_attack );
@@ -5640,7 +5654,6 @@ struct secret_technique_t : public rogue_attack_t
       // 2026-12-14 -- PTR TOCHECK -- Double check apex delay and Cold Blood snapshot
       mid3_subtlety_4pc_attack = p->get_secondary_trigger_action<secret_technique_attack_t>(
         secondary_trigger::SECRET_TECHNIQUE_CLONE, "secret_technique_mid3_4pc", p->spec.mid3_subtlety_4pc_attack );
-      mid3_subtlety_4pc_attack->update_flags &= ~STATE_CRIT; // Hotfixed to snapshot in Cold Blood on delayed clone attacks
       add_child( mid3_subtlety_4pc_attack );
       clone_delay_mid3_subtlety_4pc = timespan_t::from_seconds( p->spec.mid3_subtlety_4pc_clone_trigger->missile_speed() );
     }
@@ -5650,40 +5663,21 @@ struct secret_technique_t : public rogue_attack_t
   {
     rogue_attack_t::execute();
 
-    int cp = cast_state( execute_state )->get_combo_points();
-
-    // All attacks need to snapshot the state here due to the delayed attacks snapshotting Cold Blood
     // Hit of the main char happens right after the primary cast.
-    auto player_state = player_attack->get_state();
-    player_state->target = execute_state->target;
-    player_attack->cast_state( player_state )->set_combo_points( cp, cp );
-    player_attack->snapshot_internal( player_state, player_attack->snapshot_flags, player_attack->amount_type( player_state ) );
-    player_attack->trigger_secondary_action( player_state );
+    trigger_shadow_clone( execute_state, player_attack, 1.0, 0_s );
 
-    // The clones seem to hit 1s and 1.3s later (no time reference in spell data though)
-    // Trigger tracking buff for APL conditions until final clone's damage
-    auto clone_state = clone_attack->get_state();
-    clone_state->target = execute_state->target;
-    clone_attack->cast_state( clone_state )->set_combo_points( cp, cp );
-    clone_attack->snapshot_internal( clone_state, clone_attack->snapshot_flags, clone_attack->amount_type( clone_state ) );
-    auto clone_state_2 = clone_attack->get_state( clone_state );
-
+    // The clones seem to hit 1s and 1.3s later (only partial time reference in spell data though)
     // 2026-08-02 -- When Apex clones are triggered, Secret Technique clones are set to the same delay
+    // Trigger tracking buff for APL conditions until final clone's damage
     const timespan_t base_delay = 400_ms + ( p()->buffs.ancient_arts->check() * clone_delay_apex );
-    clone_attack->trigger_secondary_action( clone_state, p()->buffs.ancient_arts->check() ? base_delay : base_delay + clone_delay_1);
-    clone_attack->trigger_secondary_action( clone_state_2, p()->buffs.ancient_arts->check() ? base_delay : base_delay + clone_delay_2 );
+    trigger_shadow_clone( execute_state, clone_attack, 1.0, p()->buffs.ancient_arts->check() ? base_delay : base_delay + clone_delay_1 );
+    trigger_shadow_clone( execute_state, clone_attack, 1.0, p()->buffs.ancient_arts->check() ? base_delay : base_delay + clone_delay_2 );
     p()->buffs.secret_technique->trigger( p()->buffs.ancient_arts->check() ? base_delay : base_delay + clone_delay_2 );
 
     // 2026-12-14 -- PTR TOCHECK - Assumed for now to function the same as the other two shadow clone attacks
     if ( mid3_subtlety_4pc_attack )
     {
-      auto clone_state_4pc = mid3_subtlety_4pc_attack->get_state();
-      clone_state_4pc->target = execute_state->target;
-      mid3_subtlety_4pc_attack->cast_state( clone_state_4pc )->set_combo_points( cp, cp );
-      mid3_subtlety_4pc_attack->snapshot_internal( clone_state_4pc, mid3_subtlety_4pc_attack->snapshot_flags,
-                                                   mid3_subtlety_4pc_attack->amount_type( clone_state_4pc ) );
-      mid3_subtlety_4pc_attack->trigger_secondary_action( clone_state_4pc, p()->buffs.ancient_arts->check() ?
-                                                          base_delay : base_delay + clone_delay_mid3_subtlety_4pc );
+      trigger_shadow_clone( execute_state, mid3_subtlety_4pc_attack, 1.0, base_delay + clone_delay_mid3_subtlety_4pc );
     }
 
     // Manually expire Cold Blood due to special handling above
@@ -6063,9 +6057,9 @@ struct shuriken_storm_t: public rogue_attack_t
       affected_by.lingering_shadow.direct = true;
     }
 
-    double action_multiplier() const override
+    double composite_persistent_multiplier( const action_state_t* state ) const override
     {
-      double m = rogue_attack_t::action_multiplier();
+      double m = rogue_attack_t::composite_persistent_multiplier( state );
 
       if ( p()->stealthed( STEALTH_STANCE ) )
       {
@@ -6106,9 +6100,9 @@ struct shuriken_storm_t: public rogue_attack_t
     }
   }
 
-  double action_multiplier() const override
+  double composite_persistent_multiplier( const action_state_t* state ) const override
   {
-    double m = rogue_attack_t::action_multiplier();
+    double m = rogue_attack_t::composite_persistent_multiplier( state );
 
     if ( p()->stealthed( STEALTH_STANCE ) )
     {
@@ -8619,12 +8613,20 @@ bool actions::rogue_action_t<Base>::trigger_shadow_clone( const action_state_t* 
   p()->sim->print_log( "{} triggers shadow clone attack {} on {} with {} cp and delay of {}",
                        *p(), *action, *state->target, trigger_cp, delay );
 
-  // Snapshot as clone attacks can benefit from buffs like Darkest Night and Cold Blood despite their delay
+  // Snapshot as clone attacks can benefit from certain buffs like Darkest Night despite their delay
   auto clone_state = action->get_state();
   clone_state->target = state->target;
   action->cast_state( clone_state )->set_combo_points( trigger_cp, trigger_cp );
   action->snapshot_internal( clone_state, action->snapshot_flags, action->amount_type( clone_state ) );
-  action->trigger_secondary_action( clone_state, delay );
+
+  // If we have a guaranteed crit from Darkest Night, it doesn't get overwritten
+  unsigned clone_update_flags = action->update_flags;
+  if ( action->affected_by.darkest_night_crit && p()->buffs.darkest_night->check() && trigger_cp >= COMBO_POINT_MAX )
+  {
+    clone_update_flags &= ~STATE_CRIT;
+  }
+
+  action->trigger_secondary_action( clone_state, clone_update_flags, delay );
 
   return true;
 }
@@ -8946,12 +8948,6 @@ void actions::rogue_action_t<Base>::trigger_lingering_shadow( const action_state
 
   // Tooltips imply a bonus of 1% per stack, appears to use mitigated result
   double multiplier = affected_by.lingering_shadow.direct_percent * ( stacks / 100.0 );
-
-  // 2026-10-15 -- Lingering Shadow was still not added to the Lingering Darkness whitelists
-  if ( p()->talent.deathstalker.lingering_darkness->ok() )
-  {
-    multiplier *= p()->buffs.lingering_darkness->stack_value_direct();
-  }
 
   p()->active.lingering_shadow->trigger_residual_action( state, multiplier, false );
 }
@@ -11433,7 +11429,6 @@ void rogue_t::create_buffs()
     {
       buffs.lingering_darkness->set_direct_mod( spell.lingering_darkness_buff, 2 );
       buffs.lingering_darkness->set_periodic_mod( spell.lingering_darkness_buff, 4 );
-      buffs.lingering_darkness->direct_mod.labels.push_back( spell.lingering_darkness_buff->effectN( 7 ).misc_value2() );
       
       // Lingering Darkness buff modifies the passive damage effect of Dark Brew which then modifies poison damage
       // This is handled as a distinct buff to make implementation more straightforward
