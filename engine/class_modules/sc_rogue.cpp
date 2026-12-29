@@ -1671,7 +1671,7 @@ public:
     bool unshakeable_drive_2 = false;
     bool zoldyck_insignia = false;
 
-    bool residual_shadow_multiplier = false; // Scripted residual modifiers for Subtlety
+    bool residual_magic_multiplier = false; // Scripted residual modifiers for magic damage
 
     bool mid1_assassination_4pc = false;
     bool mid1_subtlety_2pc = false;
@@ -2124,10 +2124,11 @@ public:
     const double target_crit_bonus_adjustment = ( unmitigated && reverse_target_da_multiplier && s->result_crit_bonus > 0 ) ?
       ( 1.0 + s->result_crit_bonus * ( 1.0 / s->action->composite_target_crit_damage_bonus_multiplier( s->target ) ) ) / ( 1.0 + s->result_crit_bonus ) : 1.0;
 
-    // 2026-10-14 -- Scripted handling for residual Shadow school multipliers
+    // 2026-10-14 -- Scripted handling for residual magic school multipliers
     // Shadow damage residuals like Shadow Blades now apply the modifier to Physical abilities
-    // This is not applied to Shadow abilities to avoid double-dipping, as they are already modified
-    if ( affected_by.residual_shadow_multiplier && !dbc::has_common_school( s->action->get_school(), SCHOOL_SHADOW )  )
+    // This also applies to multi-school Hero tree damage sources like Singular Focus
+    // This is not applied to magic damage abilities to avoid double-dipping, as they are already modified
+    if ( affected_by.residual_magic_multiplier && dbc::is_school( s->action->get_school(), SCHOOL_PHYSICAL ) )
     {
       multiplier *= 1.0 + p()->talent.subtlety.deeper_daggers->effectN( 1 ).percent();
       multiplier *= 1.0 + p()->talent.subtlety.veiltouched->effectN( 1 ).percent();
@@ -3751,7 +3752,7 @@ struct lingering_shadow_t : public rogue_attack_t
   {
     base_dd_min = base_dd_max = 1; // Override from 0 for snapshot_flags
     callbacks = false;
-    affected_by.residual_shadow_multiplier = true;
+    affected_by.residual_magic_multiplier = true;
   }
 
   bool procs_shadow_blades_damage() const override
@@ -5738,7 +5739,7 @@ struct shadow_blades_attack_t : public rogue_attack_t
   {
     base_dd_min = base_dd_max = 1; // Override from 0 for snapshot_flags
     attack_power_mod.direct = 0; // Base 0.1 mod overwritten by proc damage
-    affected_by.residual_shadow_multiplier = true;
+    affected_by.residual_magic_multiplier = true;
   }
 
   bool procs_shadow_blades_damage() const override
@@ -6700,7 +6701,7 @@ struct goremaws_bite_t : public rogue_attack_t
       callbacks = false;
       target_filter_callback = goremaws_bite_targets_only();
       base_multiplier = p->spec.goremaws_bite_finisher_debuff->effectN( 1 ).percent();
-      affected_by.residual_shadow_multiplier = true;
+      affected_by.residual_magic_multiplier = true;
     }
 
     bool procs_shadow_blades_damage() const override
@@ -6915,7 +6916,7 @@ struct singular_focus_t : public rogue_attack_t
   {
     callbacks = false;
     affected_by.zoldyck_insignia = false; // 2026-12-27 -- Logs show no increase below 35% health
-    affected_by.residual_shadow_multiplier = true;
+    affected_by.residual_magic_multiplier = true;
   }
 
   bool procs_caustic_spatter() const override
