@@ -7538,7 +7538,7 @@ void readiness( special_effect_t& effect )
 // 1328807 Buff
 void chronosurge( special_effect_t& effect )
 {
-  effect.proc_flags2_ = PF2_ALL_HIT;
+  effect.proc_flags2_ = PF2_LANDED;
   effect.custom_buff = create_buff<stat_buff_t>( effect.player, effect.driver()->effectN( 1 ).trigger() )
                            ->add_stat_from_effect_type( A_MOD_RATING, effect.driver()->effectN( 1 ).average( effect ) );
 

@@ -1004,6 +1004,8 @@ public:
     propagate_const<action_t*> putrefy_aoe;
     propagate_const<action_t*> putrefy_fk_st;
     propagate_const<action_t*> putrefy_fk_aoe;
+    propagate_const<action_t*> putrefy_sr_st;
+    propagate_const<action_t*> putrefy_sr_aoe;
     propagate_const<action_t*> dread_plague_death;
     propagate_const<action_t*> soul_reaper_pulse; 
   } background_actions;
@@ -3753,7 +3755,7 @@ struct lesser_ghoul_pet_t final : public base_ghoul_pet_t
             unholy_devotion_duration *= dk()->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 3 ).percent();
             cycle_of_death_cdr *= dk()->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 3 ).percent();
           }
-          dk()->background_actions.putrefy_st->execute_on_target( dk()->target );
+          dk()->background_actions.putrefy_sr_st->execute_on_target( dk()->target );
           break;
         default:
           dk()->background_actions.putrefy_st->execute_on_target( dk()->target );
@@ -9070,8 +9072,18 @@ struct army_of_the_dead_t final : public death_knight_summon_spell_t
     if ( p()->in_combat )
     {
       // Due to having a lower AP coefficient, we need to dismiss active ghouls, and resummon as army ghouls.
-      for ( auto& ghoul : p()->active_lesser_ghouls )
-        ghoul->dismiss( false );
+      if ( !p()->bugs )
+      {
+        for ( auto& ghoul : p()->active_lesser_ghouls )
+          ghoul->dismiss( false );
+      }
+      // But they are bugged at the moment, so they just dont get armys attack power increase.
+      if ( p()->bugs )
+      {
+        n_ghoul = as<int>( p()->active_lesser_ghouls.size() );
+        for ( auto& ghoul : p()->active_lesser_ghouls )
+          ghoul->adjust_duration( summon_duration );
+      }
     }
 
     // If precombat didn't summon every ghoul (due to interval between each spawn)
@@ -12244,6 +12256,10 @@ struct putrefy_damage_base_t : public death_knight_spell_t
         blightburst_dur *= p->talent.unholy.forbidden_knowledge_3->effectN( 2 ).percent();
         base_multiplier *= p->talent.unholy.forbidden_knowledge_3->effectN( 2 ).percent();
         break;
+      case PUTREFY_SOURCE_SOUL_REAPER:
+        blightburst_dur *= p->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 3 ).percent();
+        base_multiplier *= p->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 3 ).percent();
+        break;
       default:
         break;
     }
@@ -12327,6 +12343,13 @@ struct putrefy_fk_aoe_t : public putrefy_aoe_t
   }
 };
 
+struct putrefy_sr_aoe_t : public putrefy_aoe_t
+{
+  putrefy_sr_aoe_t( std::string_view n, death_knight_t* p ) : putrefy_aoe_t( n, p, PUTREFY_SOURCE_SOUL_REAPER )
+  {
+  }
+};
+
 struct putrefy_st_t : public putrefy_damage_base_t
 {
   putrefy_st_t( std::string_view n, death_knight_t* p, putrefy_source_e s )
@@ -12354,6 +12377,14 @@ struct putrefy_fk_st_t : public putrefy_st_t
   putrefy_fk_st_t( std::string_view n, death_knight_t* p ) : putrefy_st_t( n, p, PUTREFY_SOURCE_FORBIDDEN_KNOWLEDGE )
   {
     execute_action = p->background_actions.putrefy_fk_aoe;
+  }
+};
+
+struct putrefy_sr_st_t : public putrefy_st_t
+{
+  putrefy_sr_st_t( std::string_view n, death_knight_t* p ) : putrefy_st_t( n, p, PUTREFY_SOURCE_SOUL_REAPER )
+  {
+    execute_action = p->background_actions.putrefy_sr_aoe;
   }
 };
 
@@ -12921,18 +12952,28 @@ struct soul_reapers_scar_t final : public death_knight_spell_t
   soul_reapers_scar_t( std::string_view n, death_knight_t* p )
     : death_knight_spell_t( n, p, p->spell.soul_reaper_pulse )
   {
-    background = true;
+    background          = true;
+    aoe                 = -1;
     reduced_aoe_targets = 8;
+    if ( p->bugs )
+      base_multiplier *= 1.0 + p->spec.unholy_death_knight->effectN( 10 ).percent();
   }
 
-  double composite_da_multiplier( const action_state_t* state ) const override
+  double composite_aoe_multiplier( const action_state_t* state ) const override
   {
-    double m = death_knight_spell_t::composite_da_multiplier( state );
+    double m = death_knight_spell_t::composite_aoe_multiplier( state );
 
-    if ( state->chain_target != 0 )
+    if ( state->chain_target > 0 )
       m *= data().effectN( 2 ).percent();
 
-    auto td = get_td( state->action->target );
+    return m;
+  }
+
+  double composite_da_multiplier( const action_state_t* s ) const override
+  {
+    double m = death_knight_spell_t::composite_da_multiplier( s );
+
+    auto td = get_td( s->action->target );
     if ( td )
     {
       buffs::death_knight_buff_t* sr_buff = debug_cast<buffs::death_knight_buff_t*>( td->debuff.soul_reaper );
@@ -13766,8 +13807,7 @@ void death_knight_t::sudden_doom_execute_effects( bool coil )
     {
       for ( auto& ghoul : active_lesser_ghouls )
       {
-        if ( ghoul->pet_type == PET_ARMY_GHOUL )
-          ghoul->trigger_db_orders( coil );
+        ghoul->trigger_db_orders( coil );
       }
 }
   }
@@ -14518,9 +14558,13 @@ void death_knight_t::create_actions()
     if ( talent.unholy.soul_reaper.ok() )
     {
       pet_summon.sr_ghoul = get_action<summon_lesser_ghoul_t>( "sr_ghoul", this, spell.summon_putrefy_ghoul,
-                                                                         lesser_ghoul_e::LESSER_SOUL_REAPER );
-      if( sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B4 ) )
+                                                               lesser_ghoul_e::LESSER_SOUL_REAPER );
+      if ( sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B4 ) )
+      {
         background_actions.soul_reaper_pulse = get_action<soul_reapers_scar_t>( "soul_reapers_scar", this );
+        background_actions.putrefy_sr_aoe    = new putrefy_sr_aoe_t( "putrefy_aoe", this );
+        background_actions.putrefy_sr_st     = new putrefy_sr_st_t( "putrefy_st", this );
+      }
     }
   }
 
