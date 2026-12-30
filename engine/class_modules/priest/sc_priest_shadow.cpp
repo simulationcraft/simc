@@ -897,6 +897,7 @@ struct void_volley_damage_t final : public void_volley_damage_base_t
 {
   void_volley_damage_t( util::string_view n, priest_t& p, const spell_data_t* s ) : void_volley_damage_base_t( n, p, s )
   {
+    idol_of_nzoth_impact_stacks = 1;
   }
 };
 
@@ -961,7 +962,6 @@ struct void_volley_base_t : public priest_spell_t
     add_child( void_volley_damage );
     add_child( void_volley_damage_aoe );
 
-    idol_of_nzoth_execute_stacks = 10;
     may_miss                     = false;
   }
 
@@ -1389,7 +1389,6 @@ struct voidform_t final : public priest_spell_t
 
     void_volley                  = new void_volley_voidform_t( priest() );
     may_miss                     = false;
-    idol_of_nzoth_execute_stacks = 10;
 
     if ( priest().talents.shadow.improved_voidform.enabled() )
     {
