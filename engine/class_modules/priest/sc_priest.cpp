@@ -183,7 +183,7 @@ struct void_tear_t final : public priest_spell_t
   {
     background                 = true;
     dot_behavior               = DOT_EXTEND;
-    affected_by_shadow_weaving = true;
+    affected_by_shadow_weaving = false;
   }
 };
 
