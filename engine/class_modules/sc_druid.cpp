@@ -12077,14 +12077,12 @@ void druid_t::create_actions()
   }
 
   if ( talent.wild_guardian_1->ok() )
-  {
     active.spirits_wrath = get_secondary_action<spirits_wrath_t>( "spirits_wrath", this );
 
-    if ( sets->has_set_bonus( DRUID_GUARDIAN, MID3, B2 ) )
-    {
-      active.spirits_wrath_2pc = get_secondary_action<spirits_wrath_t>( "spirits_wrath_2pc", this );
-      active.spirits_wrath_2pc->base_multiplier *= sets->set( DRUID_GUARDIAN, MID3, B2 )->effectN( 2 ).percent();
-    }
+  if ( sets->has_set_bonus( DRUID_GUARDIAN, MID3, B2 ) )
+  {
+    active.spirits_wrath_2pc = get_secondary_action<spirits_wrath_t>( "spirits_wrath_2pc", this );
+    active.spirits_wrath_2pc->base_multiplier *= sets->set( DRUID_GUARDIAN, MID3, B2 )->effectN( 2 ).percent();
   }
 
   if ( talent.wild_guardian_2->ok() )
