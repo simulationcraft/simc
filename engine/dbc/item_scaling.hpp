@@ -24,6 +24,8 @@ struct curve_point_t
   { return dbc::nil<curve_point_t>; }
 
   static util::span<const curve_point_t> data( bool ptr );
+
+  static void init_index( bool ptr );
 };
 
 struct item_scaling_config_data_t
