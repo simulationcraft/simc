@@ -893,6 +893,20 @@ struct crusading_strike_t : public paladin_melee_attack_t
     background = true;
     trigger_gcd = 0_ms;
 
+    // Crusading Strikes has its own mastery coefficient from Hand of Light.
+    if ( const auto* hand_of_light = p->find_spell( 409089 ); hand_of_light->ok() )
+    {
+      parse_effects( hand_of_light );
+    }
+    else
+    {
+      // Until the next spell data extraction, use effect 1073660's 1% per mastery point.
+      add_parse_entry( da_multiplier_effects )
+          .set_mastery( true )
+          .set_value( 0.01 )
+          .set_note( "Hand of Light (409089)" );
+    }
+
     if ( p->talents.blessed_champion->ok() )
     {
       base_aoe_multiplier *= 1.0 - p->talents.blessed_champion->effectN( 3 ).percent();

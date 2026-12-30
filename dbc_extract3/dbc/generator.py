@@ -1671,6 +1671,7 @@ class SpellDataGenerator(DataGenerator):
             ( 384810, 0 ),          # Seal of Clarity buff
             ( 404140, 0 ),          # Blessed Hammers for Adjudication
             ( 387113, 0 ),          # ES
+            ( 409089, 0 ),          # Mastery: Hand of Light (Crusading Strikes)
             ( 425261, 0 ),          # Cleansing Flame (Damage - Prot DF3 4pc)
             ( 425262, 0 ),          # Cleansing Flame (Healing - Prot DF3 4pc)
             ( 423590, 0 ),          # Echoes of Wrath (Ret DF3 4pc buff)
