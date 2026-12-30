@@ -3978,9 +3978,9 @@ private:
   action_t* ruptured_viscera;
   action_t* death_order;
   action_t* epidemic_order;
-  bool putrefied;
 
 public:
+  bool putrefied;
   double base_ap_from_ap;
   buff_t* army_ghoul;
 };
@@ -6846,7 +6846,7 @@ struct summon_lesser_ghoul_t : public death_knight_summon_spell_t
     background = true;
     set_duration( data().duration() );
     putrefy_instantly = s == p->spell.summon_putrefy_ghoul;
-    ap_mult           = s == p->spell.summon_army_ghoul ? 1.4 : 1.0;
+    ap_mult           = s == p->spell.summon_army_ghoul ? 1.0 + p->pet_spell.lesser_ghoul_army->effectN( 1 ).percent() : 1.0;
     pet_type          = s == p->spell.summon_army_ghoul ? PET_ARMY_GHOUL : PET_LESSER_GHOUL;
     switch ( source )
     {
@@ -6933,7 +6933,7 @@ struct summon_lesser_ghoul_t : public death_knight_summon_spell_t
     if ( ordered && source != LESSER_DOOMED_BIDDING_COIL && source != LESSER_DOOMED_BIDDING_EPIDEMIC )
       for ( auto& ghoul : p()->active_lesser_ghouls )
       {
-        if ( ghoul->pet_type == PET_ARMY_GHOUL )
+        if ( !ghoul->putrefied )
           ghoul->trigger_orders();
       }
   }
@@ -17401,10 +17401,7 @@ void death_knight_t::apply_action_effects( action_t* a, bool pet )
       break;
     case DEATH_KNIGHT_UNHOLY:
       action->parse_effects( buffs.sudden_doom );
-      action->parse_effects( buffs.commander_of_the_dead, [ & ]( double v ) {
-        v *= 1.0 + buffs.commander_of_the_dead->data().effectN( 1 ).percent();
-        return v;
-      } );
+      action->parse_effects( buffs.commander_of_the_dead, talent.unholy.commander_of_the_dead->effectN( 1 ).percent() );
       // Dont parse effect 6 due to the way this effect works.
       action->parse_effects( mastery.dreadblade, effect_mask_t( true ).disable( 6 ) );
       // Sets
