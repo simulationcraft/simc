@@ -13,6 +13,7 @@ namespace { // UNNAMED NAMESPACE
 class rogue_t;
 
 constexpr double COMBO_POINT_MAX = 5;
+constexpr timespan_t BASE_CLONE_DELAY = 400_ms;
 
 enum class secondary_trigger
 {
@@ -736,6 +737,7 @@ public:
     const spell_data_t* shadow_clone_shadowstrike_attack;
     const spell_data_t* shadow_clone_shuriken_storm_attack;
     const spell_data_t* shadow_clone_shuriken_toss_attack;
+    const spell_data_t* shadow_clone_trigger;
 
     // Multi-Spec
     const spell_data_t* rupture;      // Assassination + Subtlety
@@ -1966,12 +1968,13 @@ public:
                                                     ( secondary_trigger_type != secondary_trigger::COUP_DE_GRACE ||
                                                       ab::data().id() == p()->spell.coup_de_grace_damage_3->id() ) ),
                            cold_blood_consumed_proc, 1_ms );
+    // 2026-08-11 -- Delayed for Shadow Clone (e.g. Weaponmaster) attacks
     register_consume_buff( p()->buffs.unshakeable_drive, ( p()->buffs.unshakeable_drive->is_affecting( &ab::data() ) ||
                                                            affected_by.unshakeable_drive_2 || ab::data().id() == p()->spec.mutilate->id() ),
-                           unshakeable_drive_consumed_proc, 201_ms, false, true ); // 2026-08-11 -- Delayed for Shadow Clone attacks
-    register_consume_buff( p()->buffs.silent_storm, p()->buffs.silent_storm->is_affecting_crit_chance( &ab::data() ), nullptr, 1_ms ); // MIDNIGHT TOCHECK Shadow Clone timing
+                           unshakeable_drive_consumed_proc, BASE_CLONE_DELAY + timespan_t::from_seconds( p()->spec.shadow_clone_trigger->missile_speed() ) + 1_ms, false, true );
+    register_consume_buff( p()->buffs.silent_storm, p()->buffs.silent_storm->is_affecting_crit_chance( &ab::data() ), nullptr, 1_ms );
     register_consume_buff( p()->buffs.symbolic_victory, p()->buffs.symbolic_victory->is_affecting( &ab::data() ),
-                           nullptr, p()->bugs ? 0_ms : 1_ms, false, true ); // 2024-08-12 -- Consumed immediatey, does not work with Shadowy Finishers
+                           nullptr, p()->bugs ? 0_ms : 1_ms, false, true ); // 2024-08-12 -- Consumed immediately, does not work with Shadowy Finishers
     register_consume_buff( p()->buffs.the_rotten, p()->buffs.the_rotten->is_affecting_direct( &ab::data() ), nullptr, 1_ms, false, true );
     register_consume_buff( p()->buffs.mid2_outlaw_4pc, affected_by.mid2_outlaw_4pc );
   }
@@ -2135,16 +2138,20 @@ public:
     // 2026-10-14 -- Scripted handling for residual magic school multipliers
     // Shadow damage residuals like Shadow Blades now apply the modifier to Physical abilities
     // This also applies to multi-school Hero tree damage sources like Singular Focus
-    // This is not applied to magic damage abilities to avoid double-dipping, as they are already modified
     // 2026-12-29 -- Does not currently work for Assassination, even for shared Hero abilities
-    if ( affected_by.residual_magic_multiplier && dbc::is_school( s->action->get_school(), SCHOOL_PHYSICAL ) &&
-         p()->specialization() == ROGUE_SUBTLETY )
+    if ( affected_by.residual_magic_multiplier && p()->specialization() == ROGUE_SUBTLETY )
     {
-      multiplier *= 1.0 + p()->talent.subtlety.deeper_daggers->effectN( 1 ).percent();
-      multiplier *= 1.0 + p()->talent.subtlety.veiltouched->effectN( 1 ).percent();
-      multiplier *= 1.0 + p()->talent.subtlety.dark_brew->effectN( 2 ).percent();
-      multiplier *= 1.0 + p()->talent.subtlety.ancient_arts_2->effectN( 2 ).percent();
-      multiplier *= p()->buffs.lingering_darkness->stack_value_direct();
+      // 2026-12-29 -- Currently it appears to only avoid strictly base Shadow damage instead
+      // This allows these effects to double-dip on already affected Plague damage hits such as Mass Casualty
+      if ( dbc::is_school( s->action->get_school(), SCHOOL_PHYSICAL ) ||
+           ( p()->bugs && s->action->get_school() != SCHOOL_SHADOW ) )
+      {
+        multiplier *= 1.0 + p()->talent.subtlety.deeper_daggers->effectN( 1 ).percent();
+        multiplier *= 1.0 + p()->talent.subtlety.veiltouched->effectN( 1 ).percent();
+        multiplier *= 1.0 + p()->talent.subtlety.dark_brew->effectN( 2 ).percent();
+        multiplier *= 1.0 + p()->talent.subtlety.ancient_arts_2->effectN( 2 ).percent();
+        multiplier *= p()->buffs.lingering_darkness->stack_value_direct();
+      }
     }
 
     const double amount = base_damage * multiplier * target_da_multiplier * target_crit_bonus_adjustment;
@@ -3855,6 +3862,12 @@ struct dispatch_t: public rogue_attack_t
       trigger_restless_blades( execute_state );
       trigger_hand_of_fate( execute_state, true );
       trigger_overflowing_purse( execute_state );
+      // 2026-12-29 -- Logs appear to show roughly double proc rate for Outlaw, with 8.5-9% instead of 4%
+      // This seems likely to be due to a double trigger issue, for now placing it here as a theory
+      if ( p()->bugs )
+      {
+        trigger_overflowing_purse( execute_state );
+      }
     }
 
     trigger_cut_to_the_chase( execute_state );
@@ -5507,18 +5520,6 @@ struct scoundrel_strike_t : public rogue_attack_t
   {
   }
 
-  void execute() override
-  {
-    rogue_attack_t::execute();
-    
-    // 2026-12-29 -- Logs appear to show roughly double proc rate for Outlaw, with 8.5-9% instead of 4%
-    // This seems likely to be due to a double trigger issue, for now placing it here as a theory
-    if ( p()->bugs )
-    {
-      trigger_overflowing_purse( execute_state );
-    }
-  }
-
   bool procs_poison() const override
   { return true; }
 
@@ -5691,7 +5692,7 @@ struct secret_technique_t : public rogue_attack_t
     // The clones seem to hit 1s and 1.3s later (only partial time reference in spell data though)
     // 2026-08-02 -- When Apex clones are triggered, Secret Technique clones are set to the same delay
     // Trigger tracking buff for APL conditions until final clone's damage
-    const timespan_t base_delay = 400_ms + ( p()->buffs.ancient_arts->check() * clone_delay_apex );
+    const timespan_t base_delay = BASE_CLONE_DELAY + ( p()->buffs.ancient_arts->check() * clone_delay_apex );
     trigger_shadow_clone( execute_state, clone_attack, 1.0, p()->buffs.ancient_arts->check() ? base_delay : base_delay + clone_delay_1 );
     trigger_shadow_clone( execute_state, clone_attack, 1.0, p()->buffs.ancient_arts->check() ? base_delay : base_delay + clone_delay_2 );
     p()->buffs.secret_technique->trigger( p()->buffs.ancient_arts->check() ? base_delay : base_delay + clone_delay_2 );
@@ -6133,8 +6134,9 @@ struct shuriken_storm_t: public rogue_attack_t
     
     if ( p()->talent.subtlety.shuriken_tornado->ok() )
     {
+      timespan_t delay = BASE_CLONE_DELAY + timespan_t::from_seconds( p()->spec.shadow_clone_trigger->missile_speed() );
       trigger_shadow_clone( execute_state, p()->active.shadow_clone_attack.shuriken_tornado,
-                            p()->talent.subtlety.shuriken_tornado->effectN( 1 ).percent(), 200_ms );
+                            p()->talent.subtlety.shuriken_tornado->effectN( 1 ).percent(), delay );
     }
   }
 
@@ -8593,7 +8595,8 @@ void actions::rogue_action_t<Base>::trigger_shadow_techniques_cp( const action_s
     if ( p()->talent.subtlety.ancient_arts_1->ok() )
     {
       const double trigger_chance = p()->talent.subtlety.ancient_arts_1->effectN( 1 ).percent() * consume_stacks;
-      trigger_shadow_clone( ab::execute_state, shadow_clone_attack(), trigger_chance, 200_ms );
+      timespan_t delay = BASE_CLONE_DELAY + timespan_t::from_seconds( p()->spec.shadow_clone_trigger->missile_speed() );
+      trigger_shadow_clone( ab::execute_state, shadow_clone_attack(), trigger_chance, delay );
     }
   }
 
@@ -8619,7 +8622,8 @@ void actions::rogue_action_t<Base>::trigger_weaponmaster( const action_state_t* 
   if ( !tcd || tcd->down() )
     return;
 
-  if ( !trigger_shadow_clone( state, action, p()->talent.subtlety.weaponmaster->effectN( 1 ).percent(), 200_ms ) )
+  timespan_t delay = BASE_CLONE_DELAY + timespan_t::from_seconds( p()->spec.shadow_clone_trigger->missile_speed() );
+  if ( !trigger_shadow_clone( state, action, p()->talent.subtlety.weaponmaster->effectN( 1 ).percent(), delay ) )
     return;
 
   p()->procs.weaponmaster->occur();
@@ -9128,7 +9132,7 @@ void actions::rogue_action_t<Base>::trigger_ancient_arts( const action_state_t* 
     if ( p()->talent.subtlety.ancient_arts_1->ok() )
     {
       const double trigger_chance = p()->talent.subtlety.ancient_arts_1->effectN( 1 ).percent() * consume_stacks;
-      timespan_t delay = 400_ms + timespan_t::from_seconds( p()->spec.secret_technique_clone_trigger_ancient_arts->missile_speed() );
+      timespan_t delay = BASE_CLONE_DELAY + timespan_t::from_seconds( p()->spec.secret_technique_clone_trigger_ancient_arts->missile_speed() );
       trigger_shadow_clone( ab::execute_state, shadow_clone_attack(), trigger_chance, delay );
     }
 
@@ -9426,7 +9430,10 @@ void actions::rogue_action_t<Base>::trigger_secondary_poisoning( const action_st
   if ( !p()->rng().roll( p()->talent.assassination.secondary_poisoning->effectN( 1 ).percent() ) )
     return;
 
-  for ( auto t : ab::target_list() )
+  // Selects a random target in range other than the primary target
+  auto tl = ab::target_list();  // make a copy
+  p()->rng().shuffle( tl.begin(), tl.end() );
+  for ( auto t : tl )
   {
     if ( t != state->target )
     {
@@ -10851,6 +10858,7 @@ void rogue_t::init_spells()
   spec.shadow_clone_shadowstrike_attack = find_spell( 1269336, ROGUE_SUBTLETY );
   spec.shadow_clone_shuriken_storm_attack = find_spell( 1269340, ROGUE_SUBTLETY );
   spec.shadow_clone_shuriken_toss_attack = find_spell( 1269343, ROGUE_SUBTLETY );
+  spec.shadow_clone_trigger = find_spell( 1269584, ROGUE_SUBTLETY );
 
   // Set Bonus Items ========================================================
 
