@@ -1781,6 +1781,7 @@ public:
     const spell_data_t* unholy_devotion_buff;
     const spell_data_t* lesser_sweeping_claws;
     const spell_data_t* ruptured_viscera;
+    const spell_data_t* lesser_ghoul_army;
     const spell_data_t* death_order;
     const spell_data_t* epidemic_order;
     // Gargoyle
@@ -3739,10 +3740,14 @@ struct lesser_ghoul_pet_t final : public base_ghoul_pet_t
     : base_ghoul_pet_t( owner, name, type, true ),
       ruptured_viscera( nullptr ),
       putrefied( false ),
-      base_ap_from_ap( 0.180431625 )
+      base_ap_from_ap( 0.180431625 ),
+      army_ghoul( nullptr )
   {
     affected_by.commander_of_the_dead = true;
     affected_by.grave_mastery         = true;
+
+    // Magic number. 
+    base_ap_from_ap *= 1.15;
 
     if ( dk()->talent.rider.unholy_armaments.ok() )
     {
@@ -3752,7 +3757,7 @@ struct lesser_ghoul_pet_t final : public base_ghoul_pet_t
 
     if ( name_str == "army_ghoul" )
     {
-      base_ap_from_ap *= 1.4;
+      base_ap_from_ap *= 1.0 + dk()->pet_spell.lesser_ghoul_army->effectN( 1 ).percent();
     }
   }
 
@@ -3935,6 +3940,9 @@ struct lesser_ghoul_pet_t final : public base_ghoul_pet_t
     if ( transfusion->check() )
       m *= 1.0 + transfusion->check_stack_value();
 
+    if ( army_ghoul->check() )
+      m *= 1.0 + army_ghoul->check_stack_value();
+
     return m;
   }
 
@@ -3944,6 +3952,14 @@ struct lesser_ghoul_pet_t final : public base_ghoul_pet_t
     ruptured_viscera = get_action<ruptured_viscera_t>( "ruptured_viscera", this );
     death_order      = get_action<death_order_t>( "death_order", this );
     epidemic_order   = get_action<epidemic_order_t>( "epidemic_order", this );
+  }
+
+  void create_buffs() override
+  {
+    base_ghoul_pet_t::create_buffs();
+    army_ghoul = make_buff( this, "lesser_ghoul_army", dk()->pet_spell.lesser_ghoul_army )
+                     ->set_default_value_from_effect_type( A_MOD_DAMAGE_PERCENT_DONE )
+                     ->add_invalidate( CACHE_PLAYER_DAMAGE_MULTIPLIER );
   }
 
   action_t* create_action( std::string_view name, std::string_view options_str ) override
@@ -3965,6 +3981,7 @@ private:
 
 public:
   double base_ap_from_ap;
+  buff_t* army_ghoul;
 };
 
 // ==========================================================================
@@ -9170,19 +9187,9 @@ struct army_of_the_dead_t final : public death_knight_summon_spell_t
 
     if ( p()->in_combat )
     {
-      // Due to having a lower AP coefficient, we need to dismiss active ghouls, and resummon as army ghouls.
-      if ( !p()->bugs )
-      {
-        for ( auto& ghoul : p()->active_lesser_ghouls )
-          ghoul->dismiss( false );
-      }
-      // But they are bugged at the moment, so they just dont get armys attack power increase.
-      if ( p()->bugs )
-      {
-        n_ghoul = as<int>( p()->active_lesser_ghouls.size() );
-        for ( auto& ghoul : p()->active_lesser_ghouls )
-          ghoul->adjust_duration( summon_duration );
-      }
+      n_ghoul = as<int>( p()->active_lesser_ghouls.size() );
+      for ( auto& ghoul : p()->active_lesser_ghouls )
+        ghoul->adjust_duration( summon_duration - ghoul->expiration->remains() );
     }
 
     // If precombat didn't summon every ghoul (due to interval between each spawn)
@@ -12356,7 +12363,9 @@ struct putrefy_damage_base_t : public death_knight_spell_t
         base_multiplier *= p->talent.unholy.forbidden_knowledge_3->effectN( 2 ).percent();
         break;
       case PUTREFY_SOURCE_SOUL_REAPER:
-        blightburst_dur *= p->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 3 ).percent();
+        // Would expect this to change, but it doesnt. almost surely a bug. 
+        if( !p->bugs )
+          blightburst_dur *= p->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 3 ).percent();
         base_multiplier *= p->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 3 ).percent();
         break;
       default:
@@ -14648,8 +14657,11 @@ void death_knight_t::create_actions()
       if ( sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B4 ) )
       {
         background_actions.soul_reaper_pulse = get_action<soul_reapers_scar_t>( "soul_reapers_scar", this );
-        background_actions.putrefy_sr_aoe    = new putrefy_sr_aoe_t( "putrefy_aoe", this );
-        background_actions.putrefy_sr_st     = new putrefy_sr_st_t( "putrefy_st", this );
+      }
+      if ( sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B2 ) )
+      {
+        background_actions.putrefy_sr_aoe = new putrefy_sr_aoe_t( "putrefy_aoe", this );
+        background_actions.putrefy_sr_st  = new putrefy_sr_st_t( "putrefy_st", this );
       }
     }
   }
@@ -15873,6 +15885,7 @@ void death_knight_t::spell_lookups()
   // Lesser Ghoul
   pet_spell.lesser_sweeping_claws = conditional_spell_lookup( talent.unholy.outnumber.ok(), 1278150 );
   pet_spell.ruptured_viscera      = conditional_spell_lookup( talent.unholy.necromancers_cunning.ok(), 1247379 );
+  pet_spell.lesser_ghoul_army     = conditional_spell_lookup( talent.unholy.army_of_the_dead.ok(), 1294180 );
   pet_spell.death_order           = conditional_spell_lookup( talent.unholy.army_of_the_dead.ok(), 1294264 );
   pet_spell.epidemic_order        = conditional_spell_lookup( talent.unholy.army_of_the_dead.ok(), 1300330 );
   // Gargoyle
@@ -16690,7 +16703,16 @@ void death_knight_t::create_buffs()
 
   buffs.army_of_the_dead =
       make_fallback( talent.unholy.army_of_the_dead.ok(), this, "army_of_the_dead", talent.unholy.army_of_the_dead )
-          ->set_cooldown( 0_ms );
+          ->set_cooldown( 0_ms )
+          ->set_stack_change_callback( [ this ]( buff_t*, int old_, int new_ ) {
+            if ( new_ > old_ )
+            {
+              for ( auto& ghoul : active_lesser_ghouls )
+              {
+                ghoul->army_ghoul->trigger();
+              }
+            }
+          } );
 
   // Tier Sets
   buffs.blighted =
