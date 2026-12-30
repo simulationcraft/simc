@@ -329,6 +329,7 @@ public:
 
   struct pseudo_random_t
   {
+    accumulated_rng_t* void_blast;  // MID3 Fury
     accumulated_rng_t* slayers_strike;
     accumulated_rng_t* master_of_warfare;
     accumulated_rng_t* reap_the_storm;
@@ -3915,6 +3916,7 @@ struct void_blast_aoe_t : public warrior_action_t<spell_t>
     background = true;
     aoe = -1;
     reduced_aoe_targets = data().effectN( 2 ).base_value();
+    full_amount_targets = 1;
   }
 };
 
@@ -5989,18 +5991,27 @@ struct rampage_parent_t : public warrior_attack_t
         make_event<delayed_execute_event_t>( *sim, p(), rampaging_ruin_aoe, p()->target, timespan_t::from_millis(p()->talents.fury.rampage->effectN( 6 ).misc_value1() ) );
     }
 
-    if ( p()->sets->has_set_bonus( WARRIOR_FURY, MID3, B2 ) &&
-         ( ( p()->sets->has_set_bonus( WARRIOR_FURY, MID3, B4 ) && p()->buff.recklessness->up() ) ||
-           rng().roll( p()->sets->set( WARRIOR_FURY, MID3, B2 )->effectN( 1 ).percent() ) ) )
+    if ( p()->sets->has_set_bonus( WARRIOR_FURY, MID3, B2 ) )
     {
-      if ( p()->buff.whirlwind->up() )
-        p()->active.void_blast_aoe->execute_on_target( p()->target );
-      else
-        p()->active.void_blast->execute_on_target( p()->target );
+      // Lands 0.95 sec after the cast and looks at the buffs then
+      make_event( *sim, 950_ms, [ this, t = p()->target ]() {
+        if ( t->is_sleeping() )
+          return;
 
-      if ( p()->sets->has_set_bonus( WARRIOR_FURY, MID3, B4 ) )
-        p()->cooldown.recklessness->adjust(
-            -timespan_t::from_millis( p()->sets->set( WARRIOR_FURY, MID3, B4 )->effectN( 2 ).base_value() ) );
+        if ( p()->sets->has_set_bonus( WARRIOR_FURY, MID3, B4 ) && p()->buff.recklessness->up() )
+          p()->pseudo_random.void_blast->reset( reset_type_e::COMBAT );
+        else if ( !p()->pseudo_random.void_blast->trigger() )
+          return;
+
+        if ( p()->buff.whirlwind->up() )
+          p()->active.void_blast_aoe->execute_on_target( t );
+        else
+          p()->active.void_blast->execute_on_target( t );
+
+        if ( p()->sets->has_set_bonus( WARRIOR_FURY, MID3, B4 ) && p()->buff.recklessness->up() )
+          p()->cooldown.recklessness->adjust(
+              -timespan_t::from_millis( p()->sets->set( WARRIOR_FURY, MID3, B4 )->effectN( 2 ).base_value() ) );
+      } );
     }
 
     if ( p()->sets->has_set_bonus( WARRIOR_FURY, MID1, B4 ) )
@@ -8844,6 +8855,12 @@ void warrior_t::init_rng()
                                      sets->set( WARRIOR_PROTECTION, MID3, B4 )->id() ) );
   }
   rppm.whirling_blade    = get_rppm( "whirling_blade", talents.protection.whirling_blade );
+
+  pseudo_random.void_blast = get_accumulated_rng(
+      "void_blast",
+      sets->has_set_bonus( WARRIOR_FURY, MID3, B2 )
+          ? prd::find_constant( sets->set( WARRIOR_FURY, MID3, B2 )->effectN( 1 ).percent() )
+          : 0.0 );
 
   pseudo_random.slayers_strike = get_accumulated_rng(
       "slayers_strike",
