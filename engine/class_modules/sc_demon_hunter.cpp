@@ -19,6 +19,7 @@ namespace
 // Forward Declarations
 class demon_hunter_t;
 struct soul_fragment_t;
+struct soul_fragment_pick_up_event_t;
 
 namespace actions::attacks
 {
@@ -307,7 +308,7 @@ public:
   unsigned next_fragment_spawn;  // determines whether the next fragment spawn
   // on the left or right
   auto_dispose<std::vector<soul_fragment_t*>> soul_fragments;
-  event_t* soul_fragment_pick_up;
+  soul_fragment_pick_up_event_t* soul_fragment_pick_up;
 
   double frailty_accumulator;  // Frailty healing accumulator
   event_t* frailty_driver;
@@ -1805,16 +1806,7 @@ struct soul_fragment_t
     return expiration != nullptr;
   }
 
-  void remove() const
-  {
-    std::vector<soul_fragment_t*>::iterator it =
-        std::find( dh->soul_fragments.begin(), dh->soul_fragments.end(), this );
-
-    assert( it != dh->soul_fragments.end() );
-
-    dh->soul_fragments.erase( it );
-    delete this;
-  }
+  void remove() const;
 
   timespan_t remains() const
   {
@@ -1930,6 +1922,50 @@ struct soul_fragment_t
     remove();
   }
 };
+
+struct soul_fragment_pick_up_event_t : public event_t
+{
+  demon_hunter_t* dh;
+  soul_fragment_t* frag;
+  expr_t* expr;
+
+  soul_fragment_pick_up_event_t( soul_fragment_t* f, timespan_t time, expr_t* e )
+    : event_t( *f->dh, time ), dh( f->dh ), frag( f ), expr( e )
+  {
+  }
+
+  const char* name() const override
+  {
+    return "Soul Fragment pick up";
+  }
+
+  void execute() override
+  {
+    // Evaluate if_expr to make sure the actor still wants to consume.
+    if ( frag && frag->active() && ( !expr || expr->eval() ) && dh->active.consume_soul_greater )
+    {
+      frag->consume( false );
+    }
+
+    dh->soul_fragment_pick_up = nullptr;
+  }
+};
+
+void soul_fragment_t::remove() const
+{
+  std::vector<soul_fragment_t*>::iterator it =
+      std::find( dh->soul_fragments.begin(), dh->soul_fragments.end(), this );
+
+  assert( it != dh->soul_fragments.end() );
+
+  // Clear the reference to this fragment from a pending pickup event. Its address
+  // may be reused by a newly spawned fragment, which the event would consume instead.
+  if ( dh->soul_fragment_pick_up && dh->soul_fragment_pick_up->frag == this )
+    dh->soul_fragment_pick_up->frag = nullptr;
+
+  dh->soul_fragments.erase( it );
+  delete this;
+}
 
 namespace pets
 {
@@ -5280,37 +5316,6 @@ struct pick_up_fragment_t : public demon_hunter_spell_t
     OLDEST,
   };
 
-  struct pick_up_event_t : public event_t
-  {
-    demon_hunter_t* dh;
-    soul_fragment_t* frag;
-    expr_t* expr;
-
-    pick_up_event_t( soul_fragment_t* f, timespan_t time, expr_t* e )
-      : event_t( *f->dh, time ), dh( f->dh ), frag( f ), expr( e )
-    {
-    }
-
-    const char* name() const override
-    {
-      return "Soul Fragment pick up";
-    }
-
-    void execute() override
-    {
-      // The targeted fragment may have been consumed (and deleted) by another effect during the
-      // pick up movement (see soul_fragment_t::remove()); check that it is still tracked before
-      // dereferencing. Evaluate if_expr to make sure the actor still wants to consume.
-      if ( frag && range::contains( dh->soul_fragments, frag ) && frag->active() && ( !expr || expr->eval() ) &&
-           dh->active.consume_soul_greater )
-      {
-        frag->consume( false );
-      }
-
-      dh->soul_fragment_pick_up = nullptr;
-    }
-  };
-
   soul_fragment_select_mode select_mode;
   soul_fragment type;
 
@@ -5494,7 +5499,7 @@ struct pick_up_fragment_t : public demon_hunter_spell_t
     timespan_t time = calculate_movement_time( frag );
 
     assert( dh()->soul_fragment_pick_up == nullptr );
-    dh()->soul_fragment_pick_up = make_event<pick_up_event_t>( *sim, frag, time, if_expr.get() );
+    dh()->soul_fragment_pick_up = make_event<soul_fragment_pick_up_event_t>( *sim, frag, time, if_expr.get() );
   }
 
   bool ready() override
