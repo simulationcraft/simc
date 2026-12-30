@@ -2265,7 +2265,7 @@ void priest_t::create_buffs_shadow()
 
       if ( priest().talents.shadow.void_apparitions_1.enabled() )
       {
-        priest().trigger_shadowy_apparitions( priest().procs.shadowy_apparition_yshaarj, priest().target, 1.0, false );
+        priest().trigger_shadowy_apparitions( priest().procs.shadowy_apparition_yshaarj, priest().target, 1.0 );
       }
     }
   };
@@ -2870,7 +2870,7 @@ void priest_t::trigger_horrific_vision( player_t* target )
   buffs.horrific_vision->trigger();
   if ( talents.shadow.void_apparitions_1.enabled() )
   {
-    trigger_shadowy_apparitions( procs.shadowy_apparition_nzoth, target, 1.0, false );
+    trigger_shadowy_apparitions( procs.shadowy_apparition_nzoth, target, 1.0 );
   }
 }
 
@@ -2886,7 +2886,7 @@ void priest_t::trigger_vision_of_nzoth( player_t* target )
 
   if ( talents.shadow.void_apparitions_1.enabled() )
   {
-    trigger_shadowy_apparitions( procs.shadowy_apparition_nzoth, target, 1.0, false );
+    trigger_shadowy_apparitions( procs.shadowy_apparition_nzoth, target, 1.0 );
   }
 }
 
@@ -2947,7 +2947,7 @@ void priest_t::spawn_thing_from_beyond( player_t* target )
 
   if ( talents.shadow.void_apparitions_1.enabled() )
   {
-    trigger_shadowy_apparitions( procs.shadowy_apparition_yogg, target, 1.0, false );
+    trigger_shadowy_apparitions( procs.shadowy_apparition_yogg, target, 1.0 );
   }
 }
 
