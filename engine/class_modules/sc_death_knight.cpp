@@ -3594,8 +3594,9 @@ struct lesser_ghoul_pet_t final : public base_ghoul_pet_t
     ruptured_viscera_t( std::string_view n, lesser_ghoul_pet_t* p )
       : pet_spell_t( p, n, p->dk()->pet_spell.ruptured_viscera )
     {
-      background = true;
-      aoe        = -1;
+      background          = true;
+      aoe                 = -1;
+      reduced_aoe_targets = 5;
     }
 
     void impact( action_state_t* s ) override
@@ -3613,13 +3614,12 @@ struct lesser_ghoul_pet_t final : public base_ghoul_pet_t
       background = true;
     }
 
-    // TODO: Does this trigger apocalypse?
-    /*void impact( action_state_t* s ) override
+    void impact( action_state_t* s ) override
     {
       pet_spell_t<lesser_ghoul_pet_t>::impact( s );
 
       dk()->trigger_rune_of_the_apocalypse( s->target );
-    }*/
+    }
   };
 
   struct epidemic_order_t : public pet_spell_t<lesser_ghoul_pet_t>
@@ -3629,6 +3629,7 @@ struct lesser_ghoul_pet_t final : public base_ghoul_pet_t
     {
       background = true;
       aoe        = -1;
+      reduced_aoe_targets = 5;
     }
 
     void impact( action_state_t* s ) override
@@ -4571,7 +4572,6 @@ struct magus_pet_t : public magus_base_pet_t
   void arise() override
   {
     magus_base_pet_t::arise();
-    trigger_pet_movement( 7 );
     dk()->buffs.unholy_aura_haste->trigger();
 
     dk()->active_magi.push_back( this );
@@ -4599,9 +4599,11 @@ struct magus_pet_t : public magus_base_pet_t
           total_dur += magus->expiration->remains();
           magus->dismiss( false );
         }
-        dk()->lotd_magus_dur = total_dur;
 
-        dk()->pet_summon.lord_of_the_dead->execute();
+        make_event( *sim, 1_s, [ this, total_dur, magi_required ] {
+          dk()->lotd_magus_dur = total_dur / magi_required;
+          dk()->pet_summon.lord_of_the_dead->execute();
+        } );
       } );
     }
 
@@ -4673,7 +4675,7 @@ struct lord_of_the_dead_pet_t : public magus_base_pet_t
 
     assert( magus_dur > 0_s && "Magus duration must be positive" );
 
-    m *= 1.0 + ( 0.01 * magus_dur.total_seconds() );
+    m *= 1.0 + ( 0.02 * magus_dur.total_seconds() );
 
     return m;
   }
@@ -6862,25 +6864,27 @@ struct summon_magus_t : public death_knight_summon_spell_t
   void execute() override
   {
     death_knight_summon_spell_t::execute();
-    if ( !p()->options.wcl_reporting_mode )
-    {
-      switch ( source )
+    make_event( *sim, 0.4_s, [ & ] {
+      if ( !p()->options.wcl_reporting_mode )
       {
-        case magus_of_the_dead_e::MAGUS_DARK_TRANSFORMATION:
-          p()->pets.dt_magus.spawn( duration );
-          break;
-        case magus_of_the_dead_e::MAGUS_ARMY_OF_THE_DEAD:
-          p()->pets.army_magus.spawn( duration );
-          break;
-        case magus_of_the_dead_e::MAGUS_LOTD:
-        case magus_of_the_dead_e::MAGUS_LOTD_FK:
-        case magus_of_the_dead_e::MAGUS_LOTD_SR:
-          p()->pets.lotd_magus.spawn( duration );
-          break;
+        switch ( source )
+        {
+          case magus_of_the_dead_e::MAGUS_DARK_TRANSFORMATION:
+            p()->pets.dt_magus.spawn( duration );
+            break;
+          case magus_of_the_dead_e::MAGUS_ARMY_OF_THE_DEAD:
+            p()->pets.army_magus.spawn( duration );
+            break;
+          case magus_of_the_dead_e::MAGUS_LOTD:
+          case magus_of_the_dead_e::MAGUS_LOTD_FK:
+          case magus_of_the_dead_e::MAGUS_LOTD_SR:
+            p()->pets.lotd_magus.spawn( duration );
+            break;
+        }
       }
-    }
-    else
-      p()->pets.magus_of_the_dead.spawn( duration );
+      else
+        p()->pets.magus_of_the_dead.spawn( duration );
+    } );
   }
 
 private:
@@ -7706,9 +7710,9 @@ struct soul_reaper_debuff_t final : public death_knight_debuff_t
     } );
   }
 
-  void bump( int s, double v ) override
+  void refresh( int s, double v, timespan_t d ) override
   {
-    death_knight_debuff_t::bump( s, v );
+    death_knight_debuff_t::refresh( s, v, d );
     application_time = sim->current_time();
   }
 };
@@ -12786,10 +12790,8 @@ struct scourge_strike_base_t : public death_knight_melee_attack_t
          td->counter.sr_extended <
              as<int>( p()->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 2 ).base_value() ) )
     {
-      // first one after every SR cast just... doesnt work
-      if ( p()->bugs && td->counter.sr_extended != 0 )
-        td->debuff.soul_reaper->extend_duration(
-            p()->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 1 ).time_value() );
+      td->debuff.soul_reaper->extend_duration(
+          p()->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 1 ).time_value() );
 
       td->counter.sr_extended++;
     }
@@ -12955,8 +12957,6 @@ struct soul_reapers_scar_t final : public death_knight_spell_t
     background          = true;
     aoe                 = -1;
     reduced_aoe_targets = 8;
-    if ( p->bugs )
-      base_multiplier *= 1.0 + p->spec.unholy_death_knight->effectN( 10 ).percent();
   }
 
   double composite_aoe_multiplier( const action_state_t* state ) const override
@@ -12978,7 +12978,7 @@ struct soul_reapers_scar_t final : public death_knight_spell_t
     {
       buffs::death_knight_buff_t* sr_buff = debug_cast<buffs::death_knight_buff_t*>( td->debuff.soul_reaper );
 
-      m *= 1.0 + ( sr_buff->time_since_application().total_seconds() *
+      m *= 1.0 + ( ( sr_buff->time_since_application().total_seconds() - 1 ) *
                    p()->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B4 )->effectN( 1 ).percent() );
     }
 
@@ -17269,7 +17269,10 @@ void death_knight_t::apply_action_effects( action_t* a, bool pet )
       break;
     case DEATH_KNIGHT_UNHOLY:
       action->parse_effects( buffs.sudden_doom );
-      action->parse_effects( buffs.commander_of_the_dead );
+      action->parse_effects( buffs.commander_of_the_dead, [ & ]( double v ) {
+        v *= 1.0 + buffs.commander_of_the_dead->data().effectN( 1 ).percent();
+        return v;
+      } );
       // Dont parse effect 6 due to the way this effect works.
       action->parse_effects( mastery.dreadblade, effect_mask_t( true ).disable( 6 ) );
       // Sets
