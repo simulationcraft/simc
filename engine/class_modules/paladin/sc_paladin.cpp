@@ -1015,7 +1015,7 @@ struct melee_t : public paladin_melee_attack_t
           double aow_proc_chance = p()->talents.art_of_war->effectN( 1 ).percent();
           if ( execute_state->result == RESULT_CRIT )
           {
-            aow_proc_chance *= 1.0 + p()->talents.art_of_war->effectN( 2 ).percent();
+            aow_proc_chance += p()->talents.art_of_war->effectN( 2 ).percent();
           }
           if ( rng().roll( aow_proc_chance ) )
           {
