@@ -5700,7 +5700,7 @@ struct secret_technique_t : public rogue_attack_t
     // 2026-12-14 -- PTR TOCHECK - Assumed for now to function the same as the other two shadow clone attacks
     if ( mid3_subtlety_4pc_attack )
     {
-      trigger_shadow_clone( execute_state, mid3_subtlety_4pc_attack, 1.0, base_delay + clone_delay_mid3_subtlety_4pc );
+      trigger_shadow_clone( execute_state, mid3_subtlety_4pc_attack, 1.0, BASE_CLONE_DELAY + clone_delay_mid3_subtlety_4pc );
     }
 
     if ( p()->talent.trickster.flawless_form->ok() )
@@ -8132,9 +8132,7 @@ void rogue_t::trigger_venomous_wounds_death( player_t* target )
 {
   // Don't pollute results at the end-of-iteration deaths of everyone
   if ( sim->event_mgr.canceled )
-  {
     return;
-  }
 
   if ( !talent.assassination.venomous_wounds->ok() )
     return;
@@ -8145,36 +8143,14 @@ void rogue_t::trigger_venomous_wounds_death( player_t* target )
 
   // No end event means it naturally expired
   if ( !td->dots.rupture->is_ticking() || td->dots.rupture->remains() == timespan_t::zero() )
-  {
     return;
-  }
 
-  // TODO: Exact formula?
-  unsigned full_ticks_remaining =
-      (unsigned)( td->dots.rupture->remains() / td->dots.rupture->current_action->base_tick_time );
+  // TODO -- Whitelist the Venomous Vim (51637) spell data for proper energize attribution
+  const double refund_amount = 1 * td->dots.rupture->ticks_left();
+  resource_gain( RESOURCE_ENERGY, refund_amount, gains.venomous_wounds_death, td->dots.rupture->current_action );
 
-  // MIDNIGHT TOCHECK -- Assume this was revised with the new tick values based on patch notes, maybe reduced more
-  double poisoned_bleeds = 0;
-  for ( auto t : sim->target_non_sleeping_list )
-  {
-    rogue_td_t* tdata = get_target_data( t );
-    if ( tdata->is_poisoned() )
-    {
-      poisoned_bleeds += tdata->dots.garrote->is_ticking() + tdata->dots.rupture->is_ticking();
-    }
-  }
-
-  // 2026-03-24 -- Logs indicate the descripted formula is closer to #bleeds / 2 rather than #bleeds
-  const double refund_amount = poisoned_bleeds <= 2 ?
-    talent.assassination.venomous_wounds->effectN( 1 ).base_value() :
-    talent.assassination.venomous_wounds->effectN( 1 ).base_value() /
-    std::pow( poisoned_bleeds / 2.0, talent.assassination.venomous_wounds->effectN( 3 ).percent() );
-
-  sim->print_log( "{} venomous_wounds replenish on death: full_ticks={}, ticks_left={}, vw_replenish={}, remaining_time={}",
-                  *this, full_ticks_remaining, td->dots.rupture->ticks_left(), refund_amount, td->dots.rupture->remains() );
-
-  resource_gain( RESOURCE_ENERGY, full_ticks_remaining * refund_amount, gains.venomous_wounds_death,
-                 td->dots.rupture->current_action );
+  sim->print_log( "{} venomous_wounds replenish on death: ticks_left={}, vw_replenish={}, remaining_time={}",
+                  *this, td->dots.rupture->ticks_left(), refund_amount, td->dots.rupture->remains() );
 }
 
 [[maybe_unused]] void rogue_t::do_exsanguinate( dot_t* dot, double rate )
@@ -12504,12 +12480,6 @@ public:
 
   void register_hotfixes() const override
   {
-    hotfix::register_effect( "Rogue", "2026-08-04", "Venomous Wounds generates more Energy when multiple targets are affected by your bleeds", 1250174,
-                             hotfix::HOTFIX_FLAG_PTR )
-      .field( "base_value" )
-      .operation( hotfix::HOTFIX_SET )
-      .modifier( 55 )
-      .verification_value( 78 );
   }
 
   void register_actor_initializers( sim_t* ) const override {}
