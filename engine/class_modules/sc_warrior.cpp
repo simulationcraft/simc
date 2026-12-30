@@ -4492,6 +4492,8 @@ struct execute_arms_t : public warrior_attack_t
 
   void execute() override
   {
+    const auto sudden_death_charges = p()->buff.sudden_death->check();
+
     warrior_attack_t::execute();
 
     trigger_attack->cost_rage = last_resource_cost;
@@ -4511,6 +4513,19 @@ struct execute_arms_t : public warrior_attack_t
       p()->resource_gain( RESOURCE_RAGE, last_resource_cost * ( p()->talents.arms.critical_thinking->effectN( 2 ).percent() +
                                                  p()->spell.execute_rage_refund->effectN( 2 ).percent() ),
                           p()->gain.execute_refund );  // Not worth the trouble to check if the target died.
+    }
+
+    // Two stacks of Sudden Death make Execute cost -20 Rage, granting 20 Rage instead of costing 0.
+    if ( p()->bugs && sudden_death_charges > 1 )
+    {
+      const double rage = data().cost( POWER_RAGE );
+      p()->resource_gain( RESOURCE_RAGE, rage, p()->gain.execute_refund );
+
+      // Critical Thinking refunds a percentage of the Rage spent. Because the buggy -20 Rage cost
+      // makes the "spent" amount negative, that refund becomes a Rage loss (4 Rage at rank 2,
+      // 2 Rage at rank 1)
+      if ( p()->talents.arms.critical_thinking->ok() )
+        p()->resource_loss( RESOURCE_RAGE, rage * p()->talents.arms.critical_thinking->effectN( 2 ).percent() );
     }
 
     if ( p()->buff.sudden_death->up() )
