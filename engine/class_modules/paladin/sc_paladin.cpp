@@ -1442,10 +1442,8 @@ void judgment_base_t::execute()
       p()->buffs.sentinel->extend_duration( extension );
     }
   }
-
-  if ( p()->buffs.herald_of_the_sun.blessing_of_anshe->up() )
-    p()->buffs.herald_of_the_sun.blessing_of_anshe->expire();
 }
+
 void judgment_base_t::impact(action_state_t* s)
 {
   paladin_melee_attack_t::impact( s );
@@ -3821,7 +3819,8 @@ void paladin_t::create_buffs()
   buffs.herald_of_the_sun.morning_star = make_buff( this, "morning_star", find_spell( 431539 ) )
     ->set_default_value_from_effect( 1 );
   auto blessing_of_anshe_id = specialization() == PALADIN_RETRIBUTION ? 445206 : 445204;
-  buffs.herald_of_the_sun.blessing_of_anshe = make_buff( this, "blessing_of_anshe", find_spell( blessing_of_anshe_id ) );
+  buffs.herald_of_the_sun.blessing_of_anshe = make_buff( this, "blessing_of_anshe", find_spell( blessing_of_anshe_id ) )
+    ->set_consume_all_stacks( false );
   buffs.herald_of_the_sun.solar_grace = make_buff( this, "solar_grace", find_spell( 439841 ) )
     -> add_invalidate( CACHE_HASTE )
     -> set_stack_behavior( buff_stack_behavior::ASYNCHRONOUS );
