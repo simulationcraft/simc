@@ -2372,6 +2372,11 @@ struct divine_hammer_tick_t : public paladin_melee_attack_t
     background          = true;
     may_crit            = true;
     clears_judgment     = false;
+
+    // Truth's Wake also boosts Divine Hammer independently of Burn to Ash.
+    if ( p->bugs )
+      parse_target_effects( d_fn( &paladin_td_t::dots_t::truths_wake, false ), p->find_spell( 403695 ),
+                            effect_mask_t( false ).enable( 4 ) );
   }
 
   double composite_target_multiplier( player_t* target ) const override
