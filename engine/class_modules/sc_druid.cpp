@@ -2422,13 +2422,17 @@ public:
     return s->chain_target == 0 ? BASE::attack_direct_power_coefficient( s ) : aoe_coeff;
   }
 
+  void execute() override
+  {
+    BASE::execute();
+
+    BASE::p()->buff.killing_strikes->trigger( this );
+  }
+
   void impact( action_state_t* s ) override
   {
     BASE::impact( s );
 
-    // Trigger Killing Strikes after the last hit so all targets use the same attack power.
-    if ( as<unsigned>( s->chain_target + 1 ) == s->n_targets )
-      BASE::p()->buff.killing_strikes->trigger( this );
     BASE::p()->buff.ruthless_aggression->trigger( this );
   }
 };
