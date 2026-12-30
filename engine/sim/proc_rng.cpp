@@ -116,7 +116,6 @@ int real_ppm_t::trigger( action_state_t* )
   return success;
 }
 
-
 bool real_ppm_t::cannot_trigger() const
 {
   return freq <= 0 || last_trigger_attempt == player->sim->current_time();
