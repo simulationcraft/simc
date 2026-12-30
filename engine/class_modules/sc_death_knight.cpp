@@ -3959,7 +3959,8 @@ struct lesser_ghoul_pet_t final : public base_ghoul_pet_t
     base_ghoul_pet_t::create_buffs();
     army_ghoul = make_buff( this, "lesser_ghoul_army", dk()->pet_spell.lesser_ghoul_army )
                      ->set_default_value_from_effect_type( A_MOD_DAMAGE_PERCENT_DONE )
-                     ->add_invalidate( CACHE_PLAYER_DAMAGE_MULTIPLIER );
+                     ->add_invalidate( CACHE_PLAYER_DAMAGE_MULTIPLIER )
+                     ->set_quiet( true );
   }
 
   action_t* create_action( std::string_view name, std::string_view options_str ) override
