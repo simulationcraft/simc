@@ -6858,6 +6858,19 @@ struct void_meteor_t : public shaman_spell_t
   {
     background = true;
     callbacks = false;
+
+    spell_power_mod.direct = data().effectN( 1 ).sp_coeff();
+    base_aoe_multiplier = data().effectN( 2 ).sp_coeff() / data().effectN( 1 ).sp_coeff();
+  }
+
+  void execute() override
+  {
+    shaman_spell_t::execute();
+
+    if ( p()->sets->has_set_bonus( SHAMAN_ELEMENTAL, MID3, B4 ) )
+    {
+      p()->buff.elemental_void->trigger();
+    }
   }
 };
 
@@ -7333,9 +7346,11 @@ struct lava_burst_t : public shaman_spell_t
     shaman_spell_t::execute();
     bool ancestral_swiftness_consumed = had_ancestral_swiftness_buff && !p()->buff.ancestral_swiftness->check();
 
-    if ( void_surge_active )
+    // Void Surge buff does not get eaten, if it procced during the cast or Ancestral Swiftness was consumed
+    if ( void_surge_active && !ancestral_swiftness_consumed && time_to_execute == 0_ms )
     {
       p()->action.void_meteor->execute_on_target( execute_state->target );
+      p()->buff.void_surge->decrement();
     }
 
     if ( is_variant( spell_variant::NORMAL ) && p()->talent.master_of_the_elements->ok() )
@@ -7349,11 +7364,6 @@ struct lava_burst_t : public shaman_spell_t
          p()->buff.lava_surge->check() )
     {
       p()->buff.lava_surge->decrement();
-    }
-
-    if ( void_surge_active && !p()->lava_surge_during_lvb && p()->buff.void_surge->up() )
-    {
-      p()->buff.void_surge->decrement();
     }
 
     p()->lava_surge_during_lvb = false;
@@ -12146,7 +12156,6 @@ void shaman_t::trigger_mid3_elemental_4pc( player_t* target )
   }
 
   action.void_meteor->execute_on_target( target );
-  buff.elemental_void->trigger();
 }
 
 void shaman_t::trigger_elemental_assault( const action_state_t* state )
