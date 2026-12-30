@@ -7558,7 +7558,7 @@ struct gift_of_the_sanlayn_buff_t final : public death_knight_buff_t
     set_default_value_from_effect( idx );
     set_duration( 0_ms );  // Handled by DT and VB
     add_invalidate( CACHE_HASTE );
-    if ( p->talent.sanlayn.thrill_of_blood )
+    if ( p->talent.sanlayn.thrill_of_blood.ok() )
       add_invalidate( CACHE_MASTERY );
     set_stack_change_callback( [ p ]( buff_t*, int, int new_ ) {
       if ( new_ )
@@ -7583,7 +7583,9 @@ struct essence_of_the_blood_queen_buff_t final : public death_knight_buff_t
     set_pct_buff_type( STAT_PCT_BUFF_MASTERY );
     add_invalidate( CACHE_MASTERY );
     size_t idx = p->specialization() == DEATH_KNIGHT_UNHOLY ? 1 : 2;
-    set_default_value( p->talent.sanlayn.thrill_of_blood->effectN( idx ).base_value() / 10 );
+    double val = p->talent.sanlayn.thrill_of_blood->effectN( idx ).base_value() / 10;
+    val /= p->mastery_coefficient() * 100;
+    set_default_value( val );
   }
 
   // Override the value of the buff to properly capture Essence of the Blood Queens's buff behavior
