@@ -1652,6 +1652,8 @@ struct divine_resonance_hammer_of_wrath_t :hammer_of_wrath_t
   divine_resonance_hammer_of_wrath_t(paladin_t* p)
     : hammer_of_wrath_t( p, "hammer_of_wrath_divine_resonance", p->spells.hammer_of_wrath_ret )
   {
+    parse_effect_data( data().effectN( 1 ) );
+    triggers_highlords_judgment = true;
     background = true;
     base_multiplier *= p->buffs.divine_resonance->data().effectN( 2 ).percent();
     triggers_second_sunrise = false;
