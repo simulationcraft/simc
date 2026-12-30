@@ -6773,8 +6773,8 @@ struct goremaws_bite_t : public rogue_attack_t
         return rogue_attack_t::composite_crit_chance();
       }
 
-      // 2026-08-03 -- Due to strange spell typing, only appears to benefit from generic crit
-      return p()->current.all_crit;
+      // 2026-08-03 -- Due to bugged spell typing, only appears to benefit from default 5% crit + whitelisted crit
+      return 0.05 + base_crit;
     }
 
     dot_t* get_dot( player_t* t ) override
