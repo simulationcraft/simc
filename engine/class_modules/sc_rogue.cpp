@@ -1120,8 +1120,14 @@ public:
 
     // Hero
     proc_t* controlled_chaos;
+    proc_t* overflowing_purse;
 
   } procs;
+
+  struct accumulated_rngs_t
+  {
+    accumulated_rng_t* overflowing_purse;
+  } accumulated_rng;
 
   // Set Bonus effects
   struct set_bonuses_t
@@ -1229,6 +1235,7 @@ public:
   void        init_talents() override;
   void        init_gains() override;
   void        init_procs() override;
+  void        init_rng() override;
   void        init_scaling() override;
   void        init_resources( bool force ) override;
   void        init_items() override;
@@ -2318,6 +2325,7 @@ public:
   void trigger_master_of_shadows();
   void trigger_nimble_flurry( const action_state_t* state );
   void trigger_opportunity( const action_state_t*, rogue_attack_t* action, double modifier = 1.0 );
+  void trigger_overflowing_purse( const action_state_t* );
   void trigger_palmed_bullets( const action_state_t* state );
   void trigger_poison_bomb( const action_state_t* );
   void trigger_relentless_strikes( const action_state_t* );
@@ -3846,18 +3854,7 @@ struct dispatch_t: public rogue_attack_t
     {
       trigger_restless_blades( execute_state );
       trigger_hand_of_fate( execute_state, true );
-
-      if ( p()->talent.fatebound.overflowing_purse->ok() )
-      {
-        unsigned int num_coins = as<int>( p()->talent.fatebound.overflowing_purse->effectN( 1 ).base_value() );
-        if ( p()->rng().roll( p()->talent.fatebound.overflowing_purse->effectN( 2 ).percent() ) )
-        {
-          for ( unsigned i = 1; i < num_coins; i++ )
-          {
-            trigger_hand_of_fate( execute_state, true, 200_ms * i );
-          }
-        }
-      }
+      trigger_overflowing_purse( execute_state );
     }
 
     trigger_cut_to_the_chase( execute_state );
@@ -4452,18 +4449,7 @@ struct envenom_t : public rogue_attack_t
 
     trigger_poison_bomb( execute_state );
     trigger_hand_of_fate( execute_state, true );
-
-    if ( p()->talent.fatebound.overflowing_purse->ok() )
-    {
-      unsigned int num_coins = as<int>( p()->talent.fatebound.overflowing_purse->effectN( 1 ).base_value() );
-      if ( p()->rng().roll( p()->talent.fatebound.overflowing_purse->effectN( 3 ).percent() ) )
-      {
-        for ( unsigned i = 1; i < num_coins; i++ )
-        {
-          trigger_hand_of_fate( execute_state, true, 200_ms * i );
-        }
-      }
-    }
+    trigger_overflowing_purse( execute_state );
 
     // PTR TOCHECK -- Does this work with Supercharger correctly?
     if( p()->set_bonuses.mid3_assassination_4pc->ok() &&
@@ -5508,6 +5494,18 @@ struct scoundrel_strike_t : public rogue_attack_t
   {
   }
 
+  void execute() override
+  {
+    rogue_attack_t::execute();
+    
+    // 2026-12-29 -- Logs appear to show roughly double proc rate for Outlaw, with 8.5-9% instead of 4%
+    // This seems likely to be due to a double trigger issue, for now placing it here as a theory
+    if ( p()->bugs )
+    {
+      trigger_overflowing_purse( execute_state );
+    }
+  }
+
   bool procs_poison() const override
   { return true; }
 
@@ -6528,10 +6526,38 @@ struct cheap_shot_t : public rogue_attack_t
 // Note: Uses spell_t instead of rogue_spell_t to avoid action_state casting issues
 struct doomblade_t : public residual_action::residual_periodic_action_t<spell_t>
 {
+  rogue_t* rogue;
+
   doomblade_t( util::string_view name, rogue_t* p ) :
-    residual_action_t( name, p, p->spec.doomblade_debuff )
+    residual_action_t( name, p, p->spec.doomblade_debuff ), rogue( p )
   {
     dual = true;
+  }
+
+  double composite_ta_multiplier( const action_state_t* state ) const override
+  {
+    double m = residual_action_t::composite_ta_multiplier( state );
+
+    // 2026-12-29 -- Lethal Dose, Zoldyck, and the 4pc bonus are treated somewhat like target modifiers
+    // Testing shows they are applied to the residual action snapshot when a new Mutilate is cast
+    if ( rogue->talent.assassination.lethal_dose->ok() )
+    {
+      m *= 1.0 + ( rogue->talent.assassination.lethal_dose->effectN( 1 ).percent() *
+                   rogue->get_target_data( state->target )->lethal_dose_count() );
+    }
+
+    if ( rogue->talent.assassination.zoldyck_recipe->ok() &&
+         state->target->health_percentage() < rogue->spec.zoldyck_insignia->effectN( 2 ).base_value() )
+    {
+      m *= 1.0 + rogue->spec.zoldyck_insignia->effectN( 1 ).percent();
+    }
+
+    if ( rogue->set_bonuses.mid2_assassination_4pc->ok() && rogue->get_target_data( state->target )->dots.deadly_poison->is_ticking() )
+    {
+      m *= 1.0 + rogue->set_bonuses.mid2_assassination_4pc->effectN( 1 ).percent();
+    }
+
+    return m;
   }
 };
 
@@ -8335,25 +8361,6 @@ void actions::rogue_action_t<Base>::trigger_doomblade( const action_state_t* sta
     return;
 
   double dot_damage = state->result_amount * p()->talent.assassination.doomblade->effectN( 1 ).percent();
-
-  // 2026-12-27 -- Logs show that these are applied when the damage is banked and do not change existing ticks
-  if ( p()->talent.assassination.lethal_dose->ok() )
-  {
-    dot_damage *= 1.0 + ( p()->talent.assassination.lethal_dose->effectN( 1 ).percent() *
-                          td( state->target )->lethal_dose_count() );
-  }
-
-  if ( p()->talent.assassination.zoldyck_recipe->ok() &&
-       state->target->health_percentage() < p()->spec.zoldyck_insignia->effectN( 2 ).base_value() )
-  {
-    dot_damage *= 1.0 + p()->spec.zoldyck_insignia->effectN( 1 ).percent();
-  }
-
-  if ( p()->set_bonuses.mid2_assassination_4pc->ok() && td( state->target )->dots.deadly_poison->is_ticking() )
-  {
-    dot_damage *= 1.0 + p()->set_bonuses.mid2_assassination_4pc->effectN( 1 ).percent();
-  }
-
   residual_action::trigger( p()->active.doomblade, state->target, dot_damage );
 }
 
@@ -8814,6 +8821,24 @@ void actions::rogue_action_t<Base>::trigger_fatebound_edge_case( const action_st
     return;
 
   trigger_fatebound_coinflip( state, fatebound_t::coinflip_e::EDGE );
+}
+
+template <typename Base>
+void actions::rogue_action_t<Base>::trigger_overflowing_purse( const action_state_t* state )
+{
+  if ( !p()->talent.fatebound.overflowing_purse->ok() )
+    return;
+
+  if ( !p()->accumulated_rng.overflowing_purse->trigger() )
+    return;
+
+  unsigned int num_coins = as<int>( p()->talent.fatebound.overflowing_purse->effectN( 1 ).base_value() );
+  for ( unsigned i = 1; i < num_coins; i++ )
+  {
+    trigger_hand_of_fate( state, true, 200_ms * i );
+  }
+
+  p()->procs.overflowing_purse->occur();
 }
 
 template <typename Base>
@@ -11163,6 +11188,23 @@ void rogue_t::init_procs()
   procs.rapid_injection_applied               = get_proc( "Rapid Injection Applied" );
 
   procs.controlled_chaos                      = get_proc( "Controlled Chaos" );
+  procs.overflowing_purse                     = get_proc( "Overflowing Purse" );
+}
+
+// rogue_t::init_rng =========================================================
+
+void rogue_t::init_rng()
+{
+  player_t::init_rng();
+
+  if ( talent.fatebound.overflowing_purse->ok() )
+  {
+    // Adjust for no procs on back-to-back attempts, 1st attempt is always 0%
+    double base_rate = talent.fatebound.overflowing_purse->effectN( specialization() == ROGUE_ASSASSINATION ? 3 : 2 ).percent();
+    double adjusted_rate = prd::find_constant( base_rate / ( 1.0 - base_rate ) );
+    auto overflowing_purse_fn = []( double c, unsigned i, action_state_t* ) { return c * ( i - 1 ); };
+    accumulated_rng.overflowing_purse = get_accumulated_rng( "Overflowing Purse", adjusted_rate, 0U, overflowing_purse_fn );
+  }
 }
 
 // rogue_t::init_scaling ====================================================
