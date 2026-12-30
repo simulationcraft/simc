@@ -3061,12 +3061,7 @@ void action_t::reset()
     expr_t::optimize_expression( if_expr, *sim );
     if ( ( player->nth_iteration() - sim->optimize_expressions ) >= 0 && action_list && if_expr->always_false() )
     {
-      std::vector<action_t*>::iterator i =
-          std::find( action_list->foreground_action_list.begin(), action_list->foreground_action_list.end(), this );
-      if ( i != action_list->foreground_action_list.end() )
-      {
-        action_list->foreground_action_list.erase( i );
-      }
+      action_list->remove_action_from_lists( this );
 
       player->dynamic_target_action_list.erase( this );
     }

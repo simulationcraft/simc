@@ -176,13 +176,10 @@ void variable_t::reset()
   if ( action_list && sim->optimize_expressions && player->nth_iteration() == 1 && var->is_constant() &&
        ( !if_expr || ( if_expr && if_expr->is_constant() ) ) )
   {
-    auto it = range::find( action_list->foreground_action_list, this );
-    if ( it != action_list->foreground_action_list.end() )
+    if ( action_list->remove_action_from_lists( this ) )
     {
       sim->print_debug( "{} removing variable action {} from APL because the variable value is constant (value={})",
                         *player, signature_str, var->current_value_ );
-
-      action_list->foreground_action_list.erase( it );
     }
   }
 }
