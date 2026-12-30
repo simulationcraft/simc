@@ -99,10 +99,7 @@ void real_ppm_t::reset( reset_type_e /* reset_type */)
 
 int real_ppm_t::trigger( action_state_t* )
 {
-  if ( freq <= 0 )
-    return false;
-
-  if ( last_trigger_attempt == player->sim->current_time() )
+  if ( cannot_trigger() )
     return false;
 
   // 2020-10-11: Instead of using the aboslute time to the last successful proc, it appears
@@ -117,6 +114,12 @@ int real_ppm_t::trigger( action_state_t* )
     accumulated_blp = 0_ms;
 
   return success;
+}
+
+
+bool real_ppm_t::cannot_trigger() const
+{
+  return freq <= 0 || last_trigger_attempt == player->sim->current_time();
 }
 
 shuffled_rng_t::shuffled_rng_t( std::string_view n, player_t* p, initializer data )

@@ -158,6 +158,16 @@ void dbc_proc_callback_t::deactivate_with_buff( buff_t* buff, bool init )
 void dbc_proc_callback_t::trigger( const proc_data_t& source_data, player_t* target, action_state_t* state,
                                    proc_trigger_type_e type )
 {
+  // If there isn't a custom trigger, do quick checks first to exit as soon as possible.
+  if ( trigger_type != trigger_fn_type::TRIGGER )
+  {
+    if ( !proc_data_t::check_proc_trigger( source_data, proc_data, type ) )
+      return;
+
+    if ( trigger_type == trigger_fn_type::NONE && rppm && rppm->cannot_trigger() )
+      return;
+  }
+
   auto cd = get_cooldown( target );
   if ( cd && cd->down() )
     return;
@@ -195,9 +205,6 @@ void dbc_proc_callback_t::trigger( const proc_data_t& source_data, player_t* tar
       if ( listener->is_enemy() == target->is_enemy() )
         return;
     }
-
-    if ( !proc_data_t::check_proc_trigger( source_data, proc_data, type ) )
-      return;
 
     // Additional trigger condition to check before performing proc chance process.
     if ( trigger_type == trigger_fn_type::CONDITION &&
