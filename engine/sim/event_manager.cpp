@@ -268,20 +268,30 @@ bool event_manager_t::execute()
     {
       sim->print_debug( "Executing event: {}", *e );
 
-      if ( monitor_cpu )
+      try
       {
+        if ( monitor_cpu )
+        {
 #ifdef ACTOR_EVENT_BOOKKEEPING
-        auto& sw = e->actor ? e->actor->event_stopwatch : event_stopwatch;
+          auto& sw = e->actor ? e->actor->event_stopwatch : event_stopwatch;
 #else
-        auto& sw = event_stopwatch;
+          auto& sw = event_stopwatch;
 #endif
-        sw.mark();
-        e->execute();
-        sw.accumulate();
+          sw.mark();
+          e->execute();
+          sw.accumulate();
+        }
+        else
+        {
+          e->execute();
+        }
       }
-      else
+      catch ( ... )
       {
-        e->execute();
+        // The actor's event counter was already decremented. Mark the event as canceled to prevent flush() from
+        // decrementing it again.
+        e->canceled = true;
+        throw;
       }
     }
 

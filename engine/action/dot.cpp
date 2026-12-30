@@ -70,6 +70,14 @@ dot_t::dot_t( util::string_view n, player_t* t, player_t* s )
 {
 }
 
+// dot_t::~dot_t ============================================================
+
+dot_t::~dot_t()
+{
+  // An aborted iteration can skip reset(). Delete the state directly since its action may already have been destroyed.
+  delete state;
+}
+
 // dot_t::cancel ============================================================
 
 void dot_t::cancel()

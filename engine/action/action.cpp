@@ -4449,8 +4449,11 @@ void action_t::do_schedule_travel( action_state_t* state, timespan_t time_ )
 {
   if ( time_ <= timespan_t::zero() )
   {
+    // Return the state to the action's cache even if impact() throws.
+    auto release = []( action_state_t* s ) { action_state_t::release( s ); };
+    std::unique_ptr<action_state_t, decltype( release )> guard( state, release );
+
     impact( state );
-    action_state_t::release( state );
   }
   else
   {

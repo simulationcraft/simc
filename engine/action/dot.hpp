@@ -47,6 +47,7 @@ public:
   int internal_id;
 
   dot_t(util::string_view n, player_t* target, player_t* source);
+  ~dot_t();
 
   void adjust_duration( timespan_t extra_seconds, timespan_t max_total_time = timespan_t::min(),
                         uint32_t state_flags = 0, bool count_as_refresh = false );
