@@ -1157,7 +1157,7 @@ public:
   // Damage increase whitelists
   struct affected_by_t
   {
-    bool avenging_wrath, divine_purpose, divine_purpose_cost;  // Shared
+    bool avenging_wrath, divine_purpose_cost;  // Shared
     bool crusade, highlords_judgment, highlords_judgment_hidden,
       rise_from_ash; // Ret
     bool avenging_crusader;                                                                // Holy
@@ -1206,7 +1206,6 @@ public:
     this->affected_by.avenging_wrath      = this->data().affected_by( p->spells.avenging_wrath->effectN( 2 ) );
     this->affected_by.sentinel            = this->data().affected_by( p->talents.sentinel->effectN( 1 ) );
     this->affected_by.divine_purpose_cost = this->data().affected_by( p->spells.divine_purpose_buff->effectN( 1 ) );
-    this->affected_by.divine_purpose      = this->data().affected_by( p->spells.divine_purpose_buff->effectN( 2 ) );
 
     if ( this->data().ok() )
     {

@@ -2091,10 +2091,9 @@ struct hammer_of_light_t : public holy_power_consumer_t<paladin_melee_attack_t>
       parse_options( options_str );
       background = true;
 
-      is_hammer_of_light_cleave         = true;
+      is_hammer_of_light_cleave  = true;
       aoe                        = as<int>( p->spells.templar.hammer_of_light_driver->effectN( 2 ).base_value() );
       doesnt_consume_dp          = true;   // The driver consumes DP
-      affected_by.divine_purpose = false;  // We handle this manually
       base_execute_time          = timespan_t::from_millis( 600 ); // Still has a 600ms execute time, for whatever reasons. Not in spell data anymore.
       dual                       = true;
       target_filter_callback     = secondary_targets_only();
@@ -2203,11 +2202,14 @@ struct hammer_of_light_t : public holy_power_consumer_t<paladin_melee_attack_t>
        if ( tl.size() )
         p()->trigger_greater_judgment( td( tl[ 0 ] ) );
      }
-     holy_power_consumer_t<paladin_melee_attack_t>::execute();
-     auto state    = static_cast<state_t*>( cleave_hammer->get_state() );
-     state->target = execute_state->target;
+
+     // Snapshot the cleave bonus before the primary hit consumes or procs Divine Purpose.
+     auto state = static_cast<state_t*>( cleave_hammer->get_state() );
      state->divine_purpose_mult =
-         p()->buffs.divine_purpose->up() ? p()->spells.divine_purpose_buff->effectN( 2 ).percent() : 0.0;
+         p()->buffs.divine_purpose->check() ? p()->spells.divine_purpose_buff->effectN( 2 ).percent() : 0.0;
+
+     holy_power_consumer_t<paladin_melee_attack_t>::execute();
+     state->target = execute_state->target;
      cleave_hammer->schedule_execute( state );
 
      if ( p()->buffs.templar.hammer_of_light_free->up() )
@@ -3926,7 +3928,11 @@ void paladin_t::apply_action_effects( action_t* a ) {
     aw_effect_mask.disable( 11 );
 
   action->parse_effects( buffs.avenging_wrath, aw_effect_mask, IGNORE_STACKS );
-  // TODO: add in Divine Purpose - logic here is going to be complex
+  // holy_power_consumer_t handles cost and consumption. Ret's damage effect lists only the cleave,
+  // so apply it to the primary hit and let the delayed cleave use its cast-time snapshot.
+  action->parse_effects( buffs.divine_purpose, effect_mask_t( false ).enable( 2 ),
+                         affect_list_t( 2 ).add_spell( spells.templar.hammer_of_light_driver->id() )
+                                           .remove_spell( spells.templar.hammer_of_light->id() ) );
 
   // Hero talents
   action->parse_effects( buffs.herald_of_the_sun.blessing_of_anshe, CONSUME_BUFF );
