@@ -29,6 +29,9 @@ namespace rng {
 double stdnormal_cdf( double u );
 double stdnormal_inv( double u );
 
+// Skips the final refinement step of stdnormal_inv when that level of precision is not needed.
+double stdnormal_inv_fast( double u );
+
 // CDF cached truncated timespan_t gaussian distribution
 // This is ~2x slower than non-truncated basic_rng_t::gauss( double, double )
 struct truncated_gauss_t
@@ -443,7 +446,7 @@ timespan_t basic_rng_t<Engine>::gauss( truncated_gauss_t& g )
 
   double rescaled = g.min_cdf() + real() * ( g.max_cdf() - g.min_cdf() );
   return timespan_t::from_native( timespan_t::to_native( g.mean ) +
-                                  timespan_t::to_native( g.stddev ) * stdnormal_inv( rescaled ) );
+                                  timespan_t::to_native( g.stddev ) * stdnormal_inv_fast( rescaled ) );
 }
 
 template <typename Engine>
@@ -472,7 +475,7 @@ timespan_t basic_rng_t<Engine>::gauss()
     assert( max_cdf == stdnormal_cdf( ( std::numeric_limits<double>::infinity() - mean ) / stddev ) );
 
     double rescaled = min_cdf + real() * ( max_cdf - min_cdf );
-    return timespan_t::from_native( mean + stddev * stdnormal_inv( rescaled ) );
+    return timespan_t::from_native( mean + stddev * stdnormal_inv_fast( rescaled ) );
   }
 }
 

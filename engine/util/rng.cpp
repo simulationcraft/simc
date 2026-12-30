@@ -258,7 +258,7 @@ double stdnormal_cdf( double u )
 * This function is based on the MATLAB code from the address above,
 * translated to C, and adapted for our purposes.
 */
-double stdnormal_inv( double p )
+static double stdnormal_inv_impl( double p, bool refine )
 {
   if ( p > 1.0 || p < 0.0 )
   {
@@ -318,6 +318,9 @@ double stdnormal_inv( double p )
         / ( ( ( ( d[0] * t + d[1] ) * t + d[2] ) * t + d[3] ) * t + 1 );
   }
 
+  if ( !refine )
+    return p > 0.5 ? -u : u;
+
   /* The relative error of the approximation has absolute value less
     than 1.15e-9.  One iteration of Halley's rational method (third
     order) gives full machine precision... */
@@ -326,6 +329,16 @@ double stdnormal_inv( double p )
   u = u - t / ( 1 + u * t / 2 );   /* Halley's method */
 
   return ( p > 0.5 ? -u : u );
+}
+
+double stdnormal_inv( double p )
+{
+  return stdnormal_inv_impl( p, true );
+}
+
+double stdnormal_inv_fast( double p )
+{
+  return stdnormal_inv_impl( p, false );
 }
 
 void truncated_gauss_t::calculate_cdf()
