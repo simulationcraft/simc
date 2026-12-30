@@ -132,6 +132,98 @@ static const spelleffect_data_t& find_trigger( T val )
   return spelleffect_data_t::nil();
 }
 
+struct multi_value_accumulated_rng_t : public proc_rng_t
+{
+private:
+  // Holds the calculated chance *and* the function to check what value should be used.
+  using value_fn = std::function<bool( action_state_t*, player_t* )>;
+  std::vector<std::pair<double, value_fn>> values;
+  unsigned max_count;
+  unsigned initial_count;
+  unsigned trigger_count;
+
+public:
+  static constexpr rng_type_e rng_type = RNG_ACCUMULATE;
+
+  multi_value_accumulated_rng_t( std::string_view n, player_t* p, double c, unsigned cap = 0,
+                                 unsigned initial_count = 0 )
+    : proc_rng_t( rng_type, n, p ),
+      values{},
+      max_count( cap ),
+      initial_count( initial_count ),
+      trigger_count( initial_count )
+  {
+    values.emplace_back( c, []( action_state_t*, player_t* ) { return true; } );
+  }
+
+  void add_value( double chance, std::function<bool()> fn )
+  {
+    values.emplace_back( chance, [ fn ]( action_state_t*, player_t* ) { return fn(); } );
+  }
+
+  void add_state_value( double chance, std::function<bool( action_state_t* )> fn )
+  {
+    values.emplace_back( chance, [ fn = std::move( fn ) ]( action_state_t* state, player_t* ) {
+      return fn( state );
+    } );
+  }
+
+  void add_player_value( double chance, std::function<bool( player_t* )> fn )
+  {
+    values.emplace_back( chance, [ fn = std::move( fn ) ]( action_state_t*, player_t* player ) {
+      return fn( player );
+    } );
+  }
+
+  void reset( reset_type_e reset_type ) override
+  {
+    trigger_count = initial_count;
+  }
+
+  int trigger( action_state_t* state = nullptr ) override
+  {
+    return trigger( state, nullptr );
+  }
+
+  int trigger( action_state_t* state, player_t* context_player )
+  {
+    double proc_chance = 0.0;
+
+    for ( const auto& [ chance, fn ] : values )
+    {
+      if ( fn( state, context_player ) )
+      {
+        proc_chance += chance;
+      }
+    }
+      
+    if ( proc_chance <= 0 ) return ARNG_FAIL;
+
+    trigger_count++;
+
+    double chance = max_count > 0 && trigger_count >= max_count ? 1.0 : proc_chance * trigger_count;
+
+    assert( !std::isnan( chance ) );  // nan check
+    bool result = player->rng().roll( chance );
+
+    if ( player->sim->debug )
+    {
+      player->sim->print_debug( "Accumulated RNG: {}, base={:.3f} cap={} count={} chance={:.5f}%", name(), proc_chance,
+                                max_count, trigger_count, chance * 100.0 );
+    }
+
+    if ( result )
+    {
+      reset( reset_type_e::COMBAT );
+      return chance >= 1.0 ? ARNG_GUARANTEED : ARNG_SUCCESS;
+    }
+    else
+    {
+      return ARNG_FAIL;
+    }
+  }
+};
+
 using namespace unique_gear;
 
 // Foorward Declarations
@@ -1756,6 +1848,8 @@ public:
     // Unholy
     accumulated_rng_t* sudden_doom;
     accumulated_rng_t* forbidden_knowledge;
+    // Shared
+    multi_value_accumulated_rng_t* vampiric_strike;
   } pseudo_random;
 
   // Pets and Guardians
@@ -2065,6 +2159,7 @@ public:
   void apply_action_effects( action_t* a, bool pet = false );
   void apply_target_action_effects( action_t* a, bool pet = false );
   void trigger_movement( double distance, movement_direction_type ) override;
+  multi_value_accumulated_rng_t* get_multi_value_accumulated_rng( std::string_view name, double chance, unsigned cap, unsigned initial_count );
 
   // Default consumables
   std::string default_flask() const override
@@ -12877,7 +12972,7 @@ struct vampiric_strike_unholy_t : public scourge_strike_base_t
     energize_amount         = std::fabs( data().powerN( 3 ).cost() );
 
     if ( p->talent.sanlayn.infliction_of_sorrow.ok() )
-      errupt_mult *= 1.0 + p->talent.sanlayn.infliction_of_sorrow->effectN( 6 ).percent();
+      errupt_mult += p->talent.sanlayn.infliction_of_sorrow->effectN( 6 ).percent();
   }
 };
 
@@ -14088,16 +14183,7 @@ void death_knight_t::trigger_infliction_of_sorrow( player_t* t, bool is_vampiric
 
 void death_knight_t::trigger_vampiric_strike_proc( player_t* target )
 {
-  double chance    = talent.sanlayn.vampiric_strike->effectN( 1 ).percent();
-  double target_hp = target->health_percentage();
-
-  if ( talent.sanlayn.sanguine_scent.ok() && target_hp <= talent.sanlayn.sanguine_scent->effectN( 1 ).base_value() )
-    chance += talent.sanlayn.sanguine_scent->effectN( 2 ).percent();
-
-  if ( buffs.bloodsoaked_ground->up() )
-    chance += talent.sanlayn.bloodsoaked_ground->effectN( 2 ).percent();
-
-  if ( rng().roll( chance ) )
+  if ( pseudo_random.vampiric_strike->trigger( nullptr, target ) )
   {
     if ( buffs.vampiric_strike->check() )
     {
@@ -15106,13 +15192,30 @@ void death_knight_t::init_rng()
   pseudo_random.killing_machine = get_accumulated_rng(
       "killing_machine", spec.might_of_the_frozen_wastes->ok() && main_hand_weapon.group() == WEAPON_2H ? 1.0 : 0.3 );
   // Unholy
-  pseudo_random.sudden_doom = get_accumulated_rng(
-      "sudden_doom", prd::find_constant( talent.unholy.sudden_doom->effectN( 2 ).percent() *
-                                         ( 1.0 + talent.unholy.harbinger_of_doom->effectN( 2 ).percent() ) *
-                                         ( 1.0 + talent.unholy.ebon_fever->effectN( 1 ).percent() ) ) );
+  double sd_chance = talent.unholy.sudden_doom->effectN( 2 ).percent();
+
+  if ( bugs )
+    sd_chance -= 0.1; // Seems to be 25% chance, but in data its 35%.
+
+  sd_chance *= 1.0 + talent.unholy.harbinger_of_doom->effectN( 2 ).percent();
+
+  pseudo_random.sudden_doom = get_accumulated_rng( "sudden_doom", prd::find_constant( sd_chance ) );
 
   pseudo_random.forbidden_knowledge = get_accumulated_rng(
       "forbidden_knowledge", prd::find_constant( talent.unholy.forbidden_knowledge_3->effectN( 3 ).percent() ) );
+
+  // Shared
+  pseudo_random.vampiric_strike = get_multi_value_accumulated_rng(
+      "vampiric_strike", prd::find_constant( 0.35 ), 12, 0 );  // Says 25% in data, but seems to be 35% in game.
+
+  pseudo_random.vampiric_strike->add_value( talent.sanlayn.bloodsoaked_ground->effectN( 2 ).percent(),
+                                            [ this ]() { return buffs.bloodsoaked_ground->up(); } );
+
+  pseudo_random.vampiric_strike->add_player_value(
+      talent.sanlayn.sanguine_scent->effectN( 2 ).percent(), [ this ]( player_t* target ) {
+        return talent.sanlayn.sanguine_scent.ok() && target &&
+               target->health_percentage() <= talent.sanlayn.sanguine_scent->effectN( 1 ).base_value();
+      } );
 }
 
 // death_knight_t::init_base ================================================
@@ -17163,6 +17266,12 @@ void death_knight_t::trigger_movement( double distance, movement_direction_type 
     for ( auto& dnd : active_dnds )
       dnd->expired = true;
   }
+}
+
+multi_value_accumulated_rng_t* death_knight_t::get_multi_value_accumulated_rng( std::string_view name, double chance,
+                                                                                unsigned cap, unsigned initial_count )
+{
+  return get_rng<multi_value_accumulated_rng_t>( name, chance, cap, initial_count );
 }
 
 // death_knight_t::runes_per_second =========================================
