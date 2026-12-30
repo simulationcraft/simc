@@ -3981,7 +3981,7 @@ struct blade_flurry_attack_t : public rogue_attack_t
     aoe = p->is_ptr() ? -1 : static_cast<int>( p->spec.blade_flurry->effectN( 3 ).base_value() +
                                                p->talent.outlaw.dancing_steel->effectN( 3 ).base_value() );
     target_filter_callback = secondary_targets_only();
-    affected_by.fazed_damage = !p->is_ptr(); // Not in spell data, scripted fix on 2025-04-30
+    affected_by.fazed_damage = true; // Not in spell data, scripted fix on 2025-04-30
   }
 
   double composite_aoe_multiplier( const action_state_t* state ) const override
@@ -3996,6 +3996,19 @@ struct blade_flurry_attack_t : public rogue_attack_t
     if ( p()->is_ptr() && total_targets > softcap_targets )
     {
       m *= std::sqrt( softcap_targets / total_targets );
+    }
+
+    return m;
+  }
+
+  double composite_da_multiplier( const action_state_t* state ) const override
+  {
+    double m = rogue_attack_t::composite_da_multiplier( state );
+
+    // Blade Flurry has SX_DISABLE_TARGET_MULT but is still scripted to be affected by Fazed
+    if ( p()->bugs && p()->is_ptr() && affected_by.fazed_damage )
+    {
+      m *= td( state->target )->debuffs.fazed->stack_value_direct();
     }
 
     return m;
