@@ -4009,7 +4009,7 @@ struct blade_flurry_attack_t : public rogue_attack_t
     double m = rogue_attack_t::composite_da_multiplier( state );
 
     // Blade Flurry has SX_DISABLE_TARGET_MULT but is still scripted to be affected by Fazed
-    if ( p()->is_ptr() && affected_by.fazed_damage )
+    if ( p()->bugs && p()->is_ptr() && affected_by.fazed_damage )
     {
       m *= td( state->target )->debuffs.fazed->stack_value_direct();
     }
