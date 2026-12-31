@@ -1071,7 +1071,6 @@ public:
 
     // Havoc
     gain_t* blind_fury;
-    gain_t* demonic_appetite;
     gain_t* tactical_retreat;
 
     // Vengeance
@@ -1168,11 +1167,6 @@ public:
     // Havoc
     real_ppm_t* demonic_appetite;
   } rppm;
-
-  // Shuffled proc objects
-  struct shuffled_rngs_t
-  {
-  } shuffled_rng;
 
   // Accumulated proc objects
   struct accumulated_rngs_t
