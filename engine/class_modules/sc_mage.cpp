@@ -6810,7 +6810,8 @@ void mage_t::init_rng()
     "clearcasting_illuminated_thoughts", prd::find_constant( cc_chance + it_chance, cc_constant_cap ),
     options.clearcasting_blp_threshold );
 
-  double sphere_chance = talents.spellfire_spheres->effectN( specialization() == MAGE_FIRE ? 2 : 1 ).percent();
+  // TODO: Fire seems to be using effect 1 instead of effect 2, which is used in the tooltip. Check this again later.
+  double sphere_chance = talents.spellfire_spheres->effectN( !bugs && specialization() == MAGE_FIRE ? 2 : 1 ).percent();
   accumulated_rng.spellfire_spheres = get_accumulated_rng(
     "spellfire_spheres", prd::find_constant( sphere_chance, options.sphere_blp_threshold ),
     options.sphere_blp_threshold );
