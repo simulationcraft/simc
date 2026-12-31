@@ -2815,10 +2815,11 @@ struct cat_attack_t : public druid_attack_t<melee_attack_t>
 
     if ( p()->active.unseen_swipe->target_list().size() > UNSEEN_SWIPE_TARGETS )
     {
-      snapshot_and_execute( p()->active.unseen_swipe, nullptr, false, [ this, cp, energy_mod ]( auto, auto to ) {
+      snapshot_and_execute( p()->active.unseen_swipe, nullptr, false, [ this, cp, energy_mod, _tar ]( auto, auto to ) {
         auto state = cast_state( to );
         state->combo_points = cp;
         state->energy_mod = energy_mod;
+        state->target = _tar;
       } );
     }
     else
