@@ -12,6 +12,7 @@ std::string food( const player_t* );
 std::string rune( const player_t* );
 std::string temporary_enchant( const player_t* );
 void assassination( player_t* );
+void assassination_ptr( player_t* );
 void outlaw( player_t* );
 void subtlety( player_t* );
 
