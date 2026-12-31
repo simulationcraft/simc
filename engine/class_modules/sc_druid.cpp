@@ -5739,8 +5739,10 @@ struct maul_base_t : public trigger_vicious_brambles_t<
       p()->buff.dark_shard->decrement( dark_shards_to_release );
       for ( int shard = 1; shard < dark_shards_to_release; ++shard )
       {
-        make_event( *sim, 200_ms * shard, [ action = p()->active.dark_shard, shard_target = target ] {
-          if ( !shard_target->is_sleeping() )
+        // A recycled add is no longer the target of this volley.
+        const int spawn_index = target->actor_spawn_index;
+        make_event( *sim, 200_ms * shard, [ action = p()->active.dark_shard, shard_target = target, spawn_index ] {
+          if ( !shard_target->is_sleeping() && shard_target->actor_spawn_index == spawn_index )
             action->execute_on_target( shard_target );
         } );
       }
