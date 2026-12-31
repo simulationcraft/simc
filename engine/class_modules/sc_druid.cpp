@@ -7613,8 +7613,12 @@ struct lunar_bolt_t final : public druid_spell_t
 
   void execute() override
   {
-    // hits random target
-    set_target( rng().range( target_list() ) );
+    // The last enemy can die between bolts.
+    const auto& targets = target_list();
+    if ( targets.empty() )
+      return;
+
+    set_target( rng().range( targets ) );
 
     druid_spell_t::execute();
   }
