@@ -5413,19 +5413,16 @@ struct living_flame_damage_t : public living_flame_base_t<evoker_spell_t>
   {
     base_t::execute();
 
-    if ( true )
+    if ( p()->rng_objects.essence_burst->trigger( ESSENCE_BURST_RUBY_ESSENCE_BURST ) )
     {
-      if ( p()->rng_objects.essence_burst->trigger( ESSENCE_BURST_RUBY_ESSENCE_BURST ) )
-      {
-        p()->buff.essence_burst->trigger();
-        p()->proc.ruby_essence_burst->occur();
-      }
-      else if ( p()->talent.flameshaper.titanic_precision.ok() && crit_any_target &&
-                p()->rng_objects.essence_burst->trigger( ESSENCE_BURST_RUBY_ESSENCE_BURST ) )
-      {
-        p()->buff.essence_burst->trigger();
-        p()->proc.titanic_precision_ruby_essence_burst->occur();
-      }
+      p()->buff.essence_burst->trigger();
+      p()->proc.ruby_essence_burst->occur();
+    }
+    else if ( p()->talent.flameshaper.titanic_precision.ok() && crit_any_target &&
+              p()->rng_objects.essence_burst->trigger( ESSENCE_BURST_RUBY_ESSENCE_BURST ) )
+    {
+      p()->buff.essence_burst->trigger();
+      p()->proc.titanic_precision_ruby_essence_burst->occur();
     }
   }
 
