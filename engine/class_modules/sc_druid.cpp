@@ -5418,12 +5418,6 @@ struct lunar_beam_t final : public druid_spell_t
 
       target = p;
     }
-
-    // The damage pulse passes its enemy target to execute_action.
-    void set_target( player_t* ) override
-    {
-      druid_heal_t::set_target( player );
-    }
   };
 
   struct lunar_beam_tick_t final : public trigger_atmospheric_exposure_t<druid_spell_t>
@@ -11620,8 +11614,7 @@ void druid_t::create_buffs()
       {
         if ( auto excess = dot->current_stack() - orig_max_stack; excess > 0 )
         {
-          // The remaining damage helper uses result_raw, which excludes the stack multiplier.
-          auto damage = dot->tick_damage_over_remaining_time( 1 ) * excess;
+          auto damage = dot->tick_damage_over_remaining_time( excess );
           active.sundering_roar_thrash->execute_on_target( dot->target, damage );
           dot->decrement( excess );
           dot->max_stack = orig_max_stack;
