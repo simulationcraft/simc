@@ -1,5 +1,5 @@
 // Spell text, wow build 12.2.0.71601
-static constexpr std::array<spelltext_data_t, 30199> __ptr_spelltext_data { {
+static constexpr std::array<spelltext_data_t, 30200> __ptr_spelltext_data { {
   {      17, "Shields an ally for $d, absorbing $s1 damage.", "Absorbs $w1 damage.", 0 },
   {      53, "Stab the target, causing ${$s2*$<mult>} Physical damage. Damage increased by $s4% when you are behind your target$?s319949[, and critical strikes apply Find Weakness for $319949s1 sec][].\r\n\r\n|cFFFFFFFFAwards $s3 combo $lpoint:points;.|r", 0, 0 },
   {      56, "Stuns target for $d.", "Stunned.", 0 },
@@ -19927,6 +19927,7 @@ static constexpr std::array<spelltext_data_t, 30199> __ptr_spelltext_data { {
   {  409044, "Increases the damage of Shadow Word: Madness by $s3% and causes it to deal its damage over $s1 sec, but increases its Insanity cost by ${$s5/100}.", 0, 0 },
   {  409067, "$@spelldesc408641", "Haste increased by $w1. Suffering $w2 Shadowflame damage every $t2 sec.", 0 },
   {  409077, "$@spelldesc408644", "Speed increased by $w1.", 0 },
+  {  409089, "Increases Holy damage done by ${$s1}.1%.", 0, 0 },
   {  409091, "$@spelldesc408635", 0, 0 },
   {  409095, "$@spelldesc408631", 0, 0 },
   {  409096, "$@spelldesc408631", 0, 0 },
