@@ -5746,6 +5746,16 @@ struct the_hunt_dot_t : public demon_hunter_spell_t
 
     // 09/20/2026 The Hunt does not benefit from chaotic disposition
     affected_by.chaotic_disposition = false;
+
+    if ( p->specialization() == DEMON_HUNTER_DEVOURER && p->talent.scarred.demonic_intensity->ok() )
+    {
+      add_parse_entry( ta_multiplier_effects )
+          .set_buff( p->buff.metamorphosis )
+          .set_value( p->talent.scarred.demonic_intensity->effectN( 2 ).percent() )
+          .set_eff( &p->talent.scarred.demonic_intensity->effectN( 2 ) )
+          .set_note( "Scripted effect" )
+          .print_debug( this );
+    }
   }
 
   target_filter_callback_t secondary_targets_only_hunt_dot()
@@ -5768,6 +5778,16 @@ struct the_hunt_base_t : public hungering_slash_trigger_t<
 
       // 09/20/2026 The Hunt does not benefit from chaotic disposition
       affected_by.chaotic_disposition = false;
+
+      if ( p->specialization() == DEMON_HUNTER_DEVOURER && p->talent.scarred.demonic_intensity->ok() )
+      {
+        add_parse_entry( da_multiplier_effects )
+            .set_buff( p->buff.metamorphosis )
+            .set_value( p->talent.scarred.demonic_intensity->effectN( 2 ).percent() )
+            .set_eff( &p->talent.scarred.demonic_intensity->effectN( 2 ) )
+            .set_note( "Scripted effect" )
+            .print_debug( this );
+      }
     }
 
     void impact( action_state_t* s ) override
