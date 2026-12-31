@@ -9026,7 +9026,7 @@ struct wild_mushroom_t final : public druid_spell_t
     wild_mushroom_damage_t( druid_t* p, std::string_view n, const spell_data_t* s, const spell_data_t* sd, flag_e f )
       : druid_spell_t( n, p, s, f ), ap_max( data().effectN( 2 ).base_value() )
     {
-      background = proc = dual = true;
+      background = proc = dual = ground_aoe = true;
       aoe = -1;
 
       // TODO: determine if AP per hit is affected by dryad's dance + sylvan beckoning
@@ -9040,11 +9040,28 @@ struct wild_mushroom_t final : public druid_spell_t
       return std::min( ap_max, ( targets_hit + 1 ) * WILD_MUSHROOM_AP_PER_HIT );
     }
 
+    std::vector<player_t*>& check_distance_targeting( std::vector<player_t*>& tl ) const override
+    {
+      if ( pre_execute_state )
+      {
+        range::erase_remove( tl, [ this ]( player_t* t ) {
+          return ( t->debuffs.flying && t->debuffs.flying->check() ) ||
+                 t->get_ground_aoe_distance( *pre_execute_state ) > radius + t->combat_reach;
+        } );
+      }
+      return tl;
+    }
+
     void execute() override
     {
+      // Each explosion has its own coordinates, even when several mushrooms overlap.
+      if ( sim->distance_targeting_enabled )
+        target_cache.is_valid = false;
+
       druid_spell_t::execute();
 
-      gain_energize_resource( RESOURCE_ASTRAL_POWER, ap_gain( num_targets_hit ), gain );
+      if ( num_targets_hit )
+        gain_energize_resource( RESOURCE_ASTRAL_POWER, ap_gain( num_targets_hit ), gain );
     }
 
     void impact( action_state_t* s ) override
@@ -9085,7 +9102,7 @@ struct wild_mushroom_t final : public druid_spell_t
     druid_spell_t::execute();
 
     params.start_time( timespan_t::min() )  // reset start time
-      .target( target )
+      .target( p() )  // The mushroom stays at the cast location if the enemy dies.
       .x( target->x_position )
       .y( target->y_position );
 
