@@ -1769,6 +1769,10 @@ struct tentacle_slam_dots_t final : public priest_spell_t
     background           = true;
     aoe                  = as<int>( s->effectN( 3 ).base_value() );
     child_vt->background = true;
+
+    // These do not grant Horrific Visions, only the Tentacle Slam itself does
+    if ( p.is_ptr() )
+      child_vt->idol_of_nzoth_execute_stacks = 0;
   }
 
   std::vector<player_t*>& check_distance_targeting( std::vector<player_t*>& tl ) const override

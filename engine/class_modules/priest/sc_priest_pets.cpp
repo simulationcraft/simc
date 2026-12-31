@@ -752,7 +752,9 @@ struct fiend_melee_t : public priest_pet_melee_t
 
       p().o().trigger_atonement( s, composite_atonement_multiplier( s ), false );
 
-      if ( p().o().talents.shared.shadowfiend.enabled() || p().o().talents.shared.mindbender.enabled() )
+      // On PTR a Shadowfiend from Void Apparitions generates Insanity without the Shadowfiend talent
+      if ( ( p().o().is_ptr() && p().o().specialization() == PRIEST_SHADOW ) ||
+           p().o().talents.shared.shadowfiend.enabled() || p().o().talents.shared.mindbender.enabled() )
       {
         if ( p().o().specialization() == PRIEST_SHADOW )
         {
@@ -1003,9 +1005,9 @@ struct void_lasher_mind_sear_tick_t final : public priest_pet_spell_t
     affected_by_shadow_weaving = true;
     reduced_aoe_targets        = data().effectN( 3 ).base_value();
 
-    if ( p.o().bugs )
+    if ( p.o().bugs && !p.o().is_ptr() )
     {
-      da_multiplier_effects.clear();  // This is in spelldata to scale with things but it does not in game
+      da_multiplier_effects.clear();  // This is in spelldata to scale with things but it does not in game on live
     }
   }
 
