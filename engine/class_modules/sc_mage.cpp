@@ -1140,6 +1140,7 @@ struct arcane_phoenix_spell_t : public mage_pet_spell_t
     if ( is_mage_spell )
     {
       m *= 1.0 + o()->buffs.arcane_surge->check_value();
+      m *= 1.0 + o()->buffs.combustion->check_value();
       m *= 1.0 + o()->buffs.spellfire_sphere->check_stack_value();
     }
 
