@@ -2403,8 +2403,19 @@ struct ground_current_t : public warrior_attack_t
   {
     background = true;
     aoe = -1;
-    reduced_aoe_targets = data().effectN( 2 ).base_value();
     target_filter_callback = secondary_targets_only();
+  }
+
+  // The main target counts for the limit too, though this never hits it
+  double composite_aoe_multiplier( const action_state_t* state ) const override
+  {
+    double m = warrior_attack_t::composite_aoe_multiplier( state );
+    const double limit = data().effectN( 2 ).base_value();
+    const double enemies = std::min<double>( sim->max_aoe_enemies, state->n_targets + 1 );
+    if ( enemies > limit )
+      m *= std::sqrt( limit / enemies );
+
+    return m;
   }
 };
 
@@ -4093,6 +4104,7 @@ struct thunder_blast_t : public warrior_attack_t
   {
     parse_options( options_str );
     aoe       = -1;
+    reduced_aoe_targets = data().effectN( 5 ).base_value();
     may_dodge = may_parry = may_block = false;
 
     // Shared cooldown with thunder clap
@@ -4232,6 +4244,7 @@ struct thunder_clap_t : public warrior_attack_t
   {
     parse_options( options_str );
     aoe       = -1;
+    reduced_aoe_targets = data().effectN( 5 ).base_value();
     may_dodge = may_parry = may_block = false;
 
     cooldown = p->cooldown.thunder_clap;
@@ -5863,9 +5876,20 @@ struct rampaging_ruin_attack_t : public rampage_attack_base_t
   {
     background = true;
     aoe = -1;
-    reduced_aoe_targets = data().effectN( 2 ).base_value();
     target_filter_callback = secondary_targets_only();
     weapon = &( p->off_hand_weapon );
+  }
+
+  // The main target counts for the limit too, though this never hits it
+  double composite_aoe_multiplier( const action_state_t* state ) const override
+  {
+    double m = rampage_attack_base_t::composite_aoe_multiplier( state );
+    const double limit = data().effectN( 2 ).base_value();
+    const double enemies = std::min<double>( sim->max_aoe_enemies, state->n_targets + 1 );
+    if ( enemies > limit )
+      m *= std::sqrt( limit / enemies );
+
+    return m;
   }
 };
 
