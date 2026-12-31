@@ -5672,7 +5672,7 @@ struct stormstrike_base_t : public shaman_attack_t
 
     p()->trigger_awakening_storms( execute_state );
 
-    if ( p()->buff.lightning_strikes->up() )
+    if ( p()->buff.lightning_strikes->up() && strike_type == strike_variant::NORMAL )
     {
       p()->generate_maelstrom_weapon( this, 1 );
       p()->buff.lightning_strikes->decrement();
@@ -11910,11 +11910,11 @@ void shaman_t::consume_maelstrom_weapon( const action_state_t* state, int stacks
   {
     // [BUG] 2026-03-13: Lightning Strikes in-game only triggers if you consume exactly 10 stacks.
     // There is no counter-based mechanism.
-    if ( bugs && stacks == as<int>( talent.lightning_strikes->effectN( 2 ).base_value() ) )
+    if ( bugs && !is_ptr() && stacks == as<int>( talent.lightning_strikes->effectN( 2 ).base_value() ) )
     {
       buff.lightning_strikes->trigger();
     }
-    else if ( !bugs )
+    else if ( !bugs || is_ptr() )
     {
       ls_counter += as<unsigned>( stacks );
       if ( ls_counter >= as<unsigned>( talent.lightning_strikes->effectN( 2 ).base_value() ) )
