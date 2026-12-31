@@ -330,6 +330,7 @@ public:
   struct pseudo_random_t
   {
     accumulated_rng_t* void_blast;  // MID3 Fury
+    accumulated_rng_t* raging_blow;
     accumulated_rng_t* slayers_strike;
     accumulated_rng_t* master_of_warfare;
     accumulated_rng_t* reap_the_storm;
@@ -5156,16 +5157,12 @@ struct raging_blow_t : public warrior_attack_t
   raging_blow_attack_t* mh_attack;
   raging_blow_attack_t* oh_attack;
   action_t* lightning_strike;
-  double cd_reset_chance;
-  double wrath_and_fury_reset_chance;
   bool opportunist_up;
   raging_blow_t( warrior_t* p, util::string_view options_str )
     : warrior_attack_t( "raging_blow", p, p->talents.fury.raging_blow ),
       mh_attack( nullptr ),
       oh_attack( nullptr ),
       lightning_strike( nullptr ),
-      cd_reset_chance( p->talents.fury.raging_blow->effectN( 1 ).percent() ),
-      wrath_and_fury_reset_chance( p->talents.fury.wrath_and_fury->effectN( 1 ).percent() ),
       opportunist_up( false )
   {
     parse_options( options_str );
@@ -5206,34 +5203,16 @@ struct raging_blow_t : public warrior_attack_t
 
     p()->buff.opportunist->expire();
 
-    if ( p()->talents.fury.improved_raging_blow->ok() && p()->talents.fury.wrath_and_fury->ok() &&
-         p()->buff.enrage->check() )
+    if ( p()->talents.fury.improved_raging_blow->ok() && p()->pseudo_random.raging_blow->trigger() )
     {
-      if ( rng().roll( cd_reset_chance + wrath_and_fury_reset_chance ) )
-      {
-        cooldown->reset( true );
-        // If opportunist was up when we used the skill, in game it refreshes, then fades.  For simc purposes, do not proc if we
-        // cast with opportunist up.
-        if ( p()->talents.slayer.opportunist->ok() && !opportunist_up )
-          p()->buff.opportunist->trigger();
+      cooldown->reset( true );
+      // If opportunist was up when we used the skill, in game it refreshes, then fades.  For simc purposes, do not proc if we
+      // cast with opportunist up.
+      if ( p()->talents.slayer.opportunist->ok() && !opportunist_up )
+        p()->buff.opportunist->trigger();
 
-        if ( p()->talents.fury.surge_of_adrenaline->ok() )
-          p()->buff.surge_of_adrenaline->trigger();
-      }
-    }
-    else if ( p()->talents.fury.improved_raging_blow->ok() )
-    {
-      if ( rng().roll( cd_reset_chance ) )
-      {
-        cooldown->reset( true );
-        // If opportunist was up when we used the skill, in game it refreshes, then fades.  For simc purposes, do not proc if we
-        // cast with opportunist up.
-        if ( p()->talents.slayer.opportunist->ok() && !opportunist_up )
-          p()->buff.opportunist->trigger();
-
-        if ( p()->talents.fury.surge_of_adrenaline->ok() )
-          p()->buff.surge_of_adrenaline->trigger();
-      }
+      if ( p()->talents.fury.surge_of_adrenaline->ok() )
+        p()->buff.surge_of_adrenaline->trigger();
     }
     p()->buff.whirlwind->decrement();
 
@@ -5341,15 +5320,11 @@ struct crushing_blow_t : public warrior_attack_t
 {
   crushing_blow_attack_t* mh_attack;
   crushing_blow_attack_t* oh_attack;
-  double cd_reset_chance;
-  double wrath_and_fury_reset_chance;
   bool opportunist_up;
   crushing_blow_t( warrior_t* p, util::string_view options_str )
     : warrior_attack_t( "crushing_blow", p, p->spec.crushing_blow ),
       mh_attack( nullptr ),
       oh_attack( nullptr ),
-      cd_reset_chance( p->spec.crushing_blow->effectN( 1 ).percent() ),
-      wrath_and_fury_reset_chance( p->talents.fury.wrath_and_fury->effectN( 1 ).percent() ),
       opportunist_up( false )
   {
     parse_options( options_str );
@@ -5390,22 +5365,7 @@ struct crushing_blow_t : public warrior_attack_t
 
     p()->buff.opportunist->expire();
 
-    if ( p()->talents.fury.improved_raging_blow->ok() && p()->talents.fury.wrath_and_fury->ok() &&
-         p()->buff.enrage->check() )
-    {
-      if ( rng().roll( cd_reset_chance + wrath_and_fury_reset_chance ) )
-      {
-        cooldown->reset( true );
-        // If opportunist was up when we used the skill, in game it refreshes, then fades.  For simc purposes, do not proc if we
-        // cast with opportunist up.
-        if ( p()->talents.slayer.opportunist->ok() && !opportunist_up )
-          p()->buff.opportunist->trigger();
-
-        if ( p()->talents.fury.surge_of_adrenaline->ok() )
-          p()->buff.surge_of_adrenaline->trigger();
-      }
-    }
-    else if ( p()->talents.fury.improved_raging_blow->ok() && rng().roll( cd_reset_chance ) )
+    if ( p()->talents.fury.improved_raging_blow->ok() && p()->pseudo_random.raging_blow->trigger() )
     {
       cooldown->reset( true );
       // If opportunist was up when we used the skill, in game it refreshes, then fades.  For simc purposes, do not proc if we
@@ -8890,6 +8850,23 @@ void warrior_t::init_rng()
       sets->has_set_bonus( WARRIOR_FURY, MID3, B2 )
           ? prd::find_constant( sets->set( WARRIOR_FURY, MID3, B2 )->effectN( 1 ).percent() )
           : 0.0 );
+
+  const double raging_blow_reset_chance = specialization() == WARRIOR_FURY
+                                              ? talents.fury.raging_blow->effectN( 1 ).percent()
+                                              : 0.0;
+  const double wrath_and_fury_reset_chance =
+      raging_blow_reset_chance + talents.fury.wrath_and_fury->effectN( 1 ).percent();
+  pseudo_random.raging_blow = get_accumulated_rng(
+      "raging_blow",
+      prd::find_constant( raging_blow_reset_chance ),
+      0,
+      [ this, reset_chance = prd::find_constant( raging_blow_reset_chance ),
+        enraged_reset_chance = prd::find_constant( wrath_and_fury_reset_chance ) ](
+          double, unsigned count, action_state_t* ) {
+        const double chance =
+            talents.fury.wrath_and_fury->ok() && buff.enrage->check() ? enraged_reset_chance : reset_chance;
+        return chance * count;
+      } );
 
   pseudo_random.slayers_strike = get_accumulated_rng(
       "slayers_strike",
