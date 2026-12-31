@@ -5482,11 +5482,11 @@ struct controlled_instincts_t final : public spell_t
     target_filter_callback = secondary_targets_only();
 
     // TODO: Description says the spell does reduced damage beyond 5 targets but
-    // in game it's a 5 target hardcap.
+    // in game it's a 6 target hardcap (see below).
     int cap = as<int>( p->talents.controlled_instincts->effectN( 5 ).base_value() );
     if ( p->bugs )
     {
-      aoe = cap;
+      aoe = cap + 1;
     }
     else
     {
@@ -5495,6 +5495,22 @@ struct controlled_instincts_t final : public spell_t
     }
 
     base_dd_min = base_dd_max = 1.0;
+  }
+
+  void execute() override
+  {
+    int restore_aoe = aoe;
+    if ( player->bugs )
+    {
+      // TODO: CI picks (seemingly random) 6 targets and deals damage only
+      // to those that aren't the primary Splinter target.
+      int valid = as<int>( target_list().size() ) + 1; // +1 for the primary target
+      if ( valid > aoe && rng().roll( as<double>( aoe ) / valid ) )
+        aoe--;
+    }
+
+    spell_t::execute();
+    aoe = restore_aoe;
   }
 };
 
