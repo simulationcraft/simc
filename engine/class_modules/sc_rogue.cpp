@@ -13,7 +13,7 @@ namespace { // UNNAMED NAMESPACE
 class rogue_t;
 
 constexpr double COMBO_POINT_MAX = 5;
-constexpr timespan_t BASE_CLONE_DELAY = 400_ms;
+constexpr timespan_t BASE_CLONE_DELAY = 401_ms;
 
 enum class secondary_trigger
 {
@@ -2141,10 +2141,11 @@ public:
     // 2026-12-29 -- Does not currently work for Assassination, even for shared Hero abilities
     if ( affected_by.residual_magic_multiplier && p()->specialization() == ROGUE_SUBTLETY )
     {
-      // 2026-12-29 -- Currently it appears to only avoid strictly base Shadow damage instead
+      // 2026-12-29 -- Currently it appears to only avoid base Shadow damage instead, other than Shadow Blades
       // This allows these effects to double-dip on already affected Plague damage hits such as Mass Casualty
       if ( dbc::is_school( s->action->get_school(), SCHOOL_PHYSICAL ) ||
-           ( p()->bugs && s->action->get_school() != SCHOOL_SHADOW ) )
+           ( p()->bugs && s->action->get_school() != SCHOOL_SHADOW &&
+             ab::data().id() != p()->spec.shadow_blades_attack->id() ) )
       {
         multiplier *= 1.0 + p()->talent.subtlety.deeper_daggers->effectN( 1 ).percent();
         multiplier *= 1.0 + p()->talent.subtlety.veiltouched->effectN( 1 ).percent();
@@ -5746,6 +5747,9 @@ struct secret_technique_t : public rogue_attack_t
   bool has_amount_result() const override
   { return true; }
 
+  bool procs_danse_macabre() const override
+  { return false; }
+
   rogue_attack_t* shadow_clone_attack() const override
   { return p()->active.shadow_clone_attack.secret_technique; }
 };
@@ -8993,13 +8997,19 @@ void actions::rogue_action_t<Base>::trigger_danse_macabre( const action_state_t*
   if ( !p()->stealthed( STEALTH_SHADOW_DANCE ) )
     return;
 
-  if ( p()->cooldowns.dance_macabre_icd->down() )
-    return;
-
   if ( !( cast_state( s )->get_combo_points() > 0 || ( ab::energize_type != action_energize::NONE &&
                                                        ab::energize_resource == RESOURCE_COMBO_POINT &&
                                                        ab::energize_amount > 0 ) ) )
     return;
+
+  if ( p()->cooldowns.dance_macabre_icd->down() )
+  {
+    if ( p()->sim->log && !range::contains( p()->danse_macabre_tracker, ab::data().id() ) )
+    {
+      p()->sim->print_log( "{} {} would have triggered Danse Macabre, but on ICD", *p(), *this );
+    }
+    return;
+  }
 
   // 2026-12-23 -- Logs appear to support that the ICD is triggered independent of tracker state
   p()->cooldowns.dance_macabre_icd->start( timespan_t::min() );
@@ -9108,7 +9118,7 @@ void actions::rogue_action_t<Base>::trigger_ancient_arts( const action_state_t* 
     if ( p()->talent.subtlety.ancient_arts_1->ok() )
     {
       const double trigger_chance = p()->talent.subtlety.ancient_arts_1->effectN( 1 ).percent() * consume_stacks;
-      timespan_t delay = BASE_CLONE_DELAY + timespan_t::from_seconds( p()->spec.secret_technique_clone_trigger_ancient_arts->missile_speed() );
+      timespan_t delay = BASE_CLONE_DELAY + timespan_t::from_seconds( p()->spec.shadow_clone_trigger->missile_speed() );
       trigger_shadow_clone( ab::execute_state, shadow_clone_attack(), trigger_chance, delay );
     }
 
