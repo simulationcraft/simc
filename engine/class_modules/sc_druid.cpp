@@ -5469,7 +5469,7 @@ struct lunar_beam_t final : public druid_spell_t
     p()->buff.lunar_beam->trigger();
 
     params.start_time( timespan_t::min() )  // reset start time
-      .target( target )
+      .target( p() )  // Keep the ground effect active if the original enemy dies.
       .x( p()->x_position )
       .y( p()->y_position );
 
