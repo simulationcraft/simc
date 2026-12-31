@@ -5284,9 +5284,13 @@ struct raging_blow_t : public warrior_attack_t
 struct crushing_blow_attack_t : public warrior_attack_t
 {
   int aoe_targets;
+  action_t* lightning_strike;
   crushing_blow_attack_t( warrior_t* p, const char* name, const spell_data_t* s )
     : warrior_attack_t( name, p, s ),
-    aoe_targets( as<int>( p->spell.whirlwind_buff->effectN( 1 ).base_value() ) )
+    aoe_targets( as<int>( p->spell.whirlwind_buff->effectN( 1 ).base_value() ) ),
+    lightning_strike( p->talents.mountain_thane.lightning_strikes->ok()
+                          ? get_action<lightning_strike_t>( "lightning_strike_crushing_blow", p )
+                          : nullptr )
   {
     may_miss = may_dodge = may_parry = may_block = false;
     dual                                         = true;
@@ -5294,6 +5298,21 @@ struct crushing_blow_attack_t : public warrior_attack_t
     proc_slayers_strike = true;
 
     base_aoe_multiplier = p->spell.whirlwind_buff->effectN( 2 ).percent();
+  }
+
+  void execute() override
+  {
+    warrior_attack_t::execute();
+
+    if ( lightning_strike )
+    {
+      auto chance = p()->talents.mountain_thane.lightning_strikes->effectN( 1 ).percent();
+      if ( p()->buff.avatar->check() )
+        chance *= 1.0 + p()->talents.mountain_thane.lightning_strikes->effectN( 2 ).percent();
+
+      if ( rng().roll( chance ) )
+        lightning_strike->execute();
+    }
   }
 
   int n_targets() const override
@@ -5324,7 +5343,6 @@ struct crushing_blow_t : public warrior_attack_t
   crushing_blow_attack_t* oh_attack;
   double cd_reset_chance;
   double wrath_and_fury_reset_chance;
-  action_t* lightning_strike;
   bool opportunist_up;
   crushing_blow_t( warrior_t* p, util::string_view options_str )
     : warrior_attack_t( "crushing_blow", p, p->spec.crushing_blow ),
@@ -5332,7 +5350,6 @@ struct crushing_blow_t : public warrior_attack_t
       oh_attack( nullptr ),
       cd_reset_chance( p->spec.crushing_blow->effectN( 1 ).percent() ),
       wrath_and_fury_reset_chance( p->talents.fury.wrath_and_fury->effectN( 1 ).percent() ),
-      lightning_strike( nullptr ),
       opportunist_up( false )
   {
     parse_options( options_str );
@@ -5349,8 +5366,7 @@ struct crushing_blow_t : public warrior_attack_t
 
     if ( p->talents.mountain_thane.lightning_strikes->ok() )
     {
-      lightning_strike = get_action<lightning_strike_t>( "lightning_strike_crushing_blow", p );
-      add_child( lightning_strike );
+      add_child( get_action<lightning_strike_t>( "lightning_strike_crushing_blow", p ) );
     }
   }
 
@@ -5406,17 +5422,6 @@ struct crushing_blow_t : public warrior_attack_t
     if ( p()->talents.fury.bloodcraze->ok() )
     {
       p()->buff.bloodcraze->trigger();
-    }
-
-    if ( p()->talents.mountain_thane.lightning_strikes->ok() )
-    {
-      auto chance = p()->talents.mountain_thane.lightning_strikes->effectN( 1 ).percent();
-      if ( p()->buff.avatar->check() )
-        chance *= 1.0 + p()->talents.mountain_thane.lightning_strikes->effectN( 2 ).percent();
-      if ( rng().roll( chance ) )
-      {
-        lightning_strike->execute();
-      }
     }
 
     if ( p()->sets->has_set_bonus( WARRIOR_FURY, MID2, B2 ) && p()->buff.recklessness->up() &&
