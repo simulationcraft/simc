@@ -422,6 +422,7 @@ public:
     accumulated_rng_t* augury_abounds;
     accumulated_rng_t* clearcasting;
     accumulated_rng_t* clearcasting_illuminated_thoughts;
+    accumulated_rng_t* pyrocosm;
     accumulated_rng_t* pyromaniac;
     accumulated_rng_t* rapid_refreezing;
     accumulated_rng_t* spellfire_spheres;
@@ -3210,7 +3211,7 @@ struct arcane_missiles_tick_t final : public custom_state_spell_t<arcane_mage_sp
     if ( p()->talents.charged_missiles.ok() )
       p()->buffs.arcane_charge->decrement();
 
-    if ( rng().roll( p()->talents.pyrocosm->effectN( 1 ).percent() ) )
+    if ( p()->accumulated_rng.pyrocosm->trigger() )
       trigger_meteorite( target );
   }
 
@@ -3869,7 +3870,7 @@ struct fireball_t final : public filler_spell_t<fire_mage_spell_t>
     {
       get_td( s->target )->debuffs.controlled_destruction->trigger();
 
-      if ( rng().roll( p()->talents.pyrocosm->effectN( 2 ).percent() ) )
+      if ( p()->accumulated_rng.pyrocosm->trigger() )
         trigger_meteorite( s->target );
     }
   }
@@ -6793,6 +6794,9 @@ void mage_t::init_uptimes()
 void mage_t::init_rng()
 {
   player_t::init_rng();
+
+  double pyrocosm_chance = talents.pyrocosm->effectN( specialization() == MAGE_FIRE ? 2 : 1 ).percent();
+  accumulated_rng.pyrocosm = get_accumulated_rng( "pyrocosm", prd::find_constant( pyrocosm_chance ) );
 
   // Accumulated RNG is also not present in the game data.
   // TODO: Double check that this RNG is the same in Midnight.
