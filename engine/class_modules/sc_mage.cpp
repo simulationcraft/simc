@@ -1216,6 +1216,9 @@ struct arcane_phoenix_pet_t final : public mage_pet_t
     owner_coeff.sp_from_sp = 1.0;
   }
 
+  double composite_damage_versatility() const override
+  { return 0.0; }
+
   void schedule_cast()
   {
     cast_event = nullptr;
