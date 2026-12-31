@@ -271,7 +271,7 @@ const player_t* travel_event_t::target() const
 {
   // DungeonRoute can reuse an add for another enemy while the projectile is in flight.
   const auto* t = state->target;
-  if ( t->is_add() && t->actor_spawn_index != target_spawn_index )
+  if ( t->actor_spawn_index != target_spawn_index )
     return nullptr;
 
   return t;
