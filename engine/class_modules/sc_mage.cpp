@@ -4200,7 +4200,9 @@ struct void_bolt_t final : public spell_t
 
     if ( comet && result_is_hit( s->result ) && p->cooldowns.void_comet->up() && rng().roll( comet_chance ) )
     {
-      p->cooldowns.void_comet->start( comet_icd );
+      // The ICD doesn't always align perfectly with the pulse time, which can
+      // cause the pulse to just barely miss the window to trigger.
+      p->cooldowns.void_comet->start( comet_icd + ( rng().roll( 0.5 ) ? 5_ms : 0_ms ) );
       comet->execute_on_target( s->target );
     }
   }
