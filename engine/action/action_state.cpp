@@ -256,7 +256,8 @@ void action_state_t::debug()
 
 travel_event_t::travel_event_t( action_t* a, action_state_t* state,
                                 timespan_t time_to_travel )
-  : event_t( *a->player, time_to_travel ), action( a ), state( state )
+  : event_t( *a->player, time_to_travel ), action( a ), state( state ),
+    target_spawn_index( state->target->actor_spawn_index )
 {
   sim().print_debug( "New Stateless Action Travel Event: {} {} {}", *a->player, *a, time_to_travel );
 }
@@ -266,9 +267,19 @@ travel_event_t::~travel_event_t()
   if (state && canceled) action_state_t::release(state);
 }
 
+const player_t* travel_event_t::target() const
+{
+  // DungeonRoute can reuse an add for another enemy while the projectile is in flight.
+  const auto* t = state->target;
+  if ( t->actor_spawn_index != target_spawn_index )
+    return nullptr;
+
+  return t;
+}
+
 void travel_event_t::execute()
 {
-  if ( !state->target->is_sleeping() )
+  if ( const auto* t = target(); t && !t->is_sleeping() )
   {
     action->impact( state );
   }
