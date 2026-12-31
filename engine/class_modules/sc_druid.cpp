@@ -6229,6 +6229,17 @@ struct efflorescence_t final : public druid_heal_t
       return tl;
     }
 
+    std::vector<player_t*>& check_distance_targeting( std::vector<player_t*>& tl ) const override
+    {
+      if ( pre_execute_state )
+      {
+        range::erase_remove( tl, [ this ]( player_t* t ) {
+          return t->get_ground_aoe_distance( *pre_execute_state ) > radius + t->combat_reach;
+        } );
+      }
+      return tl;
+    }
+
     void execute() override
     {
       // force re-evaluation of targets every tick
@@ -6266,7 +6277,9 @@ struct efflorescence_t final : public druid_heal_t
     druid_heal_t::execute();
 
     params.start_time( timespan_t::min() )  // reset start time
-      .target( target );
+      .target( p() )  // Keep the blossom active if the selected ally dies.
+      .x( target->x_position )
+      .y( target->y_position );
 
     make_event<ground_aoe_event_t>( *sim, p(), params );
   }
@@ -11701,6 +11714,8 @@ void druid_t::create_buffs()
     ->set_quiet( true )
     ->set_tick_zero( true )
     ->set_tick_callback( [this]( buff_t*, int, timespan_t ) {
+        // The previous recipient may have died. Choose the next one in execute().
+        active.yseras_gift->set_target( this );
         active.yseras_gift->schedule_execute();
       } );
 
