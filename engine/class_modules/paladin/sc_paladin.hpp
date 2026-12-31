@@ -1295,13 +1295,11 @@ public:
     {
       if ( affected_by.highlords_judgment )
       {
-        double mastery_amount = p()->cache.mastery_value();
         if ( affected_by.highlords_judgment_hidden && p()->talents.highlords_wrath->ok() )
         {
-          // TODO: this has gotta be wrong. Where's the actual spell data for this?
-          mastery_amount *= 1.0 + (p()->talents.highlords_wrath->effectN( 3 ).percent() / p()->talents.highlords_wrath->effectN( 2 ).base_value());
+          am *= 1.0 + p()->cache.mastery() * p()->spells.highlords_judgment_hidden->effectN( 1 ).mastery_value();
         }
-        am *= 1.0 + mastery_amount;
+        am *= 1.0 + p()->cache.mastery_value();
       }
     }
 
