@@ -138,8 +138,10 @@ struct travel_event_t : public event_t
 {
   action_t* action;
   action_state_t* state;
+  const int target_spawn_index;
   travel_event_t( action_t* a, action_state_t* state, timespan_t time_to_travel );
   ~travel_event_t() override;
+  const player_t* target() const;
   void execute() override;
   const char* name() const override
   {

@@ -4203,7 +4203,7 @@ std::unique_ptr<expr_t> action_t::create_expression( std::string_view name )
             {
               for ( const auto& travel_event : i->travel_events )
               {
-                if ( travel_event->state->target == action.target )
+                if ( travel_event->target() == action.target )
                   count++;
               }
             }
@@ -4561,7 +4561,7 @@ bool action_t::has_travel_events_for( const player_t* t ) const
 {
   for ( const auto& travel_event : travel_events )
   {
-    if ( travel_event->state->target == t )
+    if ( travel_event->target() == t )
       return true;
   }
 
