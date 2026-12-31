@@ -5456,16 +5456,19 @@ struct living_flame_heal_t : public living_flame_base_t<heals::evoker_heal_t>
   {
     base_t::execute();
 
-    if ( p()->rng_objects.essence_burst->trigger( ESSENCE_BURST_RUBY_ESSENCE_BURST ) )
+    if ( rng().roll( p()->option.heal_eb_chance ) )
     {
-      p()->buff.essence_burst->trigger();
-      p()->proc.ruby_essence_burst->occur();
-    }
-    else if ( p()->talent.flameshaper.titanic_precision.ok() && crit_any_target &&
-              p()->rng_objects.essence_burst->trigger( ESSENCE_BURST_RUBY_ESSENCE_BURST ) )
-    {
-      p()->buff.essence_burst->trigger();
-      p()->proc.titanic_precision_ruby_essence_burst->occur();
+      if ( p()->rng_objects.essence_burst->trigger( ESSENCE_BURST_RUBY_ESSENCE_BURST ) )
+      {
+        p()->buff.essence_burst->trigger();
+        p()->proc.ruby_essence_burst->occur();
+      }
+      else if ( p()->talent.flameshaper.titanic_precision.ok() && crit_any_target &&
+                p()->rng_objects.essence_burst->trigger( ESSENCE_BURST_RUBY_ESSENCE_BURST ) )
+      {
+        p()->buff.essence_burst->trigger();
+        p()->proc.titanic_precision_ruby_essence_burst->occur();
+      }
     }
   }
 };
@@ -7209,7 +7212,7 @@ struct living_flame_t : public evoker_spell_t
     return std::max( min_gcd, g );
   }
 
-  void schedule_execute(action_state_t* state) override
+  void schedule_execute( action_state_t* state ) override
   {
     evoker_spell_t::schedule_execute( state );
 
@@ -7239,7 +7242,6 @@ struct living_flame_t : public evoker_spell_t
     damage->execute_on_target( target );
 
     int total_damage_hits = damage->num_targets_hit;
-    int total_heal_hits   = 0;
 
     p()->buff.scarlet_adaptation->expire();
 
@@ -7255,9 +7257,6 @@ struct living_flame_t : public evoker_spell_t
         heal->execute_on_target( p() );
         if ( heal->num_targets_hit > 1 )
           p()->buff.leaping_flames->decrement( heal->num_targets_hit - 1 );
-        for ( int i = 0; i < heal->num_targets_hit; i++ )
-          if ( rng().roll( p()->option.heal_eb_chance ) )
-            total_heal_hits++;
       }
     }
 
@@ -7305,8 +7304,6 @@ struct living_flame_t : public evoker_spell_t
         for ( int i = 0; i < extra_hits_tww3_s4 - set_damage_hits; i++ )
         {
           heal->execute_on_target( p() );
-          if ( rng().roll( p()->option.heal_eb_chance ) )
-            total_heal_hits++;
         }
       }
     }
