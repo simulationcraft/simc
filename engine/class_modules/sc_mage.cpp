@@ -1297,6 +1297,15 @@ struct arcane_barrage_t final : public arcane_phoenix_spell_t
   }
 };
 
+struct arcane_barrage_st_t final : public arcane_phoenix_spell_t
+{
+  arcane_barrage_st_t( std::string_view n, arcane_phoenix_pet_t* p ) :
+    arcane_phoenix_spell_t( n, p, p->find_spell( 450500 ) )
+  {
+    is_mage_spell = true;
+  }
+};
+
 struct pyroblast_t final : public arcane_phoenix_spell_t
 {
   pyroblast_t( std::string_view n, arcane_phoenix_pet_t* p ) :
@@ -1392,7 +1401,7 @@ void arcane_phoenix_pet_t::create_actions()
 {
   mage_pet_t::create_actions();
 
-  st_actions.push_back( get_action<arcane_barrage_t>( "arcane_barrage", this ) );
+  st_actions.push_back( get_action<arcane_barrage_st_t>( "arcane_barrage_st", this ) );
   st_actions.push_back( get_action<pyroblast_t>( "pyroblast", this ) );
 
   aoe_actions.push_back( get_action<arcane_barrage_t>( "arcane_barrage", this ) );

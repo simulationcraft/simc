@@ -20239,6 +20239,4 @@ Effects          :
 #1 (id=1376271)  : School Damage (2): shadow
                    Base Value: 0 | Scaled Value: 0 | SP Coefficient: 4.03121 | PvP Coefficient: 0.266667 | Target: Targeted Enemy (6)
 #2 (id=1376272)  : School Damage (2): shadow
-                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 4.03121 | PvP Coefficient: 0.266667 | Radius: 0 - 10 yards | Target: At Enemy (53) -> at Enemy in Area (16)
-Description      : $@spelldesc460551
-
+                   Base Value: 0 | Scaled Value: 0 | SP Coefficient: 4.03121 | PvP Coefficient: 0.266667 | Radius: 0 - 10 yards | Target: At Enemy (
