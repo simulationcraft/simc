@@ -14956,7 +14956,7 @@ Paladin
 408459   Divine Purpose
 408461   Heartfire
 408535   Elementium Pocket Anvil
-409089  *Mastery: Hand of Light
+409089   Mastery: Hand of Light
 409436  *Of Dusk and Dawn
 409439  *Of Dusk and Dawn
 409441  *Of Dusk and Dawn
