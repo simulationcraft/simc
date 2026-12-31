@@ -1108,21 +1108,21 @@ struct arcane_phoenix_spell_t : public mage_pet_spell_t
 {
   bool is_mage_spell; // TODO: Check if these spells also scale with target multipliers.
   bool exceptional;
+  bool triggers_mana_cascade;
 
   arcane_phoenix_spell_t( std::string_view n, mage_pet_t* p, const spell_data_t* s, bool exceptional_ = false ) :
     mage_pet_spell_t( n, p, s ),
     is_mage_spell( false ),
-    exceptional( exceptional_ )
+    exceptional( exceptional_ ),
+    triggers_mana_cascade( true )
   {
     background = true;
     cooldown->duration = 0_ms;
     base_costs[ RESOURCE_MANA ] = 0;
   }
 
-  void execute() override
+  void trigger_mana_cascade()
   {
-    mage_pet_spell_t::execute();
-
     const auto& aoi = o()->talents.ashes_of_inspiration;
     if ( aoi.ok() )
     {
@@ -1131,6 +1131,14 @@ struct arcane_phoenix_spell_t : public mage_pet_spell_t
         stacks += as<int>( aoi->effectN( 2 ).base_value() );
       o()->buffs.mana_cascade->trigger( stacks );
     }
+  }
+
+  void execute() override
+  {
+    mage_pet_spell_t::execute();
+
+    if ( triggers_mana_cascade )
+      trigger_mana_cascade();
   }
 
   double action_multiplier() const override
@@ -1357,6 +1365,7 @@ struct meteorite_impact_t final : public arcane_phoenix_spell_t
     aoe = -1;
     reduced_aoe_targets = 8; // TODO: Verify this
     is_mage_spell = true;
+    triggers_mana_cascade = false;
   }
 };
 
@@ -1372,6 +1381,7 @@ struct meteorite_t final : public arcane_phoenix_spell_t
     damage_action = get_action<meteorite_impact_t>( "meteorite_impact", p );
     damage_action_bug = get_action<meteorite_impact_t>( "meteorite_bug_impact", p, true );
     travel_delay = p->find_spell( exceptional_ ? 456137 : 449560 )->missile_speed();
+    triggers_mana_cascade = false; // handled manually below
   }
 
   const arcane_phoenix_pet_t* p() const
@@ -1380,6 +1390,8 @@ struct meteorite_t final : public arcane_phoenix_spell_t
   void execute() override
   {
     arcane_phoenix_spell_t::execute();
+
+    trigger_mana_cascade();
 
     if ( exceptional )
       // TODO: Test the delay more rigorously
