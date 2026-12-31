@@ -1518,29 +1518,6 @@ namespace actions {
 // Mage Spell
 // ==========================================================================
 
-struct mage_spell_state_t : public action_state_t
-{
-  // Damage multiplier that must be factored out when storing Touch of the Magi damage.
-  double totm_factor;
-
-  mage_spell_state_t( action_t* action, player_t* target ) :
-    action_state_t( action, target ),
-    totm_factor( 1.0 )
-  { }
-
-  void initialize() override
-  {
-    action_state_t::initialize();
-    totm_factor = 1.0;
-  }
-
-  void copy_state( const action_state_t* s ) override
-  {
-    action_state_t::copy_state( s );
-    totm_factor = debug_cast<const mage_spell_state_t*>( s )->totm_factor;
-  }
-};
-
 // Some Frost(fire) spells snapshot on impact (rather than execute). This is handled via
 // the calculate_on_impact flag.
 //
@@ -1640,20 +1617,11 @@ public:
   const mage_t* p() const
   { return static_cast<mage_t*>( player ); }
 
-  mage_spell_state_t* cast_state( action_state_t* s )
-  { return debug_cast<mage_spell_state_t*>( s ); }
-
-  const mage_spell_state_t* cast_state( const action_state_t* s ) const
-  { return debug_cast<const mage_spell_state_t*>( s ); }
-
   const mage_td_t* find_td( const player_t* t ) const
   { return p()->find_target_data( t ); }
 
   mage_td_t* get_td( player_t* t )
   { return p()->get_target_data( t ); }
-
-  action_state_t* new_state() override
-  { return new mage_spell_state_t( this, target ); }
 
   static bool tt_applicable( const action_state_t* s, target_trigger_type_e t )
   {
@@ -1770,14 +1738,6 @@ public:
     }
 
     return m;
-  }
-
-  void snapshot_internal( action_state_t* s, unsigned flags, result_amount_type rt ) override
-  {
-    spell_t::snapshot_internal( s, flags, rt );
-
-    if ( flags & ( STATE_TGT_MUL_DA | STATE_TGT_MUL_TA ) && p()->talents.touch_of_the_magi.ok() )
-      cast_state( s )->totm_factor = composite_target_damage_vulnerability( s->target );
   }
 
   virtual void snapshot_impact_state( action_state_t* s, result_amount_type rt )
@@ -1944,10 +1904,7 @@ public:
       auto totm = td->debuffs.touch_of_the_magi;
       if ( totm->check() && triggers.touch_of_the_magi )
       {
-        // Touch of the Magi factors out debuffs with effect subtype 87 (Modify Damage Taken%), but only
-        // if they increase damage taken. It does not factor out debuffs with effect subtype 270
-        // (Modify Damage Taken% from Caster) or 271 (Modify Damage Taken% from Caster's Spells).
-        totm->current_value += s->result_total / std::max( cast_state( s )->totm_factor, 1.0 );
+        totm->current_value += s->result_total;
 
         // Arcane Echo doesn't use the normal callbacks system (both in simc and in game). To prevent
         // loops, we need to explicitly check that the triggering action wasn't Arcane Echo.
@@ -2044,31 +2001,31 @@ public:
 };
 
 template <typename Data>
-struct mss_with_data_t final : public mage_spell_state_t
+struct mss_with_data_t final : public action_state_t
 {
   Data data;
 
   mss_with_data_t( action_t* action, player_t* target ) :
-    mage_spell_state_t( action, target ),
+    action_state_t( action, target ),
     data()
   { }
 
   void initialize() override
   {
-    mage_spell_state_t::initialize();
+    action_state_t::initialize();
     data = Data();
   }
 
   std::ostringstream& debug_str( std::ostringstream& s ) override
   {
-    mage_spell_state_t::debug_str( s );
+    action_state_t::debug_str( s );
     data.debug( s );
     return s;
   }
 
   void copy_state( const action_state_t* s ) override
   {
-    mage_spell_state_t::copy_state( s );
+    action_state_t::copy_state( s );
     data = debug_cast<const mss_with_data_t*>( s )->data;
   }
 };
@@ -5405,9 +5362,11 @@ struct touch_of_the_magi_explosion_t final : public spell_t
   {
     // Touch of the Magi explosion ignores debuffs with effect subtype 270 (Modify
     // Damage Taken% from Caster) or 271 (Modify Damage Taken% from Caster's Spells).
+    // TODO: There are currently no effects to test if this is still the case
     double m = composite_target_damage_vulnerability( target );
 
     // For some reason, Touch of the Magi triple dips damage reductions.
+    // Last checked: 2026-12-31
     return m * std::min( m, 1.0 );
   }
 };
