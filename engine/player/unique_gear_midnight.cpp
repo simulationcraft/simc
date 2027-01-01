@@ -5842,7 +5842,7 @@ void oblivions_severed_claw( special_effect_t& effect )
     {
       double mult = generic_proc_t::composite_aoe_multiplier( s );
       if ( s->n_targets == 1 )
-        mult *= 1.0 + pct_increase;
+        mult *= pct_increase;
       return mult;
     }
 
