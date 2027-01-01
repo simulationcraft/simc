@@ -9801,15 +9801,6 @@ struct voidfall_spending_buff_t : public demon_hunter_buff_t<buff_t>
 
     dh()->buff.voidfall_final_hour->trigger( stacks );
   }
-
-  void expire( timespan_t d ) override
-  {
-    int stacks = check();
-
-    base_t::expire( d );
-
-    dh()->buff.voidfall_final_hour->trigger( stacks );
-  }
 };
 
 struct student_of_suffering_buff_t : public demon_hunter_buff_t<buff_t>
