@@ -101,6 +101,7 @@ public:
 
   void reset( reset_type_e reset_type ) override;
   int trigger( action_state_t* = nullptr) override;
+  bool cannot_trigger() const;
 
   void set_scaling( unsigned s )
   { scales_with = s; }

@@ -13,7 +13,7 @@ specList = ['blood', 'frost', 'unholy',  # Death Knight
             'devastation', 'augmentation', 'devastation_ptr', # Evoker
             'shadow', 'shadow_ptr', 'holy', 'discipline', # Priest
             'retribution', 'protection', # Paladin
-            'assassination', 'outlaw', 'subtlety', # Rogue
+            'assassination', 'assassination_ptr', 'outlaw', 'subtlety', # Rogue
             'elemental', 'elemental_ptr', # Elemental Shaman
             'devourer', 'devourer_ptr', 'havoc', 'vengeance', 'havoc_ptr', 'vengeance_ptr', # Demon Hunter
             'protection', 'fury', 'arms', # Warrior

@@ -4497,8 +4497,8 @@ struct lightning_rod_damage_t : public shaman_spell_t
   lightning_rod_damage_t( shaman_t* p ) :
     shaman_spell_t( "lightning_rod", p, p->find_spell( 197568 ) )
   {
-    background = true;
-    may_crit = false;
+    background = proc = true;
+    may_crit = callbacks = false;
   }
 
   void init() override
@@ -5672,7 +5672,7 @@ struct stormstrike_base_t : public shaman_attack_t
 
     p()->trigger_awakening_storms( execute_state );
 
-    if ( p()->buff.lightning_strikes->up() )
+    if ( p()->buff.lightning_strikes->up() && strike_type == strike_variant::NORMAL )
     {
       p()->generate_maelstrom_weapon( this, 1 );
       p()->buff.lightning_strikes->decrement();
@@ -6553,7 +6553,7 @@ struct chain_lightning_t : public chained_base_t
 
     if ( is_variant( spell_variant::THORIMS_INVOCATION ) )
     {
-      background = true;
+      background = not_a_proc = true;
       base_execute_time = 0_s;
       base_costs[ RESOURCE_MANA ] = 0;
       if ( auto parent = p()->find_action( "thorims_invocation" ) )
@@ -6567,6 +6567,7 @@ struct chain_lightning_t : public chained_base_t
       background = true;
       base_execute_time = 0_s;
       base_costs[ RESOURCE_MANA ] = 0;
+      base_multiplier *= player->talent.ride_the_lightning->effectN( 2 ).percent();
       // Arc Discharge + Ride The Lightning CL gets grouped under AD in reports
       if ( !is_variant( spell_variant::ARC_DISCHARGE ) )
       {
@@ -6857,6 +6858,19 @@ struct void_meteor_t : public shaman_spell_t
   {
     background = true;
     callbacks = false;
+
+    spell_power_mod.direct = data().effectN( 1 ).sp_coeff();
+    base_aoe_multiplier = data().effectN( 2 ).sp_coeff() / data().effectN( 1 ).sp_coeff();
+  }
+
+  void execute() override
+  {
+    shaman_spell_t::execute();
+
+    if ( p()->sets->has_set_bonus( SHAMAN_ELEMENTAL, MID3, B4 ) )
+    {
+      p()->buff.elemental_void->trigger();
+    }
   }
 };
 
@@ -7332,9 +7346,11 @@ struct lava_burst_t : public shaman_spell_t
     shaman_spell_t::execute();
     bool ancestral_swiftness_consumed = had_ancestral_swiftness_buff && !p()->buff.ancestral_swiftness->check();
 
-    if ( void_surge_active )
+    // Void Surge buff does not get eaten, if it procced during the cast or Ancestral Swiftness was consumed
+    if ( void_surge_active && !ancestral_swiftness_consumed && time_to_execute == 0_ms )
     {
       p()->action.void_meteor->execute_on_target( execute_state->target );
+      p()->buff.void_surge->decrement();
     }
 
     if ( is_variant( spell_variant::NORMAL ) && p()->talent.master_of_the_elements->ok() )
@@ -7348,11 +7364,6 @@ struct lava_burst_t : public shaman_spell_t
          p()->buff.lava_surge->check() )
     {
       p()->buff.lava_surge->decrement();
-    }
-
-    if ( void_surge_active && !p()->lava_surge_during_lvb && p()->buff.void_surge->up() )
-    {
-      p()->buff.void_surge->decrement();
     }
 
     p()->lava_surge_during_lvb = false;
@@ -7477,7 +7488,7 @@ struct lightning_bolt_t : public shaman_spell_t
 
     if ( is_variant( spell_variant::THORIMS_INVOCATION ) )
     {
-      background = true;
+      background = not_a_proc = true;
       base_execute_time = 0_s;
       base_costs[ RESOURCE_MANA ] = 0;
       if ( auto parent = p()->find_action( "thorims_invocation" ) )
@@ -9992,7 +10003,7 @@ struct tempest_t : public shaman_spell_t
 
     if ( is_variant( spell_variant::THORIMS_INVOCATION ) )
     {
-      background = true;
+      background = not_a_proc = true;
       base_execute_time = 0_s;
       base_costs[ RESOURCE_MANA ] = 0;
       if ( auto parent = p()->find_action( "thorims_invocation" ) )
@@ -11899,11 +11910,11 @@ void shaman_t::consume_maelstrom_weapon( const action_state_t* state, int stacks
   {
     // [BUG] 2026-03-13: Lightning Strikes in-game only triggers if you consume exactly 10 stacks.
     // There is no counter-based mechanism.
-    if ( bugs && stacks == as<int>( talent.lightning_strikes->effectN( 2 ).base_value() ) )
+    if ( bugs && !is_ptr() && stacks == as<int>( talent.lightning_strikes->effectN( 2 ).base_value() ) )
     {
       buff.lightning_strikes->trigger();
     }
-    else if ( !bugs )
+    else if ( !bugs || is_ptr() )
     {
       ls_counter += as<unsigned>( stacks );
       if ( ls_counter >= as<unsigned>( talent.lightning_strikes->effectN( 2 ).base_value() ) )
@@ -12145,7 +12156,6 @@ void shaman_t::trigger_mid3_elemental_4pc( player_t* target )
   }
 
   action.void_meteor->execute_on_target( target );
-  buff.elemental_void->trigger();
 }
 
 void shaman_t::trigger_elemental_assault( const action_state_t* state )

@@ -2118,6 +2118,7 @@ template <specialization_e S, typename BASE>
 struct trigger_aggravate_wounds_t : public BASE
 {
 private:
+  cooldown_t* icd = nullptr;
   timespan_t dot_ext = 0_ms;
   timespan_t max_ext = 0_ms;
 
@@ -2140,6 +2141,8 @@ public:
         dot_ext = p->talent.aggravate_wounds->effectN( 1 ).time_value();
       }
 
+      icd = p->get_cooldown( "aggravate_wounds_icd" );
+      icd->duration = p->talent.aggravate_wounds->internal_cooldown();
       max_ext = timespan_t::from_seconds( p->talent.aggravate_wounds->effectN( 3 ).base_value() );
     }
   }
@@ -2147,10 +2150,15 @@ public:
   void execute() override
   {
     // extends even if you hit nothing
-    if ( dot_ext > 0_ms )
+    if ( dot_ext > 0_ms && icd->up() )
     {
+      icd->start();
+
       range::for_each( BASE::p()->dot_lists.dreadful_wound, [ this ]( dot_t* d ) {
-        d->adjust_duration( dot_ext, max_ext );
+        // The cap applies to time added since the last application or refresh.
+        const auto extension = std::min( dot_ext, max_ext - d->get_extra_time() );
+        if ( extension > 0_ms )
+          d->adjust_duration( extension );
       } );
     }
 
@@ -2419,11 +2427,17 @@ public:
     return s->chain_target == 0 ? BASE::attack_direct_power_coefficient( s ) : aoe_coeff;
   }
 
+  void execute() override
+  {
+    BASE::execute();
+
+    BASE::p()->buff.killing_strikes->trigger( this );
+  }
+
   void impact( action_state_t* s ) override
   {
     BASE::impact( s );
 
-    BASE::p()->buff.killing_strikes->trigger( this );
     BASE::p()->buff.ruthless_aggression->trigger( this );
   }
 };

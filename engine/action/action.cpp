@@ -3068,12 +3068,7 @@ void action_t::reset()
     expr_t::optimize_expression( if_expr, *sim );
     if ( ( player->nth_iteration() - sim->optimize_expressions ) >= 0 && action_list && if_expr->always_false() )
     {
-      std::vector<action_t*>::iterator i =
-          std::find( action_list->foreground_action_list.begin(), action_list->foreground_action_list.end(), this );
-      if ( i != action_list->foreground_action_list.end() )
-      {
-        action_list->foreground_action_list.erase( i );
-      }
+      action_list->remove_action_from_lists( this );
 
       player->dynamic_target_action_list.erase( this );
     }
@@ -4215,7 +4210,7 @@ std::unique_ptr<expr_t> action_t::create_expression( std::string_view name )
             {
               for ( const auto& travel_event : i->travel_events )
               {
-                if ( travel_event->state->target == action.target )
+                if ( travel_event->target() == action.target )
                   count++;
               }
             }
@@ -4573,7 +4568,7 @@ bool action_t::has_travel_events_for( const player_t* t ) const
 {
   for ( const auto& travel_event : travel_events )
   {
-    if ( travel_event->state->target == t )
+    if ( travel_event->target() == t )
       return true;
   }
 

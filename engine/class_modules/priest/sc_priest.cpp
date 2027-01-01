@@ -183,7 +183,7 @@ struct void_tear_t final : public priest_spell_t
   {
     background                 = true;
     dot_behavior               = DOT_EXTEND;
-    affected_by_shadow_weaving = true;
+    affected_by_shadow_weaving = false;
   }
 };
 
@@ -1660,6 +1660,20 @@ struct collapsing_void_damage_t final : public priest_spell_t
     return m;
   }
 
+  std::vector<player_t*>& check_distance_targeting( std::vector<player_t*>& tl ) const override
+  {
+    if ( !priest().is_ptr() || !priest().bugs )
+      return priest_spell_t::check_distance_targeting( tl );
+
+    // The explosion is centered on the Priest instead of the Entropic Rift
+    tl.erase( std::remove_if( tl.begin(), tl.end(),
+                              [ this ]( player_t* t ) {
+                                return t->get_position_distance( player->x_position, player->y_position ) > radius;
+                              } ),
+              tl.end() );
+    return tl;
+  }
+
   void trigger( player_t* target, int stacks )
   {
     // The first trigger of the buff on the spawn of the rift does not count towards the damage mod stacks
@@ -1675,6 +1689,9 @@ struct collapsing_void_damage_t final : public priest_spell_t
     {
       set_target( target );
     }
+
+    // The Priest or enemies may have moved since the last explosion
+    target_cache.is_valid = false;
 
     execute();
   }
@@ -4452,7 +4469,7 @@ void priest_t::spawn_idol_of_cthun( action_state_t* s )
 
   if ( talents.shadow.void_apparitions_1.enabled() )
   {
-    trigger_shadowy_apparitions( procs.shadowy_apparition_cthun, s->target, 1.0, false );
+    trigger_shadowy_apparitions( procs.shadowy_apparition_cthun, s->target, 1.0, is_ptr() );
   }
 }
 

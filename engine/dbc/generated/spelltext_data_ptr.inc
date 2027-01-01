@@ -1,5 +1,5 @@
 // Spell text, wow build 12.2.0.71601
-static constexpr std::array<spelltext_data_t, 30199> __ptr_spelltext_data { {
+static constexpr std::array<spelltext_data_t, 30201> __ptr_spelltext_data { {
   {      17, "Shields an ally for $d, absorbing $s1 damage.", "Absorbs $w1 damage.", 0 },
   {      53, "Stab the target, causing ${$s2*$<mult>} Physical damage. Damage increased by $s4% when you are behind your target$?s319949[, and critical strikes apply Find Weakness for $319949s1 sec][].\r\n\r\n|cFFFFFFFFAwards $s3 combo $lpoint:points;.|r", 0, 0 },
   {      56, "Stuns target for $d.", "Stunned.", 0 },
@@ -19927,6 +19927,7 @@ static constexpr std::array<spelltext_data_t, 30199> __ptr_spelltext_data { {
   {  409044, "Increases the damage of Shadow Word: Madness by $s3% and causes it to deal its damage over $s1 sec, but increases its Insanity cost by ${$s5/100}.", 0, 0 },
   {  409067, "$@spelldesc408641", "Haste increased by $w1. Suffering $w2 Shadowflame damage every $t2 sec.", 0 },
   {  409077, "$@spelldesc408644", "Speed increased by $w1.", 0 },
+  {  409089, "Increases Holy damage done by ${$s1}.1%.", 0, 0 },
   {  409091, "$@spelldesc408635", 0, 0 },
   {  409095, "$@spelldesc408631", 0, 0 },
   {  409096, "$@spelldesc408631", 0, 0 },
@@ -22552,6 +22553,7 @@ static constexpr std::array<spelltext_data_t, 30199> __ptr_spelltext_data { {
   {  450461, "Hurls an immense fiery boulder that causes $s1 Fire damage$?a321711[ and an additional $321712o2 Fire damage over $321712d][].$?a383669[\r\n\r\nPyroblast's initial damage is increased by $383669s1% when the target is above $383669s3% health or below $383669s2% health.][]", 0, 0 },
   {  450462, "Calls down a pillar of fire, burning all enemies within the area for $s1 Fire damage. Deals reduced damage beyond $s2 targets.$?a205037[\r\n\r\nLeaves behind a patch of flames that burns enemies within it for ${8*$205472s1} Fire damage over $205470d.][]", "Movement speed slowed by $s2%.", 0 },
   {  450499, "Launches bolts of arcane energy at the enemy target, causing $s1 Arcane damage. ", 0, 0 },
+  {  450500, "Launches bolts of arcane energy at the enemy target, causing $s1 Arcane damage. ", 0, 0 },
   {  450503, "The duration of snare effects on you is reduced by $s1%.", 0, 0 },
   {  450508, "Store vitality from $?a137023[$s1%][$s2%] of your damage dealt and $?a137023[$s3%][$s4%] of your $?a137023[effective ][]healing.$?a137024[ Vitality stored from overhealing is reduced.][]\r\n\r\nFor $450711d after casting $?a137023[Celestial Brew or Celestial Infusion][Thunder Focus Tea] your spells and abilities draw upon the stored vitality to deal $s6% additional $?a137023[damage over $450763d][healing over $450769d].", 0, 0 },
   {  450510, "$@spelldesc449614", 0, 0 },

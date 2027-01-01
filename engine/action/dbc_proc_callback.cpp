@@ -24,7 +24,7 @@ struct proc_event_t : public event_t
 {
   dbc_proc_callback_t* cb;
   const spell_data_t* spell;
-  player_t* target; 
+  player_t* target;
   action_state_t* source_state;
 #ifndef NDEBUG
   std::string debug_str;
@@ -158,6 +158,16 @@ void dbc_proc_callback_t::deactivate_with_buff( buff_t* buff, bool init )
 void dbc_proc_callback_t::trigger( const proc_data_t& source_data, player_t* target, action_state_t* state,
                                    proc_trigger_type_e type )
 {
+  // If there isn't a custom trigger, do quick checks first to exit as soon as possible.
+  if ( trigger_type != trigger_fn_type::TRIGGER )
+  {
+    if ( !proc_data_t::check_proc_trigger( source_data, proc_data, type ) )
+      return;
+
+    if ( trigger_type == trigger_fn_type::NONE && rppm && rppm->cannot_trigger() )
+      return;
+  }
+
   auto cd = get_cooldown( target );
   if ( cd && cd->down() )
     return;
@@ -196,9 +206,6 @@ void dbc_proc_callback_t::trigger( const proc_data_t& source_data, player_t* tar
         return;
     }
 
-    if ( !proc_data_t::check_proc_trigger( source_data, proc_data, type ) )
-      return;
-
     // Additional trigger condition to check before performing proc chance process.
     if ( trigger_type == trigger_fn_type::CONDITION &&
          !( *trigger_fn )( this, source_data.spell, target, state, type ) )
@@ -215,7 +222,10 @@ void dbc_proc_callback_t::trigger( const proc_data_t& source_data, player_t* tar
     if ( type != proc_trigger_type_e::TRIGGER_HEARTBEAT )
     {
       if ( source_data->ok() )
-        source_str = fmt::format( " {}", *source_data.spell );
+      {
+        source_str = fmt::format( " {} [{}]", *source_data.spell,
+          state ? state->action->name_str : "none" );
+      }
       else if ( state && state->action )
         source_str = fmt::format( " {}", state->action->name_str );
       else

@@ -893,6 +893,20 @@ struct crusading_strike_t : public paladin_melee_attack_t
     background = true;
     trigger_gcd = 0_ms;
 
+    // Crusading Strikes has its own mastery coefficient from Hand of Light.
+    if ( const auto* hand_of_light = p->find_spell( 409089 ); hand_of_light->ok() )
+    {
+      parse_effects( hand_of_light );
+    }
+    else
+    {
+      // Until the next spell data extraction, use effect 1073660's 1% per mastery point.
+      add_parse_entry( da_multiplier_effects )
+          .set_mastery( true )
+          .set_value( 0.01 )
+          .set_note( "Hand of Light (409089)" );
+    }
+
     if ( p->talents.blessed_champion->ok() )
     {
       base_aoe_multiplier *= 1.0 - p->talents.blessed_champion->effectN( 3 ).percent();
@@ -1001,7 +1015,7 @@ struct melee_t : public paladin_melee_attack_t
           double aow_proc_chance = p()->talents.art_of_war->effectN( 1 ).percent();
           if ( execute_state->result == RESULT_CRIT )
           {
-            aow_proc_chance *= 1.0 + p()->talents.art_of_war->effectN( 2 ).percent();
+            aow_proc_chance += p()->talents.art_of_war->effectN( 2 ).percent();
           }
           if ( rng().roll( aow_proc_chance ) )
           {
@@ -1428,10 +1442,8 @@ void judgment_base_t::execute()
       p()->buffs.sentinel->extend_duration( extension );
     }
   }
-
-  if ( p()->buffs.herald_of_the_sun.blessing_of_anshe->up() )
-    p()->buffs.herald_of_the_sun.blessing_of_anshe->expire();
 }
+
 void judgment_base_t::impact(action_state_t* s)
 {
   paladin_melee_attack_t::impact( s );
@@ -1607,14 +1619,10 @@ struct divine_exaction_judgment_t : public judgment_ret_t
   divine_exaction_judgment_t( paladin_t* p ) : judgment_ret_t( p, "judgment_divine_exaction", p->spells.judgment_ret_dt )
   {
     background = true;
-    aoe        = 1;  // DE's Hammer of Wrath's don't cleave further
+    aoe        = 1;  // DE's Judgments don't cleave further
     // 22.02.26 Fluttershy - We are thinking Divine Toll Judgment/HoW are 150% increased effectiveness from base damage, instead of 50% increased effectiveness from buffed damage (which should be 300%, instead of 250%)
-    if (!p->bugs)
-      base_multiplier *= 1.0 + p->talents.divine_toll->effectN( 6 ).percent();
-    double de_mult = p->talents.templar.divine_exaction->effectN( 2 ).percent();
-    if ( p->bugs )
-      de_mult += 1.0;
-    base_multiplier *= de_mult;
+    base_multiplier *= 1.0 + p->talents.divine_toll->effectN( 6 ).percent();
+    base_multiplier *= p->talents.templar.divine_exaction->effectN( 2 ).percent();
     cooldown->duration = 0_ms;
   }
 };
@@ -1638,6 +1646,8 @@ struct divine_resonance_hammer_of_wrath_t :hammer_of_wrath_t
   divine_resonance_hammer_of_wrath_t(paladin_t* p)
     : hammer_of_wrath_t( p, "hammer_of_wrath_divine_resonance", p->spells.hammer_of_wrath_ret )
   {
+    parse_effect_data( data().effectN( 1 ) );
+    triggers_highlords_judgment = true;
     background = true;
     base_multiplier *= p->buffs.divine_resonance->data().effectN( 2 ).percent();
     triggers_second_sunrise = false;
@@ -1652,14 +1662,9 @@ struct divine_exaction_hammer_of_wrath_t :public hammer_of_wrath_t
     : hammer_of_wrath_t(p, "hammer_of_wrath_divine_exaction", p->spells.hammer_of_wrath_ret_dt)
   {
     background = true;
-    aoe        = 1; // DE's Hammer of Wrath's don't cleave further
-    // 22.02.26 Fluttershy - We are thinking Divine Toll Judgment/HoW are 150% increased effectiveness from base damage, instead of 50% increased effectiveness from buffed damage (which should be 300%, instead of 250%)
-    if ( !p->bugs )
-      base_multiplier *= 1.0 + p->talents.divine_toll->effectN( 6 ).percent();
-    double de_mult = p->talents.templar.divine_exaction->effectN( 2 ).percent();
-    if ( p->bugs )
-      de_mult += 1.0;
-    base_multiplier *= de_mult;
+    aoe        = 1; // DE's Hammer of Wraths don't cleave further
+    base_multiplier *= 1.0 + p->talents.divine_toll->effectN( 6 ).percent();
+    base_multiplier *= p->talents.templar.divine_exaction->effectN( 2 ).percent();
     triggers_second_sunrise   = false;
     triggers_divine_resonance = false;
     cooldown->duration = 0_ms;
@@ -2091,10 +2096,9 @@ struct hammer_of_light_t : public holy_power_consumer_t<paladin_melee_attack_t>
       parse_options( options_str );
       background = true;
 
-      is_hammer_of_light_cleave         = true;
+      is_hammer_of_light_cleave  = true;
       aoe                        = as<int>( p->spells.templar.hammer_of_light_driver->effectN( 2 ).base_value() );
       doesnt_consume_dp          = true;   // The driver consumes DP
-      affected_by.divine_purpose = false;  // We handle this manually
       base_execute_time          = timespan_t::from_millis( 600 ); // Still has a 600ms execute time, for whatever reasons. Not in spell data anymore.
       dual                       = true;
       target_filter_callback     = secondary_targets_only();
@@ -2203,11 +2207,14 @@ struct hammer_of_light_t : public holy_power_consumer_t<paladin_melee_attack_t>
        if ( tl.size() )
         p()->trigger_greater_judgment( td( tl[ 0 ] ) );
      }
-     holy_power_consumer_t<paladin_melee_attack_t>::execute();
-     auto state    = static_cast<state_t*>( cleave_hammer->get_state() );
-     state->target = execute_state->target;
+
+     // Snapshot the cleave bonus before the primary hit consumes or procs Divine Purpose.
+     auto state = static_cast<state_t*>( cleave_hammer->get_state() );
      state->divine_purpose_mult =
-         p()->buffs.divine_purpose->up() ? p()->spells.divine_purpose_buff->effectN( 2 ).percent() : 0.0;
+         p()->buffs.divine_purpose->check() ? p()->spells.divine_purpose_buff->effectN( 2 ).percent() : 0.0;
+
+     holy_power_consumer_t<paladin_melee_attack_t>::execute();
+     state->target = execute_state->target;
      cleave_hammer->schedule_execute( state );
 
      if ( p()->buffs.templar.hammer_of_light_free->up() )
@@ -2354,6 +2361,11 @@ struct divine_hammer_tick_t : public paladin_melee_attack_t
     background          = true;
     may_crit            = true;
     clears_judgment     = false;
+
+    // Truth's Wake also boosts Divine Hammer independently of Burn to Ash.
+    if ( p->bugs )
+      parse_target_effects( d_fn( &paladin_td_t::dots_t::truths_wake, false ), p->find_spell( 403695 ),
+                            effect_mask_t( false ).enable( 4 ) );
   }
 
   double composite_target_multiplier( player_t* target ) const override
@@ -3807,7 +3819,8 @@ void paladin_t::create_buffs()
   buffs.herald_of_the_sun.morning_star = make_buff( this, "morning_star", find_spell( 431539 ) )
     ->set_default_value_from_effect( 1 );
   auto blessing_of_anshe_id = specialization() == PALADIN_RETRIBUTION ? 445206 : 445204;
-  buffs.herald_of_the_sun.blessing_of_anshe = make_buff( this, "blessing_of_anshe", find_spell( blessing_of_anshe_id ) );
+  buffs.herald_of_the_sun.blessing_of_anshe = make_buff( this, "blessing_of_anshe", find_spell( blessing_of_anshe_id ) )
+    ->set_consume_all_stacks( false );
   buffs.herald_of_the_sun.solar_grace = make_buff( this, "solar_grace", find_spell( 439841 ) )
     -> add_invalidate( CACHE_HASTE )
     -> set_stack_behavior( buff_stack_behavior::ASYNCHRONOUS );
@@ -3926,7 +3939,11 @@ void paladin_t::apply_action_effects( action_t* a ) {
     aw_effect_mask.disable( 11 );
 
   action->parse_effects( buffs.avenging_wrath, aw_effect_mask, IGNORE_STACKS );
-  // TODO: add in Divine Purpose - logic here is going to be complex
+  // holy_power_consumer_t handles cost and consumption. Ret's damage effect lists only the cleave,
+  // so apply it to the primary hit and let the delayed cleave use its cast-time snapshot.
+  action->parse_effects( buffs.divine_purpose, effect_mask_t( false ).enable( 2 ),
+                         affect_list_t( 2 ).add_spell( spells.templar.hammer_of_light_driver->id() )
+                                           .remove_spell( spells.templar.hammer_of_light->id() ) );
 
   // Hero talents
   action->parse_effects( buffs.herald_of_the_sun.blessing_of_anshe, CONSUME_BUFF );

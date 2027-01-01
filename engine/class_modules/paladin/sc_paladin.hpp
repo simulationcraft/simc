@@ -1157,7 +1157,7 @@ public:
   // Damage increase whitelists
   struct affected_by_t
   {
-    bool avenging_wrath, divine_purpose, divine_purpose_cost;  // Shared
+    bool avenging_wrath, divine_purpose_cost;  // Shared
     bool crusade, highlords_judgment, highlords_judgment_hidden,
       rise_from_ash; // Ret
     bool avenging_crusader;                                                                // Holy
@@ -1206,7 +1206,6 @@ public:
     this->affected_by.avenging_wrath      = this->data().affected_by( p->spells.avenging_wrath->effectN( 2 ) );
     this->affected_by.sentinel            = this->data().affected_by( p->talents.sentinel->effectN( 1 ) );
     this->affected_by.divine_purpose_cost = this->data().affected_by( p->spells.divine_purpose_buff->effectN( 1 ) );
-    this->affected_by.divine_purpose      = this->data().affected_by( p->spells.divine_purpose_buff->effectN( 2 ) );
 
     if ( this->data().ok() )
     {
@@ -1296,13 +1295,11 @@ public:
     {
       if ( affected_by.highlords_judgment )
       {
-        double mastery_amount = p()->cache.mastery_value();
         if ( affected_by.highlords_judgment_hidden && p()->talents.highlords_wrath->ok() )
         {
-          // TODO: this has gotta be wrong. Where's the actual spell data for this?
-          mastery_amount *= 1.0 + (p()->talents.highlords_wrath->effectN( 3 ).percent() / p()->talents.highlords_wrath->effectN( 2 ).base_value());
+          am *= 1.0 + p()->cache.mastery() * p()->spells.highlords_judgment_hidden->effectN( 1 ).mastery_value();
         }
-        am *= 1.0 + mastery_amount;
+        am *= 1.0 + p()->cache.mastery_value();
       }
     }
 

@@ -132,6 +132,98 @@ static const spelleffect_data_t& find_trigger( T val )
   return spelleffect_data_t::nil();
 }
 
+struct multi_value_accumulated_rng_t : public proc_rng_t
+{
+private:
+  // Holds the calculated chance *and* the function to check what value should be used.
+  using value_fn = std::function<bool( action_state_t*, player_t* )>;
+  std::vector<std::pair<double, value_fn>> values;
+  unsigned max_count;
+  unsigned initial_count;
+  unsigned trigger_count;
+
+public:
+  static constexpr rng_type_e rng_type = RNG_ACCUMULATE;
+
+  multi_value_accumulated_rng_t( std::string_view n, player_t* p, double c, unsigned cap = 0,
+                                 unsigned initial_count = 0 )
+    : proc_rng_t( rng_type, n, p ),
+      values{},
+      max_count( cap ),
+      initial_count( initial_count ),
+      trigger_count( initial_count )
+  {
+    values.emplace_back( c, []( action_state_t*, player_t* ) { return true; } );
+  }
+
+  void add_value( double chance, std::function<bool()> fn )
+  {
+    values.emplace_back( chance, [ fn ]( action_state_t*, player_t* ) { return fn(); } );
+  }
+
+  void add_state_value( double chance, std::function<bool( action_state_t* )> fn )
+  {
+    values.emplace_back( chance, [ fn = std::move( fn ) ]( action_state_t* state, player_t* ) {
+      return fn( state );
+    } );
+  }
+
+  void add_player_value( double chance, std::function<bool( player_t* )> fn )
+  {
+    values.emplace_back( chance, [ fn = std::move( fn ) ]( action_state_t*, player_t* player ) {
+      return fn( player );
+    } );
+  }
+
+  void reset( reset_type_e reset_type ) override
+  {
+    trigger_count = initial_count;
+  }
+
+  int trigger( action_state_t* state = nullptr ) override
+  {
+    return trigger( state, nullptr );
+  }
+
+  int trigger( action_state_t* state, player_t* context_player )
+  {
+    double proc_chance = 0.0;
+
+    for ( const auto& [ chance, fn ] : values )
+    {
+      if ( fn( state, context_player ) )
+      {
+        proc_chance += chance;
+      }
+    }
+      
+    if ( proc_chance <= 0 ) return ARNG_FAIL;
+
+    trigger_count++;
+
+    double chance = max_count > 0 && trigger_count >= max_count ? 1.0 : proc_chance * trigger_count;
+
+    assert( !std::isnan( chance ) );  // nan check
+    bool result = player->rng().roll( chance );
+
+    if ( player->sim->debug )
+    {
+      player->sim->print_debug( "Accumulated RNG: {}, base={:.3f} cap={} count={} chance={:.5f}%", name(), proc_chance,
+                                max_count, trigger_count, chance * 100.0 );
+    }
+
+    if ( result )
+    {
+      reset( reset_type_e::COMBAT );
+      return chance >= 1.0 ? ARNG_GUARANTEED : ARNG_SUCCESS;
+    }
+    else
+    {
+      return ARNG_FAIL;
+    }
+  }
+};
+
 using namespace unique_gear;
 
 // Foorward Declarations
@@ -1004,6 +1096,8 @@ public:
     propagate_const<action_t*> putrefy_aoe;
     propagate_const<action_t*> putrefy_fk_st;
     propagate_const<action_t*> putrefy_fk_aoe;
+    propagate_const<action_t*> putrefy_sr_st;
+    propagate_const<action_t*> putrefy_sr_aoe;
     propagate_const<action_t*> dread_plague_death;
     propagate_const<action_t*> soul_reaper_pulse; 
   } background_actions;
@@ -1687,6 +1781,7 @@ public:
     const spell_data_t* unholy_devotion_buff;
     const spell_data_t* lesser_sweeping_claws;
     const spell_data_t* ruptured_viscera;
+    const spell_data_t* lesser_ghoul_army;
     const spell_data_t* death_order;
     const spell_data_t* epidemic_order;
     // Gargoyle
@@ -1754,6 +1849,8 @@ public:
     // Unholy
     accumulated_rng_t* sudden_doom;
     accumulated_rng_t* forbidden_knowledge;
+    // Shared
+    multi_value_accumulated_rng_t* vampiric_strike;
   } pseudo_random;
 
   // Pets and Guardians
@@ -2063,6 +2160,7 @@ public:
   void apply_action_effects( action_t* a, bool pet = false );
   void apply_target_action_effects( action_t* a, bool pet = false );
   void trigger_movement( double distance, movement_direction_type ) override;
+  multi_value_accumulated_rng_t* get_multi_value_accumulated_rng( std::string_view name, double chance, unsigned cap, unsigned initial_count );
 
   // Default consumables
   std::string default_flask() const override
@@ -2626,6 +2724,8 @@ struct death_knight_pet_t : public pet_t
   double commander_value;
   buff_t* grave_mastery;
   buff_t* mastery_dreadblade_crit;
+  event_t* pet_heartbeat_event;
+  bool uses_heartbeat_event;
 
   death_knight_pet_t( death_knight_t* player, std::string_view name, pet_e type = PET_DEATH_KNIGHT, bool guardian = true, bool auto_attack = true,
                       bool dynamic = true )
@@ -2638,7 +2738,9 @@ struct death_knight_pet_t : public pet_t
       is_magus( false ),
       commander_value( 0 ),
       grave_mastery( nullptr ),
-      mastery_dreadblade_crit( nullptr )
+      mastery_dreadblade_crit( nullptr ),
+      pet_heartbeat_event( nullptr ),
+      uses_heartbeat_event( false )
   {
     if ( auto_attack )
     {
@@ -2664,6 +2766,28 @@ struct death_knight_pet_t : public pet_t
 
     return td;
   }
+
+  struct pet_heartbeat_event_t : public event_t
+  {
+    pet_t* p;
+    timespan_t period;
+
+    pet_heartbeat_event_t( death_knight_pet_t* p, timespan_t interval ) : event_t( *p->sim, interval ), p( p ), period( interval )
+    {
+    }
+
+    death_knight_pet_t* pet() const
+    {
+      return debug_cast<death_knight_pet_t*>( p );
+    }
+
+    void execute() override
+    {
+      pet()->pet_heartbeat_event = nullptr;
+      if( pet()->uses_heartbeat_event)
+        pet()->pet_heartbeat_event = make_event<pet_heartbeat_event_t>( *pet()->sim, pet(), period );
+    }
+  };
 
   struct mastery_dreadblade_crit_t : public buff_t
   {
@@ -2774,6 +2898,11 @@ struct death_knight_pet_t : public pet_t
 
   timespan_t available() const override
   {
+    timespan_t next_available = pet_t::available();
+
+    if ( this->uses_heartbeat_event && this->pet_heartbeat_event )
+      next_available = debug_cast<pet_heartbeat_event_t*>( this->pet_heartbeat_event )->remains();
+
     if ( is_moving() )
       return time_to_move();
 
@@ -2781,27 +2910,30 @@ struct death_knight_pet_t : public pet_t
       return buffs.stunned->remains();
 
     if ( ready_type != ready_e::READY_TRIGGER )
-      return pet_t::available();
+      return next_available;
 
     if ( primary_resource() == RESOURCE_ENERGY )
     {
       double energy = resources.current[ RESOURCE_ENERGY ];
 
       if ( resource_thresholds.empty() || energy >= resource_thresholds.front() )
-        return pet_t::available();
+        return next_available;
 
       timespan_t time_to_next = timespan_t::from_seconds( ( resource_thresholds.front() - energy ) /
                                                           resource_regen_per_second( RESOURCE_ENERGY ) );
 
-      return std::max( time_to_next, pet_t::available() );
+      return std::max( time_to_next, next_available );
     }
 
-    return pet_t::available();
+    return next_available;
   }
 
   void arise() override
   {
     pet_t::arise();
+
+    if ( this->uses_heartbeat_event )
+      this->pet_heartbeat_event = make_event<pet_heartbeat_event_t>( *sim, this, 800_ms );
 
     dk()->dk_active_pets.push_back( this );
 
@@ -2823,10 +2955,15 @@ struct death_knight_pet_t : public pet_t
     // almost immediately after spawning (excluding movement time if applicable).
     if ( dynamic )
     {
-      if ( main_hand_attack )
-        main_hand_attack->reset();
-      if ( off_hand_attack )
-        off_hand_attack->reset();
+      if ( this->main_hand_attack )
+        this->main_hand_attack->reset();
+      if ( this->off_hand_attack )
+        this->off_hand_attack->reset();
+      if ( this->pet_heartbeat_event )
+      {
+        event_t::cancel( this->pet_heartbeat_event );
+        this->pet_heartbeat_event = nullptr;
+      }
     }
   }
 
@@ -3196,6 +3333,7 @@ struct base_ghoul_pet_t : public death_knight_pet_t
     main_hand_weapon.swing_time = 2.0_s;
     main_hand_weapon.type       = WEAPON_BEAST;
     spawn_radius                = dk()->spell.summon_lesser_ghoul->effectN( 1 ).radius();
+    uses_heartbeat_event          = true;
   }
 
   void init_base_stats() override
@@ -3592,8 +3730,9 @@ struct lesser_ghoul_pet_t final : public base_ghoul_pet_t
     ruptured_viscera_t( std::string_view n, lesser_ghoul_pet_t* p )
       : pet_spell_t( p, n, p->dk()->pet_spell.ruptured_viscera )
     {
-      background = true;
-      aoe        = -1;
+      background          = true;
+      aoe                 = -1;
+      reduced_aoe_targets = 5;
     }
 
     void impact( action_state_t* s ) override
@@ -3611,13 +3750,12 @@ struct lesser_ghoul_pet_t final : public base_ghoul_pet_t
       background = true;
     }
 
-    // TODO: Does this trigger apocalypse?
-    /*void impact( action_state_t* s ) override
+    void impact( action_state_t* s ) override
     {
       pet_spell_t<lesser_ghoul_pet_t>::impact( s );
 
       dk()->trigger_rune_of_the_apocalypse( s->target );
-    }*/
+    }
   };
 
   struct epidemic_order_t : public pet_spell_t<lesser_ghoul_pet_t>
@@ -3627,6 +3765,7 @@ struct lesser_ghoul_pet_t final : public base_ghoul_pet_t
     {
       background = true;
       aoe        = -1;
+      reduced_aoe_targets = 5;
     }
 
     void impact( action_state_t* s ) override
@@ -3641,10 +3780,14 @@ struct lesser_ghoul_pet_t final : public base_ghoul_pet_t
     : base_ghoul_pet_t( owner, name, type, true ),
       ruptured_viscera( nullptr ),
       putrefied( false ),
-      base_ap_from_ap( 0.180431625 )
+      base_ap_from_ap( 0.180431625 ),
+      army_ghoul( nullptr )
   {
     affected_by.commander_of_the_dead = true;
     affected_by.grave_mastery         = true;
+
+    // Magic number. 
+    base_ap_from_ap *= 1.15;
 
     if ( dk()->talent.rider.unholy_armaments.ok() )
     {
@@ -3654,7 +3797,7 @@ struct lesser_ghoul_pet_t final : public base_ghoul_pet_t
 
     if ( name_str == "army_ghoul" )
     {
-      base_ap_from_ap *= 1.4;
+      base_ap_from_ap *= 1.0 + dk()->pet_spell.lesser_ghoul_army->effectN( 1 ).percent();
     }
   }
 
@@ -3753,7 +3896,7 @@ struct lesser_ghoul_pet_t final : public base_ghoul_pet_t
             unholy_devotion_duration *= dk()->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 3 ).percent();
             cycle_of_death_cdr *= dk()->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 3 ).percent();
           }
-          dk()->background_actions.putrefy_st->execute_on_target( dk()->target );
+          dk()->background_actions.putrefy_sr_st->execute_on_target( dk()->target );
           break;
         default:
           dk()->background_actions.putrefy_st->execute_on_target( dk()->target );
@@ -3837,6 +3980,9 @@ struct lesser_ghoul_pet_t final : public base_ghoul_pet_t
     if ( transfusion->check() )
       m *= 1.0 + transfusion->check_stack_value();
 
+    if ( army_ghoul->check() )
+      m *= 1.0 + army_ghoul->check_stack_value();
+
     return m;
   }
 
@@ -3846,6 +3992,15 @@ struct lesser_ghoul_pet_t final : public base_ghoul_pet_t
     ruptured_viscera = get_action<ruptured_viscera_t>( "ruptured_viscera", this );
     death_order      = get_action<death_order_t>( "death_order", this );
     epidemic_order   = get_action<epidemic_order_t>( "epidemic_order", this );
+  }
+
+  void create_buffs() override
+  {
+    base_ghoul_pet_t::create_buffs();
+    army_ghoul = make_buff( this, "lesser_ghoul_army", dk()->pet_spell.lesser_ghoul_army )
+                     ->set_default_value_from_effect_type( A_MOD_DAMAGE_PERCENT_DONE )
+                     ->add_invalidate( CACHE_PLAYER_DAMAGE_MULTIPLIER )
+                     ->set_quiet( true );
   }
 
   action_t* create_action( std::string_view name, std::string_view options_str ) override
@@ -3863,10 +4018,11 @@ private:
   action_t* ruptured_viscera;
   action_t* death_order;
   action_t* epidemic_order;
-  bool putrefied;
 
 public:
+  bool putrefied;
   double base_ap_from_ap;
+  buff_t* army_ghoul;
 };
 
 // ==========================================================================
@@ -4569,7 +4725,6 @@ struct magus_pet_t : public magus_base_pet_t
   void arise() override
   {
     magus_base_pet_t::arise();
-    trigger_pet_movement( 7 );
     dk()->buffs.unholy_aura_haste->trigger();
 
     dk()->active_magi.push_back( this );
@@ -4597,9 +4752,11 @@ struct magus_pet_t : public magus_base_pet_t
           total_dur += magus->expiration->remains();
           magus->dismiss( false );
         }
-        dk()->lotd_magus_dur = total_dur;
 
-        dk()->pet_summon.lord_of_the_dead->execute();
+        make_event( *sim, 1_s, [ this, total_dur, magi_required ] {
+          dk()->lotd_magus_dur = total_dur / magi_required;
+          dk()->pet_summon.lord_of_the_dead->execute();
+        } );
       } );
     }
 
@@ -4671,7 +4828,7 @@ struct lord_of_the_dead_pet_t : public magus_base_pet_t
 
     assert( magus_dur > 0_s && "Magus duration must be positive" );
 
-    m *= 1.0 + ( 0.01 * magus_dur.total_seconds() );
+    m *= 1.0 + ( 0.02 * magus_dur.total_seconds() );
 
     return m;
   }
@@ -5068,6 +5225,7 @@ struct mograine_pet_t final : public horseman_pet_t
     main_hand_weapon.swing_time = 2_s;
     off_hand_weapon.type        = WEAPON_BEAST;
     off_hand_weapon.swing_time  = 2_s;
+    uses_heartbeat_event          = true;
   }
 
   timespan_t dnd_duration() const
@@ -5412,6 +5570,7 @@ struct nazgrim_pet_t final : public horseman_pet_t
   {
     npc_id                      = owner->spell.summon_nazgrim->effectN( 1 ).misc_value1();
     main_hand_weapon.swing_time = 2_s;
+    uses_heartbeat_event          = true;
   }
 
   struct scourge_strike_shadow_nazgrim_t final : public horseman_melee_t
@@ -6729,7 +6888,7 @@ struct summon_lesser_ghoul_t : public death_knight_summon_spell_t
     background = true;
     set_duration( data().duration() );
     putrefy_instantly = s == p->spell.summon_putrefy_ghoul;
-    ap_mult           = s == p->spell.summon_army_ghoul ? 1.4 : 1.0;
+    ap_mult           = s == p->spell.summon_army_ghoul ? 1.0 + p->pet_spell.lesser_ghoul_army->effectN( 1 ).percent() : 1.0;
     pet_type          = s == p->spell.summon_army_ghoul ? PET_ARMY_GHOUL : PET_LESSER_GHOUL;
     switch ( source )
     {
@@ -6816,7 +6975,7 @@ struct summon_lesser_ghoul_t : public death_knight_summon_spell_t
     if ( ordered && source != LESSER_DOOMED_BIDDING_COIL && source != LESSER_DOOMED_BIDDING_EPIDEMIC )
       for ( auto& ghoul : p()->active_lesser_ghouls )
       {
-        if ( ghoul->pet_type == PET_ARMY_GHOUL )
+        if ( !ghoul->putrefied )
           ghoul->trigger_orders();
       }
   }
@@ -6860,25 +7019,27 @@ struct summon_magus_t : public death_knight_summon_spell_t
   void execute() override
   {
     death_knight_summon_spell_t::execute();
-    if ( !p()->options.wcl_reporting_mode )
-    {
-      switch ( source )
+    make_event( *sim, 0.4_s, [ & ] {
+      if ( !p()->options.wcl_reporting_mode )
       {
-        case magus_of_the_dead_e::MAGUS_DARK_TRANSFORMATION:
-          p()->pets.dt_magus.spawn( duration );
-          break;
-        case magus_of_the_dead_e::MAGUS_ARMY_OF_THE_DEAD:
-          p()->pets.army_magus.spawn( duration );
-          break;
-        case magus_of_the_dead_e::MAGUS_LOTD:
-        case magus_of_the_dead_e::MAGUS_LOTD_FK:
-        case magus_of_the_dead_e::MAGUS_LOTD_SR:
-          p()->pets.lotd_magus.spawn( duration );
-          break;
+        switch ( source )
+        {
+          case magus_of_the_dead_e::MAGUS_DARK_TRANSFORMATION:
+            p()->pets.dt_magus.spawn( duration );
+            break;
+          case magus_of_the_dead_e::MAGUS_ARMY_OF_THE_DEAD:
+            p()->pets.army_magus.spawn( duration );
+            break;
+          case magus_of_the_dead_e::MAGUS_LOTD:
+          case magus_of_the_dead_e::MAGUS_LOTD_FK:
+          case magus_of_the_dead_e::MAGUS_LOTD_SR:
+            p()->pets.lotd_magus.spawn( duration );
+            break;
+        }
       }
-    }
-    else
-      p()->pets.magus_of_the_dead.spawn( duration );
+      else
+        p()->pets.magus_of_the_dead.spawn( duration );
+    } );
   }
 
 private:
@@ -7439,7 +7600,7 @@ struct gift_of_the_sanlayn_buff_t final : public death_knight_buff_t
     set_default_value_from_effect( idx );
     set_duration( 0_ms );  // Handled by DT and VB
     add_invalidate( CACHE_HASTE );
-    if ( p->talent.sanlayn.thrill_of_blood )
+    if ( p->talent.sanlayn.thrill_of_blood.ok() )
       add_invalidate( CACHE_MASTERY );
     set_stack_change_callback( [ p ]( buff_t*, int, int new_ ) {
       if ( new_ )
@@ -7464,7 +7625,9 @@ struct essence_of_the_blood_queen_buff_t final : public death_knight_buff_t
     set_pct_buff_type( STAT_PCT_BUFF_MASTERY );
     add_invalidate( CACHE_MASTERY );
     size_t idx = p->specialization() == DEATH_KNIGHT_UNHOLY ? 1 : 2;
-    set_default_value( p->talent.sanlayn.thrill_of_blood->effectN( idx ).base_value() / 10 );
+    double val = p->talent.sanlayn.thrill_of_blood->effectN( idx ).base_value() / 10;
+    val /= p->mastery_coefficient() * 100;
+    set_default_value( val );
   }
 
   // Override the value of the buff to properly capture Essence of the Blood Queens's buff behavior
@@ -7704,9 +7867,9 @@ struct soul_reaper_debuff_t final : public death_knight_debuff_t
     } );
   }
 
-  void bump( int s, double v ) override
+  void refresh( int s, double v, timespan_t d ) override
   {
-    death_knight_debuff_t::bump( s, v );
+    death_knight_debuff_t::refresh( s, v, d );
     application_time = sim->current_time();
   }
 };
@@ -9069,9 +9232,9 @@ struct army_of_the_dead_t final : public death_knight_summon_spell_t
 
     if ( p()->in_combat )
     {
-      // Due to having a lower AP coefficient, we need to dismiss active ghouls, and resummon as army ghouls.
+      n_ghoul = as<int>( p()->active_lesser_ghouls.size() );
       for ( auto& ghoul : p()->active_lesser_ghouls )
-        ghoul->dismiss( false );
+        ghoul->adjust_duration( summon_duration - ghoul->expiration->remains() );
     }
 
     // If precombat didn't summon every ghoul (due to interval between each spawn)
@@ -12244,6 +12407,12 @@ struct putrefy_damage_base_t : public death_knight_spell_t
         blightburst_dur *= p->talent.unholy.forbidden_knowledge_3->effectN( 2 ).percent();
         base_multiplier *= p->talent.unholy.forbidden_knowledge_3->effectN( 2 ).percent();
         break;
+      case PUTREFY_SOURCE_SOUL_REAPER:
+        // Would expect this to change, but it doesnt. almost surely a bug. 
+        if( !p->bugs )
+          blightburst_dur *= p->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 3 ).percent();
+        base_multiplier *= p->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 3 ).percent();
+        break;
       default:
         break;
     }
@@ -12327,6 +12496,13 @@ struct putrefy_fk_aoe_t : public putrefy_aoe_t
   }
 };
 
+struct putrefy_sr_aoe_t : public putrefy_aoe_t
+{
+  putrefy_sr_aoe_t( std::string_view n, death_knight_t* p ) : putrefy_aoe_t( n, p, PUTREFY_SOURCE_SOUL_REAPER )
+  {
+  }
+};
+
 struct putrefy_st_t : public putrefy_damage_base_t
 {
   putrefy_st_t( std::string_view n, death_knight_t* p, putrefy_source_e s )
@@ -12354,6 +12530,14 @@ struct putrefy_fk_st_t : public putrefy_st_t
   putrefy_fk_st_t( std::string_view n, death_knight_t* p ) : putrefy_st_t( n, p, PUTREFY_SOURCE_FORBIDDEN_KNOWLEDGE )
   {
     execute_action = p->background_actions.putrefy_fk_aoe;
+  }
+};
+
+struct putrefy_sr_st_t : public putrefy_st_t
+{
+  putrefy_sr_st_t( std::string_view n, death_knight_t* p ) : putrefy_st_t( n, p, PUTREFY_SOURCE_SOUL_REAPER )
+  {
+    execute_action = p->background_actions.putrefy_sr_aoe;
   }
 };
 
@@ -12755,10 +12939,8 @@ struct scourge_strike_base_t : public death_knight_melee_attack_t
          td->counter.sr_extended <
              as<int>( p()->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 2 ).base_value() ) )
     {
-      // first one after every SR cast just... doesnt work
-      if ( p()->bugs && td->counter.sr_extended != 0 )
-        td->debuff.soul_reaper->extend_duration(
-            p()->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 1 ).time_value() );
+      td->debuff.soul_reaper->extend_duration(
+          p()->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B2 )->effectN( 1 ).time_value() );
 
       td->counter.sr_extended++;
     }
@@ -12844,7 +13026,7 @@ struct vampiric_strike_unholy_t : public scourge_strike_base_t
     energize_amount         = std::fabs( data().powerN( 3 ).cost() );
 
     if ( p->talent.sanlayn.infliction_of_sorrow.ok() )
-      errupt_mult *= 1.0 + p->talent.sanlayn.infliction_of_sorrow->effectN( 6 ).percent();
+      errupt_mult += p->talent.sanlayn.infliction_of_sorrow->effectN( 6 ).percent();
   }
 };
 
@@ -12921,23 +13103,31 @@ struct soul_reapers_scar_t final : public death_knight_spell_t
   soul_reapers_scar_t( std::string_view n, death_knight_t* p )
     : death_knight_spell_t( n, p, p->spell.soul_reaper_pulse )
   {
-    background = true;
+    background          = true;
+    aoe                 = -1;
     reduced_aoe_targets = 8;
   }
 
-  double composite_da_multiplier( const action_state_t* state ) const override
+  double composite_aoe_multiplier( const action_state_t* state ) const override
   {
-    double m = death_knight_spell_t::composite_da_multiplier( state );
+    double m = death_knight_spell_t::composite_aoe_multiplier( state );
 
-    if ( state->chain_target != 0 )
+    if ( state->chain_target > 0 )
       m *= data().effectN( 2 ).percent();
 
-    auto td = get_td( state->action->target );
+    return m;
+  }
+
+  double composite_da_multiplier( const action_state_t* s ) const override
+  {
+    double m = death_knight_spell_t::composite_da_multiplier( s );
+
+    auto td = get_td( s->action->target );
     if ( td )
     {
       buffs::death_knight_buff_t* sr_buff = debug_cast<buffs::death_knight_buff_t*>( td->debuff.soul_reaper );
 
-      m *= 1.0 + ( sr_buff->time_since_application().total_seconds() *
+      m *= 1.0 + ( ( sr_buff->time_since_application().total_seconds() - 1 ) *
                    p()->sets->set( DEATH_KNIGHT_UNHOLY, MID3, B4 )->effectN( 1 ).percent() );
     }
 
@@ -13766,8 +13956,7 @@ void death_knight_t::sudden_doom_execute_effects( bool coil )
     {
       for ( auto& ghoul : active_lesser_ghouls )
       {
-        if ( ghoul->pet_type == PET_ARMY_GHOUL )
-          ghoul->trigger_db_orders( coil );
+        ghoul->trigger_db_orders( coil );
       }
 }
   }
@@ -14048,16 +14237,7 @@ void death_knight_t::trigger_infliction_of_sorrow( player_t* t, bool is_vampiric
 
 void death_knight_t::trigger_vampiric_strike_proc( player_t* target )
 {
-  double chance    = talent.sanlayn.vampiric_strike->effectN( 1 ).percent();
-  double target_hp = target->health_percentage();
-
-  if ( talent.sanlayn.sanguine_scent.ok() && target_hp <= talent.sanlayn.sanguine_scent->effectN( 1 ).base_value() )
-    chance += talent.sanlayn.sanguine_scent->effectN( 2 ).percent();
-
-  if ( buffs.bloodsoaked_ground->up() )
-    chance += talent.sanlayn.bloodsoaked_ground->effectN( 2 ).percent();
-
-  if ( rng().roll( chance ) )
+  if ( pseudo_random.vampiric_strike->trigger( nullptr, target ) )
   {
     if ( buffs.vampiric_strike->check() )
     {
@@ -14518,9 +14698,16 @@ void death_knight_t::create_actions()
     if ( talent.unholy.soul_reaper.ok() )
     {
       pet_summon.sr_ghoul = get_action<summon_lesser_ghoul_t>( "sr_ghoul", this, spell.summon_putrefy_ghoul,
-                                                                         lesser_ghoul_e::LESSER_SOUL_REAPER );
-      if( sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B4 ) )
+                                                               lesser_ghoul_e::LESSER_SOUL_REAPER );
+      if ( sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B4 ) )
+      {
         background_actions.soul_reaper_pulse = get_action<soul_reapers_scar_t>( "soul_reapers_scar", this );
+      }
+      if ( sets->has_set_bonus( DEATH_KNIGHT_UNHOLY, MID3, B2 ) )
+      {
+        background_actions.putrefy_sr_aoe = new putrefy_sr_aoe_t( "putrefy_aoe", this );
+        background_actions.putrefy_sr_st  = new putrefy_sr_st_t( "putrefy_st", this );
+      }
     }
   }
 
@@ -15062,13 +15249,30 @@ void death_knight_t::init_rng()
   pseudo_random.killing_machine = get_accumulated_rng(
       "killing_machine", spec.might_of_the_frozen_wastes->ok() && main_hand_weapon.group() == WEAPON_2H ? 1.0 : 0.3 );
   // Unholy
-  pseudo_random.sudden_doom = get_accumulated_rng(
-      "sudden_doom", prd::find_constant( talent.unholy.sudden_doom->effectN( 2 ).percent() *
-                                         ( 1.0 + talent.unholy.harbinger_of_doom->effectN( 2 ).percent() ) *
-                                         ( 1.0 + talent.unholy.ebon_fever->effectN( 1 ).percent() ) ) );
+  double sd_chance = talent.unholy.sudden_doom->effectN( 2 ).percent();
+
+  if ( bugs )
+    sd_chance -= 0.1; // Seems to be 25% chance, but in data its 35%.
+
+  sd_chance *= 1.0 + talent.unholy.harbinger_of_doom->effectN( 2 ).percent();
+
+  pseudo_random.sudden_doom = get_accumulated_rng( "sudden_doom", prd::find_constant( sd_chance ) );
 
   pseudo_random.forbidden_knowledge = get_accumulated_rng(
       "forbidden_knowledge", prd::find_constant( talent.unholy.forbidden_knowledge_3->effectN( 3 ).percent() ) );
+
+  // Shared
+  pseudo_random.vampiric_strike = get_multi_value_accumulated_rng(
+      "vampiric_strike", prd::find_constant( 0.35 ), 12, 0 );  // Says 25% in data, but seems to be 35% in game.
+
+  pseudo_random.vampiric_strike->add_value( talent.sanlayn.bloodsoaked_ground->effectN( 2 ).percent(),
+                                            [ this ]() { return buffs.bloodsoaked_ground->up(); } );
+
+  pseudo_random.vampiric_strike->add_player_value(
+      talent.sanlayn.sanguine_scent->effectN( 2 ).percent(), [ this ]( player_t* target ) {
+        return talent.sanlayn.sanguine_scent.ok() && target &&
+               target->health_percentage() <= talent.sanlayn.sanguine_scent->effectN( 1 ).base_value();
+      } );
 }
 
 // death_knight_t::init_base ================================================
@@ -15726,6 +15930,7 @@ void death_knight_t::spell_lookups()
   // Lesser Ghoul
   pet_spell.lesser_sweeping_claws = conditional_spell_lookup( talent.unholy.outnumber.ok(), 1278150 );
   pet_spell.ruptured_viscera      = conditional_spell_lookup( talent.unholy.necromancers_cunning.ok(), 1247379 );
+  pet_spell.lesser_ghoul_army     = conditional_spell_lookup( talent.unholy.army_of_the_dead.ok(), 1294180 );
   pet_spell.death_order           = conditional_spell_lookup( talent.unholy.army_of_the_dead.ok(), 1294264 );
   pet_spell.epidemic_order        = conditional_spell_lookup( talent.unholy.army_of_the_dead.ok(), 1300330 );
   // Gargoyle
@@ -16543,7 +16748,16 @@ void death_knight_t::create_buffs()
 
   buffs.army_of_the_dead =
       make_fallback( talent.unholy.army_of_the_dead.ok(), this, "army_of_the_dead", talent.unholy.army_of_the_dead )
-          ->set_cooldown( 0_ms );
+          ->set_cooldown( 0_ms )
+          ->set_stack_change_callback( [ this ]( buff_t*, int old_, int new_ ) {
+            if ( new_ > old_ )
+            {
+              for ( auto& ghoul : active_lesser_ghouls )
+              {
+                ghoul->army_ghoul->trigger();
+              }
+            }
+          } );
 
   // Tier Sets
   buffs.blighted =
@@ -17121,6 +17335,12 @@ void death_knight_t::trigger_movement( double distance, movement_direction_type 
   }
 }
 
+multi_value_accumulated_rng_t* death_knight_t::get_multi_value_accumulated_rng( std::string_view name, double chance,
+                                                                                unsigned cap, unsigned initial_count )
+{
+  return get_rng<multi_value_accumulated_rng_t>( name, chance, cap, initial_count );
+}
+
 // death_knight_t::runes_per_second =========================================
 
 // Base rune regen rate is 10 seconds; we want the per-second regen
@@ -17225,7 +17445,7 @@ void death_knight_t::apply_action_effects( action_t* a, bool pet )
       break;
     case DEATH_KNIGHT_UNHOLY:
       action->parse_effects( buffs.sudden_doom );
-      action->parse_effects( buffs.commander_of_the_dead );
+      action->parse_effects( buffs.commander_of_the_dead, talent.unholy.commander_of_the_dead->effectN( 1 ).percent() );
       // Dont parse effect 6 due to the way this effect works.
       action->parse_effects( mastery.dreadblade, effect_mask_t( true ).disable( 6 ) );
       // Sets

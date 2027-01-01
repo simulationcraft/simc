@@ -13,6 +13,7 @@ namespace { // UNNAMED NAMESPACE
 class rogue_t;
 
 constexpr double COMBO_POINT_MAX = 5;
+constexpr timespan_t BASE_CLONE_DELAY = 401_ms;
 
 enum class secondary_trigger
 {
@@ -736,6 +737,7 @@ public:
     const spell_data_t* shadow_clone_shadowstrike_attack;
     const spell_data_t* shadow_clone_shuriken_storm_attack;
     const spell_data_t* shadow_clone_shuriken_toss_attack;
+    const spell_data_t* shadow_clone_trigger;
 
     // Multi-Spec
     const spell_data_t* rupture;      // Assassination + Subtlety
@@ -1120,8 +1122,14 @@ public:
 
     // Hero
     proc_t* controlled_chaos;
+    proc_t* overflowing_purse;
 
   } procs;
+
+  struct accumulated_rngs_t
+  {
+    accumulated_rng_t* overflowing_purse;
+  } accumulated_rng;
 
   // Set Bonus effects
   struct set_bonuses_t
@@ -1229,6 +1237,7 @@ public:
   void        init_talents() override;
   void        init_gains() override;
   void        init_procs() override;
+  void        init_rng() override;
   void        init_scaling() override;
   void        init_resources( bool force ) override;
   void        init_items() override;
@@ -1441,15 +1450,17 @@ struct secondary_action_trigger_t : public event_t
 {
   Base* action;
   action_state_t* state;
+  unsigned update_flags;
   player_t* target;
   int cp;
 
-  secondary_action_trigger_t( action_state_t* s, timespan_t delay = timespan_t::zero() ) :
-    event_t( *s -> action -> sim, delay ), action( dynamic_cast<Base*>( s->action ) ), state( s ), target( nullptr ), cp( 0 )
+  secondary_action_trigger_t( action_state_t* s, unsigned update_flags, timespan_t delay = timespan_t::zero() ) :
+    event_t( *s->action->sim, delay ), action( dynamic_cast<Base*>( s->action ) ),
+    state( s ), update_flags( update_flags ), target( nullptr ), cp( 0 )
   {}
 
   secondary_action_trigger_t( player_t* target, Base* action, int cp, timespan_t delay = timespan_t::zero() ) :
-    event_t( *action -> sim, delay ), action( action ), state( nullptr ), target( target ), cp( cp )
+    event_t( *action -> sim, delay ), action( action ), state( nullptr ), update_flags( 0 ), target( target ), cp( cp )
   {}
 
   const char* name() const override
@@ -1483,7 +1494,10 @@ struct secondary_action_trigger_t : public event_t
     }
     else
     {
+      // Update state after delay and pass in to the execute
       action->pre_execute_state = state;
+      action->update_state( action->pre_execute_state, update_flags,
+                            action->amount_type( action->pre_execute_state ) );
     }
     
     action->execute();
@@ -1667,7 +1681,7 @@ public:
     bool unshakeable_drive_2 = false;
     bool zoldyck_insignia = false;
 
-    bool residual_shadow_multiplier = false; // Scripted residual modifiers for Subtlety
+    bool residual_magic_multiplier = false; // Scripted residual modifiers for magic damage
 
     bool mid1_assassination_4pc = false;
     bool mid1_subtlety_2pc = false;
@@ -1947,7 +1961,6 @@ public:
     // Killing Spree does not consume until the last_tick
     // Delayed for 1ms as it apppears to work with Black Powder Shadow Damage
     register_consume_buff( p()->buffs.cold_blood, ( p()->buffs.cold_blood->is_affecting( &ab::data() ) &&
-                                                    ab::data().id() != p()->spec.secret_technique->id() &&
                                                     ab::data().id() != p()->talent.outlaw.killing_spree->id() &&
                                                     ab::data().id() != p()->spell.coup_de_grace->id() &&
                                                     secondary_trigger_type != secondary_trigger::SHADOW_CLONE &&
@@ -1955,12 +1968,13 @@ public:
                                                     ( secondary_trigger_type != secondary_trigger::COUP_DE_GRACE ||
                                                       ab::data().id() == p()->spell.coup_de_grace_damage_3->id() ) ),
                            cold_blood_consumed_proc, 1_ms );
+    // 2026-08-11 -- Delayed for Shadow Clone (e.g. Weaponmaster) attacks
     register_consume_buff( p()->buffs.unshakeable_drive, ( p()->buffs.unshakeable_drive->is_affecting( &ab::data() ) ||
                                                            affected_by.unshakeable_drive_2 || ab::data().id() == p()->spec.mutilate->id() ),
-                           unshakeable_drive_consumed_proc, 201_ms, false, true ); // 2026-08-11 -- Delayed for Shadow Clone attacks
-    register_consume_buff( p()->buffs.silent_storm, p()->buffs.silent_storm->is_affecting_crit_chance( &ab::data() ), nullptr, 1_ms ); // MIDNIGHT TOCHECK Shadow Clone timing
+                           unshakeable_drive_consumed_proc, BASE_CLONE_DELAY + timespan_t::from_seconds( p()->spec.shadow_clone_trigger->missile_speed() ) + 1_ms, false, true );
+    register_consume_buff( p()->buffs.silent_storm, p()->buffs.silent_storm->is_affecting_crit_chance( &ab::data() ), nullptr, 1_ms );
     register_consume_buff( p()->buffs.symbolic_victory, p()->buffs.symbolic_victory->is_affecting( &ab::data() ),
-                           nullptr, p()->bugs ? 0_ms : 1_ms, false, true ); // 2024-08-12 -- Consumed immediatey, does not work with Shadowy Finishers
+                           nullptr, p()->bugs ? 0_ms : 1_ms, false, true ); // 2024-08-12 -- Consumed immediately, does not work with Shadowy Finishers
     register_consume_buff( p()->buffs.the_rotten, p()->buffs.the_rotten->is_affecting_direct( &ab::data() ), nullptr, 1_ms, false, true );
     register_consume_buff( p()->buffs.mid2_outlaw_4pc, affected_by.mid2_outlaw_4pc );
   }
@@ -2096,10 +2110,15 @@ public:
     trigger_secondary_action( target, 0, delay );
   }
 
-  virtual void trigger_secondary_action( action_state_t* s, timespan_t delay = timespan_t::zero() )
+  virtual void trigger_secondary_action( action_state_t* s, unsigned update_flags, timespan_t delay = timespan_t::zero() )
   {
     assert( is_secondary_action() && s->action == this );
-    make_event<secondary_action_trigger_t<base_t>>( *ab::sim, s, delay );
+    make_event<secondary_action_trigger_t<base_t>>( *ab::sim, s, update_flags, delay );
+  }
+
+  virtual void trigger_secondary_action( action_state_t* s, timespan_t delay = timespan_t::zero() )
+  {
+    trigger_secondary_action( s, s->action->update_flags, delay );
   }
 
   // Residual Trigger Functions ===============================================
@@ -2116,15 +2135,24 @@ public:
     const double target_crit_bonus_adjustment = ( unmitigated && reverse_target_da_multiplier && s->result_crit_bonus > 0 ) ?
       ( 1.0 + s->result_crit_bonus * ( 1.0 / s->action->composite_target_crit_damage_bonus_multiplier( s->target ) ) ) / ( 1.0 + s->result_crit_bonus ) : 1.0;
 
-    // 2026-10-14 -- Scripted handling for residual Shadow school multipliers
+    // 2026-10-14 -- Scripted handling for residual magic school multipliers
     // Shadow damage residuals like Shadow Blades now apply the modifier to Physical abilities
-    // This is not applied to Shadow abilities to avoid double-dipping, as they are already modified
-    if ( affected_by.residual_shadow_multiplier && !dbc::has_common_school( s->action->get_school(), SCHOOL_SHADOW )  )
+    // This also applies to multi-school Hero tree damage sources like Singular Focus
+    // 2026-12-29 -- Does not currently work for Assassination, even for shared Hero abilities
+    if ( affected_by.residual_magic_multiplier && p()->specialization() == ROGUE_SUBTLETY )
     {
-      multiplier *= 1.0 + p()->talent.subtlety.deeper_daggers->effectN( 1 ).percent();
-      multiplier *= 1.0 + p()->talent.subtlety.veiltouched->effectN( 1 ).percent();
-      multiplier *= 1.0 + p()->talent.subtlety.dark_brew->effectN( 2 ).percent();
-      multiplier *= 1.0 + p()->talent.subtlety.ancient_arts_2->effectN( 2 ).percent();
+      // 2026-12-29 -- Currently it appears to only avoid base Shadow damage instead, other than Shadow Blades
+      // This allows these effects to double-dip on already affected Plague damage hits such as Mass Casualty
+      if ( dbc::is_school( s->action->get_school(), SCHOOL_PHYSICAL ) ||
+           ( p()->bugs && s->action->get_school() != SCHOOL_SHADOW &&
+             ab::data().id() != p()->spec.shadow_blades_attack->id() ) )
+      {
+        multiplier *= 1.0 + p()->talent.subtlety.deeper_daggers->effectN( 1 ).percent();
+        multiplier *= 1.0 + p()->talent.subtlety.veiltouched->effectN( 1 ).percent();
+        multiplier *= 1.0 + p()->talent.subtlety.dark_brew->effectN( 2 ).percent();
+        multiplier *= 1.0 + p()->talent.subtlety.ancient_arts_2->effectN( 2 ).percent();
+        multiplier *= p()->buffs.lingering_darkness->stack_value_direct();
+      }
     }
 
     const double amount = base_damage * multiplier * target_da_multiplier * target_crit_bonus_adjustment;
@@ -2305,6 +2333,7 @@ public:
   void trigger_master_of_shadows();
   void trigger_nimble_flurry( const action_state_t* state );
   void trigger_opportunity( const action_state_t*, rogue_attack_t* action, double modifier = 1.0 );
+  void trigger_overflowing_purse( const action_state_t* );
   void trigger_palmed_bullets( const action_state_t* state );
   void trigger_poison_bomb( const action_state_t* );
   void trigger_relentless_strikes( const action_state_t* );
@@ -2315,7 +2344,7 @@ public:
   void trigger_seal_fate( const action_state_t* );
   void trigger_secondary_poisoning( const action_state_t* state );
   void trigger_shadow_blades_attack( const action_state_t* );
-  bool trigger_shadow_clone( const action_state_t* state, rogue_attack_t* action = nullptr, double chance = 0.0, timespan_t delay = 0_ms );
+  bool trigger_shadow_clone( const action_state_t* state, rogue_attack_t* action = nullptr, double chance = 1.0, timespan_t delay = 0_ms );
   void trigger_shadow_techniques( const action_state_t* );
   void trigger_shadow_techniques_buff( const action_state_t*, bool ignore_shadowcraft = false );
   void trigger_shadow_techniques_cp( const action_state_t* );
@@ -2371,6 +2400,22 @@ public:
     }
 
     return 1.0;
+  }
+
+  virtual double composite_persistent_multiplier( const action_state_t* state ) const override
+  {
+    double m = ab::composite_persistent_multiplier( state );
+
+    // Darkest Night - Appears to snapshot at cast, regardless of travel delay
+    if ( affected_by.darkest_night )
+    {
+      if ( p()->buffs.darkest_night->up() && cast_state( state )->get_combo_points() >= COMBO_POINT_MAX )
+      {
+        m *= 1.0 + p()->spell.darkest_night_buff->effectN( 2 ).percent();
+      }
+    }
+
+    return m;
   }
 
   double composite_da_multiplier( const action_state_t* state ) const override
@@ -2475,15 +2520,6 @@ public:
     {
       m *= 1.0 + p()->spell.unshakeable_drive_buff->effectN( 2 ).percent() *
         ( p()->buffs.unshakeable_drive->is_stacking ? p()->buffs.unshakeable_drive->stack() : p()->buffs.unshakeable_drive->up() );
-    }
-
-    // Darkest Night
-    if ( affected_by.darkest_night )
-    {
-      if ( p()->buffs.darkest_night->up() && cast_state( state )->get_combo_points() >= COMBO_POINT_MAX )
-      {
-        m *= 1.0 + p()->spell.darkest_night_buff->effectN( 2 ).percent();
-      }
     }
 
     // Delivered Doom
@@ -2614,9 +2650,14 @@ public:
 
     if ( affected_by.darkest_night_crit && p()->buffs.darkest_night->up() )
     {
-      if ( ab::pre_execute_state && cast_state( ab::pre_execute_state )->get_combo_points() >= COMBO_POINT_MAX )
+      if ( ab::pre_execute_state )
       {
-        c += 1.0 + p()->spell.darkest_night_buff->effectN( 4 ).percent();
+        // As Darkest Night is snapshot on cast for clones, avoid updating it on update
+        if ( cast_state( ab::pre_execute_state )->get_combo_points() >= COMBO_POINT_MAX &&
+             secondary_trigger_type != secondary_trigger::SHADOW_CLONE )
+        {
+          c += 1.0 + p()->spell.darkest_night_buff->effectN( 4 ).percent();
+        }
       }
       // No CP state available this early as crit chance is calculated during state creation
       else if ( p()->current_effective_cp( true ) >= COMBO_POINT_MAX )
@@ -3735,7 +3776,7 @@ struct lingering_shadow_t : public rogue_attack_t
   {
     base_dd_min = base_dd_max = 1; // Override from 0 for snapshot_flags
     callbacks = false;
-    affected_by.residual_shadow_multiplier = true;
+    affected_by.residual_magic_multiplier = true;
   }
 
   bool procs_shadow_blades_damage() const override
@@ -3821,17 +3862,12 @@ struct dispatch_t: public rogue_attack_t
     {
       trigger_restless_blades( execute_state );
       trigger_hand_of_fate( execute_state, true );
-
-      if ( p()->talent.fatebound.overflowing_purse->ok() )
+      trigger_overflowing_purse( execute_state );
+      // 2026-12-29 -- Logs appear to show roughly double proc rate for Outlaw, with 8.5-9% instead of 4%
+      // This seems likely to be due to a double trigger issue, for now placing it here as a theory
+      if ( p()->bugs )
       {
-        unsigned int num_coins = as<int>( p()->talent.fatebound.overflowing_purse->effectN( 1 ).base_value() );
-        if ( p()->rng().roll( p()->talent.fatebound.overflowing_purse->effectN( 2 ).percent() ) )
-        {
-          for ( unsigned i = 1; i < num_coins; i++ )
-          {
-            trigger_hand_of_fate( execute_state, true, 200_ms * i );
-          }
-        }
+        trigger_overflowing_purse( execute_state );
       }
     }
 
@@ -3959,7 +3995,7 @@ struct blade_flurry_attack_t : public rogue_attack_t
     aoe = p->is_ptr() ? -1 : static_cast<int>( p->spec.blade_flurry->effectN( 3 ).base_value() +
                                                p->talent.outlaw.dancing_steel->effectN( 3 ).base_value() );
     target_filter_callback = secondary_targets_only();
-    affected_by.fazed_damage = !p->is_ptr(); // Not in spell data, scripted fix on 2025-04-30
+    affected_by.fazed_damage = true; // Not in spell data, scripted fix on 2025-04-30
   }
 
   double composite_aoe_multiplier( const action_state_t* state ) const override
@@ -3979,14 +4015,27 @@ struct blade_flurry_attack_t : public rogue_attack_t
     return m;
   }
 
+  double composite_da_multiplier( const action_state_t* state ) const override
+  {
+    double m = rogue_attack_t::composite_da_multiplier( state );
+
+    // Blade Flurry has SX_DISABLE_TARGET_MULT but is still scripted to be affected by Fazed
+    if ( p()->bugs && p()->is_ptr() && affected_by.fazed_damage )
+    {
+      m *= td( state->target )->debuffs.fazed->stack_value_direct();
+    }
+
+    return m;
+  }
+
   void init() override
   {
     rogue_attack_t::init();
     
-    if ( p()->is_ptr() )
-      snapshot_flags &= STATE_TGT_MUL_DA;
-    else
+    if ( !p()->is_ptr() )
+    {
       snapshot_flags |= STATE_TGT_MUL_DA;
+    }
   }
 
   bool procs_poison() const override
@@ -4163,6 +4212,8 @@ struct crimson_tempest_t : public rogue_attack_t
   {
     aoe = -1;
     reduced_aoe_targets = data().effectN( 4 ).base_value();
+    affected_by.lethal_dose = false;
+    affected_by.zoldyck_insignia = false;
 
     if ( p->talent.deathstalker.follow_the_blood->ok() )
     {
@@ -4425,18 +4476,7 @@ struct envenom_t : public rogue_attack_t
 
     trigger_poison_bomb( execute_state );
     trigger_hand_of_fate( execute_state, true );
-
-    if ( p()->talent.fatebound.overflowing_purse->ok() )
-    {
-      unsigned int num_coins = as<int>( p()->talent.fatebound.overflowing_purse->effectN( 1 ).base_value() );
-      if ( p()->rng().roll( p()->talent.fatebound.overflowing_purse->effectN( 3 ).percent() ) )
-      {
-        for ( unsigned i = 1; i < num_coins; i++ )
-        {
-          trigger_hand_of_fate( execute_state, true, 200_ms * i );
-        }
-      }
-    }
+    trigger_overflowing_purse( execute_state );
 
     // PTR TOCHECK -- Does this work with Supercharger correctly?
     if( p()->set_bonuses.mid3_assassination_4pc->ok() &&
@@ -5502,9 +5542,9 @@ struct secret_technique_t : public rogue_attack_t
       reduced_aoe_targets = p->spec.secret_technique->effectN( 6 ).base_value() - 1;
     }
 
-    double composite_da_multiplier( const action_state_t* state ) const override
+    double composite_persistent_multiplier( const action_state_t* state ) const override
     {
-      double m = shadow_clone_t::composite_da_multiplier( state );
+      double m = shadow_clone_t::composite_persistent_multiplier( state );
 
       if ( p()->buffs.mid3_subtlety_2pc->check() )
       {
@@ -5550,9 +5590,9 @@ struct secret_technique_t : public rogue_attack_t
       }
     }
 
-    double composite_da_multiplier( const action_state_t* state ) const override
+    double composite_persistent_multiplier( const action_state_t* state ) const override
     {
-      double m = rogue_attack_t::composite_da_multiplier( state );
+      double m = rogue_attack_t::composite_persistent_multiplier( state );
 
       if ( p()->buffs.mid3_subtlety_2pc->check() )
       {
@@ -5623,10 +5663,8 @@ struct secret_technique_t : public rogue_attack_t
 
     player_attack = p->get_secondary_trigger_action<secret_technique_attack_t>(
       secondary_trigger::SECRET_TECHNIQUE, "secret_technique_player", p->spec.secret_technique_attack );
-    player_attack->update_flags &= ~STATE_CRIT; // Hotfixed to snapshot in Cold Blood on delayed attacks
     clone_attack = p->get_secondary_trigger_action<secret_technique_attack_t>(
       secondary_trigger::SECRET_TECHNIQUE_CLONE, "secret_technique_clones", p->spec.secret_technique_clone_attack );
-    clone_attack->update_flags &= ~STATE_CRIT; // Hotfixed to snapshot in Cold Blood on delayed clone attacks
 
     add_child( player_attack );
     add_child( clone_attack );
@@ -5640,7 +5678,6 @@ struct secret_technique_t : public rogue_attack_t
       // 2026-12-14 -- PTR TOCHECK -- Double check apex delay and Cold Blood snapshot
       mid3_subtlety_4pc_attack = p->get_secondary_trigger_action<secret_technique_attack_t>(
         secondary_trigger::SECRET_TECHNIQUE_CLONE, "secret_technique_mid3_4pc", p->spec.mid3_subtlety_4pc_attack );
-      mid3_subtlety_4pc_attack->update_flags &= ~STATE_CRIT; // Hotfixed to snapshot in Cold Blood on delayed clone attacks
       add_child( mid3_subtlety_4pc_attack );
       clone_delay_mid3_subtlety_4pc = timespan_t::from_seconds( p->spec.mid3_subtlety_4pc_clone_trigger->missile_speed() );
     }
@@ -5650,47 +5687,22 @@ struct secret_technique_t : public rogue_attack_t
   {
     rogue_attack_t::execute();
 
-    int cp = cast_state( execute_state )->get_combo_points();
-
-    // All attacks need to snapshot the state here due to the delayed attacks snapshotting Cold Blood
     // Hit of the main char happens right after the primary cast.
-    auto player_state = player_attack->get_state();
-    player_state->target = execute_state->target;
-    player_attack->cast_state( player_state )->set_combo_points( cp, cp );
-    player_attack->snapshot_internal( player_state, player_attack->snapshot_flags, player_attack->amount_type( player_state ) );
-    player_attack->trigger_secondary_action( player_state );
+    trigger_shadow_clone( execute_state, player_attack, 1.0, 0_s );
 
-    // The clones seem to hit 1s and 1.3s later (no time reference in spell data though)
+    // The clones seem to hit 1s and 1.3s later (only partial time reference in spell data though)
+    // 2026-08-02 -- When Apex clone is triggered, shadow clones are set to the same delay, but sequenced after
+    //   This order generally does not matter, but relevant for Danse ICD as Apex can trigger Danse on B2B casts
+    const timespan_t base_delay = BASE_CLONE_DELAY + ( p()->buffs.ancient_arts->check() * ( clone_delay_apex + 1_ms ) );
+    trigger_shadow_clone( execute_state, clone_attack, 1.0, p()->buffs.ancient_arts->check() ? base_delay : base_delay + clone_delay_1 );
+    trigger_shadow_clone( execute_state, clone_attack, 1.0, p()->buffs.ancient_arts->check() ? base_delay : base_delay + clone_delay_2 );
     // Trigger tracking buff for APL conditions until final clone's damage
-    auto clone_state = clone_attack->get_state();
-    clone_state->target = execute_state->target;
-    clone_attack->cast_state( clone_state )->set_combo_points( cp, cp );
-    clone_attack->snapshot_internal( clone_state, clone_attack->snapshot_flags, clone_attack->amount_type( clone_state ) );
-    auto clone_state_2 = clone_attack->get_state( clone_state );
-
-    // 2026-08-02 -- When Apex clones are triggered, Secret Technique clones are set to the same delay
-    const timespan_t base_delay = 400_ms + ( p()->buffs.ancient_arts->check() * clone_delay_apex );
-    clone_attack->trigger_secondary_action( clone_state, p()->buffs.ancient_arts->check() ? base_delay : base_delay + clone_delay_1);
-    clone_attack->trigger_secondary_action( clone_state_2, p()->buffs.ancient_arts->check() ? base_delay : base_delay + clone_delay_2 );
     p()->buffs.secret_technique->trigger( p()->buffs.ancient_arts->check() ? base_delay : base_delay + clone_delay_2 );
 
     // 2026-12-14 -- PTR TOCHECK - Assumed for now to function the same as the other two shadow clone attacks
     if ( mid3_subtlety_4pc_attack )
     {
-      auto clone_state_4pc = mid3_subtlety_4pc_attack->get_state();
-      clone_state_4pc->target = execute_state->target;
-      mid3_subtlety_4pc_attack->cast_state( clone_state_4pc )->set_combo_points( cp, cp );
-      mid3_subtlety_4pc_attack->snapshot_internal( clone_state_4pc, mid3_subtlety_4pc_attack->snapshot_flags,
-                                                   mid3_subtlety_4pc_attack->amount_type( clone_state_4pc ) );
-      mid3_subtlety_4pc_attack->trigger_secondary_action( clone_state_4pc, p()->buffs.ancient_arts->check() ?
-                                                          base_delay : base_delay + clone_delay_mid3_subtlety_4pc );
-    }
-
-    // Manually expire Cold Blood due to special handling above
-    if ( p()->buffs.cold_blood->check() )
-    {
-      p()->buffs.cold_blood->expire();
-      cold_blood_consumed_proc->occur();
+      trigger_shadow_clone( execute_state, mid3_subtlety_4pc_attack, 1.0, BASE_CLONE_DELAY + clone_delay_mid3_subtlety_4pc );
     }
 
     if ( p()->talent.trickster.flawless_form->ok() )
@@ -5736,6 +5748,9 @@ struct secret_technique_t : public rogue_attack_t
   bool has_amount_result() const override
   { return true; }
 
+  bool procs_danse_macabre() const override
+  { return false; }
+
   rogue_attack_t* shadow_clone_attack() const override
   { return p()->active.shadow_clone_attack.secret_technique; }
 };
@@ -5749,7 +5764,7 @@ struct shadow_blades_attack_t : public rogue_attack_t
   {
     base_dd_min = base_dd_max = 1; // Override from 0 for snapshot_flags
     attack_power_mod.direct = 0; // Base 0.1 mod overwritten by proc damage
-    affected_by.residual_shadow_multiplier = true;
+    affected_by.residual_magic_multiplier = true;
   }
 
   bool procs_shadow_blades_damage() const override
@@ -6063,9 +6078,9 @@ struct shuriken_storm_t: public rogue_attack_t
       affected_by.lingering_shadow.direct = true;
     }
 
-    double action_multiplier() const override
+    double composite_persistent_multiplier( const action_state_t* state ) const override
     {
-      double m = rogue_attack_t::action_multiplier();
+      double m = rogue_attack_t::composite_persistent_multiplier( state );
 
       if ( p()->stealthed( STEALTH_STANCE ) )
       {
@@ -6106,9 +6121,9 @@ struct shuriken_storm_t: public rogue_attack_t
     }
   }
 
-  double action_multiplier() const override
+  double composite_persistent_multiplier( const action_state_t* state ) const override
   {
-    double m = rogue_attack_t::action_multiplier();
+    double m = rogue_attack_t::composite_persistent_multiplier( state );
 
     if ( p()->stealthed( STEALTH_STANCE ) )
     {
@@ -6124,8 +6139,9 @@ struct shuriken_storm_t: public rogue_attack_t
     
     if ( p()->talent.subtlety.shuriken_tornado->ok() )
     {
+      timespan_t delay = BASE_CLONE_DELAY + timespan_t::from_seconds( p()->spec.shadow_clone_trigger->missile_speed() );
       trigger_shadow_clone( execute_state, p()->active.shadow_clone_attack.shuriken_tornado,
-                            p()->talent.subtlety.shuriken_tornado->effectN( 1 ).percent(), 200_ms );
+                            p()->talent.subtlety.shuriken_tornado->effectN( 1 ).percent(), delay );
     }
   }
 
@@ -6530,10 +6546,38 @@ struct cheap_shot_t : public rogue_attack_t
 // Note: Uses spell_t instead of rogue_spell_t to avoid action_state casting issues
 struct doomblade_t : public residual_action::residual_periodic_action_t<spell_t>
 {
+  rogue_t* rogue;
+
   doomblade_t( util::string_view name, rogue_t* p ) :
-    residual_action_t( name, p, p->spec.doomblade_debuff )
+    residual_action_t( name, p, p->spec.doomblade_debuff ), rogue( p )
   {
     dual = true;
+  }
+
+  double composite_ta_multiplier( const action_state_t* state ) const override
+  {
+    double m = residual_action_t::composite_ta_multiplier( state );
+
+    // 2026-12-29 -- Lethal Dose, Zoldyck, and the 4pc bonus are treated somewhat like target modifiers
+    // Testing shows they are applied to the residual action snapshot when a new Mutilate is cast
+    if ( rogue->talent.assassination.lethal_dose->ok() )
+    {
+      m *= 1.0 + ( rogue->talent.assassination.lethal_dose->effectN( 1 ).percent() *
+                   rogue->get_target_data( state->target )->lethal_dose_count() );
+    }
+
+    if ( rogue->talent.assassination.zoldyck_recipe->ok() &&
+         state->target->health_percentage() < rogue->spec.zoldyck_insignia->effectN( 2 ).base_value() )
+    {
+      m *= 1.0 + rogue->spec.zoldyck_insignia->effectN( 1 ).percent();
+    }
+
+    if ( rogue->set_bonuses.mid2_assassination_4pc->ok() && rogue->get_target_data( state->target )->dots.deadly_poison->is_ticking() )
+    {
+      m *= 1.0 + rogue->set_bonuses.mid2_assassination_4pc->effectN( 1 ).percent();
+    }
+
+    return m;
   }
 };
 
@@ -6573,7 +6617,11 @@ struct caustic_spatter_t : public rogue_attack_t
   void init() override
   {
     rogue_attack_t::init();
-    snapshot_flags |= STATE_TGT_MUL_DA;
+
+    if ( !p()->is_ptr() )
+    {
+      snapshot_flags |= STATE_TGT_MUL_DA;
+    }
   }
 
   bool procs_poison() const override
@@ -6707,7 +6755,7 @@ struct goremaws_bite_t : public rogue_attack_t
       callbacks = false;
       target_filter_callback = goremaws_bite_targets_only();
       base_multiplier = p->spec.goremaws_bite_finisher_debuff->effectN( 1 ).percent();
-      affected_by.residual_shadow_multiplier = true;
+      affected_by.residual_magic_multiplier = true;
     }
 
     bool procs_shadow_blades_damage() const override
@@ -6730,8 +6778,8 @@ struct goremaws_bite_t : public rogue_attack_t
         return rogue_attack_t::composite_crit_chance();
       }
 
-      // 2026-08-03 -- Due to strange spell typing, only appears to benefit from generic crit
-      return p()->current.all_crit;
+      // 2026-08-03 -- Due to bugged spell typing, only appears to benefit from default 5% crit + whitelisted crit
+      return 0.05 + base_crit;
     }
 
     dot_t* get_dot( player_t* t ) override
@@ -6901,6 +6949,9 @@ struct mass_casualty_t : public rogue_attack_t
     target_cache.is_valid = false;
     rogue_attack_t::execute();
   }
+
+  bool procs_caustic_spatter() const override
+  { return false; }
 };
 
 struct hunt_them_down_t : public rogue_attack_t
@@ -6919,7 +6970,7 @@ struct singular_focus_t : public rogue_attack_t
   {
     callbacks = false;
     affected_by.zoldyck_insignia = false; // 2026-12-27 -- Logs show no increase below 35% health
-    affected_by.residual_shadow_multiplier = true;
+    affected_by.residual_magic_multiplier = true;
   }
 
   bool procs_caustic_spatter() const override
@@ -8086,9 +8137,7 @@ void rogue_t::trigger_venomous_wounds_death( player_t* target )
 {
   // Don't pollute results at the end-of-iteration deaths of everyone
   if ( sim->event_mgr.canceled )
-  {
     return;
-  }
 
   if ( !talent.assassination.venomous_wounds->ok() )
     return;
@@ -8099,36 +8148,14 @@ void rogue_t::trigger_venomous_wounds_death( player_t* target )
 
   // No end event means it naturally expired
   if ( !td->dots.rupture->is_ticking() || td->dots.rupture->remains() == timespan_t::zero() )
-  {
     return;
-  }
 
-  // TODO: Exact formula?
-  unsigned full_ticks_remaining =
-      (unsigned)( td->dots.rupture->remains() / td->dots.rupture->current_action->base_tick_time );
+  // TODO -- Whitelist the Venomous Vim (51637) spell data for proper energize attribution
+  const double refund_amount = 1 * td->dots.rupture->ticks_left();
+  resource_gain( RESOURCE_ENERGY, refund_amount, gains.venomous_wounds_death, td->dots.rupture->current_action );
 
-  // MIDNIGHT TOCHECK -- Assume this was revised with the new tick values based on patch notes, maybe reduced more
-  double poisoned_bleeds = 0;
-  for ( auto t : sim->target_non_sleeping_list )
-  {
-    rogue_td_t* tdata = get_target_data( t );
-    if ( tdata->is_poisoned() )
-    {
-      poisoned_bleeds += tdata->dots.garrote->is_ticking() + tdata->dots.rupture->is_ticking();
-    }
-  }
-
-  // 2026-03-24 -- Logs indicate the descripted formula is closer to #bleeds / 2 rather than #bleeds
-  const double refund_amount = poisoned_bleeds <= 2 ?
-    talent.assassination.venomous_wounds->effectN( 1 ).base_value() :
-    talent.assassination.venomous_wounds->effectN( 1 ).base_value() /
-    std::pow( poisoned_bleeds / 2.0, talent.assassination.venomous_wounds->effectN( 3 ).percent() );
-
-  sim->print_log( "{} venomous_wounds replenish on death: full_ticks={}, ticks_left={}, vw_replenish={}, remaining_time={}",
-                  *this, full_ticks_remaining, td->dots.rupture->ticks_left(), refund_amount, td->dots.rupture->remains() );
-
-  resource_gain( RESOURCE_ENERGY, full_ticks_remaining * refund_amount, gains.venomous_wounds_death,
-                 td->dots.rupture->current_action );
+  sim->print_log( "{} venomous_wounds replenish on death: ticks_left={}, vw_replenish={}, remaining_time={}",
+                  *this, td->dots.rupture->ticks_left(), refund_amount, td->dots.rupture->remains() );
 }
 
 [[maybe_unused]] void rogue_t::do_exsanguinate( dot_t* dot, double rate )
@@ -8330,25 +8357,6 @@ void actions::rogue_action_t<Base>::trigger_doomblade( const action_state_t* sta
     return;
 
   double dot_damage = state->result_amount * p()->talent.assassination.doomblade->effectN( 1 ).percent();
-
-  // 2026-12-27 -- Logs show that these are applied when the damage is banked and do not change existing ticks
-  if ( p()->talent.assassination.lethal_dose->ok() )
-  {
-    dot_damage *= 1.0 + ( p()->talent.assassination.lethal_dose->effectN( 1 ).percent() *
-                          td( state->target )->lethal_dose_count() );
-  }
-
-  if ( p()->talent.assassination.zoldyck_recipe->ok() &&
-       state->target->health_percentage() < p()->spec.zoldyck_insignia->effectN( 2 ).base_value() )
-  {
-    dot_damage *= 1.0 + p()->spec.zoldyck_insignia->effectN( 1 ).percent();
-  }
-
-  if ( p()->set_bonuses.mid2_assassination_4pc->ok() && td( state->target )->dots.deadly_poison->is_ticking() )
-  {
-    dot_damage *= 1.0 + p()->set_bonuses.mid2_assassination_4pc->effectN( 1 ).percent();
-  }
-
   residual_action::trigger( p()->active.doomblade, state->target, dot_damage );
 }
 
@@ -8439,8 +8447,8 @@ void actions::rogue_action_t<Base>::trigger_blade_flurry( const action_state_t* 
 
   if ( p()->is_ptr() && p()->talent.outlaw.precise_cuts->ok() )
   {
-    const auto num_targets = as<int>( p()->active.blade_flurry->targets_in_range_list( p()->active.blade_flurry->target_list() ).size() );
-    // Active Blade Flurry considers the main target towards Precise Cuts
+    // PTR TOCHECK: Precise Cuts cutoff includes the main target, so it is inactive at 4 total targets (main + secondary)
+    const auto num_targets = p()->bugs + as<int>( p()->active.blade_flurry->targets_in_range_list( p()->active.blade_flurry->target_list() ).size() );
     if ( num_targets < p()->talent.outlaw.precise_cuts->effectN( 2 ).base_value() )
     {
       multiplier *= 1.0 + p()->talent.outlaw.precise_cuts->effectN( 1 ).percent();
@@ -8568,7 +8576,8 @@ void actions::rogue_action_t<Base>::trigger_shadow_techniques_cp( const action_s
     if ( p()->talent.subtlety.ancient_arts_1->ok() )
     {
       const double trigger_chance = p()->talent.subtlety.ancient_arts_1->effectN( 1 ).percent() * consume_stacks;
-      trigger_shadow_clone( ab::execute_state, shadow_clone_attack(), trigger_chance, 200_ms );
+      timespan_t delay = BASE_CLONE_DELAY + timespan_t::from_seconds( p()->spec.shadow_clone_trigger->missile_speed() );
+      trigger_shadow_clone( ab::execute_state, shadow_clone_attack(), trigger_chance, delay );
     }
   }
 
@@ -8594,7 +8603,8 @@ void actions::rogue_action_t<Base>::trigger_weaponmaster( const action_state_t* 
   if ( !tcd || tcd->down() )
     return;
 
-  if ( !trigger_shadow_clone( state, action, p()->talent.subtlety.weaponmaster->effectN( 1 ).percent(), 200_ms ) )
+  timespan_t delay = BASE_CLONE_DELAY + timespan_t::from_seconds( p()->spec.shadow_clone_trigger->missile_speed() );
+  if ( !trigger_shadow_clone( state, action, p()->talent.subtlety.weaponmaster->effectN( 1 ).percent(), delay ) )
     return;
 
   p()->procs.weaponmaster->occur();
@@ -8619,12 +8629,20 @@ bool actions::rogue_action_t<Base>::trigger_shadow_clone( const action_state_t* 
   p()->sim->print_log( "{} triggers shadow clone attack {} on {} with {} cp and delay of {}",
                        *p(), *action, *state->target, trigger_cp, delay );
 
-  // Snapshot as clone attacks can benefit from buffs like Darkest Night and Cold Blood despite their delay
+  // Snapshot as clone attacks can benefit from certain buffs like Darkest Night despite their delay
   auto clone_state = action->get_state();
   clone_state->target = state->target;
   action->cast_state( clone_state )->set_combo_points( trigger_cp, trigger_cp );
   action->snapshot_internal( clone_state, action->snapshot_flags, action->amount_type( clone_state ) );
-  action->trigger_secondary_action( clone_state, delay );
+
+  // If we have a guaranteed crit from Darkest Night, it doesn't get overwritten
+  unsigned clone_update_flags = action->update_flags;
+  if ( action->affected_by.darkest_night_crit && p()->buffs.darkest_night->check() && trigger_cp >= COMBO_POINT_MAX )
+  {
+    clone_update_flags &= ~STATE_CRIT;
+  }
+
+  action->trigger_secondary_action( clone_state, clone_update_flags, delay );
 
   return true;
 }
@@ -8804,6 +8822,24 @@ void actions::rogue_action_t<Base>::trigger_fatebound_edge_case( const action_st
 }
 
 template <typename Base>
+void actions::rogue_action_t<Base>::trigger_overflowing_purse( const action_state_t* state )
+{
+  if ( !p()->talent.fatebound.overflowing_purse->ok() )
+    return;
+
+  if ( !p()->accumulated_rng.overflowing_purse->trigger() )
+    return;
+
+  unsigned int num_coins = as<int>( p()->talent.fatebound.overflowing_purse->effectN( 1 ).base_value() );
+  for ( unsigned i = 1; i < num_coins; i++ )
+  {
+    trigger_hand_of_fate( state, true, 200_ms * i );
+  }
+
+  p()->procs.overflowing_purse->occur();
+}
+
+template <typename Base>
 void actions::rogue_action_t<Base>::trigger_fazed( const action_state_t* state )
 {
   if ( !p()->talent.trickster.unseen_blade->ok() )
@@ -8947,12 +8983,6 @@ void actions::rogue_action_t<Base>::trigger_lingering_shadow( const action_state
   // Tooltips imply a bonus of 1% per stack, appears to use mitigated result
   double multiplier = affected_by.lingering_shadow.direct_percent * ( stacks / 100.0 );
 
-  // 2026-10-15 -- Lingering Shadow was still not added to the Lingering Darkness whitelists
-  if ( p()->talent.deathstalker.lingering_darkness->ok() )
-  {
-    multiplier *= p()->buffs.lingering_darkness->stack_value_direct();
-  }
-
   p()->active.lingering_shadow->trigger_residual_action( state, multiplier, false );
 }
 
@@ -8968,13 +8998,19 @@ void actions::rogue_action_t<Base>::trigger_danse_macabre( const action_state_t*
   if ( !p()->stealthed( STEALTH_SHADOW_DANCE ) )
     return;
 
-  if ( p()->cooldowns.dance_macabre_icd->down() )
-    return;
-
   if ( !( cast_state( s )->get_combo_points() > 0 || ( ab::energize_type != action_energize::NONE &&
                                                        ab::energize_resource == RESOURCE_COMBO_POINT &&
                                                        ab::energize_amount > 0 ) ) )
     return;
+
+  if ( p()->cooldowns.dance_macabre_icd->down() )
+  {
+    if ( p()->sim->log && !range::contains( p()->danse_macabre_tracker, ab::data().id() ) )
+    {
+      p()->sim->print_log( "{} {} would have triggered Danse Macabre, but on ICD", *p(), *this );
+    }
+    return;
+  }
 
   // 2026-12-23 -- Logs appear to support that the ICD is triggered independent of tracker state
   p()->cooldowns.dance_macabre_icd->start( timespan_t::min() );
@@ -9083,7 +9119,7 @@ void actions::rogue_action_t<Base>::trigger_ancient_arts( const action_state_t* 
     if ( p()->talent.subtlety.ancient_arts_1->ok() )
     {
       const double trigger_chance = p()->talent.subtlety.ancient_arts_1->effectN( 1 ).percent() * consume_stacks;
-      timespan_t delay = 400_ms + timespan_t::from_seconds( p()->spec.secret_technique_clone_trigger_ancient_arts->missile_speed() );
+      timespan_t delay = BASE_CLONE_DELAY + timespan_t::from_seconds( p()->spec.shadow_clone_trigger->missile_speed() );
       trigger_shadow_clone( ab::execute_state, shadow_clone_attack(), trigger_chance, delay );
     }
 
@@ -9381,7 +9417,10 @@ void actions::rogue_action_t<Base>::trigger_secondary_poisoning( const action_st
   if ( !p()->rng().roll( p()->talent.assassination.secondary_poisoning->effectN( 1 ).percent() ) )
     return;
 
-  for ( auto t : ab::target_list() )
+  // Selects a random target in range other than the primary target
+  auto tl = ab::target_list();  // make a copy
+  p()->rng().shuffle( tl.begin(), tl.end() );
+  for ( auto t : tl )
   {
     if ( t != state->target )
     {
@@ -9732,7 +9771,10 @@ void rogue_t::init_action_list()
 
   if ( specialization() == ROGUE_ASSASSINATION )
   {
-    rogue_apl::assassination( this );
+    if ( is_ptr() )
+      rogue_apl::assassination_ptr( this );
+    else
+      rogue_apl::assassination( this );
   }
   else if ( specialization() == ROGUE_OUTLAW )
   {
@@ -10806,6 +10848,7 @@ void rogue_t::init_spells()
   spec.shadow_clone_shadowstrike_attack = find_spell( 1269336, ROGUE_SUBTLETY );
   spec.shadow_clone_shuriken_storm_attack = find_spell( 1269340, ROGUE_SUBTLETY );
   spec.shadow_clone_shuriken_toss_attack = find_spell( 1269343, ROGUE_SUBTLETY );
+  spec.shadow_clone_trigger = find_spell( 1269584, ROGUE_SUBTLETY );
 
   // Set Bonus Items ========================================================
 
@@ -11156,6 +11199,23 @@ void rogue_t::init_procs()
   procs.rapid_injection_applied               = get_proc( "Rapid Injection Applied" );
 
   procs.controlled_chaos                      = get_proc( "Controlled Chaos" );
+  procs.overflowing_purse                     = get_proc( "Overflowing Purse" );
+}
+
+// rogue_t::init_rng =========================================================
+
+void rogue_t::init_rng()
+{
+  player_t::init_rng();
+
+  if ( talent.fatebound.overflowing_purse->ok() )
+  {
+    // Adjust for no procs on back-to-back attempts, 1st attempt is always 0%
+    double base_rate = talent.fatebound.overflowing_purse->effectN( specialization() == ROGUE_ASSASSINATION ? 3 : 2 ).percent();
+    double adjusted_rate = prd::find_constant( base_rate / ( 1.0 - base_rate ) );
+    auto overflowing_purse_fn = []( double c, unsigned i, action_state_t* ) { return c * ( i - 1 ); };
+    accumulated_rng.overflowing_purse = get_accumulated_rng( "Overflowing Purse", adjusted_rate, 0U, overflowing_purse_fn );
+  }
 }
 
 // rogue_t::init_scaling ====================================================
@@ -11433,7 +11493,6 @@ void rogue_t::create_buffs()
     {
       buffs.lingering_darkness->set_direct_mod( spell.lingering_darkness_buff, 2 );
       buffs.lingering_darkness->set_periodic_mod( spell.lingering_darkness_buff, 4 );
-      buffs.lingering_darkness->direct_mod.labels.push_back( spell.lingering_darkness_buff->effectN( 7 ).misc_value2() );
       
       // Lingering Darkness buff modifies the passive damage effect of Dark Brew which then modifies poison damage
       // This is handled as a distinct buff to make implementation more straightforward
@@ -12435,12 +12494,6 @@ public:
 
   void register_hotfixes() const override
   {
-    hotfix::register_effect( "Rogue", "2026-08-04", "Venomous Wounds generates more Energy when multiple targets are affected by your bleeds", 1250174,
-                             hotfix::HOTFIX_FLAG_PTR )
-      .field( "base_value" )
-      .operation( hotfix::HOTFIX_SET )
-      .modifier( 55 )
-      .verification_value( 78 );
   }
 
   void register_actor_initializers( sim_t* ) const override {}

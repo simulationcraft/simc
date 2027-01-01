@@ -19,6 +19,7 @@ namespace
 // Forward Declarations
 class demon_hunter_t;
 struct soul_fragment_t;
+struct soul_fragment_pick_up_event_t;
 
 namespace actions::attacks
 {
@@ -307,7 +308,7 @@ public:
   unsigned next_fragment_spawn;  // determines whether the next fragment spawn
   // on the left or right
   auto_dispose<std::vector<soul_fragment_t*>> soul_fragments;
-  event_t* soul_fragment_pick_up;
+  soul_fragment_pick_up_event_t* soul_fragment_pick_up;
 
   double frailty_accumulator;  // Frailty healing accumulator
   event_t* frailty_driver;
@@ -414,6 +415,7 @@ public:
     buff_t* demonsurge;
     buff_t* voidsurge;
     buff_t* volatile_instinct;
+    buff_t* reapers_toll;
 
     // Set Bonuses
     buff_t* soulburst;        // MID2 Devourer 2p
@@ -958,6 +960,7 @@ public:
     const spell_data_t* predators_wake;
     const spell_data_t* pierce_the_veil;
     const spell_data_t* reapers_toll;
+    const spell_data_t* reapers_toll_buff;
     const spell_data_t* volatile_instinct;
     const spell_data_t* demonsurge_meta_trigger;
   } hero_spec;
@@ -1068,7 +1071,6 @@ public:
 
     // Havoc
     gain_t* blind_fury;
-    gain_t* demonic_appetite;
     gain_t* tactical_retreat;
 
     // Vengeance
@@ -1165,11 +1167,6 @@ public:
     // Havoc
     real_ppm_t* demonic_appetite;
   } rppm;
-
-  // Shuffled proc objects
-  struct shuffled_rngs_t
-  {
-  } shuffled_rng;
 
   // Accumulated proc objects
   struct accumulated_rngs_t
@@ -1803,16 +1800,7 @@ struct soul_fragment_t
     return expiration != nullptr;
   }
 
-  void remove() const
-  {
-    std::vector<soul_fragment_t*>::iterator it =
-        std::find( dh->soul_fragments.begin(), dh->soul_fragments.end(), this );
-
-    assert( it != dh->soul_fragments.end() );
-
-    dh->soul_fragments.erase( it );
-    delete this;
-  }
+  void remove() const;
 
   timespan_t remains() const
   {
@@ -1928,6 +1916,49 @@ struct soul_fragment_t
     remove();
   }
 };
+
+struct soul_fragment_pick_up_event_t : public event_t
+{
+  demon_hunter_t* dh;
+  soul_fragment_t* frag;
+  expr_t* expr;
+
+  soul_fragment_pick_up_event_t( soul_fragment_t* f, timespan_t time, expr_t* e )
+    : event_t( *f->dh, time ), dh( f->dh ), frag( f ), expr( e )
+  {
+  }
+
+  const char* name() const override
+  {
+    return "Soul Fragment pick up";
+  }
+
+  void execute() override
+  {
+    // Evaluate if_expr to make sure the actor still wants to consume.
+    if ( frag && frag->active() && ( !expr || expr->eval() ) && dh->active.consume_soul_greater )
+    {
+      frag->consume( false );
+    }
+
+    dh->soul_fragment_pick_up = nullptr;
+  }
+};
+
+void soul_fragment_t::remove() const
+{
+  std::vector<soul_fragment_t*>::iterator it = std::find( dh->soul_fragments.begin(), dh->soul_fragments.end(), this );
+
+  assert( it != dh->soul_fragments.end() );
+
+  // Clear the reference to this fragment from a pending pickup event. Its address
+  // may be reused by a newly spawned fragment, which the event would consume instead.
+  if ( dh->soul_fragment_pick_up && dh->soul_fragment_pick_up->frag == this )
+    dh->soul_fragment_pick_up->frag = nullptr;
+
+  dh->soul_fragments.erase( it );
+  delete this;
+}
 
 namespace pets
 {
@@ -2260,17 +2291,17 @@ public:
     ab::parse_effects( dh()->buff.demonsurge );
     ab::parse_effects( dh()->buff.voidsurge );
 
-    ab::parse_effects( dh()->talent.scarred.blind_focus, [ this ]( double v ) {
+    ab::parse_effects( dh()->talent.scarred.blind_focus, effect_mask_t( false ).enable( 1, 2 ), [ this ]( double v ) {
+      if ( dh()->specialization() == DEMON_HUNTER_HAVOC && dh()->buff.metamorphosis->check() )
+      {
+        v *= 1.0 + dh()->spec.metamorphosis_buff->effectN( 13 ).percent();
+      }
+      return v;
+    } );
+    ab::parse_effects( dh()->talent.scarred.blind_focus, effect_mask_t( false ).enable( 3, 4 ), [ this ]( double v ) {
       if ( dh()->buff.metamorphosis->check() )
       {
-        if ( dh()->specialization() == DEMON_HUNTER_DEVOURER )
-        {
-          v *= 1.0 + dh()->spec.void_metamorphosis->effectN( 16 ).percent();
-        }
-        else
-        {
-          v *= 1.0 + dh()->spec.metamorphosis_buff->effectN( 13 ).percent();
-        }
+        v *= 1.0 + dh()->spec.void_metamorphosis->effectN( 16 ).percent();
       }
       return v;
     } );
@@ -3240,7 +3271,12 @@ struct hungering_slash_trigger_t : BASE
     BASE::execute();
 
     if ( BASE::dh()->talent.devourer.hungering_slash->ok() )
-      BASE::dh()->buff.hungering_slash->trigger();
+    {
+      if ( BASE::dh()->talent.scarred.demonsurge->ok() && BASE::dh()->buff.metamorphosis->check() )
+        BASE::dh()->buff.reapers_toll->trigger();
+      else
+        BASE::dh()->buff.hungering_slash->trigger();
+    }
   }
 };
 
@@ -5273,37 +5309,6 @@ struct pick_up_fragment_t : public demon_hunter_spell_t
     OLDEST,
   };
 
-  struct pick_up_event_t : public event_t
-  {
-    demon_hunter_t* dh;
-    soul_fragment_t* frag;
-    expr_t* expr;
-
-    pick_up_event_t( soul_fragment_t* f, timespan_t time, expr_t* e )
-      : event_t( *f->dh, time ), dh( f->dh ), frag( f ), expr( e )
-    {
-    }
-
-    const char* name() const override
-    {
-      return "Soul Fragment pick up";
-    }
-
-    void execute() override
-    {
-      // The targeted fragment may have been consumed (and deleted) by another effect during the
-      // pick up movement (see soul_fragment_t::remove()); check that it is still tracked before
-      // dereferencing. Evaluate if_expr to make sure the actor still wants to consume.
-      if ( frag && range::contains( dh->soul_fragments, frag ) && frag->active() && ( !expr || expr->eval() ) &&
-           dh->active.consume_soul_greater )
-      {
-        frag->consume( false );
-      }
-
-      dh->soul_fragment_pick_up = nullptr;
-    }
-  };
-
   soul_fragment_select_mode select_mode;
   soul_fragment type;
 
@@ -5487,7 +5492,7 @@ struct pick_up_fragment_t : public demon_hunter_spell_t
     timespan_t time = calculate_movement_time( frag );
 
     assert( dh()->soul_fragment_pick_up == nullptr );
-    dh()->soul_fragment_pick_up = make_event<pick_up_event_t>( *sim, frag, time, if_expr.get() );
+    dh()->soul_fragment_pick_up = make_event<soul_fragment_pick_up_event_t>( *sim, frag, time, if_expr.get() );
   }
 
   bool ready() override
@@ -5741,6 +5746,15 @@ struct the_hunt_dot_t : public demon_hunter_spell_t
 
     // 09/20/2026 The Hunt does not benefit from chaotic disposition
     affected_by.chaotic_disposition = false;
+
+    if ( p->specialization() == DEMON_HUNTER_DEVOURER && p->talent.scarred.demonic_intensity->ok() )
+    {
+      add_parse_entry( ta_multiplier_effects )
+          .set_value( p->talent.scarred.demonic_intensity->effectN( 2 ).percent() )
+          .set_eff( &p->talent.scarred.demonic_intensity->effectN( 2 ) )
+          .set_note( "Scripted effect" )
+          .print_debug( this );
+    }
   }
 
   target_filter_callback_t secondary_targets_only_hunt_dot()
@@ -5763,6 +5777,15 @@ struct the_hunt_base_t : public hungering_slash_trigger_t<
 
       // 09/20/2026 The Hunt does not benefit from chaotic disposition
       affected_by.chaotic_disposition = false;
+
+      if ( p->specialization() == DEMON_HUNTER_DEVOURER && p->talent.scarred.demonic_intensity->ok() )
+      {
+        add_parse_entry( da_multiplier_effects )
+            .set_value( p->talent.scarred.demonic_intensity->effectN( 2 ).percent() )
+            .set_eff( &p->talent.scarred.demonic_intensity->effectN( 2 ) )
+            .set_note( "Scripted effect" )
+            .print_debug( this );
+      }
     }
 
     void impact( action_state_t* s ) override
@@ -5782,7 +5805,7 @@ struct the_hunt_base_t : public hungering_slash_trigger_t<
       }
 
       if ( s->chain_target == 0 && dh()->specialization() == DEMON_HUNTER_DEVOURER &&
-           dh()->talent.scarred.violent_transformation->ok() )
+           dh()->talent.scarred.violent_transformation->ok() && sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
         // only resets one charge of Soul Immo
         // 10/06/2026 still refunds one charge on 12.1.5 even though developer notes say it should not
         dh()->cooldown.soul_immolation->reset( false, 1 );
@@ -5812,8 +5835,8 @@ struct the_hunt_base_t : public hungering_slash_trigger_t<
   {
     // The Hunt charges to its target, so the leap scales with distance. A Devourer that opens
     // distance with Vengeful Retreat first stays airborne long enough to enter Metamorphosis
-    // mid-leap, so the impact lands during Meta and is empowered by Demonic Intensity just like
-    // Predator's Wake. In melee, and for other specs, the flat short travel is kept.
+    // mid-leap, so the impact lands during Meta just like Predator's Wake. In melee, and for other
+    // specs, the flat short travel is kept.
     if ( dh()->specialization() == DEMON_HUNTER_DEVOURER && dh()->buff.vengeful_retreat_move->check() )
     {
       const double distance = dh()->buff.vengeful_retreat_move->distance_moved;
@@ -6069,11 +6092,26 @@ struct devour_t : public consume_base_t
 
 struct consume_t : public consume_base_t
 {
-  struct star_remnant_t : demon_hunter_spell_t
+  struct star_remnant_t : public shattered_souls_trigger_t<otherworldly_focus_benefit_t<demon_hunter_spell_t>>
   {
-    star_remnant_t( util::string_view n, demon_hunter_t* p )
-      : demon_hunter_spell_t( n, p, p->set_bonuses.star_remnant_damage )
+    star_remnant_t( util::string_view n, demon_hunter_t* p ) : base_t( n, p, p->set_bonuses.star_remnant_damage )
     {
+      aoe                 = -1;
+      reduced_aoe_targets = p->spec.collapsing_star_spell->effectN( 1 ).base_value();
+      base_aoe_multiplier = p->spec.collapsing_star_spell->effectN( 2 ).percent();
+      base_multiplier *= p->sets->set( DEMON_HUNTER_DEVOURER, MID3, B4 )->effectN( 1 ).percent();
+    }
+
+    double composite_crit_damage_bonus_multiplier() const override
+    {
+      auto cm = base_t::composite_crit_damage_bonus_multiplier();
+
+      if ( dh()->talent.devourer.midnight2->ok() )
+      {
+        cm *= 1.0 + dh()->talent.devourer.midnight2->effectN( 3 ).percent() * dh()->cache.spell_crit_chance();
+      }
+
+      return cm;
     }
   };
 
@@ -6105,6 +6143,9 @@ struct consume_t : public consume_base_t
     {
       dh()->buff.star_remnant->decrement();
       star_remnant->execute_on_target( target );
+      dh()->spawn_soul_fragment(
+          dh()->proc.soul_fragment_from_consume, soul_fragment::LESSER,
+          as<unsigned>( dh()->sets->set( DEMON_HUNTER_DEVOURER, MID3, B4 )->effectN( 2 ).base_value() ) );
     }
   }
 
@@ -6153,7 +6194,7 @@ struct voidblade_base_t : public hungering_slash_trigger_t<demon_hunter_spell_t>
 
   bool action_ready() override
   {
-    if ( dh()->buff.hungering_slash->check() )
+    if ( dh()->buff.hungering_slash->check() || dh()->buff.reapers_toll->check() )
     {
       return false;
     }
@@ -7101,18 +7142,7 @@ struct hungering_slash_base_t : public demon_hunter_spell_t
   {
     demon_hunter_spell_t::execute();
 
-    dh()->buff.hungering_slash->expire();
     dh()->buff.voidstep->trigger();
-  }
-
-  bool action_ready() override
-  {
-    if ( !dh()->buff.hungering_slash->check() )
-    {
-      return false;
-    }
-
-    return demon_hunter_spell_t::action_ready();
   }
 };
 
@@ -7132,11 +7162,19 @@ struct reapers_toll_t : public voidsurge_trigger_t<voidsurge_ability::REAPERS_TO
 
   bool action_ready() override
   {
-    if ( !dh()->buff.metamorphosis->check() )
+    // Dec 28 2026 Hotfix: Reapers Toll is no longer usable outside of meta, but the aura is not removed on meta exit.
+    if ( !dh()->buff.reapers_toll->check() || !dh()->buff.metamorphosis->check() )
     {
       return false;
     }
     return base_t::action_ready();
+  }
+
+  void execute() override
+  {
+    dh()->buff.reapers_toll->expire();
+
+    base_t::execute();
   }
 };
 
@@ -7157,11 +7195,18 @@ struct hungering_slash_t : public hungering_slash_base_t
 
   bool action_ready() override
   {
-    if ( dh()->talent.scarred.demonsurge->ok() && dh()->buff.metamorphosis->check() )
+    if ( !dh()->buff.hungering_slash->check() )
     {
       return false;
     }
     return hungering_slash_base_t::action_ready();
+  }
+
+  void execute() override
+  {
+    dh()->buff.hungering_slash->expire();
+
+    hungering_slash_base_t::execute();
   }
 };
 
@@ -9577,6 +9622,12 @@ struct metamorphosis_buff_t : public demon_hunter_buff_t<buff_t>
 
   void start( int stacks, double value, timespan_t duration ) override
   {
+    if ( dh()->buff.hungering_slash->check() && dh()->talent.scarred.demonsurge->ok() )
+    {
+      dh()->buff.hungering_slash->expire();
+      dh()->buff.reapers_toll->trigger();
+    }
+
     demon_hunter_buff_t::start( stacks, value, duration );
 
     if ( dh()->specialization() == DEMON_HUNTER_VENGEANCE )
@@ -9766,15 +9817,6 @@ struct voidfall_spending_buff_t : public demon_hunter_buff_t<buff_t>
 
     dh()->buff.voidfall_final_hour->trigger( stacks );
   }
-
-  void expire( timespan_t d ) override
-  {
-    int stacks = check();
-
-    base_t::expire( d );
-
-    dh()->buff.voidfall_final_hour->trigger( stacks );
-  }
 };
 
 struct student_of_suffering_buff_t : public demon_hunter_buff_t<buff_t>
@@ -9784,16 +9826,18 @@ struct student_of_suffering_buff_t : public demon_hunter_buff_t<buff_t>
   student_of_suffering_buff_t( demon_hunter_t* p )
     : base_t( *p, "student_of_suffering", p->hero_spec.student_of_suffering_buff )
   {
-    energize = p->get_background_action<actions::demon_hunter_energize_t>(
-        "student_of_suffering_energize", p->hero_spec.student_of_suffering_buff->effectN( 2 ).trigger() );
-
     set_default_value_from_effect_type( A_MOD_MASTERY_PCT );
     set_pct_buff_type( STAT_PCT_BUFF_MASTERY );
     set_tick_behavior( buff_tick_behavior::REFRESH );
     set_tick_on_application( false );
     set_period( 2_s );
 
-    set_tick_callback( [ this ]( buff_t*, int, timespan_t ) { energize->execute(); } );
+    if ( data().ok() )
+    {
+      energize = p->get_background_action<actions::demon_hunter_energize_t>(
+          "student_of_suffering_energize", p->hero_spec.student_of_suffering_buff->effectN( 2 ).trigger() );
+      set_tick_callback( [ this ]( buff_t*, int, timespan_t ) { energize->execute(); } );
+    }
   }
 };
 
@@ -10656,6 +10700,7 @@ void demon_hunter_t::create_buffs()
   buff.demonsurge        = make_buff( this, "demonsurge", hero_spec.demonsurge_stacking_buff );
   buff.voidsurge         = make_buff( this, "voidsurge", hero_spec.voidsurge_stacking_buff );
   buff.volatile_instinct = make_buff( this, "volatile_instinct", hero_spec.volatile_instinct );
+  buff.reapers_toll      = make_buff( this, "reapers_toll", hero_spec.reapers_toll_buff );
 
   // Set Bonus Items ========================================================
   buff.soulburst       = make_buff( this, "soulburst", set_bonuses.soulburst_buff );
@@ -11323,7 +11368,7 @@ void demon_hunter_t::init_spells()
   talent.demon_hunter.internal_struggle = find_talent_spell( talent_tree::CLASS, "Internal Struggle" );
   talent.demon_hunter.furious           = find_talent_spell( talent_tree::CLASS, "Furious" );
   talent.demon_hunter.remorseless       = find_talent_spell( talent_tree::CLASS, "Remorseless" );
-  talent.demon_hunter.darkness          = find_talent_spell( talent_tree::CLASS, "Darkness" );
+  talent.demon_hunter.first_in_last_out = find_talent_spell( talent_tree::CLASS, "First In, Last Out" );
 
   talent.demon_hunter.erratic_felheart = find_talent_spell( talent_tree::CLASS, "Erratic Felheart" );
   talent.demon_hunter.final_breath     = find_talent_spell( talent_tree::CLASS, "Final Breath" );
@@ -11793,8 +11838,9 @@ void demon_hunter_t::init_spells()
       conditional_spell_lookup( specialization() == DEMON_HUNTER_DEVOURER && talent.devourer.the_hunt->ok() &&
                                     talent.scarred.demonic_intensity->ok(),
                                 1259431 );
-  hero_spec.pierce_the_veil = spec_talent_spell_lookup( DEMON_HUNTER_DEVOURER, talent.scarred.demonsurge, 1245483 );
-  hero_spec.reapers_toll    = spec_talent_spell_lookup( DEMON_HUNTER_DEVOURER, talent.scarred.demonsurge, 1245470 );
+  hero_spec.pierce_the_veil   = spec_talent_spell_lookup( DEMON_HUNTER_DEVOURER, talent.scarred.demonsurge, 1245483 );
+  hero_spec.reapers_toll      = spec_talent_spell_lookup( DEMON_HUNTER_DEVOURER, talent.scarred.demonsurge, 1245470 );
+  hero_spec.reapers_toll_buff = spec_talent_spell_lookup( DEMON_HUNTER_DEVOURER, talent.scarred.demonsurge, 1245523 );
   hero_spec.volatile_instinct =
       spec_talent_spell_lookup( DEMON_HUNTER_DEVOURER, talent.scarred.volatile_instinct, 1272462 );
   hero_spec.demonsurge_meta_trigger =

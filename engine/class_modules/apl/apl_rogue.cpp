@@ -130,6 +130,82 @@ void assassination( player_t* p )
 }
 //assassination_apl_end
 
+//assassination_ptr_apl_start
+void assassination_ptr( player_t* p )
+{
+  action_priority_list_t* default_ = p->get_action_priority_list( "default" );
+  action_priority_list_t* precombat = p->get_action_priority_list( "precombat" );
+  action_priority_list_t* cds = p->get_action_priority_list( "cds" );
+  action_priority_list_t* core_dot = p->get_action_priority_list( "core_dot" );
+  action_priority_list_t* generate = p->get_action_priority_list( "generate" );
+  action_priority_list_t* items = p->get_action_priority_list( "items" );
+  action_priority_list_t* misc_cds = p->get_action_priority_list( "misc_cds" );
+  action_priority_list_t* spend = p->get_action_priority_list( "spend" );
+
+  precombat->add_action( "apply_poison", "Weapon poisons." );
+  precombat->add_action( "snapshot_stats", "Sim bookkeeping." );
+  precombat->add_action( "variable,name=trinket_sync_slot,value=1,if=trinket.1.has_use_buff&(!trinket.2.has_use_buff|trinket.1.cooldown.duration>=trinket.2.cooldown.duration)", "Main trinket is the on-use buff with the longer cooldown." );
+  precombat->add_action( "variable,name=trinket_sync_slot,value=2,if=trinket.2.has_use_buff&(!trinket.1.has_use_buff|trinket.2.cooldown.duration>trinket.1.cooldown.duration)", "Same for trinket 2." );
+  precombat->add_action( "variable,name=prefer_mutilate,value=talent.blindside+talent.doomblade>talent.thrown_precision", "Talents favor Mutilate over Fan of Knives on 2 targets." );
+  precombat->add_action( "stealth", "Open from Stealth." );
+  precombat->add_action( "slice_and_dice,precombat_seconds=1", "Slice and Dice before the pull." );
+
+  default_->add_action( "stealth", "Restealth between Mythic+ packs." );
+  default_->add_action( "kick", "Interrupt on cooldown." );
+  default_->add_action( "variable,name=single_target,value=spell_targets.fan_of_knives=1", "Only one enemy in range." );
+  default_->add_action( "variable,name=fok_targets,value=2+(variable.prefer_mutilate&(!talent.clear_the_witnesses|buff.unshakeable_drive.up))", "Targets needed for Fan of Knives, 2 or 3 depending on talents." );
+  default_->add_action( "variable,name=finish,value=combo_points>=5+(buff.darkest_night.up|talent.unstable_toxin)", "Finish at 5 combo points, 6 with Darkest Night or Unstable Toxin." );
+  default_->add_action( "variable,name=lives,value=target.time_to_die>10|fight_remains<20", "Enemy lives long enough for cooldowns." );
+  default_->add_action( "thistle_tea,if=energy.pct<30|fight_remains<10", "Thistle Tea at low energy or the end of the fight." );
+  default_->add_action( "thistle_tea,if=talent.thistle_tea_2&charges=3&energy.deficit>=120", "Manual Thistle Tea at 3 charges." );
+  default_->add_action( "ambush,if=stealthed.rogue&variable.single_target&talent.blindside&talent.improved_ambush&!talent.shrouded_suffocation", "Single target Ambush opener for Blindside with Improved Ambush." );
+  default_->add_action( "call_action_list,name=cds", "Cooldowns." );
+  default_->add_action( "call_action_list,name=core_dot,if=target.time_to_die>10", "Bleeds." );
+  default_->add_action( "call_action_list,name=generate,if=!variable.finish", "Build combo points." );
+  default_->add_action( "call_action_list,name=spend,if=variable.finish", "Spend them." );
+
+  cds->add_action( "deathmark,if=buff.envenom.up&variable.lives", "Deathmark with Envenom up." );
+  cds->add_action( "invoke_external_buff,name=power_infusion,if=dot.deathmark.ticking", "Power Infusion with Deathmark." );
+  cds->add_action( "call_action_list,name=items", "Trinkets." );
+  cds->add_action( "call_action_list,name=misc_cds", "Potion and racials." );
+  cds->add_action( "kingsbane,if=buff.envenom.up&variable.lives", "Kingsbane with Envenom up." );
+  cds->add_action( "vanish,if=talent.improved_garrote&dot.garrote.pmultiplier<=1&dot.deathmark.ticking", "Vanish in Deathmark for an empowered Garrote." );
+
+  core_dot->add_action( "garrote,if=stealthed.improved_garrote&pmultiplier<=1", "Empowered Garrote after Stealth or Vanish." );
+  core_dot->add_action( "garrote,if=stealthed.improved_garrote&remains<=14+6*talent.razor_wire", "Refresh it late in the Improved Garrote window." );
+  core_dot->add_action( "garrote,if=refreshable&pmultiplier<=1", "Normal Garrote, without overwriting an empowered one." );
+  core_dot->add_action( "garrote,if=refreshable&!variable.single_target", "Normal Garrote in AoE, overwrites an empowered one." );
+  core_dot->add_action( "rupture,if=!ticking&combo_points>=5", "Rupture if missing." );
+  core_dot->add_action( "rupture,if=refreshable&combo_points>=5&!buff.darkest_night.up", "Refresh Rupture without Darkest Night." );
+  core_dot->add_action( "rupture,if=remains<=spell_targets.fan_of_knives&combo_points>=5&!buff.darkest_night.up", "Refresh Rupture early in huge packs (10+ targets)." );
+  core_dot->add_action( "garrote,cycle_targets=1,if=!talent.crimson_tempest&!variable.single_target&refreshable&target.time_to_die>10", "Tab Garrote without Crimson Tempest." );
+  core_dot->add_action( "rupture,cycle_targets=1,if=!talent.crimson_tempest&refreshable&combo_points>=5&!buff.darkest_night.up&target.time_to_die>10", "Tab Rupture without Crimson Tempest." );
+
+  generate->add_action( "crimson_tempest,target_if=max:dot.rupture.remains,if=spell_targets.fan_of_knives>=3&action.crimson_tempest.max_spread_duration>6", "3+ targets: Crimson Tempest when bleeds are missing or more than 6 seconds apart." );
+  generate->add_action( "crimson_tempest,target_if=max:dot.rupture.remains,if=spell_targets.fan_of_knives=2&(active_dot.garrote<2|active_dot.rupture<2)", "2 targets: Crimson Tempest when a bleed is missing." );
+  generate->add_action( "shiv", "Shiv on cooldown." );
+  generate->add_action( "fan_of_knives,if=buff.darkest_night.up&combo_points=5", "Fan of Knives for the sixth combo point with Darkest Night." );
+  generate->add_action( "fan_of_knives,if=spell_targets.fan_of_knives>=variable.fok_targets", "Fan of Knives in AoE." );
+  generate->add_action( "ambush,if=spell_targets.fan_of_knives<variable.fok_targets", "Ambush on low target counts." );
+  generate->add_action( "mutilate,target_if=!dot.deadly_poison_dot.ticking", "Mutilate targets without Deadly Poison." );
+  generate->add_action( "mutilate", "Mutilate on low target counts." );
+  generate->add_action( "fan_of_knives,if=!(main_hand.dagger&off_hand.dagger)", "Fan of Knives without two daggers." );
+
+  items->add_action( "use_item,name=algethar_puzzle_box,use_off_gcd=1,if=buff.envenom.up&variable.lives&(cooldown.deathmark.remains<2|dot.deathmark.ticking)", "Puzzle Box right before Deathmark." );
+  items->add_action( "use_items,slots=trinket1,if=variable.trinket_sync_slot=1&(dot.deathmark.ticking|cooldown.deathmark.remains>=trinket.1.cooldown.duration-10)|variable.trinket_sync_slot=2&!trinket.2.cooldown.ready&cooldown.deathmark.remains>20|!variable.trinket_sync_slot|fight_remains<=20", "Main trinket with Deathmark, the other one after it." );
+  items->add_action( "use_items,slots=trinket2,if=variable.trinket_sync_slot=2&(dot.deathmark.ticking|cooldown.deathmark.remains>=trinket.2.cooldown.duration-10)|variable.trinket_sync_slot=1&!trinket.1.cooldown.ready&cooldown.deathmark.remains>20|!variable.trinket_sync_slot|fight_remains<=20", "Same for trinket 2." );
+
+  misc_cds->add_action( "potion,if=debuff.deathmark.up|fight_remains<30", "Potion with Deathmark or at the end of the fight." );
+  misc_cds->add_action( "blood_fury,use_off_gcd=1,if=debuff.deathmark.up", "Orc racial with Deathmark." );
+  misc_cds->add_action( "berserking,use_off_gcd=1,if=debuff.deathmark.up", "Troll racial with Deathmark." );
+  misc_cds->add_action( "fireblood,use_off_gcd=1,if=debuff.deathmark.up", "Dark Iron Dwarf racial with Deathmark." );
+  misc_cds->add_action( "ancestral_call,use_off_gcd=1,if=debuff.deathmark.up", "Mag'har Orc racial with Deathmark." );
+
+  spend->add_action( "envenom,if=!set_bonus.midnight_season_2_4pc", "Envenom without the Season 2 set." );
+  spend->add_action( "envenom,if=energy.pct>30|buff.envenom.remains<=1|fight_remains<15", "Envenom above 30% energy, before it drops or at the end of the fight." );
+}
+//assassination_ptr_apl_end
+
 //outlaw_apl_start
 void outlaw( player_t* p )
 {

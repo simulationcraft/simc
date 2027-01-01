@@ -422,6 +422,7 @@ public:
     accumulated_rng_t* augury_abounds;
     accumulated_rng_t* clearcasting;
     accumulated_rng_t* clearcasting_illuminated_thoughts;
+    accumulated_rng_t* pyrocosm;
     accumulated_rng_t* pyromaniac;
     accumulated_rng_t* rapid_refreezing;
     accumulated_rng_t* spellfire_spheres;
@@ -1106,30 +1107,14 @@ namespace arcane_phoenix {
 struct arcane_phoenix_spell_t : public mage_pet_spell_t
 {
   bool is_mage_spell; // TODO: Check if these spells also scale with target multipliers.
-  bool exceptional;
 
-  arcane_phoenix_spell_t( std::string_view n, mage_pet_t* p, const spell_data_t* s, bool exceptional_ = false ) :
+  arcane_phoenix_spell_t( std::string_view n, mage_pet_t* p, const spell_data_t* s ) :
     mage_pet_spell_t( n, p, s ),
-    is_mage_spell( false ),
-    exceptional( exceptional_ )
+    is_mage_spell( false )
   {
     background = true;
     cooldown->duration = 0_ms;
     base_costs[ RESOURCE_MANA ] = 0;
-  }
-
-  void execute() override
-  {
-    mage_pet_spell_t::execute();
-
-    const auto& aoi = o()->talents.ashes_of_inspiration;
-    if ( aoi.ok() )
-    {
-      int stacks = as<int>( aoi->effectN( 1 ).base_value() );
-      if ( exceptional )
-        stacks += as<int>( aoi->effectN( 2 ).base_value() );
-      o()->buffs.mana_cascade->trigger( stacks );
-    }
   }
 
   double action_multiplier() const override
@@ -1139,6 +1124,7 @@ struct arcane_phoenix_spell_t : public mage_pet_spell_t
     if ( is_mage_spell )
     {
       m *= 1.0 + o()->buffs.arcane_surge->check_value();
+      m *= 1.0 + o()->buffs.combustion->check_value();
       m *= 1.0 + o()->buffs.spellfire_sphere->check_stack_value();
     }
 
@@ -1194,36 +1180,58 @@ struct arcane_phoenix_spell_t : public mage_pet_spell_t
 struct arcane_phoenix_pet_t final : public mage_pet_t
 {
   event_t* cast_event;
+  event_t* execute_event;
   std::vector<action_t*> st_actions;
   std::vector<action_t*> aoe_actions;
   std::vector<action_t*> exceptional_actions;
   timespan_t cast_period;
-  int spells_used;
+  int casts_scheduled;
   int exceptional_spells_remaining;
+  bool is_extended;
 
   arcane_phoenix_pet_t( sim_t* sim, mage_t* owner ) :
     mage_pet_t( sim, owner, "arcane_phoenix", true, true ),
     cast_event(),
+    execute_event(),
     st_actions(),
     aoe_actions(),
     exceptional_actions(),
     cast_period( owner->find_spell( 448659 )->effectN( 2 ).period() ),
-    spells_used(),
-    exceptional_spells_remaining()
+    casts_scheduled(),
+    exceptional_spells_remaining(),
+    is_extended()
   {
     can_dismiss = true;
     owner_coeff.sp_from_sp = 1.0;
   }
 
+  double composite_damage_versatility() const override
+  { return 0.0; }
+
+  void trigger_mana_cascade( bool exceptional = false )
+  {
+    const auto& aoi = o()->talents.ashes_of_inspiration;
+    if ( aoi.ok() )
+    {
+      int stacks = as<int>( aoi->effectN( 1 ).base_value() );
+      if ( exceptional )
+        stacks += as<int>( aoi->effectN( 2 ).base_value() );
+      o()->buffs.mana_cascade->trigger( stacks );
+    }
+  }
+
   void schedule_cast()
   {
+    assert( !execute_event );
     cast_event = nullptr;
     action_t* action;
     const auto& tl = sim->target_non_sleeping_list;
     // TODO: Check what actually happens when there are no valid targets for part of the Phoenix duration.
     if ( !tl.empty() )
     {
-      if ( spells_used % 2 == 1 && exceptional_spells_remaining > 0 )
+      // TODO: Is this based on casts scheduled or actual spells successfully cast? In most cases, they are the same.
+      bool is_exceptional = casts_scheduled % 2 == 1 && exceptional_spells_remaining > 0;
+      if ( is_exceptional )
       {
         action = rng().range( exceptional_actions );
         exceptional_spells_remaining--;
@@ -1241,10 +1249,11 @@ struct arcane_phoenix_pet_t final : public mage_pet_t
         }
       }
 
-      action->execute_on_target( rng().range( tl ) );
+      trigger_mana_cascade( is_exceptional );
+      execute_event = make_event( *sim, 400_ms, [ this, a = action, t = rng().range( tl ) ] { a->execute_on_target( t ); execute_event = nullptr; } );
     }
 
-    spells_used++;
+    casts_scheduled++;
     cast_event = make_event( *sim, cast_period, [ this ] { schedule_cast(); } );
   }
 
@@ -1252,8 +1261,9 @@ struct arcane_phoenix_pet_t final : public mage_pet_t
   {
     mage_pet_t::arise();
 
-    spells_used = 0;
+    casts_scheduled = 0;
     exceptional_spells_remaining = 0;
+    is_extended = false;
 
     if ( o()->talents.codex_of_the_sunstriders.ok() )
     {
@@ -1262,7 +1272,7 @@ struct arcane_phoenix_pet_t final : public mage_pet_t
     }
 
     assert( !cast_event );
-    schedule_cast();
+    cast_event = make_event( *sim, cast_period, [ this ] { schedule_cast(); } );
   };
 
   void demise() override
@@ -1272,16 +1282,12 @@ struct arcane_phoenix_pet_t final : public mage_pet_t
 
     mage_pet_t::demise();
 
+    // TODO: For some reason, if the Phoenix has been extended by Fired Up it triggers an extra Mana Cascade stack after dying.
+    if ( o()->bugs && is_extended && !sim->target_non_sleeping_list.empty() )
+      make_event( *sim, cast_event->remains(), [ this ] { trigger_mana_cascade(); } );
+
     event_t::cancel( cast_event );
-
-    // TODO: Move all of this to Arcane Surge/Combustion expire; these effects happen even when
-    // not talented into Arcane Phoenix
-    if ( !o()->talents.memory_of_alar.ok() )
-      return;
-
-    auto spec = o()->specialization();
-    auto buff = spec == MAGE_FIRE ? o()->buffs.hyperthermia : o()->buffs.arcane_soul;
-    buff->trigger( o()->talents.memory_of_alar->effectN( spec == MAGE_FIRE ? 2 : 1 ).time_value() );
+    event_t::cancel( execute_event );
   };
 
   void create_actions() override;
@@ -1291,6 +1297,15 @@ struct arcane_barrage_t final : public arcane_phoenix_spell_t
 {
   arcane_barrage_t( std::string_view n, arcane_phoenix_pet_t* p ) :
     arcane_phoenix_spell_t( n, p, p->find_spell( 450499 ) )
+  {
+    is_mage_spell = true;
+  }
+};
+
+struct arcane_barrage_st_t final : public arcane_phoenix_spell_t
+{
+  arcane_barrage_st_t( std::string_view n, arcane_phoenix_pet_t* p ) :
+    arcane_phoenix_spell_t( n, p, p->find_spell( 450500 ) )
   {
     is_mage_spell = true;
   }
@@ -1319,7 +1334,7 @@ struct flamestrike_t final : public arcane_phoenix_spell_t
 struct arcane_surge_t final : public arcane_phoenix_spell_t
 {
   arcane_surge_t( std::string_view n, arcane_phoenix_pet_t* p ) :
-    arcane_phoenix_spell_t( n, p, p->find_spell( 453326 ), true )
+    arcane_phoenix_spell_t( n, p, p->find_spell( 453326 ) )
   {
     aoe = -1;
     is_mage_spell = true;
@@ -1329,7 +1344,7 @@ struct arcane_surge_t final : public arcane_phoenix_spell_t
 struct greater_pyroblast_t final : public arcane_phoenix_spell_t
 {
   greater_pyroblast_t( std::string_view n, arcane_phoenix_pet_t* p ) :
-    arcane_phoenix_spell_t( n, p, p->find_spell( 450421 ), true )
+    arcane_phoenix_spell_t( n, p, p->find_spell( 450421 ) )
   {
     is_mage_spell = true;
   }
@@ -1351,9 +1366,11 @@ struct meteorite_t final : public arcane_phoenix_spell_t
   action_t* damage_action = nullptr;
   action_t* damage_action_bug = nullptr;
   int exceptional_impact_counter;
+  bool exceptional;
 
   meteorite_t( std::string_view n, arcane_phoenix_pet_t* p, bool exceptional_ = false ) :
-    arcane_phoenix_spell_t( n, p, p->find_spell( 449559 ), exceptional_ ), exceptional_impact_counter( 0 )
+    arcane_phoenix_spell_t( n, p, p->find_spell( 449559 ) ),
+    exceptional_impact_counter( 0 ), exceptional( exceptional_ )
   {
     damage_action = get_action<meteorite_impact_t>( "meteorite_impact", p );
     damage_action_bug = get_action<meteorite_impact_t>( "meteorite_bug_impact", p, true );
@@ -1391,7 +1408,7 @@ void arcane_phoenix_pet_t::create_actions()
 {
   mage_pet_t::create_actions();
 
-  st_actions.push_back( get_action<arcane_barrage_t>( "arcane_barrage", this ) );
+  st_actions.push_back( get_action<arcane_barrage_st_t>( "arcane_barrage_st", this ) );
   st_actions.push_back( get_action<pyroblast_t>( "pyroblast", this ) );
 
   aoe_actions.push_back( get_action<arcane_barrage_t>( "arcane_barrage", this ) );
@@ -1464,6 +1481,7 @@ struct combustion_t final : public buff_t
         current_mastery_amount = 0.0;
         current_sp_amount = 0.0;
         p->buffs.fiery_rush->expire();
+        p->buffs.hyperthermia->trigger( p->talents.memory_of_alar->effectN( 2 ).time_value() );
         if ( p->talents.burnout.ok() )
         {
           for ( auto t : p->action.ignite->target_list() )
@@ -1517,29 +1535,6 @@ namespace actions {
 // ==========================================================================
 // Mage Spell
 // ==========================================================================
-
-struct mage_spell_state_t : public action_state_t
-{
-  // Damage multiplier that must be factored out when storing Touch of the Magi damage.
-  double totm_factor;
-
-  mage_spell_state_t( action_t* action, player_t* target ) :
-    action_state_t( action, target ),
-    totm_factor( 1.0 )
-  { }
-
-  void initialize() override
-  {
-    action_state_t::initialize();
-    totm_factor = 1.0;
-  }
-
-  void copy_state( const action_state_t* s ) override
-  {
-    action_state_t::copy_state( s );
-    totm_factor = debug_cast<const mage_spell_state_t*>( s )->totm_factor;
-  }
-};
 
 // Some Frost(fire) spells snapshot on impact (rather than execute). This is handled via
 // the calculate_on_impact flag.
@@ -1640,20 +1635,11 @@ public:
   const mage_t* p() const
   { return static_cast<mage_t*>( player ); }
 
-  mage_spell_state_t* cast_state( action_state_t* s )
-  { return debug_cast<mage_spell_state_t*>( s ); }
-
-  const mage_spell_state_t* cast_state( const action_state_t* s ) const
-  { return debug_cast<const mage_spell_state_t*>( s ); }
-
   const mage_td_t* find_td( const player_t* t ) const
   { return p()->find_target_data( t ); }
 
   mage_td_t* get_td( player_t* t )
   { return p()->get_target_data( t ); }
-
-  action_state_t* new_state() override
-  { return new mage_spell_state_t( this, target ); }
 
   static bool tt_applicable( const action_state_t* s, target_trigger_type_e t )
   {
@@ -1770,14 +1756,6 @@ public:
     }
 
     return m;
-  }
-
-  void snapshot_internal( action_state_t* s, unsigned flags, result_amount_type rt ) override
-  {
-    spell_t::snapshot_internal( s, flags, rt );
-
-    if ( flags & ( STATE_TGT_MUL_DA | STATE_TGT_MUL_TA ) && p()->talents.touch_of_the_magi.ok() )
-      cast_state( s )->totm_factor = composite_target_damage_vulnerability( s->target );
   }
 
   virtual void snapshot_impact_state( action_state_t* s, result_amount_type rt )
@@ -1944,10 +1922,7 @@ public:
       auto totm = td->debuffs.touch_of_the_magi;
       if ( totm->check() && triggers.touch_of_the_magi )
       {
-        // Touch of the Magi factors out debuffs with effect subtype 87 (Modify Damage Taken%), but only
-        // if they increase damage taken. It does not factor out debuffs with effect subtype 270
-        // (Modify Damage Taken% from Caster) or 271 (Modify Damage Taken% from Caster's Spells).
-        totm->current_value += s->result_total / std::max( cast_state( s )->totm_factor, 1.0 );
+        totm->current_value += s->result_total;
 
         // Arcane Echo doesn't use the normal callbacks system (both in simc and in game). To prevent
         // loops, we need to explicitly check that the triggering action wasn't Arcane Echo.
@@ -2044,31 +2019,31 @@ public:
 };
 
 template <typename Data>
-struct mss_with_data_t final : public mage_spell_state_t
+struct mss_with_data_t final : public action_state_t
 {
   Data data;
 
   mss_with_data_t( action_t* action, player_t* target ) :
-    mage_spell_state_t( action, target ),
+    action_state_t( action, target ),
     data()
   { }
 
   void initialize() override
   {
-    mage_spell_state_t::initialize();
+    action_state_t::initialize();
     data = Data();
   }
 
   std::ostringstream& debug_str( std::ostringstream& s ) override
   {
-    mage_spell_state_t::debug_str( s );
+    action_state_t::debug_str( s );
     data.debug( s );
     return s;
   }
 
   void copy_state( const action_state_t* s ) override
   {
-    mage_spell_state_t::copy_state( s );
+    action_state_t::copy_state( s );
     data = debug_cast<const mss_with_data_t*>( s )->data;
   }
 };
@@ -3253,7 +3228,7 @@ struct arcane_missiles_tick_t final : public custom_state_spell_t<arcane_mage_sp
     if ( p()->talents.charged_missiles.ok() )
       p()->buffs.arcane_charge->decrement();
 
-    if ( rng().roll( p()->talents.pyrocosm->effectN( 1 ).percent() ) )
+    if ( p()->accumulated_rng.pyrocosm->trigger() )
       trigger_meteorite( target );
   }
 
@@ -3442,7 +3417,8 @@ struct arcane_surge_t final : public arcane_mage_spell_t
     p()->trigger_clearcasting( clearcasting_source );
 
     if ( p()->pets.arcane_phoenix )
-      p()->pets.arcane_phoenix->summon( duration ); // TODO: The extra random pet duration can sometimes result in an extra cast.
+      // The Arcane Phoenix will demise on a 400_ms heartbeat. There is around a 50% chance it will despawn on the first one.
+      p()->pets.arcane_phoenix->summon( buff->buff_duration() + rng().range( 0_ms, 800_ms ) );
 
     arcane_mage_spell_t::execute();
   }
@@ -3619,7 +3595,8 @@ struct combustion_t final : public fire_mage_spell_t
     buff->trigger( -1, value, -1.0, duration );
     p()->cooldowns.fire_blast->reset( false, as<int>( p()->talents.spontaneous_combustion->effectN( 1 ).base_value() ) );
     if ( p()->pets.arcane_phoenix )
-      p()->pets.arcane_phoenix->summon( duration ); // TODO: The extra random pet duration can sometimes result in an extra cast.
+      // The Arcane Phoenix will demise on a 400_ms heartbeat. There is around a 50% chance it will despawn on the first one.
+      p()->pets.arcane_phoenix->summon( buff->buff_duration() + rng().range( 0_ms, 800_ms ) );
   }
 };
 
@@ -3912,7 +3889,7 @@ struct fireball_t final : public filler_spell_t<fire_mage_spell_t>
     {
       get_td( s->target )->debuffs.controlled_destruction->trigger();
 
-      if ( rng().roll( p()->talents.pyrocosm->effectN( 2 ).percent() ) )
+      if ( p()->accumulated_rng.pyrocosm->trigger() )
         trigger_meteorite( s->target );
     }
   }
@@ -4243,7 +4220,9 @@ struct void_bolt_t final : public spell_t
 
     if ( comet && result_is_hit( s->result ) && p->cooldowns.void_comet->up() && rng().roll( comet_chance ) )
     {
-      p->cooldowns.void_comet->start( comet_icd );
+      // The ICD doesn't always align perfectly with the pulse time, which can
+      // cause the pulse to just barely miss the window to trigger.
+      p->cooldowns.void_comet->start( comet_icd + ( rng().roll( 0.5 ) ? 5_ms : 0_ms ) );
       comet->execute_on_target( s->target );
     }
   }
@@ -5405,9 +5384,11 @@ struct touch_of_the_magi_explosion_t final : public spell_t
   {
     // Touch of the Magi explosion ignores debuffs with effect subtype 270 (Modify
     // Damage Taken% from Caster) or 271 (Modify Damage Taken% from Caster's Spells).
+    // TODO: There are currently no effects to test if this is still the case
     double m = composite_target_damage_vulnerability( target );
 
     // For some reason, Touch of the Magi triple dips damage reductions.
+    // Last checked: 2026-12-31
     return m * std::min( m, 1.0 );
   }
 };
@@ -5523,11 +5504,11 @@ struct controlled_instincts_t final : public spell_t
     target_filter_callback = secondary_targets_only();
 
     // TODO: Description says the spell does reduced damage beyond 5 targets but
-    // in game it's a 5 target hardcap.
+    // in game it's a 6 target hardcap (see below).
     int cap = as<int>( p->talents.controlled_instincts->effectN( 5 ).base_value() );
     if ( p->bugs )
     {
-      aoe = cap;
+      aoe = cap + 1;
     }
     else
     {
@@ -5536,6 +5517,22 @@ struct controlled_instincts_t final : public spell_t
     }
 
     base_dd_min = base_dd_max = 1.0;
+  }
+
+  void execute() override
+  {
+    int restore_aoe = aoe;
+    if ( player->bugs )
+    {
+      // TODO: CI picks (seemingly random) 6 targets and deals damage only
+      // to those that aren't the primary Splinter target.
+      int valid = as<int>( target_list().size() ) + 1; // +1 for the primary target
+      if ( valid > aoe && rng().roll( as<double>( aoe ) / valid ) )
+        aoe--;
+    }
+
+    spell_t::execute();
+    aoe = restore_aoe;
   }
 };
 
@@ -6568,6 +6565,11 @@ void mage_t::create_buffs()
                                       ->set_constant_behavior( buff_constant_behavior::NEVER_CONSTANT );
   buffs.arcane_surge              = make_buff( this, "arcane_surge", find_spell( 365362 ) )
                                       ->set_default_value_from_effect( 1 )
+                                      ->set_stack_change_callback( [ this ] ( buff_t*, int, int cur )
+                                        {
+                                          if ( cur == 0 )
+                                            buffs.arcane_soul->trigger( talents.memory_of_alar->effectN( 1 ).time_value() );
+                                        } )
                                       ->set_affects_regen( true );
   buffs.clearcasting              = make_buff( this, "clearcasting", find_spell( 263725 ) )
                                       ->set_default_value_from_effect( 1 )
@@ -6817,6 +6819,9 @@ void mage_t::init_rng()
 {
   player_t::init_rng();
 
+  double pyrocosm_chance = talents.pyrocosm->effectN( specialization() == MAGE_FIRE ? 2 : 1 ).percent();
+  accumulated_rng.pyrocosm = get_accumulated_rng( "pyrocosm", prd::find_constant( pyrocosm_chance ) );
+
   // Accumulated RNG is also not present in the game data.
   // TODO: Double check that this RNG is the same in Midnight.
   accumulated_rng.pyromaniac = get_accumulated_rng( "pyromaniac", talents.pyromaniac.ok() ? 0.00605 : 0.0 );
@@ -6833,7 +6838,8 @@ void mage_t::init_rng()
     "clearcasting_illuminated_thoughts", prd::find_constant( cc_chance + it_chance, cc_constant_cap ),
     options.clearcasting_blp_threshold );
 
-  double sphere_chance = talents.spellfire_spheres->effectN( specialization() == MAGE_FIRE ? 2 : 1 ).percent();
+  // TODO: Fire seems to be using effect 1 instead of effect 2, which is used in the tooltip. Check this again later.
+  double sphere_chance = talents.spellfire_spheres->effectN( !bugs && specialization() == MAGE_FIRE ? 2 : 1 ).percent();
   accumulated_rng.spellfire_spheres = get_accumulated_rng(
     "spellfire_spheres", prd::find_constant( sphere_chance, options.sphere_blp_threshold ),
     options.sphere_blp_threshold );
@@ -7423,8 +7429,13 @@ void mage_t::trigger_fired_up()
     cooldowns.fire_blast->adjust( -talents.fired_up_1->effectN( 2 ).time_value(), false, false );
     buffs.combustion->extend_duration( talents.fired_up_1->effectN( 3 ).time_value() );
 
-    if ( pets.arcane_phoenix && !pets.arcane_phoenix->is_sleeping() )
-      pets.arcane_phoenix->adjust_duration( talents.fired_up_1->effectN( 3 ).time_value() );
+    auto phoenix = debug_cast<pets::arcane_phoenix::arcane_phoenix_pet_t*>( pets.arcane_phoenix );
+    if ( phoenix && !phoenix->is_sleeping() && phoenix->casts_scheduled > 0 )
+    {
+      // TODO: For some reason, a Fired Up used before the first cast is scheduled will not extend the duration.
+      phoenix->is_extended = true;
+      phoenix->adjust_duration( talents.fired_up_1->effectN( 3 ).time_value() );
+    }
 
     if ( buffs.combustion->check() )
       state.fired_up_count++;

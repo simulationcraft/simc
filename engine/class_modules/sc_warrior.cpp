@@ -203,8 +203,6 @@ public:
   int into_the_fray_friends;
   int never_surrender_percentage;
   bool first_rampage_attack_missed;
-  int slayers_strike_attempts_since_last_proc;
-  int master_of_warfare_attempts_since_last_proc;
   int fury_mid2_2pc_extensions;
 
   auto_dispose<std::vector<data_t*> > cd_waste_exec, cd_waste_cumulative;
@@ -328,6 +326,13 @@ public:
     real_ppm_t* sudden_death;
     real_ppm_t* whirling_blade;
   } rppm;
+
+  struct pseudo_random_t
+  {
+    accumulated_rng_t* slayers_strike;
+    accumulated_rng_t* master_of_warfare;
+    accumulated_rng_t* reap_the_storm;
+  } pseudo_random;
 
   // Cooldowns
   struct cooldowns_t
@@ -878,6 +883,7 @@ public:
       first_rampage_attack_missed( false ),
       active(),
       buff(),
+      pseudo_random(),
       cooldown(),
       gain(),
       spell(),
@@ -891,8 +897,6 @@ public:
     warrior_fixed_time    = true;
     into_the_fray_friends = -1;
     never_surrender_percentage = 70;
-    slayers_strike_attempts_since_last_proc = 0;
-    master_of_warfare_attempts_since_last_proc = 0;
     fury_mid2_2pc_extensions = 0;
     resource_regeneration = regen_type::DISABLED;
   }
@@ -1692,34 +1696,15 @@ struct void_detonation_t : public warrior_action_t<spell_t>
 
 struct warrior_attack_t : public warrior_action_t<melee_attack_t>
 {  // Main Warrior Attack Class
-  double slayers_strike_proc_chance;
-  double master_of_warfare_proc_chance;
   bool proc_slayers_strike;
   bool proc_slayers_strike_per_target;
   bool applies_void_burn;
   warrior_attack_t( util::string_view n, warrior_t* p, const spell_data_t* s = spell_data_t::nil() )
     : base_t( n, p, s ),
-    slayers_strike_proc_chance( 0 ),
-    master_of_warfare_proc_chance( 0 ),
     proc_slayers_strike( false ),
     proc_slayers_strike_per_target( false ),
     applies_void_burn( true )
   {
-    if ( p->talents.slayer.slayers_dominance->ok() )
-    {
-      if ( sim->dbc->wowv() < wowv_t( 12, 1, 0 ) )
-        slayers_strike_proc_chance = prd::find_constant( p->talents.slayer.slayers_dominance->effectN( 1 ).percent() );
-      else if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) )
-      {
-        if ( p->specialization() == WARRIOR_ARMS )
-          slayers_strike_proc_chance = prd::find_constant( p->talents.slayer.slayers_dominance->effectN( 2 ).percent() );
-        else if ( p->specialization() == WARRIOR_FURY )
-          slayers_strike_proc_chance = prd::find_constant( p->talents.slayer.slayers_dominance->effectN( 1 ).percent() );
-      }
-    }
-
-    if ( p->talents.arms.master_of_warfare_1.ok() )
-      master_of_warfare_proc_chance = prd::find_constant( 0.15 );  // Not in spelldata
     special = true;
   }
 
@@ -1738,7 +1723,7 @@ struct warrior_attack_t : public warrior_action_t<melee_attack_t>
       return;
 
     if ( p()->sets->has_set_bonus( WARRIOR_ARMS, MID3, B4 ) && s->proc_type() == PROC1_MELEE_ABILITY &&
-         applies_void_burn && s->result == RESULT_CRIT && p()->active.void_detonation_crit &&
+         applies_void_burn && s->result == RESULT_CRIT && s->result_amount > 0 && p()->active.void_detonation_crit &&
          p()->active.void_burn )
     {
       dot_t* dot = p()->active.void_burn->get_dot( s->target );
@@ -1751,7 +1736,8 @@ struct warrior_attack_t : public warrior_action_t<melee_attack_t>
     }
 
     if ( p()->buff.void_infusion && p()->buff.void_infusion->up() && p()->active.void_burn &&
-         s->proc_type() == PROC1_MELEE_ABILITY && applies_void_burn && result_is_hit( s->result ) )
+         s->proc_type() == PROC1_MELEE_ABILITY && applies_void_burn && result_is_hit( s->result ) &&
+         s->result_amount > 0 )
     {
       cooldown_t* icd = p()->cooldown.void_burn_icd->get_cooldown( s->target );
       if ( icd->up() )
@@ -1770,14 +1756,11 @@ struct warrior_attack_t : public warrior_action_t<melee_attack_t>
       p()->active.ravager_whirling_blade->execute_on_target( s->target );
     }
 
-    // TODO confirm slayers strike proc rate, currently this is just reading 15% from effect 1
-    // However, I am pretty sure this is using pseudo_random_c_from_p from dk module
     if ( p()->talents.slayer.slayers_dominance->ok() &&
           ( s->target == p()->target || proc_slayers_strike_per_target ) &&
           p()->cooldown.slayers_dominance_icd->up() && proc_slayers_strike &&
-          p()->rng().roll( slayers_strike_proc_chance * ++p()->slayers_strike_attempts_since_last_proc ) )
+          p()->pseudo_random.slayers_strike->trigger() )
     {
-      p()->slayers_strike_attempts_since_last_proc = 0;
       p()->active.slayers_strike->execute_on_target(s->target);
       p()->cooldown.slayers_dominance_icd->start();
     }
@@ -1927,7 +1910,15 @@ struct reap_the_storm_t : public warrior_attack_t
     background = true;
     aoe = -1;
     reduced_aoe_targets = p->talents.slayer.reap_the_storm->effectN( 1 ).base_value();
+    applies_void_burn = false;
     weapon = &( p->main_hand_weapon );
+  }
+
+  void execute() override
+  {
+    warrior_attack_t::execute();
+
+    p()->pseudo_random.reap_the_storm->reset( reset_type_e::COMBAT );
   }
 
   void impact( action_state_t* state ) override
@@ -2484,6 +2475,7 @@ struct slayers_strike_t : public warrior_attack_t
   {
     special = true;
     background = true;
+    applies_void_burn = false;
 
     if( p->talents.slayer.imminent_demise -> ok() && p->talents.shared.sudden_death->ok() )
       imminent_demise_trigger_threshold = as<int>( p->talents.slayer.imminent_demise -> effectN( 1 ).base_value() );
@@ -2496,6 +2488,7 @@ struct slayers_strike_t : public warrior_attack_t
   {
     special = true;
     background = true;
+    applies_void_burn = false;
 
     if( p->talents.slayer.imminent_demise -> ok() && p->talents.shared.sudden_death->ok() )
       imminent_demise_trigger_threshold = as<int>( p->talents.slayer.imminent_demise -> effectN( 1 ).base_value() );
@@ -3241,10 +3234,10 @@ struct mortal_strike_t : public warrior_attack_t
       target_data->debuffs_colossus_smash->extend_duration_or_trigger( p()->sets->set( WARRIOR_ARMS, MID1, B4 )->effectN( 1 ).time_value() );
     }
 
-    if ( ( !background || unhinged ) && p()->talents.arms.master_of_warfare_1.ok() && !p()->buff.master_of_warfare_proc->up() && p()->rng().roll( master_of_warfare_proc_chance * ++p()->master_of_warfare_attempts_since_last_proc ) )
+    if ( ( !background || unhinged ) && p()->talents.arms.master_of_warfare_1.ok() &&
+         !p()->buff.master_of_warfare_proc->up() && p()->pseudo_random.master_of_warfare->trigger() )
     {
       p()->buff.master_of_warfare_proc->trigger();
-      p()->master_of_warfare_attempts_since_last_proc = 0;
     }
   }
 
@@ -3346,6 +3339,12 @@ struct bladestorm_t : public warrior_attack_t
         add_child( bloodbath );
       }
     }
+  }
+
+  void init() override
+  {
+    warrior_attack_t::init();
+    update_flags &= ~STATE_HASTE;
   }
 
   void execute() override
@@ -3589,10 +3588,10 @@ struct slam_base_t : public warrior_attack_t
   void impact( action_state_t* state ) override
   {
     warrior_attack_t::impact( state );
-    if ( !background && p()->talents.arms.master_of_warfare_1.ok() && !p()->buff.master_of_warfare_proc->up() && p()->rng().roll( master_of_warfare_proc_chance * ++p()->master_of_warfare_attempts_since_last_proc ) )
+    if ( !background && p()->talents.arms.master_of_warfare_1.ok() && !p()->buff.master_of_warfare_proc->up() &&
+         p()->pseudo_random.master_of_warfare->trigger() )
     {
       p()->buff.master_of_warfare_proc->trigger();
-      p()->master_of_warfare_attempts_since_last_proc = 0;
     }
 
     if ( state->result == RESULT_CRIT && p()->talents.arms.mortal_wounds->ok() && sim->dbc->wowv() >= wowv_t( 12, 0, 5 ) )
@@ -3640,6 +3639,8 @@ struct heroic_strike_t : public slam_base_t
     : slam_base_t( name, p, p->spell.heroic_strike )
   {
     background = true;
+    applies_void_burn = false;
+    proc_slayers_strike = false;
   }
 
   void execute() override
@@ -3676,16 +3677,21 @@ struct slam_t : public slam_base_t
       set_replacement_action( new heroic_strike_t( p, options_str ), p->buff.master_of_warfare_proc, false );
   }
 
-  slam_t( util::string_view name, warrior_t* p )
+  slam_t( util::string_view name, warrior_t* p, bool is_fervor = false )
   : slam_base_t( name, p, p->spell.slam )
   {
     background = true;
+    from_fervor = is_fervor;
+    applies_void_burn = false;
+    proc_slayers_strike = false;
     std::string heroic_strike_name = "heroic_strike_";
     if ( util::starts_with( name, "slam_") )
       heroic_strike_name += name.substr(5);
     else
       heroic_strike_name += name;
-    set_replacement_action( get_action<heroic_strike_t>( heroic_strike_name, p ), p->buff.master_of_warfare_proc );
+    auto heroic_strike = debug_cast<heroic_strike_t*>( get_action<heroic_strike_t>( heroic_strike_name, p ) );
+    heroic_strike->from_fervor = is_fervor;
+    set_replacement_action( heroic_strike, p->buff.master_of_warfare_proc );
   }
 };
 
@@ -3716,8 +3722,7 @@ struct cleave_t : public warrior_attack_t
 
     if ( p->talents.arms.fervor_of_battle->ok() )
     {
-      fervor_slam                               = new slam_t( "slam_cleave_fervor_of_battle", p );
-      fervor_slam->from_fervor                  = true;
+      fervor_slam = new slam_t( "slam_cleave_fervor_of_battle", p, true );
       add_child( fervor_slam );
     }
     if ( p->talents.slayer.reap_the_storm->ok() )
@@ -3794,7 +3799,9 @@ struct cleave_t : public warrior_attack_t
 
     if ( p()->talents.slayer.reap_the_storm->ok() )
     {
-      if ( p()->cooldown.reap_the_storm_icd->is_ready() && execute_state->n_targets >= p()->talents.slayer.reap_the_storm->effectN( 2 ).base_value() && rng().roll( p()->talents.slayer.reap_the_storm->effectN( 3 ).percent() ) )
+      if ( p()->cooldown.reap_the_storm_icd->is_ready() &&
+           execute_state->n_targets >= p()->talents.slayer.reap_the_storm->effectN( 2 ).base_value() &&
+           p()->pseudo_random.reap_the_storm->trigger() )
       {
         reap_the_storm->execute();
         p()->cooldown.reap_the_storm_icd->start();
@@ -3820,6 +3827,7 @@ struct colossus_smash_t : public warrior_attack_t
     weapon = &( player->main_hand_weapon );
     aoe = -1;
     reduced_aoe_targets = p->talents.arms.colossus_smash->effectN( 3 ).base_value();
+    proc_slayers_strike = true;
   }
 
   void impact( action_state_t* s ) override
@@ -3956,6 +3964,7 @@ struct demolish_damage_t : public warrior_attack_t
   {
     background = true;
     dual = true;
+    applies_void_burn = false;
     // Third attack is aoe
     if ( data().id() == 440888 )
     {
@@ -4385,10 +4394,9 @@ struct execute_damage_t : public warrior_attack_t
       p()->active.fatality->execute_on_target( state->target );
 
     if ( p()->talents.arms.master_of_warfare_1.ok() && !p()->buff.master_of_warfare_proc->up() &&
-         p()->rng().roll( master_of_warfare_proc_chance * ++p()->master_of_warfare_attempts_since_last_proc ) )
+         p()->pseudo_random.master_of_warfare->trigger() )
     {
       p()->buff.master_of_warfare_proc->trigger();
-      p()->master_of_warfare_attempts_since_last_proc = 0;
     }
   }
 };
@@ -4461,6 +4469,8 @@ struct execute_arms_t : public warrior_attack_t
 
   void execute() override
   {
+    const auto sudden_death_charges = p()->buff.sudden_death->check();
+
     warrior_attack_t::execute();
 
     trigger_attack->cost_rage = last_resource_cost;
@@ -4480,6 +4490,19 @@ struct execute_arms_t : public warrior_attack_t
       p()->resource_gain( RESOURCE_RAGE, last_resource_cost * ( p()->talents.arms.critical_thinking->effectN( 2 ).percent() +
                                                  p()->spell.execute_rage_refund->effectN( 2 ).percent() ),
                           p()->gain.execute_refund );  // Not worth the trouble to check if the target died.
+    }
+
+    // Two stacks of Sudden Death make Execute cost -20 Rage, granting 20 Rage instead of costing 0.
+    if ( p()->bugs && sudden_death_charges > 1 )
+    {
+      const double rage = data().cost( POWER_RAGE );
+      p()->resource_gain( RESOURCE_RAGE, rage, p()->gain.execute_refund );
+
+      // Critical Thinking refunds a percentage of the Rage spent. Because the buggy -20 Rage cost
+      // makes the "spent" amount negative, that refund becomes a Rage loss (4 Rage at rank 2,
+      // 2 Rage at rank 1)
+      if ( p()->talents.arms.critical_thinking->ok() )
+        p()->resource_loss( RESOURCE_RAGE, rage * p()->talents.arms.critical_thinking->effectN( 2 ).percent() );
     }
 
     if ( p()->buff.sudden_death->up() )
@@ -4569,6 +4592,7 @@ struct fatality_t : public warrior_attack_t
   fatality_t( warrior_t* p ) : warrior_attack_t( "fatality", p, p->find_spell( 383706 ) )
   {
     background = true;
+    applies_void_burn = false;
   }
 
   double composite_target_multiplier( player_t* target ) const override
@@ -4838,7 +4862,6 @@ struct heroic_leap_t : public warrior_attack_t
     parse_options( options_str );
     ignore_false_positive = true;
     aoe                   = -1;
-    applies_void_burn     = false;
     may_dodge = may_parry = may_miss = may_block = false;
     movement_directionality                      = movement_direction_type::OMNI;
     base_teleport_distance                       = data().max_range();
@@ -4912,6 +4935,7 @@ struct impending_victory_t : public warrior_attack_t
     aoe_targets( as<int>( p->spell.whirlwind_buff->effectN( 1 ).base_value() ) )
   {
     parse_options( options_str );
+    proc_slayers_strike = true;
     if ( p->non_dps_mechanics )
     {
       impending_victory_heal = new impending_victory_heal_t( p );
@@ -5572,6 +5596,7 @@ struct dreadnaught_t : warrior_attack_t
     aoe = -1;
     reduced_aoe_targets = 5.0;
     background  = true;
+    applies_void_burn = false;
     if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) )
       target_filter_callback = secondary_targets_only();
   }
@@ -5628,10 +5653,10 @@ struct overpower_t : public warrior_attack_t
         dreadnaught->execute_on_target( s->target );
     }
 
-    if ( !background && p()->talents.arms.master_of_warfare_1.ok() && !p()->buff.master_of_warfare_proc->up() && p()->rng().roll( master_of_warfare_proc_chance * ++p()->master_of_warfare_attempts_since_last_proc ) )
+    if ( !background && p()->talents.arms.master_of_warfare_1.ok() && !p()->buff.master_of_warfare_proc->up() &&
+         p()->pseudo_random.master_of_warfare->trigger() )
     {
       p()->buff.master_of_warfare_proc->trigger();
-      p()->master_of_warfare_attempts_since_last_proc = 0;
     }
   }
 
@@ -5753,7 +5778,7 @@ struct rampage_attack_t : public rampage_attack_base_t
       if ( sim->dbc->wowv() >= wowv_t( 12, 0, 5 ) && p()->talents.fury.improved_whirlwind.ok() &&
           p()->cooldown.reap_the_storm_icd->is_ready() && reap_the_storm &&
           execute_state->n_targets >= p()->talents.slayer.reap_the_storm->effectN( 2 ).base_value() &&
-          rng().roll( p()->talents.slayer.reap_the_storm->effectN( 4 ).percent() ) )
+          p()->pseudo_random.reap_the_storm->trigger() )
       {
         reap_the_storm->execute();
         p()->cooldown.reap_the_storm_icd->start();
@@ -5820,7 +5845,7 @@ struct rampage_attack_aoe_t : public rampage_attack_base_t
       if ( sim->dbc->wowv() >= wowv_t( 12, 0, 5 ) && p()->talents.fury.improved_whirlwind.ok() &&
           p()->cooldown.reap_the_storm_icd->is_ready() && reap_the_storm &&
           execute_state->n_targets >= p()->talents.slayer.reap_the_storm->effectN( 2 ).base_value() &&
-          rng().roll( p()->talents.slayer.reap_the_storm->effectN( 4 ).percent() ) )
+          p()->pseudo_random.reap_the_storm->trigger() )
       {
         reap_the_storm->execute();
         p()->cooldown.reap_the_storm_icd->start();
@@ -6592,6 +6617,7 @@ struct storm_bolt_t : public warrior_attack_t
     : warrior_attack_t( "storm_bolt", p, p->talents.warrior.storm_bolt )
   {
     parse_options( options_str );
+    applies_void_burn = false;
     may_dodge = may_parry = may_block = false;
     aoe = 1 + as<int>( data().effectN( 2 ).base_value() );
     if ( p->talents.slayer.unrelenting_onslaught->ok() )
@@ -6920,8 +6946,7 @@ struct arms_whirlwind_parent_t : public warrior_attack_t
 
       if ( p->talents.arms.fervor_of_battle->ok() )
       {
-        fervor_slam                               = new slam_t( "slam_whirlwind_fervor_of_battle", p );
-        fervor_slam->from_fervor                  = true;
+        fervor_slam = new slam_t( "slam_whirlwind_fervor_of_battle", p, true );
         add_child( fervor_slam );
       }
     }
@@ -8819,6 +8844,20 @@ void warrior_t::init_rng()
                                      sets->set( WARRIOR_PROTECTION, MID3, B4 )->id() ) );
   }
   rppm.whirling_blade    = get_rppm( "whirling_blade", talents.protection.whirling_blade );
+
+  pseudo_random.slayers_strike = get_accumulated_rng(
+      "slayers_strike",
+      prd::find_constant( specialization() == WARRIOR_ARMS
+                              ? talents.slayer.slayers_dominance->effectN( 2 ).percent()
+                              : talents.slayer.slayers_dominance->effectN( 1 ).percent() ) );
+
+  pseudo_random.master_of_warfare = get_accumulated_rng(
+      "master_of_warfare", talents.arms.master_of_warfare_1.ok() ? prd::find_constant( 0.15 ) : 0.0 );  // Not in spelldata
+
+  pseudo_random.reap_the_storm = get_accumulated_rng(
+      "reap_the_storm",
+      prd::find_constant( specialization() == WARRIOR_ARMS ? talents.slayer.reap_the_storm->effectN( 3 ).percent()
+                                                           : talents.slayer.reap_the_storm->effectN( 4 ).percent() ) );
 }
 
 // warrior_t::validate_fight_style ==========================================
@@ -9391,8 +9430,6 @@ void warrior_t::reset()
 {
   parse_player_effects_t::reset();
   first_rampage_attack_missed = false;
-  slayers_strike_attempts_since_last_proc = 0;
-  master_of_warfare_attempts_since_last_proc = 0;
   fury_mid2_2pc_extensions = 0;
 
   for ( auto* td : target_data.get_entries() )

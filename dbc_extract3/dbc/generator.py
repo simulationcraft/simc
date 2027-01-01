@@ -1671,6 +1671,7 @@ class SpellDataGenerator(DataGenerator):
             ( 384810, 0 ),          # Seal of Clarity buff
             ( 404140, 0 ),          # Blessed Hammers for Adjudication
             ( 387113, 0 ),          # ES
+            ( 409089, 0 ),          # Mastery: Hand of Light (Crusading Strikes)
             ( 425261, 0 ),          # Cleansing Flame (Damage - Prot DF3 4pc)
             ( 425262, 0 ),          # Cleansing Flame (Healing - Prot DF3 4pc)
             ( 423590, 0 ),          # Echoes of Wrath (Ret DF3 4pc buff)
@@ -2204,6 +2205,7 @@ class SpellDataGenerator(DataGenerator):
           ( 464515, 0 ),                            # Arcane Echo ICD
           ( 449559, 0 ), ( 449560, 0 ), ( 449562, 0 ), ( 449569, 0 ), # Meteorite (Glorious Incandescence)
           ( 450499, 0 ),                            # Arcane Barrage (Arcane Phoenix)
+          ( 450500, 0 ),                            # Arcane Barrage (Arcane Phoenix)
           ( 450461, 0 ),                            # Pyroblast (Arcane Phoenix)
           ( 450462, 0 ),                            # Flamestrike (Arcane Phoenix)
           ( 453326, 0 ),                            # Arcane Surge (Arcane Phoenix)
