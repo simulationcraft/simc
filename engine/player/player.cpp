@@ -14474,6 +14474,7 @@ action_t* player_t::select_policy_action( execute_type et )
   std::size_t available_count = 0;
   std::size_t available_pos = 0;
   std::size_t first_wait = n_act;
+  bool any_action = false;  // is anything besides waiting possible?
   for ( std::size_t a = 0; a < n_act; a++ )
   {
     if ( policy_actions[ a ] == nullptr )
@@ -14491,6 +14492,7 @@ action_t* player_t::select_policy_action( execute_type et )
       if ( et == execute_type::CAST_WHILE_CASTING && !policy_actions[ a ]->use_while_casting )
         et_ok = false;
       available[ a ] = et_ok && !policy_actions[ a ]->background && policy_actions[ a ]->action_ready() ? 1 : 0;
+      any_action = any_action || available[ a ];
     }
 
     if ( available[ a ] )
@@ -14514,7 +14516,8 @@ action_t* player_t::select_policy_action( execute_type et )
     return policy_actions[ ix ];
   };
 
-  if ( available_count == 0 )
+  // If there is nothing to do but wait, there is no decision either: all kinds of waiting have the same effect.
+  if ( !any_action )
     return pick( n_act );
   if ( available_count == 1 )  // forced: nothing to decide, nothing to learn; don't record
     return pick( available_pos );
