@@ -6553,7 +6553,7 @@ struct chain_lightning_t : public chained_base_t
 
     if ( is_variant( spell_variant::THORIMS_INVOCATION ) )
     {
-      background = true;
+      background = not_a_proc = true;
       base_execute_time = 0_s;
       base_costs[ RESOURCE_MANA ] = 0;
       if ( auto parent = p()->find_action( "thorims_invocation" ) )
@@ -7488,7 +7488,7 @@ struct lightning_bolt_t : public shaman_spell_t
 
     if ( is_variant( spell_variant::THORIMS_INVOCATION ) )
     {
-      background = true;
+      background = not_a_proc = true;
       base_execute_time = 0_s;
       base_costs[ RESOURCE_MANA ] = 0;
       if ( auto parent = p()->find_action( "thorims_invocation" ) )
@@ -10003,7 +10003,7 @@ struct tempest_t : public shaman_spell_t
 
     if ( is_variant( spell_variant::THORIMS_INVOCATION ) )
     {
-      background = true;
+      background = not_a_proc = true;
       base_execute_time = 0_s;
       base_costs[ RESOURCE_MANA ] = 0;
       if ( auto parent = p()->find_action( "thorims_invocation" ) )
