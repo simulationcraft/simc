@@ -6173,7 +6173,7 @@ struct death_knight_action_t : public parse_action_effects_t<Base>
         p->apply_target_action_effects( this );
       }
 
-      if ( this->data().flags( spell_attribute::SX_ABILITY ) || this->trigger_gcd > 0_ms )
+      if ( ( this->data().flags( spell_attribute::SX_ABILITY ) && !this->background ) || this->trigger_gcd > 0_ms )
       {
         this->not_a_proc = true;
       }
