@@ -6755,6 +6755,10 @@ void player_t::merge( player_t& other )
   if ( trajectory )
   {
     assert( other.trajectory );
+    // The first iteration of every thread is a warm-up without a datacollection_end(). With many threads and few
+    // iterations, a thread may get no other one, and its warm-up is still unfinished here.
+    trajectory->discard_unfinished();
+    other.trajectory->discard_unfinished();
     trajectory->append( *other.trajectory );
   }
 }
