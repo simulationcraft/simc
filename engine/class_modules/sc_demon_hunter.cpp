@@ -5805,7 +5805,7 @@ struct the_hunt_base_t : public hungering_slash_trigger_t<
       }
 
       if ( s->chain_target == 0 && dh()->specialization() == DEMON_HUNTER_DEVOURER &&
-           dh()->talent.scarred.violent_transformation->ok() )
+           dh()->talent.scarred.violent_transformation->ok() && sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
         // only resets one charge of Soul Immo
         // 10/06/2026 still refunds one charge on 12.1.5 even though developer notes say it should not
         dh()->cooldown.soul_immolation->reset( false, 1 );
