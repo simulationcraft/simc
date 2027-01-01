@@ -4497,8 +4497,8 @@ struct lightning_rod_damage_t : public shaman_spell_t
   lightning_rod_damage_t( shaman_t* p ) :
     shaman_spell_t( "lightning_rod", p, p->find_spell( 197568 ) )
   {
-    background = true;
-    may_crit = false;
+    background = proc = true;
+    may_crit = callbacks = false;
   }
 
   void init() override
