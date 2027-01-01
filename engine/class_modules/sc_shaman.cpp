@@ -7300,6 +7300,11 @@ struct lava_burst_t : public shaman_spell_t
       m *= p()->buff.purging_flames->data().effectN( 1 ).percent();
     }
 
+    if ( is_variant( spell_variant::ASCENDANCE ) )
+    {
+      m *= p()->spell.ascendance->effectN( 10 ).percent();
+    }
+
     if (player->specialization() == SHAMAN_ELEMENTAL)
     {
       m *= 1.0 + this->composite_crit_chance();
