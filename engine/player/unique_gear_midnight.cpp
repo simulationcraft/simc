@@ -5838,9 +5838,9 @@ void oblivions_severed_claw( special_effect_t& effect )
       pct_increase              = e.driver()->effectN( 3 ).percent();
     }
 
-    double composite_da_multiplier( const action_state_t* s ) const override
+    double composite_aoe_multiplier( const action_state_t* s ) const override
     {
-      double mult = generic_proc_t::composite_da_multiplier( s );
+      double mult = generic_proc_t::composite_aoe_multiplier( s );
       if ( s->n_targets == 1 )
         mult *= 1.0 + pct_increase;
       return mult;
