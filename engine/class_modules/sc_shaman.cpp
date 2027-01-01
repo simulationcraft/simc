@@ -6862,16 +6862,6 @@ struct void_meteor_t : public shaman_spell_t
     spell_power_mod.direct = data().effectN( 1 ).sp_coeff();
     base_aoe_multiplier = data().effectN( 2 ).sp_coeff() / data().effectN( 1 ).sp_coeff();
   }
-
-  void execute() override
-  {
-    shaman_spell_t::execute();
-
-    if ( p()->sets->has_set_bonus( SHAMAN_ELEMENTAL, MID3, B4 ) )
-    {
-      p()->buff.elemental_void->trigger();
-    }
-  }
 };
 
 // Lava Burst Spell =========================================================
@@ -7341,15 +7331,45 @@ struct lava_burst_t : public shaman_spell_t
 
   void execute() override
   {
-    bool void_surge_active = is_variant( spell_variant::NORMAL ) && p()->buff.void_surge->up();
     bool had_ancestral_swiftness_buff = p()->buff.ancestral_swiftness->check();
+    bool normal_cast = is_variant( spell_variant::NORMAL );
+    // Void Surge buff does not get eaten, if it procced during the cast or Ancestral Swiftness was consumed
+    bool void_surge_active = ( normal_cast || is_variant( spell_variant::ASCENDANCE ) ) &&
+        p()->buff.void_surge->check() && !had_ancestral_swiftness_buff &&
+        ( !normal_cast || time_to_execute == 0_ms );
+    std::vector<player_t*> meteor_targets;
+    if ( void_surge_active )
+    {
+      if ( normal_cast )
+      {
+        meteor_targets.push_back( target );
+      }
+      else
+      {
+        const auto& targets = target_list();
+        const auto count = std::min( targets.size(), as<size_t>( aoe ) );
+        meteor_targets.assign( targets.begin(), targets.begin() + count );
+      }
+
+      if ( p()->sets->has_set_bonus( SHAMAN_ELEMENTAL, MID3, B4 ) )
+      {
+        for ( size_t i = 0; i < meteor_targets.size(); ++i )
+        {
+          p()->buff.elemental_void->trigger();
+        }
+      }
+    }
+
     shaman_spell_t::execute();
     bool ancestral_swiftness_consumed = had_ancestral_swiftness_buff && !p()->buff.ancestral_swiftness->check();
 
-    // Void Surge buff does not get eaten, if it procced during the cast or Ancestral Swiftness was consumed
-    if ( void_surge_active && !ancestral_swiftness_consumed && time_to_execute == 0_ms )
+    for ( auto* meteor_target : meteor_targets )
     {
-      p()->action.void_meteor->execute_on_target( execute_state->target );
+      p()->action.void_meteor->execute_on_target( meteor_target );
+    }
+
+    if ( void_surge_active && normal_cast )
+    {
       p()->buff.void_surge->decrement();
     }
 
@@ -12155,6 +12175,7 @@ void shaman_t::trigger_mid3_elemental_4pc( player_t* target )
     return;
   }
 
+  buff.elemental_void->trigger();
   action.void_meteor->execute_on_target( target );
 }
 
@@ -12841,6 +12862,7 @@ void shaman_t::create_buffs()
     ->set_trigger_spell( spell.mid3_elemental_2p );
   buff.elemental_void = make_buff( this, "elemental_void", find_spell( 1326788 ) )
     ->set_default_value_from_effect( 1 )
+    ->set_activated( true )
     ->set_stack_behavior( buff_stack_behavior::ASYNCHRONOUS )
     ->set_trigger_spell( spell.mid3_elemental_4p );
 
