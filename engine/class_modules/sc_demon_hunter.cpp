@@ -2291,17 +2291,17 @@ public:
     ab::parse_effects( dh()->buff.demonsurge );
     ab::parse_effects( dh()->buff.voidsurge );
 
-    ab::parse_effects( dh()->talent.scarred.blind_focus, [ this ]( double v ) {
+    ab::parse_effects( dh()->talent.scarred.blind_focus, effect_mask_t( false ).enable( 1, 2 ), [ this ]( double v ) {
+      if ( dh()->specialization() == DEMON_HUNTER_HAVOC && dh()->buff.metamorphosis->check() )
+      {
+        v *= 1.0 + dh()->spec.metamorphosis_buff->effectN( 13 ).percent();
+      }
+      return v;
+    } );
+    ab::parse_effects( dh()->talent.scarred.blind_focus, effect_mask_t( false ).enable( 3, 4 ), [ this ]( double v ) {
       if ( dh()->buff.metamorphosis->check() )
       {
-        if ( dh()->specialization() == DEMON_HUNTER_DEVOURER )
-        {
-          v *= 1.0 + dh()->spec.void_metamorphosis->effectN( 16 ).percent();
-        }
-        else
-        {
-          v *= 1.0 + dh()->spec.metamorphosis_buff->effectN( 13 ).percent();
-        }
+        v *= 1.0 + dh()->spec.void_metamorphosis->effectN( 16 ).percent();
       }
       return v;
     } );
