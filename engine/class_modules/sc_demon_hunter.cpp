@@ -5632,7 +5632,9 @@ struct spirit_bomb_t : public demon_hunter_spell_t
     {
       damage->set_target( target );
       auto damage_state                     = debug_cast<spirit_bomb_state_t*>( damage->get_state() );
+      damage_state->target                  = target;
       damage_state->soul_fragments_consumed = fragments_consumed;
+      damage->snapshot_state( damage_state, damage->amount_type( damage_state ) );
       damage->schedule_execute( damage_state );
       damage->execute_event->reschedule( timespan_t::from_seconds( 1.0 ) );
 
@@ -6445,6 +6447,7 @@ struct reap_base_t
 
     damage_action->set_target( target );
     auto damage_state                     = debug_cast<reap_state_t*>( damage_action->get_state() );
+    damage_state->target                  = target;
     damage_state->soul_fragments_consumed = fragments_consumed;
     damage_action->snapshot_state( damage_state, amount_type( damage_state ) );
     damage_action->schedule_execute( damage_state );
@@ -6615,7 +6618,9 @@ struct eradicate_t
 
     damage->set_target( target );
     auto damage_state                     = debug_cast<eradicate_state_t*>( damage->get_state() );
+    damage_state->target                  = target;
     damage_state->soul_fragments_consumed = fragments_consumed;
+    damage->snapshot_state( damage_state, damage->amount_type( damage_state ) );
     damage->schedule_execute( damage_state );
 
     dh()->buff.moment_of_craving->expire();
@@ -8655,7 +8660,9 @@ struct soul_cleave_t
     const int fragments_consumed = dh()->consume_soul_fragments( soul_fragment::ANY, true, max_fragments_consumed );
     damage->set_target( target );
     auto damage_state                     = debug_cast<soul_cleave_state_t*>( damage->get_state() );
+    damage_state->target                  = target;
     damage_state->soul_fragments_consumed = fragments_consumed;
+    damage->snapshot_state( damage_state, damage->amount_type( damage_state ) );
     damage->schedule_execute( damage_state );
     damage->execute_event->reschedule( timespan_t::from_millis( data().effectN( 2 ).misc_value1() ) );
 
