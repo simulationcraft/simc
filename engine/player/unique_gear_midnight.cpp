@@ -5507,7 +5507,7 @@ void overloaded_titancore( special_effect_t& effect )
       else
       {
         // Resets back to 1 stack after the proc.
-        stat_buff_t::bump( -( check() - 1 ), v );
+        stat_buff_t::bump( titanic_strikes_cast - titanic_strike_stacks, v );
 
         titanic_strikes_cast++;
         titanic_strike_stacks++; // Oddly increases the stacks required by 1 every time.
@@ -6774,6 +6774,26 @@ void call_the_swarm( special_effect_t& effect )
 
   new dbc_proc_callback_t( effect.player, effect );
 }
+
+// 1312102 Driver
+// 1319568 Stacking buff
+// 1319570 Stat buff
+void visored_helm_of_decimation( special_effect_t& effect )
+{
+  auto stat_buff = create_buff<stat_buff_t>( effect.player, effect.trigger()->effectN( 1 ).trigger()->effectN( 1 ).trigger() )
+                       ->add_stat_from_effect_type( A_MOD_RATING, effect.driver()->effectN( 1 ).average( effect ) );
+
+  auto stacking_buff = create_buff<buff_t>( effect.player, effect.trigger()->effectN( 1 ).trigger() )
+                           ->set_expire_at_max_stack( true )
+                           ->set_expire_callback( [ stat_buff, effect ]( buff_t*, int, timespan_t d ) {
+                             if ( !effect.player->sim->event_mgr.canceled && d > 0_ms )
+                               stat_buff->trigger();
+                           } );
+
+  effect.custom_buff = stacking_buff;
+
+  new dbc_proc_callback_t( effect.player, effect );
+}
 }  // namespace armors
 
 namespace sets
@@ -7894,6 +7914,8 @@ void register_special_effects()
   set_min_version( "12.1.5" );
   register_special_effect( 1310208, armors::void_eruption );
   register_special_effect( 1310082, armors::call_the_swarm );
+  set_min_version( "12.2.0" );
+  register_special_effect( 1312102, armors::visored_helm_of_decimation );
   reset_version_check();
   // Sets
   register_special_effect( 1281574, sets::voidlight_bindings );
