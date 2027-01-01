@@ -5634,7 +5634,7 @@ struct spirit_bomb_t : public demon_hunter_spell_t
       auto damage_state                     = debug_cast<spirit_bomb_state_t*>( damage->get_state() );
       damage_state->target                  = target;
       damage_state->soul_fragments_consumed = fragments_consumed;
-      damage->snapshot_state( damage_state, damage->amount_type( damage_state ) );
+      damage_state->result_type             = result_amount_type::DMG_DIRECT;
       damage->schedule_execute( damage_state );
       damage->execute_event->reschedule( timespan_t::from_seconds( 1.0 ) );
 
@@ -6620,7 +6620,7 @@ struct eradicate_t
     auto damage_state                     = debug_cast<eradicate_state_t*>( damage->get_state() );
     damage_state->target                  = target;
     damage_state->soul_fragments_consumed = fragments_consumed;
-    damage->snapshot_state( damage_state, damage->amount_type( damage_state ) );
+    damage_state->result_type             = result_amount_type::DMG_DIRECT;
     damage->schedule_execute( damage_state );
 
     dh()->buff.moment_of_craving->expire();
@@ -8662,7 +8662,7 @@ struct soul_cleave_t
     auto damage_state                     = debug_cast<soul_cleave_state_t*>( damage->get_state() );
     damage_state->target                  = target;
     damage_state->soul_fragments_consumed = fragments_consumed;
-    damage->snapshot_state( damage_state, damage->amount_type( damage_state ) );
+    damage_state->result_type             = result_amount_type::DMG_DIRECT;
     damage->schedule_execute( damage_state );
     damage->execute_event->reschedule( timespan_t::from_millis( data().effectN( 2 ).misc_value1() ) );
 
