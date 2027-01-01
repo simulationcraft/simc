@@ -5691,11 +5691,12 @@ struct secret_technique_t : public rogue_attack_t
     trigger_shadow_clone( execute_state, player_attack, 1.0, 0_s );
 
     // The clones seem to hit 1s and 1.3s later (only partial time reference in spell data though)
-    // 2026-08-02 -- When Apex clones are triggered, Secret Technique clones are set to the same delay
-    // Trigger tracking buff for APL conditions until final clone's damage
-    const timespan_t base_delay = BASE_CLONE_DELAY + ( p()->buffs.ancient_arts->check() * clone_delay_apex );
+    // 2026-08-02 -- When Apex clone is triggered, shadow clones are set to the same delay, but sequenced after
+    //   This order generally does not matter, but relevant for Danse ICD as Apex can trigger Danse on B2B casts
+    const timespan_t base_delay = BASE_CLONE_DELAY + ( p()->buffs.ancient_arts->check() * ( clone_delay_apex + 1_ms ) );
     trigger_shadow_clone( execute_state, clone_attack, 1.0, p()->buffs.ancient_arts->check() ? base_delay : base_delay + clone_delay_1 );
     trigger_shadow_clone( execute_state, clone_attack, 1.0, p()->buffs.ancient_arts->check() ? base_delay : base_delay + clone_delay_2 );
+    // Trigger tracking buff for APL conditions until final clone's damage
     p()->buffs.secret_technique->trigger( p()->buffs.ancient_arts->check() ? base_delay : base_delay + clone_delay_2 );
 
     // 2026-12-14 -- PTR TOCHECK - Assumed for now to function the same as the other two shadow clone attacks
