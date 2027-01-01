@@ -2724,6 +2724,8 @@ struct death_knight_pet_t : public pet_t
   double commander_value;
   buff_t* grave_mastery;
   buff_t* mastery_dreadblade_crit;
+  event_t* pet_heartbeat_event;
+  bool uses_heartbeat_event;
 
   death_knight_pet_t( death_knight_t* player, std::string_view name, pet_e type = PET_DEATH_KNIGHT, bool guardian = true, bool auto_attack = true,
                       bool dynamic = true )
@@ -2736,7 +2738,9 @@ struct death_knight_pet_t : public pet_t
       is_magus( false ),
       commander_value( 0 ),
       grave_mastery( nullptr ),
-      mastery_dreadblade_crit( nullptr )
+      mastery_dreadblade_crit( nullptr ),
+      pet_heartbeat_event( nullptr ),
+      uses_heartbeat_event( false )
   {
     if ( auto_attack )
     {
@@ -2762,6 +2766,28 @@ struct death_knight_pet_t : public pet_t
 
     return td;
   }
+
+  struct pet_heartbeat_event_t : public event_t
+  {
+    pet_t* p;
+    timespan_t period;
+
+    pet_heartbeat_event_t( death_knight_pet_t* p, timespan_t interval ) : event_t( *p->sim, interval ), p( p ), period( interval )
+    {
+    }
+
+    death_knight_pet_t* pet() const
+    {
+      return debug_cast<death_knight_pet_t*>( p );
+    }
+
+    void execute() override
+    {
+      pet()->pet_heartbeat_event = nullptr;
+      if( pet()->uses_heartbeat_event)
+        pet()->pet_heartbeat_event = make_event<pet_heartbeat_event_t>( *pet()->sim, pet(), period );
+    }
+  };
 
   struct mastery_dreadblade_crit_t : public buff_t
   {
@@ -2872,6 +2898,11 @@ struct death_knight_pet_t : public pet_t
 
   timespan_t available() const override
   {
+    timespan_t next_available = pet_t::available();
+
+    if ( this->uses_heartbeat_event && this->pet_heartbeat_event )
+      next_available = debug_cast<pet_heartbeat_event_t*>( this->pet_heartbeat_event )->remains();
+
     if ( is_moving() )
       return time_to_move();
 
@@ -2879,27 +2910,30 @@ struct death_knight_pet_t : public pet_t
       return buffs.stunned->remains();
 
     if ( ready_type != ready_e::READY_TRIGGER )
-      return pet_t::available();
+      return next_available;
 
     if ( primary_resource() == RESOURCE_ENERGY )
     {
       double energy = resources.current[ RESOURCE_ENERGY ];
 
       if ( resource_thresholds.empty() || energy >= resource_thresholds.front() )
-        return pet_t::available();
+        return next_available;
 
       timespan_t time_to_next = timespan_t::from_seconds( ( resource_thresholds.front() - energy ) /
                                                           resource_regen_per_second( RESOURCE_ENERGY ) );
 
-      return std::max( time_to_next, pet_t::available() );
+      return std::max( time_to_next, next_available );
     }
 
-    return pet_t::available();
+    return next_available;
   }
 
   void arise() override
   {
     pet_t::arise();
+
+    if ( this->uses_heartbeat_event )
+      this->pet_heartbeat_event = make_event<pet_heartbeat_event_t>( *sim, this, 800_ms );
 
     dk()->dk_active_pets.push_back( this );
 
@@ -2921,10 +2955,15 @@ struct death_knight_pet_t : public pet_t
     // almost immediately after spawning (excluding movement time if applicable).
     if ( dynamic )
     {
-      if ( main_hand_attack )
-        main_hand_attack->reset();
-      if ( off_hand_attack )
-        off_hand_attack->reset();
+      if ( this->main_hand_attack )
+        this->main_hand_attack->reset();
+      if ( this->off_hand_attack )
+        this->off_hand_attack->reset();
+      if ( this->pet_heartbeat_event )
+      {
+        event_t::cancel( this->pet_heartbeat_event );
+        this->pet_heartbeat_event = nullptr;
+      }
     }
   }
 
@@ -3294,6 +3333,7 @@ struct base_ghoul_pet_t : public death_knight_pet_t
     main_hand_weapon.swing_time = 2.0_s;
     main_hand_weapon.type       = WEAPON_BEAST;
     spawn_radius                = dk()->spell.summon_lesser_ghoul->effectN( 1 ).radius();
+    uses_heartbeat_event          = true;
   }
 
   void init_base_stats() override
@@ -5185,6 +5225,7 @@ struct mograine_pet_t final : public horseman_pet_t
     main_hand_weapon.swing_time = 2_s;
     off_hand_weapon.type        = WEAPON_BEAST;
     off_hand_weapon.swing_time  = 2_s;
+    uses_heartbeat_event          = true;
   }
 
   timespan_t dnd_duration() const
@@ -5529,6 +5570,7 @@ struct nazgrim_pet_t final : public horseman_pet_t
   {
     npc_id                      = owner->spell.summon_nazgrim->effectN( 1 ).misc_value1();
     main_hand_weapon.swing_time = 2_s;
+    uses_heartbeat_event          = true;
   }
 
   struct scourge_strike_shadow_nazgrim_t final : public horseman_melee_t
