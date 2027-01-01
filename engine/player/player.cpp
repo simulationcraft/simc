@@ -14521,7 +14521,7 @@ action_t* player_t::select_policy_action( execute_type et )
 
   // Features: raw values are stored, normalized values feed the network.
   std::vector<float> raw( n_in );
-  std::vector<double> cur( n_in );
+  std::vector<float> cur( n_in );
   for ( std::size_t i = 0; i < n_in; i++ )
   {
     const nn_input_t& input = parsed_policy->inputs[ i ];
@@ -14529,33 +14529,45 @@ action_t* player_t::select_policy_action( execute_type et )
     if ( std::isnan( v ) )
       throw std::runtime_error( fmt::format( "policy input '{}' evaluated to NaN", input.expression ) );
     raw[ i ] = static_cast<float>( std::clamp( v, -RAW_LIMIT, RAW_LIMIT ) );  // also maps +-inf
-    cur[ i ] = std::clamp( ( static_cast<double>( raw[ i ] ) - input.offset ) / input.scale, -NORM_LIMIT, NORM_LIMIT );
+    cur[ i ] = std::clamp( ( raw[ i ] - input.offset ) / input.scale, -NORM_LIMIT, NORM_LIMIT );
   }
 
   // Forward pass: y = act(W x + b) for each layer; the last layer gives one logit per action.
-  std::vector<double> next;
+  // The loops use local variables only. Otherwise MSVC assumes that writing to out may change, for instance,
+  // layer.n_out, and does not vectorize.
+  std::vector<float> next;
   for ( const nn_layer_t& layer : parsed_policy->layers )
   {
-    next.assign( layer.n_out, 0.0 );
-    for ( std::size_t o = 0; o < layer.n_out; o++ )
+    next = layer.bias;
+    const std::size_t n_layer_in  = layer.n_in;
+    const std::size_t n_layer_out = layer.n_out;
+    const float* in = cur.data();
+    const float* w  = layer.weights.data();
+    float* out      = next.data();
+    for ( std::size_t k = 0; k < n_layer_in; k++, w += n_layer_out )
     {
-      const double* w = &layer.weights[ o * layer.n_in ];
-      double s = layer.bias[ o ];
-      for ( std::size_t k = 0; k < layer.n_in; k++ )
-        s += w[ k ] * cur[ k ];
-      switch ( layer.activation )
-      {
-        case nn_activation_e::RELU:   s = std::max( s, 0.0 ); break;
-        case nn_activation_e::TANH:   s = std::tanh( s );     break;
-        case nn_activation_e::LINEAR: break;
-      }
-      next[ o ] = s;
+      const float x = in[ k ];
+      for ( std::size_t o = 0; o < n_layer_out; o++ )
+        out[ o ] += w[ o ] * x;
+    }
+    switch ( layer.activation )
+    {
+      case nn_activation_e::RELU:
+        for ( std::size_t o = 0; o < n_layer_out; o++ )
+          out[ o ] = out[ o ] > 0.0f ? out[ o ] : 0.0f;
+        break;
+      case nn_activation_e::TANH:
+        for ( std::size_t o = 0; o < n_layer_out; o++ )
+          out[ o ] = std::tanh( out[ o ] );
+        break;
+      case nn_activation_e::LINEAR:
+        break;
     }
     std::swap( cur, next );
   }
-  const std::vector<double>& logits = cur;
 
-  // Masked softmax (max-subtracted for numerical stability).
+  // Masked softmax (max-subtracted for numerical stability), in double precision: it is too small to matter for speed.
+  const std::vector<double> logits( cur.begin(), cur.end() );
   double max_logit = -std::numeric_limits<double>::infinity();
   for ( std::size_t a = 0; a < n_act; a++ )
     if ( available[ a ] )

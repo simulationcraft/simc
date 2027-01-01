@@ -16,6 +16,8 @@
 // The network computes, for each layer, y = act(W x + b), where the first
 // layer's input is the normalized feature vector (expr - offset) / scale and the
 // last layer's output is one score (logit) per action.
+//
+// Everything is evaluated in single precision, like in the trainer.
 
 #pragma once
 
@@ -25,7 +27,7 @@
 #include <vector>
 
 constexpr double RAW_LIMIT  = 1e6;   // keeps "infinite" expressions (e.g. time to die) finite
-constexpr double NORM_LIMIT = 10.0;  // clamp for normalized features
+constexpr float NORM_LIMIT  = 10.0f; // clamp for normalized features
 
 enum class nn_activation_e
 {
@@ -37,8 +39,8 @@ enum class nn_activation_e
 struct nn_input_t
 {
   std::string expression;  // unparsed sim expression, bound to the actor later
-  double offset = 0.0;
-  double scale  = 1.0;     // nonzero; feature = (value - offset) / scale
+  float offset = 0.0f;
+  float scale  = 1.0f;     // nonzero; feature = (value - offset) / scale
 };
 
 struct nn_layer_t
@@ -46,11 +48,11 @@ struct nn_layer_t
   std::size_t n_in  = 0;
   std::size_t n_out = 0;
   nn_activation_e activation = nn_activation_e::LINEAR;
-  std::vector<double> weights;  // row-major, n_out x n_in
-  std::vector<double> bias;     // n_out
+  std::vector<float> weights;  // column-major (all outputs of input 0, then input 1, ...), so evaluation vectorizes
+  std::vector<float> bias;     // n_out
 
-  double weight( std::size_t out, std::size_t in ) const
-  { return weights[ out * n_in + in ]; }
+  float weight( std::size_t out, std::size_t in ) const
+  { return weights[ in * n_out + out ]; }
 };
 
 struct nn_policy_data_t

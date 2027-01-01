@@ -59,7 +59,7 @@ public:
   { throw std::runtime_error( fmt::format( "{}:{}: {}", source, line_no, msg ) ); }
 
   // Appends exactly `expected` numbers from `line` to `out`.
-  void parse_numbers( const std::string& line, std::size_t expected, std::vector<double>& out ) const
+  void parse_numbers( const std::string& line, std::size_t expected, std::vector<float>& out ) const
   {
     const char* p = line.c_str();
     std::size_t count = 0;
@@ -68,7 +68,7 @@ public:
       while ( is_space( *p ) ) ++p;
       if ( *p == '\0' ) break;
       char* end = nullptr;
-      double v = std::strtod( p, &end );
+      float v = std::strtof( p, &end );
       if ( end == p || ( *end != '\0' && !is_space( *end ) ) )
         fail( "invalid number" );
       if ( !std::isfinite( v ) ) fail( "non-finite number" );
@@ -126,9 +126,9 @@ nn_policy_data_t read_nn_policy( const std::string& path )
     if ( tokens.size() != 3 ) r.fail( "expected '<expression> <offset> <scale>'" );
     nn_input_t input;
     input.expression = tokens[ 0 ];
-    input.offset     = util::to_double( tokens[ 1 ] );
-    input.scale      = util::to_double( tokens[ 2 ] );
-    if ( input.scale == 0.0 ) r.fail( "scale must be nonzero" );
+    input.offset     = static_cast<float>( util::to_double( tokens[ 1 ] ) );
+    input.scale      = static_cast<float>( util::to_double( tokens[ 2 ] ) );
+    if ( input.scale == 0.0f ) r.fail( "scale must be nonzero" );
     data.inputs.push_back( std::move( input ) );
   }
 
@@ -159,9 +159,15 @@ nn_policy_data_t read_nn_policy( const std::string& path )
     if ( layer.n_in != expected_in )
       r.fail( fmt::format( "layer input size {} does not match previous size {}", tokens[ 1 ], expected_in ) );
 
-    layer.weights.reserve( layer.n_in * layer.n_out );
+    layer.weights.resize( layer.n_in * layer.n_out );
+    std::vector<float> weight_row;
     for ( std::size_t row = 0; row < layer.n_out; ++row )
-      r.parse_numbers( r.expect( "weight row" ), layer.n_in, layer.weights );
+    {
+      weight_row.clear();
+      r.parse_numbers( r.expect( "weight row" ), layer.n_in, weight_row );
+      for ( std::size_t col = 0; col < layer.n_in; ++col )
+        layer.weights[ col * layer.n_out + row ] = weight_row[ col ];
+    }
 
     layer.bias.reserve( layer.n_out );
     r.parse_numbers( r.expect( "bias line" ), layer.n_out, layer.bias );
