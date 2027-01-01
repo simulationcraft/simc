@@ -24,7 +24,7 @@ struct proc_event_t : public event_t
 {
   dbc_proc_callback_t* cb;
   const spell_data_t* spell;
-  player_t* target; 
+  player_t* target;
   action_state_t* source_state;
 #ifndef NDEBUG
   std::string debug_str;
@@ -222,7 +222,10 @@ void dbc_proc_callback_t::trigger( const proc_data_t& source_data, player_t* tar
     if ( type != proc_trigger_type_e::TRIGGER_HEARTBEAT )
     {
       if ( source_data->ok() )
-        source_str = fmt::format( " {}", *source_data.spell );
+      {
+        source_str = fmt::format( " {} [{}]", *source_data.spell,
+          state ? state->action->name_str : "none" );
+      }
       else if ( state && state->action )
         source_str = fmt::format( " {}", state->action->name_str );
       else
