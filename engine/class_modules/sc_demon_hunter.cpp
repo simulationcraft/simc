@@ -5750,7 +5750,6 @@ struct the_hunt_dot_t : public demon_hunter_spell_t
     if ( p->specialization() == DEMON_HUNTER_DEVOURER && p->talent.scarred.demonic_intensity->ok() )
     {
       add_parse_entry( ta_multiplier_effects )
-          .set_buff( p->buff.metamorphosis )
           .set_value( p->talent.scarred.demonic_intensity->effectN( 2 ).percent() )
           .set_eff( &p->talent.scarred.demonic_intensity->effectN( 2 ) )
           .set_note( "Scripted effect" )
@@ -5782,7 +5781,6 @@ struct the_hunt_base_t : public hungering_slash_trigger_t<
       if ( p->specialization() == DEMON_HUNTER_DEVOURER && p->talent.scarred.demonic_intensity->ok() )
       {
         add_parse_entry( da_multiplier_effects )
-            .set_buff( p->buff.metamorphosis )
             .set_value( p->talent.scarred.demonic_intensity->effectN( 2 ).percent() )
             .set_eff( &p->talent.scarred.demonic_intensity->effectN( 2 ) )
             .set_note( "Scripted effect" )
@@ -5837,8 +5835,8 @@ struct the_hunt_base_t : public hungering_slash_trigger_t<
   {
     // The Hunt charges to its target, so the leap scales with distance. A Devourer that opens
     // distance with Vengeful Retreat first stays airborne long enough to enter Metamorphosis
-    // mid-leap, so the impact lands during Meta and is empowered by Demonic Intensity just like
-    // Predator's Wake. In melee, and for other specs, the flat short travel is kept.
+    // mid-leap, so the impact lands during Meta just like Predator's Wake. In melee, and for other
+    // specs, the flat short travel is kept.
     if ( dh()->specialization() == DEMON_HUNTER_DEVOURER && dh()->buff.vengeful_retreat_move->check() )
     {
       const double distance = dh()->buff.vengeful_retreat_move->distance_moved;
