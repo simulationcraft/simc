@@ -6320,6 +6320,20 @@ void celestial_earthshaper( special_effect_t& effect )
   new dbc_proc_callback_t( effect.player, effect );
 }
 
+// 1312105 Driver
+// 1319620 Damage
+void extirpators_ruinous_greatspear( special_effect_t& effect )
+{
+  auto damage = create_proc_action<generic_proc_t>( "reorigination_strike", effect, 1319620 );
+  damage->reduced_aoe_targets = 1;
+  damage->aoe = damage->data().effectN( 1 ).chain_target();
+  damage->base_dd_min = damage->base_dd_max += effect.driver()->effectN( 1 ).average( effect );
+
+  effect.execute_action = damage;
+
+  new dbc_proc_callback_t( effect.player, effect );
+}
+
 }  // namespace weapons
 
 namespace armors
@@ -7862,6 +7876,7 @@ void register_special_effects()
   register_special_effect( 1323362, weapons::echoes_of_midnight );
   register_special_effect( 1323468, DISABLED_EFFECT );  // Vestiges of the Void 2pc, handled by echoes_of_midnight
   register_special_effect( 1323376, weapons::celestial_earthshaper );
+  register_special_effect( 1312105, weapons::extirpators_ruinous_greatspear );
   reset_version_check();
   // Armor
   register_special_effect( 1271211, armors::eternal_voidsong_chain );
