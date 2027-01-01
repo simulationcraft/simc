@@ -5542,7 +5542,14 @@ struct spirit_bomb_t : public demon_hunter_spell_t
   struct spirit_bomb_damage_t
     : public meteoric_fall_trigger_t<otherworldly_focus_benefit_t<dark_matter_trigger_t<demon_hunter_spell_t>>>
   {
-    spirit_bomb_damage_t( util::string_view name, demon_hunter_t* p ) : base_t( name, p, p->spec.spirit_bomb_damage )
+    double per_soul_fragment_increase;
+    timespan_t mid3_vengeance_2pc_delay;
+
+    spirit_bomb_damage_t( util::string_view name, demon_hunter_t* p )
+      : base_t( name, p, p->spec.spirit_bomb_damage ),
+        per_soul_fragment_increase( p->talent.vengeance.spirit_bomb->effectN( 1 ).percent() ),
+        mid3_vengeance_2pc_delay(
+            timespan_t::from_seconds( p->set_bonuses.mid3_vengeance_2pc->effectN( 1 ).base_value() ) )
     {
       background = dual   = true;
       aoe                 = -1;
@@ -5560,9 +5567,8 @@ struct spirit_bomb_t : public demon_hunter_spell_t
 
       if ( dh()->set_bonuses.mid3_vengeance_2pc->ok() )
       {
-        make_event<delayed_execute_event_t>(
-            *sim, dh(), dh()->active.void_explosion, target,
-            timespan_t::from_seconds( dh()->set_bonuses.mid3_vengeance_2pc->effectN( 1 ).base_value() ) );
+        make_event<delayed_execute_event_t>( *sim, dh(), dh()->active.void_explosion, target,
+                                             mid3_vengeance_2pc_delay );
       }
     }
 
@@ -5590,14 +5596,8 @@ struct spirit_bomb_t : public demon_hunter_spell_t
     {
       double m = base_t::composite_da_multiplier( s );
 
-      auto state = debug_cast<const spirit_bomb_state_t*>( s );
-
-      double per_fragment_increase = data().effectN( 1 ).percent();
-      if ( dh()->talent.vengeance.untethered_rage_2->ok() )
-      {
-        per_fragment_increase += dh()->talent.vengeance.untethered_rage_2->effectN( 1 ).percent();
-      }
-      m *= 1.0 + per_fragment_increase * state->soul_fragments_consumed;
+      const auto state = debug_cast<const spirit_bomb_state_t*>( s );
+      m *= 1.0 + per_soul_fragment_increase * state->soul_fragments_consumed;
 
       return m;
     }
@@ -5611,6 +5611,9 @@ struct spirit_bomb_t : public demon_hunter_spell_t
       max_fragments_consumed( static_cast<unsigned>( data().effectN( 2 ).base_value() ) )
   {
     may_miss = proc = callbacks = false;
+
+    if ( !data().ok() )
+      return;
 
     damage = p->get_background_action<spirit_bomb_damage_t>( "spirit_bomb_damage" );
     add_child( damage );
