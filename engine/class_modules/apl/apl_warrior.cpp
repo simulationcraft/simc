@@ -373,7 +373,7 @@ void protection( player_t* p )
   default_->add_action( "run_action_list,name=colossus_st,if=talent.demolish" );
   default_->add_action( "run_action_list,name=thane_st,if=talent.lightning_strikes" );
 
-  colossus_aoe->add_action( "thunder_clap,if=buff.ravager.up&!dot.rend_dot.ticking" );
+  colossus_aoe->add_action( "thunder_clap,if=!dot.rend_dot.ticking" );
   colossus_aoe->add_action( "revenge,if=buff.revenge.up" );
   colossus_aoe->add_action( "shield_slam,if=buff.phalanx.up&(buff.violent_outburst.up|rage<30)" );
   colossus_aoe->add_action( "thunder_clap,if=rage<30" );
