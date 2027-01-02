@@ -1211,8 +1211,7 @@ struct pull_event_t final : raid_event_t
           p->in_boss_encounter++;
 
         // wake up any ready_trigger players since they are not constantly polling
-        if ( p->ready_type == ready_e::READY_TRIGGER && !p->readying )
-          p->schedule_ready();
+        p->trigger_ready();
       }
     }
 

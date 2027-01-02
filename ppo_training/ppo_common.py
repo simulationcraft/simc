@@ -1,17 +1,23 @@
-"""NumPy-only helpers for the PPO trainer: policy file I/O, normalization, GAE, running simc."""
+"""Policy files and running simc. Everything the trainer knows about simc's interface is in this file."""
 
+import json
 import os
+import shutil
 import subprocess
 
 import numpy as np
 
 
+class TrainingError(RuntimeError):
+    """A problem the user can fix. Shown without a stack trace."""
+
+
 # ---------------------------------------------------------------------------
-# Policy files (format version 1, see nn_policy.hpp)
+# Policy files (format version 1, see engine/player/nn_policy.hpp)
 # ---------------------------------------------------------------------------
 
 def _content_lines(path):
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         for raw in f:
             line = raw.strip()
             if line and not line.startswith("#"):
@@ -19,59 +25,43 @@ def _content_lines(path):
 
 
 def read_policy_header(path):
-    """Reads the version/inputs/actions sections of a policy file; layers are ignored.
+    """Reads the version, inputs and actions sections of a policy file; the layers are ignored.
 
-    Returns (expressions, actions). Input lines must be '<expression> <offset> <scale>';
-    the offset and scale are ignored (the trainer computes its own).
+    Returns (expressions, actions). The offsets and scales of the inputs are ignored too, because the
+    trainer measures its own.
     """
     lines = _content_lines(path)
 
+    def following(what):
+        line = next(lines, None)
+        if line is None:
+            raise TrainingError(f"{path}: unexpected end of file, expected {what}")
+        return line
+
     def keyed(key):
-        parts = next(lines).split()
-        if len(parts) != 2 or parts[0] != key:
-            raise ValueError(f"{path}: expected '{key} <n>'")
-        return parts[1]
+        parts = following(f"'{key} <n>'").split()
+        if len(parts) != 2 or parts[0] != key or not parts[1].isdigit():
+            raise TrainingError(f"{path}: expected '{key} <n>', got '{' '.join(parts)}'")
+        return int(parts[1])
 
-    if keyed("version") != "1":
-        raise ValueError(f"{path}: unsupported version")
+    if keyed("version") != 1:
+        raise TrainingError(f"{path}: unsupported version")
     expressions = []
-    for _ in range(int(keyed("inputs"))):
-        parts = next(lines).rsplit(None, 2)
+    for _ in range(keyed("inputs")):
+        parts = following("an input line").split()
         if len(parts) != 3:
-            raise ValueError(f"{path}: input lines must be '<expression> <offset> <scale>'")
+            raise TrainingError(f"{path}: an input line must be '<expression> <offset> <scale>' with no spaces "
+                                f"in the expression, got '{' '.join(parts)}'. Is the 'inputs' count right?")
         expressions.append(parts[0])
-    actions = [next(lines) for _ in range(int(keyed("actions")))]
-    if len(set(actions)) != len(actions):
-        raise ValueError(f"{path}: duplicate actions")
+    actions = [following("an action line") for _ in range(keyed("actions"))]
+    extra = next(lines, None)
+    if extra is not None and not extra.startswith("layer "):
+        raise TrainingError(f"{path}: unexpected line after the actions: '{extra}'. Is the 'actions' count right?")
+    for what, items in (("input", expressions), ("action", actions)):
+        duplicates = sorted({x for x in items if items.count(x) > 1})
+        if duplicates:
+            raise TrainingError(f"{path}: duplicate {what} '{duplicates[0]}'")
     return expressions, actions
-
-
-def read_policy_layers(path):
-    """Reads a full policy file. Returns (inputs [(expr, offset, scale)], actions, layers [(W, b, act)])."""
-    lines = list(_content_lines(path))
-    pos = 0
-
-    def take():
-        nonlocal pos
-        pos += 1
-        return lines[pos - 1]
-
-    assert take() == "version 1"
-    n_in = int(take().split()[1])
-    inputs = []
-    for _ in range(n_in):
-        e, o, s = take().rsplit(None, 2)
-        inputs.append((e, float(o), float(s)))
-    n_act = int(take().split()[1])
-    actions = [take() for _ in range(n_act)]
-    layers = []
-    while pos < len(lines):
-        _, a, b, act = take().split()
-        a, b = int(a), int(b)
-        W = np.array([[float(x) for x in take().split()] for _ in range(b)]).reshape(b, a)
-        bias = np.array([float(x) for x in take().split()])
-        layers.append((W, bias, act))
-    return inputs, actions, layers
 
 
 def write_policy(path, expressions, offsets, scales, actions, layers):
@@ -82,73 +72,102 @@ def write_policy(path, expressions, offsets, scales, actions, layers):
     out = ["version 1", f"inputs {len(expressions)}"]
     out += [f"{e} {fmt(o)} {fmt(s)}" for e, o, s in zip(expressions, offsets, scales)]
     out += [f"actions {len(actions)}"] + list(actions)
-    for W, b, act in layers:
+    for W, b, activation in layers:
         n_out, n_in = W.shape
-        out.append(f"layer {n_in} {n_out} {act}")
+        out.append(f"layer {n_in} {n_out} {activation}")
         out += [" ".join(fmt(w) for w in row) for row in W]
         out.append(" ".join(fmt(x) for x in b))
     tmp = path + ".tmp"
-    with open(tmp, "w") as f:
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(out) + "\n")
     os.replace(tmp, path)
 
 
-# ---------------------------------------------------------------------------
-# Statistics
-# ---------------------------------------------------------------------------
-
-def feature_normalization(raw_features, min_std=1e-6):
-    """Per-feature (offset, scale) = (mean, std); constant features get scale 1."""
-    x = raw_features.astype(np.float64)
-    offset = x.mean(axis=0)
-    scale = x.std(axis=0)
-    scale[scale < min_std] = 1.0
-    return offset, scale
-
-
-def episode_returns(traj):
-    return np.bincount(traj.episode, weights=traj.reward, minlength=traj.episodes)
-
-
-def gae(rewards, values, times, terminal, lam_per_sec):
-    """Undiscounted (gamma = 1) GAE with a time-based lambda: lambda_t = lam_per_sec ** dt.
-
-    Every episode ends with a true termination (no bootstrapping past the last step).
-    Returns (advantages, value_targets).
-    """
-    n = len(rewards)
-    adv = np.empty(n)
-    r = rewards.tolist()
-    v = values.tolist()
-    tm = times.tolist()
-    term = terminal.tolist()
-    next_adv = 0.0
-    for t in range(n - 1, -1, -1):
-        if term[t]:
-            delta = r[t] - v[t]
-            next_adv = delta
-        else:
-            delta = r[t] + v[t + 1] - v[t]
-            next_adv = delta + (lam_per_sec ** (tm[t + 1] - tm[t])) * next_adv
-        adv[t] = next_adv
-    return adv, adv + values
-
-
-def explained_variance(pred, target):
-    var = np.var(target)
-    return float("nan") if var == 0 else float(1.0 - np.var(target - pred) / var)
+def add_condition(action_line, condition):
+    """The action line with one more condition, joined to an existing if= by 'and'."""
+    options = action_line.split(",")
+    for i, option in enumerate(options[1:], 1):
+        if option.startswith("if="):
+            options[i] = f"if=({option[3:]})&({condition})"
+            return ",".join(options)
+    return f"{action_line},if={condition}"
 
 
 # ---------------------------------------------------------------------------
-# Running the simulator
+# Running simc
 # ---------------------------------------------------------------------------
 
-def run_simc(simc, profile, policy_path, trajectory_path, iterations, seed, extra_args, log_path):
-    cmd = list(simc) + [profile, f"policy={policy_path}", f"trajectory={trajectory_path}",
-                        f"iterations={iterations}", f"seed={seed}"] + list(extra_args)
-    with open(log_path, "w") as log:
-        result = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT)
-    if result.returncode != 0:
-        raise RuntimeError(f"simc failed with exit code {result.returncode}; see {log_path}")
-    if not os.path.exists(trajectory_path):
-        raise RuntimeError(f"simc did not write {trajectory_path}; see {log_path}")
+def find_simc():
+    """Looks for simc in the current directory, in this source tree and on the PATH."""
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for directory in (os.getcwd(), repo, os.path.join(repo, "engine"), os.path.join(repo, "build")):
+        for name in ("simc", "simc.exe", "simc64.exe"):
+            path = os.path.join(directory, name)
+            if os.path.isfile(path) and os.access(path, os.X_OK):
+                return path
+    return shutil.which("simc") or shutil.which("simc64")
+
+
+class Simc:
+    """Runs one profile. `command` may contain options that have to come before the profile."""
+
+    def __init__(self, command, profile, extra_args, log_path):
+        # A plain path may contain spaces; a command with options is split on them.
+        self.command = [command] if os.path.isfile(command) else command.split()
+        if not self.command or shutil.which(self.command[0]) is None:
+            raise TrainingError(f"simc not found: '{command}'. Pass its location with --simc.")
+        self.profile, self.extra_args, self.log_path = profile, list(extra_args), log_path
+
+    def run(self, actor_options, iterations, seed):
+        # The trainer's own options come last, so they win over the profile and --simc-arg. target_error would
+        # make simc choose the number of fights, and deterministic would repeat the same fights every round.
+        command = (self.command + [self.profile] + actor_options + self.extra_args
+                   + [f"iterations={iterations}", f"seed={seed}", "target_error=0", "deterministic=0"])
+        with open(self.log_path, "w", encoding="utf-8") as log:
+            log.write(" ".join(command) + "\n\n")
+            log.flush()
+            code = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT).returncode
+        if code != 0:
+            with open(self.log_path, encoding="utf-8", errors="replace") as log:
+                tail = "".join(log.readlines()[2:][-15:])
+            raise TrainingError(f"simc failed with exit code {code}; its last output was\n\n{tail}\n"
+                                f"The command and the complete output are in {self.log_path}")
+
+    def collect(self, policy_path, trajectory_path, iterations, seed):
+        """Plays fights with randomly sampled actions and records every decision."""
+        # simc discards its first iteration, hence one more.
+        self.run([f"policy={policy_path}", f"trajectory={trajectory_path}"], iterations + 1, seed)
+        if not os.path.exists(trajectory_path):
+            raise TrainingError(f"simc did not write {trajectory_path}. Was it built from a branch that supports "
+                                f"policy training? See {self.log_path}")
+
+    def evaluate(self, policy_path, iterations, seed):
+        """Mean DPS and its standard error; always the best-rated action. Without a policy: the action list."""
+        report = self.log_path + ".json"
+        self.run(([f"policy={policy_path}"] if policy_path else []) + [f"json2={report}"], iterations + 1, seed)
+        with open(report, encoding="utf-8") as f:
+            players = json.load(f)["sim"]["players"]
+        os.remove(report)
+        if len(players) != 1:
+            raise TrainingError(f"the profile defines {len(players)} actors "
+                                f"({', '.join(p['name'] for p in players)}); train with exactly one")
+        dps = players[0]["collected_data"]["dps"]
+        return float(dps["mean"]), float(dps.get("mean_std_dev", float("nan")))
+
+
+# ---------------------------------------------------------------------------
+# Input ranges
+# ---------------------------------------------------------------------------
+
+NEVER = 1e5  # simc reports events that never happen as times of this size or more
+
+
+def input_ranges(raw):
+    """Smallest and largest value of every input, ignoring 'never'. Constant inputs get a range of 1."""
+    real = np.abs(raw) < NEVER
+    low = np.where(real, raw, np.inf).min(axis=0).astype(np.float64)
+    high = np.where(real, raw, -np.inf).max(axis=0).astype(np.float64)
+    seen = low <= high
+    low, high = np.where(seen, low, 0.0), np.where(seen, high, 1.0)
+    constant = high - low < 1e-6
+    return np.where(constant, np.minimum(low, 0.0), low), np.where(constant, np.maximum(high, 1.0), high)

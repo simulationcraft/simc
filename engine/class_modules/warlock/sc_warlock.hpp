@@ -14,7 +14,8 @@ enum dimensional_rift_pet_e
   DR_PET_SHADOWY_TEAR,
   DR_PET_UNSTABLE_TEAR,
   DR_PET_CHAOS_TEAR,
-  DR_PET_OVERFIEND
+  DR_PET_OVERFIEND,
+  DR_PET_MAX
 };
 
 enum dominion_of_argus_pet_e
@@ -25,6 +26,14 @@ enum dominion_of_argus_pet_e
   DOA_PET_GRAND_WARLOCK,
   DOA_PET_INQUISITOR,
   DOA_PET_MAX
+};
+
+enum ua_application_e
+{
+  UA_APPLICATION_REGULAR,
+  UA_APPLICATION_SHARED_SUFFERING,
+  UA_APPLICATION_SEED,
+  UA_APPLICATION_MAX
 };
 
 struct warlock_t;
@@ -93,10 +102,10 @@ struct warlock_td_t : public actor_target_data_t
   } dots;
 
   double soc_threshold; // Aff - Seed of Corruption counts damage from cross-spec spells such as Drain Life
+  double soc_effectiveness; // Aff - Seed of Corruption effectiveness is tracked per target
 
-  // 12.1 Affliction 4pc UA
-  int ua_regular_stacks;
-  int ua_seed_stacks;
+  // UA stacks tracking for different application types
+  std::array<int, UA_APPLICATION_MAX> ua_stacks;
   // Track the independent expiration of each UA stack
   std::vector<event_t*> ua_stack_drop_events;
 
@@ -106,15 +115,17 @@ struct warlock_td_t : public actor_target_data_t
   void reset()
   {
     soc_threshold = 0;
+    soc_effectiveness = 1.0;
     reset_ua_stack_tracking();
   }
 
   void target_demise();
 
-  int count_affliction_dots() const;
-  void ua_stack_applied( bool is_seed_ua = false );
-  void ua_stack_expired( bool is_seed_ua = false );
+  int count_affliction_dots( bool exclude_soc = false, bool exclude_ua = false, bool exclude_haunt = false ) const;
+  void ua_stack_applied( ua_application_e application );
+  void ua_stack_expired( ua_application_e application );
   void reset_ua_stack_tracking();
+  bool ua_has_reduced_stacks() const;
   double ua_calculate_damage_stacks() const;
   timespan_t ua_stack_remains( int min_stacks ) const; // Time until the target has fewer than min_stacks UA stacks
 };
@@ -271,10 +282,11 @@ public:
   player_t* havoc_target;
   std::vector<action_t*> havoc_spells; // Used for smarter target cache invalidation.
   player_t* haunt_target; // Used for tracking the current haunt target
+  int last_soc_compounding_horror_stacks; // Compounding Horror stacks present when the last SoC cast completed
   std::vector<event_t*> wild_imp_spawns; // Used for tracking incoming imps from HoG TODO: Is this still needed with faster spawns?
   int diabolic_ritual; // Used to cycle between the three different Diabolic Ritual buffs
   bool demonic_art_buff_replaced; // Used to not spawn the Demonic Art demon if the buff is replaced by another
-  timespan_t wild_imp_ic_shared_offset; // Used as a shared offset when scheduling Wild Imp Infernal Command periodic events
+  timespan_t pet_periodic_update_shared_offset; // Used as a shared offset when scheduling Pets periodic events
 
   unsigned n_active_pets;
 
@@ -404,6 +416,7 @@ public:
 
     player_talent_t practiced_pestilence;
     player_talent_t summon_darkglare;
+    const spell_data_t* darkglare_summon; // Summon spell
     const spell_data_t* eye_beam; // Darkglare pet ability
     const spell_data_t* darkglare_presence_buff; // DoT +% dmg buff
     // Summoner's Embrace (shared with Destruction)
@@ -415,7 +428,7 @@ public:
     player_talent_t eye_contract;
     player_talent_t malefic_grasp;
     const spell_data_t* malefic_grasp_2;
-    const spell_data_t* malefic_grasp_3;
+    const spell_data_t* malefic_grasp_override_buff;
     const spell_data_t* agony_mg;
     const spell_data_t* unstable_affliction_mg;
     const spell_data_t* corruption_mg;
@@ -440,6 +453,18 @@ public:
     player_talent_t deaths_embrace;
     player_talent_t hedonic_gorging;
     player_talent_t sow_the_seeds;
+
+    // 12.2.0 new talent spells
+    player_talent_t pure_agony;
+    player_talent_t shadow_mastery;
+    player_talent_t compounding_horror;
+    const spell_data_t* compounding_horror_buff;
+    const spell_data_t* compounding_horror_ua_dmg;
+    player_talent_t mystic_vulnerability;
+    player_talent_t soul_mastery;
+    const spell_data_t* soul_mastery_buff;
+    player_talent_t shared_suffering;
+    player_talent_t shatter_soul;
 
     // Affliction Apex
     player_talent_t shadow_of_nathreza_1;
@@ -490,6 +515,7 @@ public:
     player_talent_t blighted_maw;
     const spell_data_t* blighted_maw_dmg;
     player_talent_t improved_demonic_tactics;
+    const spell_data_t* improved_demonic_tactics_2; // Periodic data
     player_talent_t empowered_felstorm;
 
     player_talent_t spiteful_reconstitution; // Increased Implosion damage and consuming Demonic Core may spawn a Wild Imp
@@ -637,7 +663,8 @@ public:
     player_talent_t embers_of_nihilam_1;
     player_talent_t embers_of_nihilam_2;
     player_talent_t embers_of_nihilam_3;
-    const spell_data_t* echo_of_sargeras; // Damage spell (1265884)
+    const spell_data_t* echo_of_sargeras; // Missile spell (1277879)
+    const spell_data_t* echo_of_sargeras_dmg; // Damage spell (1265884)
     const spell_data_t* vision_of_nihilam; // Crit/Haste buff (1265939)
   } talents;
 
@@ -734,6 +761,7 @@ public:
     const spell_data_t* shared_fate_dot;
     player_talent_t feast_of_souls;
     const spell_data_t* marked_soul;
+    const spell_data_t* seeds_of_their_demise_energize;
 
     player_talent_t wicked_reaping;
     const spell_data_t* wicked_reaping_dmg;
@@ -774,6 +802,7 @@ public:
     action_t* echo_of_sargeras_rof;
     action_t* embers_of_nihilam;
     action_t* shadow_of_nathreza;
+    action_t* compounding_horror_ua_dmg;
   } proc_actions;
 
   struct pet_summons_t
@@ -809,6 +838,7 @@ public:
     proc_data_t demonbolt_energize;
     proc_data_t incinerate_energize;
     proc_data_t marked_soul;
+    proc_data_t seeds_of_their_demise_energize;
   } proc_data_entries;
 
   struct tier_sets_t
@@ -829,6 +859,18 @@ public:
     const spell_data_t* wl_destruction_12_1_class_set_2pc;
     const spell_data_t* wl_destruction_12_1_class_set_4pc;
     const spell_data_t* dark_titans_mark_debuff;
+    const spell_data_t* wl_affliction_12_2_class_set_2pc;
+    const spell_data_t* wl_affliction_12_2_class_set_4pc;
+    const spell_data_t* summoning_sickness_buff;
+    const spell_data_t* wl_demonology_12_2_class_set_2pc;
+    const spell_data_t* wl_demonology_12_2_class_set_4pc;
+    const spell_data_t* wl_destruction_12_2_class_set_2pc;
+    const spell_data_t* void_fire;
+    const spell_data_t* wl_destruction_12_2_class_set_4pc;
+    const spell_data_t* wild_magic_chaos_bolt_buff;
+    const spell_data_t* wild_magic_rain_of_fire_buff;
+    const spell_data_t* wild_magic_shadowburn_buff;
+    const spell_data_t* wild_magic_soul_fire_buff;
   } tier;
 
   // Cooldowns - Used for accessing cooldowns outside of their respective actions, such as reductions/resets
@@ -836,6 +878,8 @@ public:
   {
     propagate_const<cooldown_t*> haunt;
     propagate_const<cooldown_t*> dark_harvest;
+    propagate_const<cooldown_t*> cull_the_weak_icd;
+    propagate_const<cooldown_t*> shared_suffering_ua;
     propagate_const<cooldown_t*> soul_fire;
     propagate_const<cooldown_t*> summon_doomguard;
     propagate_const<cooldown_t*> felstorm_icd;
@@ -853,8 +897,11 @@ public:
     // Affliction Buffs
     propagate_const<buff_t*> nightfall;
     propagate_const<buff_t*> darkglare_presence;
+    propagate_const<buff_t*> malefic_grasp_override;
     propagate_const<buff_t*> shard_instability;
     propagate_const<buff_t*> cascading_calamity;
+    propagate_const<buff_t*> soul_mastery;
+    propagate_const<buff_t*> compounding_horror;
     propagate_const<buff_t*> seed_of_corruption_is_out_dnt;
     propagate_const<buff_t*> unstable_empowerment;
 
@@ -884,6 +931,10 @@ public:
     propagate_const<buff_t*> alythesss_ire;
     propagate_const<buff_t*> summon_overfiend;
     propagate_const<buff_t*> vision_of_nihilam;
+    propagate_const<buff_t*> wild_magic_chaos_bolt;
+    propagate_const<buff_t*> wild_magic_rain_of_fire;
+    propagate_const<buff_t*> wild_magic_shadowburn;
+    propagate_const<buff_t*> wild_magic_soul_fire;
 
     // Diabolist Buffs
     propagate_const<buff_t*> ritual_overlord;
@@ -933,6 +984,7 @@ public:
     // Hellcaller
     gain_t* wither;
     gain_t* wither_crits;
+    gain_t* seeds_of_their_demise;
 
     // Soul Harvester
     gain_t* feast_of_souls;
@@ -946,10 +998,12 @@ public:
 
     // Affliction
     proc_t* nightfall;
-    proc_t* shadowbolt_volley;
-    proc_t* ravenous_afflictions;
     proc_t* shard_instability;
+    proc_t* shadowbolt_volley;
+    proc_t* pure_agony;
     proc_t* fatal_echoes;
+    proc_t* compounding_horror;
+    proc_t* ravenous_afflictions;
     proc_t* wrath_of_nathreza;
 
     // Demonology
@@ -1021,9 +1075,10 @@ public:
 
   struct prd_rng_t
   {
+    accumulated_rng_t* shard_instability;
     accumulated_rng_t* cunning_cruelty;
-    accumulated_rng_t* shard_instability_ds;
-    accumulated_rng_t* shard_instability_sb;
+    accumulated_rng_t* pure_agony;
+    accumulated_rng_t* compounding_horror;
     accumulated_rng_t* fatal_echoes;
     accumulated_rng_t* fiendish_cruelty;
     accumulated_rng_t* chaotic_inferno;
@@ -1157,7 +1212,8 @@ public:
   void add_rng_option( warlock_t::rng_settings_t::rng_setting_t& );
   int get_spawning_imp_count(); // TODO: Decide if still needed
   timespan_t time_to_imps( int count ); // TODO: Decide if still needed
-  int active_demon_count( bool include_diabolist = true ) const;
+  int sacrificed_souls_demon_count() const;
+  int active_demon_count() const;
   std::pair<timespan_t, timespan_t> dreadstalkers_delay_duration_adjustment_helper( const player_t& target ); // TODO: Move to helpers? or implement in call_dreadstalkers_t?
   void create_actions() override;
   void create_affliction_proc_actions();
@@ -1308,9 +1364,9 @@ namespace helpers
 
   struct ua_stack_drop_event_t : public player_event_t
   {
-    ua_stack_drop_event_t( warlock_t*, dot_t*, timespan_t, bool = false );
+    ua_stack_drop_event_t( warlock_t*, dot_t*, timespan_t, ua_application_e );
     dot_t* dot;
-    bool is_seed_applied;
+    ua_application_e application;
     virtual const char* name() const override;
     virtual void execute() override;
   };
@@ -1323,10 +1379,16 @@ namespace helpers
 
   void trigger_echo_of_sargeras( warlock_t* p, player_t* target, action_t* echo_action, proc_t* proc );
 
+  void trigger_cull_the_weak( warlock_t* p );
+
+  void trigger_compounding_horror( warlock_t* p );
+
   void trigger_wrath_of_nathreza( warlock_t* p, player_t* target );
 
   void trigger_isolated_implosion( warlock_t* p, pets::demonology::wild_imp_pet_t* imp, player_t* target );
 
   void update_unstable_empowerment_buff( warlock_t* p );
+
+  void trigger_doom_proc( warlock_t* p, player_t* target, int stacks );
 }
 }  // namespace warlock

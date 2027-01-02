@@ -19,6 +19,8 @@ struct redoubt_buff_t;
 struct sentinel_buff_t;
 struct sentinel_decay_buff_t;
 struct execution_sentence_debuff_t;
+struct corrupted_buff_t;
+struct corrupted_empowered_buff_t;
 }  // namespace buffs
 const int MAX_START_OF_COMBAT_HOLY_POWER = 1;
 
@@ -154,6 +156,8 @@ public:
 
     action_t* afterimage;
     action_t* guided_prayer;
+
+    action_t* void_infused_echo;
   } active;
 
   // Buffs
@@ -267,7 +271,9 @@ public:
     buff_t* winning_streak; // Ret TWW2 2pc
     buff_t* all_in; // Ret TWW2 4pc
 
-    buff_t* light_blessed_shield; // Prot Midnight 4p
+    buff_t* light_blessed_shield; // Prot MID1 4pc
+    buffs::corrupted_buff_t* corrupted; // Ret MID3 2pc
+    buffs::corrupted_empowered_buff_t* corrupted_empowered;  // Ret Mid3 4pc
   } buffs;
 
   // Gains
@@ -392,6 +398,7 @@ public:
     proc_t* as_grand_crusader_cs;
     proc_t* as_grand_crusader_ror_sw;
     proc_t* as_grand_crusader_ror_hb;
+    proc_t* as_mid3_4pc;
 
     proc_t* divine_inspiration;
 
@@ -464,6 +471,7 @@ public:
 
     // Tier stuff
     const spell_data_t* unrelenting_edict;
+    const spell_data_t* void_infused_echo;
   } spells;
 
   struct rppms_t {
@@ -1111,6 +1119,26 @@ struct sentinel_decay_buff_t : public buff_t
   void expire_override( int expiration_stacks, timespan_t remaining_duration ) override;
 };
 
+struct corrupted_buff_t:public buff_t
+{
+  corrupted_buff_t( paladin_t* p );
+  void start( int stacks, double value, timespan_t duration ) override;
+  void expire_override( int expiration_stacks, timespan_t remaining_duration ) override;
+  void reset() override;
+
+  private:
+    void schedule_threshold();
+
+    paladin_t* p;
+    timespan_t threshold;
+    event_t* threshold_event;
+};
+
+struct corrupted_empowered_buff_t : public buff_t
+{
+  corrupted_empowered_buff_t( paladin_t* p );
+};
+
 }  // namespace buffs
 
 // ==========================================================================
@@ -1129,7 +1157,7 @@ public:
   // Damage increase whitelists
   struct affected_by_t
   {
-    bool avenging_wrath, divine_purpose, divine_purpose_cost;  // Shared
+    bool avenging_wrath, divine_purpose_cost;  // Shared
     bool crusade, highlords_judgment, highlords_judgment_hidden,
       rise_from_ash; // Ret
     bool avenging_crusader;                                                                // Holy
@@ -1178,7 +1206,6 @@ public:
     this->affected_by.avenging_wrath      = this->data().affected_by( p->spells.avenging_wrath->effectN( 2 ) );
     this->affected_by.sentinel            = this->data().affected_by( p->talents.sentinel->effectN( 1 ) );
     this->affected_by.divine_purpose_cost = this->data().affected_by( p->spells.divine_purpose_buff->effectN( 1 ) );
-    this->affected_by.divine_purpose      = this->data().affected_by( p->spells.divine_purpose_buff->effectN( 2 ) );
 
     if ( this->data().ok() )
     {
@@ -1244,7 +1271,13 @@ public:
       {
         paladin_td_t* td = this->td( s->target );
         if ( td->debuff.judgment->up() )
+        {
           td->debuff.judgment->decrement();
+          if ( p()->sets->has_set_bonus( PALADIN_RETRIBUTION, MID3, B2 ) && !p()->buffs.corrupted->up() )
+          {
+            p()->buffs.corrupted->trigger();
+          }
+        }
       }
     }
 
@@ -1262,13 +1295,11 @@ public:
     {
       if ( affected_by.highlords_judgment )
       {
-        double mastery_amount = p()->cache.mastery_value();
         if ( affected_by.highlords_judgment_hidden && p()->talents.highlords_wrath->ok() )
         {
-          // TODO: this has gotta be wrong. Where's the actual spell data for this?
-          mastery_amount *= 1.0 + (p()->talents.highlords_wrath->effectN( 3 ).percent() / p()->talents.highlords_wrath->effectN( 2 ).base_value());
+          am *= 1.0 + p()->cache.mastery() * p()->spells.highlords_judgment_hidden->effectN( 1 ).mastery_value();
         }
-        am *= 1.0 + mastery_amount;
+        am *= 1.0 + p()->cache.mastery_value();
       }
     }
 
@@ -1764,9 +1795,16 @@ struct delayed_execute_event_t : public event_t
 {
   action_t* action;
   player_t* target;
+  double mul = 1.0;
 
   delayed_execute_event_t( paladin_t* p, action_t* a, player_t* t, timespan_t delay )
     : event_t( *p->sim, delay ), action( a ), target( t )
+  {
+    assert( action->background );
+  }
+
+  delayed_execute_event_t( paladin_t* p, action_t* a, player_t* t, timespan_t delay, double m )
+    : event_t( *p->sim, delay ), action( a ), target( t ), mul( m )
   {
     assert( action->background );
   }
@@ -1781,7 +1819,10 @@ struct delayed_execute_event_t : public event_t
     if ( !target->is_sleeping() )
     {
       action->set_target( target );
+      const double saved_mul = action->base_dd_multiplier;
+      action->base_dd_multiplier *= mul;
       action->execute();
+      action->base_dd_multiplier = saved_mul;
     }
   }
 };

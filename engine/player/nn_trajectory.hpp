@@ -58,6 +58,12 @@ struct nn_trajectory_t
   // was never closed with end_episode(), so a missed end can't fuse two iterations.
   void begin_episode()
   {
+    discard_unfinished();
+  }
+
+  // Drops the steps of an episode that was not closed with end_episode().
+  void discard_unfinished()
+  {
     if ( pending ) truncate( episode_start );
     pending = false;
   }

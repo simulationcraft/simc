@@ -8,8 +8,8 @@ namespace warlock
 {
 warlock_pet_t::warlock_pet_t( warlock_t* owner, util::string_view pet_name, pet_e pt, bool guardian )
   : pet_t( owner->sim, owner, pet_name, pt, guardian ),
-    affected_by(),
-    triggers(),
+    pet_affected_by(),
+    pet_triggers(),
     special_action( nullptr ),
     melee_attack( nullptr ),
     summon_stats( nullptr ),
@@ -19,10 +19,12 @@ warlock_pet_t::warlock_pet_t( warlock_t* owner, util::string_view pet_name, pet_
   owner_coeff.sp_from_sp = 1.0;
   owner_coeff.health = 0.5;
 
-  affected_by.demonic_brutality = owner->talents.demonic_brutality.ok();
-  triggers.hellbent_commander_heartbeat = owner->talents.hellbent_commander.ok();
-  triggers.hellbent_commander_arise = owner->talents.hellbent_commander.ok();
-  triggers.hellbent_commander_demise = owner->talents.hellbent_commander.ok();
+  pet_affected_by.demonic_brutality = owner->talents.demonic_brutality.ok();
+  pet_affected_by.improved_demonic_tactics_delayed = false;
+  pet_triggers.hellbent_commander_heartbeat = owner->talents.hellbent_commander.ok();
+  pet_triggers.hellbent_commander_arise = owner->talents.hellbent_commander.ok();
+  pet_triggers.hellbent_commander_demise = owner->talents.hellbent_commander.ok();
+  pet_triggers.sacrificed_souls = owner->talents.sacrificed_souls.ok();
 
   register_on_arise_callback( this, [ owner ]() { owner->n_active_pets++; } );
   register_on_demise_callback( this, [ owner ]( const player_t* ) { owner->n_active_pets--; } );
@@ -34,9 +36,22 @@ warlock_t* warlock_pet_t::o()
 const warlock_t* warlock_pet_t::o() const
 { return static_cast<warlock_t*>( owner ); }
 
+// Whether the pet spawn that executed the action is still active
+bool warlock_pet_t::is_source_spawn_alive( const action_state_t* s ) const
+{
+  return is_spawn_alive( debug_cast<const warlock_pet_action_state_t*>( s )->source_spawn_index );
+}
+
 void warlock_pet_t::create_buffs()
 {
   pet_t::create_buffs();
+
+  // Affliction
+  if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+  {
+    buffs.summoning_sickness = make_buff( this, "summoning_sickness", o()->tier.summoning_sickness_buff )
+                                   ->set_default_value_from_effect( 1 );
+  }
 
   // Demonology
   buffs.imp_gang_boss = make_buff( actor_pair_t( this, o() ), "imp_gang_boss", o()->talents.imp_gang_boss_buff )
@@ -58,8 +73,9 @@ void warlock_pet_t::create_buffs()
 
   // Destruction
   buffs.embers = make_buff( this, "embers", o()->talents.embers )
+                     ->set_tick_behavior( buff_tick_behavior::REFRESH )
                      ->set_tick_callback( [ this ]( buff_t*, int, timespan_t ) {
-                       o()->resource_gain( RESOURCE_SOUL_SHARD, o()->talents.burning_ember->effectN( 1 ).base_value() / 10.0, o()->gains.infernal );
+                       o()->resource_gain( RESOURCE_SOUL_SHARD, o()->talents.burning_ember->effectN( 1 ).resource(), o()->gains.infernal );
                      } );
 
   // All Specs
@@ -93,6 +109,8 @@ void warlock_pet_t::init_base_stats()
 
   resources.base[ RESOURCE_ENERGY ] = 200;
   resources.base_regen_per_second[ RESOURCE_ENERGY ] = 10;
+  // Pet energy regeneration scales with haste
+  resources.hasted[ RESOURCE_ENERGY ] = true;
 
   base.spell_power_per_intellect = 1.0;
 
@@ -168,7 +186,7 @@ double warlock_pet_t::composite_melee_crit_chance() const
 {
   double m = pet_t::composite_melee_crit_chance();
 
-  if ( is_main_pet )
+  if ( is_main_pet || pet_affected_by.improved_demonic_tactics_delayed )
     m *= 1.0 + o()->talents.improved_demonic_tactics->effectN( 1 ).percent();
 
   return m;
@@ -178,7 +196,7 @@ double warlock_pet_t::composite_spell_crit_chance() const
 {
   double m = pet_t::composite_spell_crit_chance();
 
-  if ( is_main_pet )
+  if ( is_main_pet || pet_affected_by.improved_demonic_tactics_delayed )
     m *= 1.0 + o()->talents.improved_demonic_tactics->effectN( 1 ).percent();
 
   return m;
@@ -188,7 +206,8 @@ double warlock_pet_t::composite_player_critical_damage_multiplier( const action_
 {
   double m = pet_t::composite_player_critical_damage_multiplier( s, school );
 
-  if ( affected_by.demonic_brutality )
+  // NOTE: 2026-12-12 Demonic Brutality's demon crit bonus (#2) is lost if the pet despawned before the damage is calculated (bug)
+  if ( pet_affected_by.demonic_brutality && ( !o()->bugs || is_source_spawn_alive( s ) ) )
   {
     // Currently bugged and giving 260% crit damage instead of 230%. Preserving the
     // option to use the intended value for now in case of future issues.
@@ -201,14 +220,37 @@ double warlock_pet_t::composite_player_critical_damage_multiplier( const action_
   return m;
 }
 
+double warlock_pet_t::spawn_distance( const player_t* t ) const
+{
+  // Distance from the summon position of the pet to t, assuming that the owner is facing t
+  return std::hypot( o()->get_player_distance( *t ) - spawn_offset, spawn_offset );
+}
+
+double warlock_pet_t::random_spawn_distance( const player_t* t, double radius ) const
+{
+  // Distance to t from a random position around the owner, in a ring between 3 yards and the summon radius
+  const double r = std::sqrt( rng().range( std::min( 9.0, radius * radius ), radius * radius ) );
+  const double angle = rng().range( 2.0 * m_pi );
+  return std::hypot( o()->get_player_distance( *t ) - r * std::cos( angle ), r * std::sin( angle ) );
+}
+
+void warlock_pet_t::set_diagonal_spawn( double radius )
+{
+  // Pets summoned diagonally (45 degrees) to the owner, in front (positive radius) or behind (negative radius)
+  spawn_offset = radius * std::sqrt( 0.5 );
+}
+
 void warlock_pet_t::arise()
 {
+  if ( spawn_offset != 0.0 )
+    current.distance = spawn_distance( target );
+
   if ( melee_attack && melee_on_summon )
     melee_attack->reset();
 
   pet_t::arise();
 
-  if ( triggers.hellbent_commander_arise )
+  if ( pet_triggers.hellbent_commander_arise )
   {
     o()->buffs.hellbent_commander->trigger();
     assert( ( bugs || o()->buffs.hellbent_commander->check() == o()->active_demon_count() ) && "Incorrect Demon Count for Hellbent Commander" );
@@ -219,10 +261,15 @@ void warlock_pet_t::demise()
 {
   if ( !current.sleeping )
   {
-    if ( triggers.hellbent_commander_demise )
+    // Prevent reused pets from inheriting the pending GCD
+    gcd_ready = sim->current_time();
+
+    if ( pet_triggers.hellbent_commander_demise )
     {
       o()->buffs.hellbent_commander->decrement();
     }
+
+    pet_affected_by.improved_demonic_tactics_delayed = false;
   }
 
   pet_t::demise();
@@ -263,8 +310,7 @@ timespan_t warlock_simple_pet_t::available() const
 }
 
 warlock_pet_spell_t::warlock_pet_spell_t( util::string_view token, warlock_pet_t* p, const spell_data_t* s )
-  : base_t( token, p, s ),
-    affected_by()
+  : base_t( token, p, s )
 {
   affected_by.xalans_cruelty_effect_6 = p->o()->hero.xalans_cruelty.ok() && data().affected_by_label( p->o()->hero.xalans_cruelty->effectN( 6 ) );
   affected_by.xalans_cruelty_effect_9 = p->o()->hero.xalans_cruelty.ok() && data().affected_by_label( p->o()->hero.xalans_cruelty->effectN( 9 ) );
@@ -311,8 +357,8 @@ felhunter_pet_t::felhunter_pet_t( warlock_t* owner, util::string_view name )
   npc_id = owner->find_spell( 691 )->effectN( 1 ).misc_value1();
 
   // NOTE: 2026-07-11 Main pets do not trigger Hellbent Commander on arise/demise (must wait to player heartbeat) (bug?)
-  triggers.hellbent_commander_arise &= !bugs;
-  triggers.hellbent_commander_demise &= !bugs;
+  pet_triggers.hellbent_commander_arise &= !bugs;
+  pet_triggers.hellbent_commander_demise &= !bugs;
 
   action_list_str = "travel/shadow_bite";
 
@@ -363,8 +409,8 @@ imp_pet_t::imp_pet_t( warlock_t* owner, util::string_view name )
   npc_id = owner->find_spell( 688 )->effectN( 1 ).misc_value1();
 
   // NOTE: 2026-07-11 Main pets do not trigger Hellbent Commander on arise/demise (must wait to player heartbeat) (bug?)
-  triggers.hellbent_commander_arise &= !bugs;
-  triggers.hellbent_commander_demise &= !bugs;
+  pet_triggers.hellbent_commander_arise &= !bugs;
+  pet_triggers.hellbent_commander_demise &= !bugs;
 
   action_list_str = "firebolt";
 
@@ -410,8 +456,8 @@ sayaad_pet_t::sayaad_pet_t( warlock_t* owner, util::string_view name )
   npc_id = owner->find_spell( 366222 )->effectN( 1 ).misc_value1();
 
   // NOTE: 2026-07-11 Main pets do not trigger Hellbent Commander on arise/demise (must wait to player heartbeat) (bug?)
-  triggers.hellbent_commander_arise &= !bugs;
-  triggers.hellbent_commander_demise &= !bugs;
+  pet_triggers.hellbent_commander_arise &= !bugs;
+  pet_triggers.hellbent_commander_demise &= !bugs;
 
   action_list_str = "travel/whiplash/lash_of_pain";
 
@@ -473,8 +519,8 @@ voidwalker_pet_t::voidwalker_pet_t( warlock_t* owner, util::string_view name )
   npc_id = owner->find_spell( 697 )->effectN( 1 ).misc_value1();
 
   // NOTE: 2026-07-11 Main pets do not trigger Hellbent Commander on arise/demise (must wait to player heartbeat) (bug?)
-  triggers.hellbent_commander_arise &= !bugs;
-  triggers.hellbent_commander_demise &= !bugs;
+  pet_triggers.hellbent_commander_arise &= !bugs;
+  pet_triggers.hellbent_commander_demise &= !bugs;
 
   action_list_str = "travel/consuming_shadows";
 
@@ -528,8 +574,8 @@ felguard_pet_t::felguard_pet_t( warlock_t* owner, util::string_view name )
   npc_id = owner->talents.summon_felguard->effectN( 1 ).misc_value1();
 
   // NOTE: 2026-07-11 Main pets do not trigger Hellbent Commander on arise/demise (must wait to player heartbeat) (bug?)
-  triggers.hellbent_commander_arise &= !bugs;
-  triggers.hellbent_commander_demise &= !bugs;
+  pet_triggers.hellbent_commander_arise &= !bugs;
+  pet_triggers.hellbent_commander_demise &= !bugs;
 
   action_list_str = "travel";
 
@@ -690,14 +736,14 @@ action_t* felguard_pet_t::create_action( util::string_view name, util::string_vi
 /// Wild Imp Begin
 
 wild_imp_pet_t::wild_imp_pet_t( warlock_t* owner )
-  : warlock_pet_t( owner, "wild_imp", PET_WILD_IMP, true ), firebolt( nullptr ), is_hog_imp( true ), power_siphon( false ), imploded( false ), isolated_imploded( false )
+  : warlock_pet_t( owner, "wild_imp", PET_WILD_IMP, true ), firebolt( nullptr ), gcd_wait_event( nullptr ), is_hog_imp( true ), power_siphon( false ), imploded( false ), isolated_imploded( false ), demoniac_proc( false )
 {
   npc_id = owner->warlock_base.wild_imp->effectN( 1 ).misc_value1();
 
   // NOTE: 2026-07-11 Wild Imps do not trigger Hellbent Commander on arise (must wait to player heartbeat) (bug?)
-  triggers.hellbent_commander_arise &= !bugs;
+  pet_triggers.hellbent_commander_arise &= !bugs;
   // Manually handle the Wild Imps contribution to Hellbent Commander on demise to replicate its bugged behavior
-  triggers.hellbent_commander_demise &= !bugs;
+  pet_triggers.hellbent_commander_demise &= !bugs;
 
   resource_regeneration = regen_type::DISABLED;
   // 2026-08-26: Validated coefficients
@@ -705,7 +751,7 @@ wild_imp_pet_t::wild_imp_pet_t( warlock_t* owner )
   owner_coeff.sp_from_sp = 1.2;
   owner_coeff.health = 0.15;
 
-  // Each Wild Imp uses its own independent accumulator PRD, reset to 0 on arise
+  // Each Wild Imp has its own PRD accumulator, reset to 0 on arise
   if ( owner->talents.infernal_rapidity.ok() )
     prd_rng_infernal_rapidity = get_accumulated_rng( "infernal_rapidity_i" + std::to_string( actor_index ), owner->prd_rng.infernal_rapidity_prd_c_value );
 }
@@ -745,7 +791,8 @@ struct fel_firebolt_t : public warlock_pet_spell_t
     {
       player->executing = nullptr;
 
-      if ( player->buffs.movement->check() || player->buffs.stunned->check() )
+      auto imp = debug_cast<wild_imp_pet_t*>( player );
+      if ( player->buffs.movement->check() || player->buffs.stunned->check() || !imp->can_be_consumed() )
         return;
     }
 
@@ -826,13 +873,16 @@ struct fel_firebolt_t : public warlock_pet_spell_t
     warlock_pet_spell_t::execute();
 
     // NOTE: 2026-07-18 Infernal Rapidity cannot proc from the last Fel Firebolt cast of a Wild Imp if that Wild Imp also triggers Isolated Implosion (bug)
-    if ( !p()->bugs || !triggers_isolated_implosion )
+    if ( p()->o()->talents.infernal_rapidity.ok() && ( !p()->bugs || !triggers_isolated_implosion ) )
     {
-      // Extra Fel Firebolts from Infernal Rapidity cannot proc Infernal Rapidity again
-      if ( ( twin != nullptr ) && ( p()->bugs ? debug_cast<wild_imp_pet_t*>( p() )->prd_rng_infernal_rapidity->trigger() : rng().roll( p()->o()->talents.infernal_rapidity->effectN( 1 ).percent() ) ) )
+      // Extra Fel Firebolts from Infernal Rapidity cannot proc Infernal Rapidity again, but they still roll and advance the accumulator (bug?)
+      if ( p()->bugs ? debug_cast<wild_imp_pet_t*>( p() )->prd_rng_infernal_rapidity->trigger() : ( twin != nullptr && rng().roll( p()->o()->talents.infernal_rapidity->effectN( 1 ).percent() ) ) )
       {
-        p()->o()->procs.infernal_rapidity->occur();
-        twin->execute_on_target( ffb_target );
+        if ( twin != nullptr )
+        {
+          p()->o()->procs.infernal_rapidity->occur();
+          twin->execute_on_target( ffb_target );
+        }
       }
     }
   }
@@ -847,14 +897,30 @@ struct fel_firebolt_t : public warlock_pet_spell_t
     if ( player->resources.current[ RESOURCE_ENERGY ] < cost() )
     {
       auto imp = debug_cast<warlock::pets::demonology::wild_imp_pet_t*>( player );
-      if ( p()->o()->active_4pc<MID2>() && imp->o()->prd_rng.isolated_implosion->trigger() )
+      if ( !imp->power_siphon && !imp->imploded && p()->o()->active_4pc<MID2>() && imp->o()->prd_rng.isolated_implosion->trigger() )
         triggers_isolated_implosion = true;
 
-      make_event( sim, 0_ms, [ imp = imp, imp_target = ffb_target, isolated_implosion_proc = triggers_isolated_implosion ] {
+      make_event( sim, 0_ms, [ imp = imp, imp_target = ffb_target, isolated_implosion_proc = triggers_isolated_implosion, spawn_index = imp->actor_spawn_index ] {
+        if ( !imp->is_spawn_alive( spawn_index ) )
+          return;
+
         if ( isolated_implosion_proc )
+        {
+          // NOTE: 2026-07-11 Isolated Imploded imps cannot trigger Demoniac (bug)
+          imp->demoniac_proc = !imp->o()->bugs && imp->o()->talents.demoniac.ok() && imp->o()->prd_rng.demoniac_imp_fade->trigger();
           helpers::trigger_isolated_implosion( imp->o(), imp, imp_target );
-        else
-          imp->cast_pet()->dismiss();
+        }
+        else if ( !imp->imploded && !imp->isolated_imploded && !imp->power_siphon )
+        {
+          // Do not dismiss if Wild Imp is already marked for Implosion / Isolated Implosion / Power Siphon
+          imp->demoniac_proc = imp->o()->talents.demoniac.ok() && imp->o()->prd_rng.demoniac_imp_fade->trigger();
+          // Wild Imps dying from lack of energy despawn ~100ms after their last cast, or ~500ms if they proc Demoniac
+          const timespan_t despawn_delay = imp->demoniac_proc ? 500_ms : 100_ms;
+          make_event( imp->o()->sim, despawn_delay, [ imp, spawn_index = imp->actor_spawn_index ]() {
+            if ( imp->is_spawn_alive( spawn_index ) )
+              imp->dismiss();
+          } );
+        }
       } );
     }
   }
@@ -875,17 +941,38 @@ void wild_imp_pet_t::init_base_stats()
   resources.base_regen_per_second[ RESOURCE_ENERGY ] = 0;
 }
 
+// Whether this Wild Imp can still be consumed by Power Siphon / Implosion: not already marked for
+// Power Siphon / Implosion / Isolated Implosion, and not dying from lack of energy (pending delayed despawn)
+bool wild_imp_pet_t::can_be_consumed() const
+{
+  if ( is_sleeping() || power_siphon || imploded || isolated_imploded )
+    return false;
+
+  return resources.current[ RESOURCE_ENERGY ] >= firebolt->cost();
+}
+
+void wild_imp_pet_t::create_buffs()
+{
+  warlock_pet_t::create_buffs();
+
+  // Resume casting once a stun ends
+  player_t::buffs.stunned->add_stack_change_callback( [ this ]( buff_t*, int, int cur ) {
+    if ( cur == 0 )
+      reschedule_firebolt();
+  } );
+}
+
 void wild_imp_pet_t::reschedule_firebolt()
 {
-  if ( executing || is_sleeping() || player_t::buffs.movement->check() || player_t::buffs.stunned->check() )
+  if ( executing || gcd_wait_event || !can_be_consumed() || player_t::buffs.movement->check() || player_t::buffs.stunned->check() )
     return;
 
   timespan_t gcd_adjust = gcd_ready - sim->current_time();
   if ( gcd_adjust > 0_ms )
   {
-    make_event( sim, gcd_adjust, [ this ]() {
-      firebolt->set_target( o()->target );
-      firebolt->schedule_execute();
+    gcd_wait_event = make_event( sim, gcd_adjust, [ this ]() {
+      gcd_wait_event = nullptr;
+      reschedule_firebolt();
     } );
   }
   else
@@ -896,7 +983,21 @@ void wild_imp_pet_t::reschedule_firebolt()
 }
 
 void wild_imp_pet_t::schedule_ready( timespan_t /* delta_time */, bool /* waiting */ )
-{ reschedule_firebolt(); }
+{
+  // Clear the finished foreground action, as player_t::schedule_ready() would do
+  if ( executing && !executing->execute_event )
+    executing = nullptr;
+
+  reschedule_firebolt();
+}
+
+void wild_imp_pet_t::acquire_target( retarget_source event, player_t* context )
+{
+  warlock_pet_t::acquire_target( event, context );
+  // Resume casting if the previous attempt found no valid target (on arise, the imp state is not reset yet)
+  if ( event != retarget_source::SELF_ARISE )
+    reschedule_firebolt();
+}
 
 void wild_imp_pet_t::finish_moving()
 {
@@ -907,14 +1008,17 @@ void wild_imp_pet_t::finish_moving()
 
 void wild_imp_pet_t::arise()
 {
+  // Wild Imps are summoned on the first free slot of a fixed grid within 3 yards of the warlock.
+  // Not modeled, since using the distance of the warlock is a good approximation
   warlock_pet_t::arise();
 
   is_hog_imp = ( duration == o()->warlock_base.wild_imp->duration() ); // TODO: Only valid because duration diff, look for a safer way
   power_siphon = false;
   imploded = false;
   isolated_imploded = false;
+  demoniac_proc = false;
 
-  // Each Wild Imp uses its own independent accumulator PRD, reset to 0 on arise
+  // Each Wild Imp has its own PRD accumulator, reset to 0 on arise
   if ( o()->talents.infernal_rapidity.ok() )
     prd_rng_infernal_rapidity->reset( reset_type_e::COMBAT );
 
@@ -929,17 +1033,18 @@ void wild_imp_pet_t::arise()
     }
   }
 
-  // Set initial timers for Infernal Command buff sequence of events
-  infernal_command_ev_ts = sim->current_time() + 5045_ms;
-  infernal_command_ev_offset = o()->wild_imp_ic_shared_offset;
+  // Set initial timers for Infernal Command buff / Improved Demonic Tactics sequence of events
+  periodic_update_ev_ts = sim->current_time() + 5045_ms;
+  periodic_update_ev_offset = o()->pet_periodic_update_shared_offset;
 
   // Start casting fel firebolts
-  firebolt->set_target( o()->target );
-  firebolt->schedule_execute();
+  reschedule_firebolt();
 }
 
 void wild_imp_pet_t::demise()
 {
+  event_t::cancel( gcd_wait_event );
+
   if ( !current.sleeping )
   {
     o()->buffs.wild_imps->decrement();
@@ -954,7 +1059,7 @@ void wild_imp_pet_t::demise()
     {
       for ( auto t : o()->warlock_pet_list.demonic_tyrants )
       {
-        // NOTE: 2026-07-11: Imploded Wild Imps do not subtract stacks from Demonic Power buff (bug?)
+        // NOTE: 2026-07-11 Imploded Wild Imps do not subtract stacks from Demonic Power buff (bug?)
         if ( t->is_active() && ( !bugs || !imploded ) )
           t->buffs.demonic_power->decrement();
       }
@@ -964,7 +1069,6 @@ void wild_imp_pet_t::demise()
     {
       if ( !power_siphon )
       {
-        // NOTE: 2026-07-11: Isolated Imploded imps cannot trigger Demoniac (bug)
         if ( imploded )
         {
           if ( o()->flat_rng.demoniac_imp_implosion->trigger() )
@@ -973,19 +1077,16 @@ void wild_imp_pet_t::demise()
             o()->procs.demonic_core_imps_implosion->occur();
           }
         }
-        else if ( !bugs || !isolated_imploded )
+        else if ( demoniac_proc )
         {
-          if ( o()->prd_rng.demoniac_imp_fade->trigger() )
-          {
-            o()->buffs.demonic_core->trigger();
-            o()->procs.demonic_core_imps_fade->occur();
-          }
+          o()->buffs.demonic_core->trigger();
+          o()->procs.demonic_core_imps_fade->occur();
         }
       }
     }
 
     // Manual handling of Hellbent Commander buff for Wild Imps
-    // NOTE (2026-07-11): Wild Imps are currently bugged when updating Hellbent Commander stacks on demise:
+    // NOTE: 2026-07-11 Wild Imps are currently bugged when updating Hellbent Commander stacks on demise:
     // If imploded, imps summoned via HoG decrease one stack each, while those summoned via Inner Demons,
     // Spiteful Reconstitution, or To Hell and Back do not decrease any stacks.
     // If the imps demise normally or are sacrificed with Power Siphon, HoG imps decrease two stacks each,
@@ -1037,7 +1138,7 @@ dreadstalker_t::dreadstalker_t( warlock_t* owner ) : warlock_pet_t( owner, "drea
   resource_regeneration  = regen_type::DISABLED;
 
   // NOTE: 2026-07-11 Dreadstalkers do not trigger Hellbent Commander on arise (must wait to player heartbeat) (bug?)
-  triggers.hellbent_commander_arise &= !bugs;
+  pet_triggers.hellbent_commander_arise &= !bugs;
 
   // 2026-08-26: Validated coefficient
   owner_coeff.ap_from_sp = 1.06769;
@@ -1057,7 +1158,7 @@ dreadstalker_t::dreadstalker_t( warlock_t* owner, util::string_view pet_name, pe
   resource_regeneration  = regen_type::DISABLED;
 
   // NOTE: 2026-07-11 Dreadstalkers do not trigger Hellbent Commander on arise (must wait to player heartbeat) (bug?)
-  triggers.hellbent_commander_arise &= !bugs;
+  pet_triggers.hellbent_commander_arise &= !bugs;
 
   // 2026-08-26: Validated coefficient
   owner_coeff.ap_from_sp = 1.06769;
@@ -1074,7 +1175,7 @@ struct dreadbite_t : public warlock_pet_melee_attack_t
     if ( p->o()->talents.dreadlash.ok() )
     {
       aoe = -1;
-      reduced_aoe_targets = 5; // TOCHECK regularly: 2025-08-27
+      reduced_aoe_targets = 5; // TOCHECK regularly. 2026-12-09: Confirmed reduced beyond 5 targets, with no unreduced target
       radius = 8.0;
 
       base_dd_multiplier *= 1.0 + p->o()->talents.dreadlash->effectN( 1 ).percent();
@@ -1176,7 +1277,7 @@ struct dreadstalker_leap_t : warlock_pet_t::travel_t
 
   bool ready() override
   {
-    // Dreadstalkers will not do a leap if are summoned too close to the target. In addition, the leap can only occur once.
+    // Dreadstalkers do not leap when summoned too close to the target. In addition, the leap can only occur once.
     return ( ( !debug_cast<dreadstalker_t*>( player )->melee_on_summon ) && ( debug_cast<dreadstalker_t*>( player )->leap_executes > 0 ) && ( warlock_pet_t::travel_t::ready() ) );
   }
 
@@ -1187,6 +1288,7 @@ struct dreadstalker_leap_t : warlock_pet_t::travel_t
     // There is an observed delay of up to 1 second before a melee attack begins again for pets after a movement action like the leap (possibly server tick?)
     make_event( sim, debug_cast<dreadstalker_t*>( player )->server_action_delay, [ this ]{
       debug_cast<warlock_pet_t*>( player )->melee_attack->reset();
+      debug_cast<warlock_pet_t*>( player )->melee_attack->set_target( player->target );
       debug_cast<warlock_pet_t*>( player )->melee_attack->schedule_execute();
     } );
 
@@ -1330,15 +1432,15 @@ vilefiend_t::vilefiend_t( warlock_t* owner )
   else
   {
     npc_id = owner->talents.vilefiend->effectN( 1 ).misc_value1();
-    // NOTE: 2026-07-11 Regular Vilefiend do not trigger Hellbent Commander on heartbeat (bug?)
-    triggers.hellbent_commander_heartbeat &= !bugs;
+    // NOTE: 2026-07-11 Regular Vilefiends do not trigger Hellbent Commander on heartbeat (bug?)
+    pet_triggers.hellbent_commander_heartbeat &= !bugs;
     // 2026-08-26: Validated coefficients
     owner_coeff.ap_from_sp = 0.45;
     owner_coeff.sp_from_sp = 1.94;
   }
 
-  // NOTE: 2026-07-11 Vilefiend do not trigger Hellbent Commander on demise (must wait to player heartbeat) (bug?)
-  triggers.hellbent_commander_demise &= !bugs;
+  // NOTE: 2026-07-11 Vilefiends do not trigger Hellbent Commander on demise (must wait to player heartbeat) (bug?)
+  pet_triggers.hellbent_commander_demise &= !bugs;
 
   action_list_str = "bile_spit";
   action_list_str += "/travel";
@@ -1366,14 +1468,22 @@ struct vilefiend_melee_t : public warlock_pet_melee_t
     gloom = new gloom_slash_t( p );
   }
 
-  void execute() override
+  bool can_swing() const override
   {
-    player_t* vfm_target = target;
+    auto vf = debug_cast<const vilefiend_t*>( p() );
+    // NOTE: 2026-12-12 Vilefiends summoned within melee range keep auto attacking while casting Bile Spit
+    bool casting_bile_spit = player->executing && player->executing->id == vf->o()->talents.bile_spit->id();
 
-    warlock_pet_melee_t::execute();
+    return warlock_pet_melee_t::can_swing() || ( vf->melee_on_summon && casting_bile_spit );
+  }
 
+  void impact( action_state_t* s ) override
+  {
+    warlock_pet_melee_t::impact( s );
+
+    // Gloom Slash is triggered by each melee swing that actually happens
     if ( debug_cast<vilefiend_t*>( p() )->mark_of_shatug->check() )
-      gloom->execute_on_target( vfm_target );
+      gloom->execute_on_target( s->target );
   }
 };
 
@@ -1411,7 +1521,8 @@ struct headbutt_t : public warlock_pet_melee_attack_t
 
   headbutt_t( warlock_pet_t* p ) : warlock_pet_melee_attack_t( "Headbutt", p, p->o()->talents.headbutt )
   {
-    cooldown->duration = 5_s;
+    // Headbutt has no cooldown in spell data, its usage is controlled by a randomized cooldown started on summon and on each use
+    cooldown->duration = 0_ms;
 
     gloom = new gloom_slash_t( p );
   }
@@ -1421,6 +1532,9 @@ struct headbutt_t : public warlock_pet_melee_attack_t
     player_t* hbtt_target = target;
 
     warlock_pet_melee_attack_t::execute();
+
+    // NOTE: 2026-12-12 In-game, Headbutt is used every ~4.4s on average (from summon and between uses), regardless of distance
+    cooldown->start( timespan_t::from_millis( rng().gauss( 4440.0, 640.0 ) ) );
 
     if ( debug_cast<vilefiend_t*>( p() )->mark_of_shatug->check() )
       gloom->execute_on_target( hbtt_target );
@@ -1459,17 +1573,62 @@ void vilefiend_t::create_buffs()
   auto damage = new infernal_presence_t( this );
 
   infernal_presence = make_buff<buff_t>( this, "infernal_presence", o()->talents.infernal_presence )
+                               ->set_tick_behavior( buff_tick_behavior::REFRESH )
                                ->set_tick_callback( [ damage, this ]( buff_t*, int, timespan_t ) {
-                                 if ( target )
+                                 // Infernal Presence only deals damage once the Charhound is within its radius of the target
+                                 if ( target && current.distance <= ( damage->radius + target->combat_reach ) )
                                    damage->execute_on_target( target );
                                } );
 
   infernal_presence->quiet = true;
 }
 
+struct vilefiend_travel_t : public warlock_pet_t::travel_t
+{
+  vilefiend_travel_t( warlock_pet_t* p ) : warlock_pet_t::travel_t( p )
+  {
+    speed = 55.0;
+  }
+
+  timespan_t execute_time() const override
+  {
+    return warlock_pet_t::travel_t::execute_time() + 320_ms;
+  }
+
+  bool ready() override
+  {
+    return !debug_cast<warlock_pet_t*>( player )->melee_on_summon && warlock_pet_t::travel_t::ready();
+  }
+
+  void execute() override
+  {
+    warlock_pet_t::travel_t::execute();
+
+    auto pet = debug_cast<warlock_pet_t*>( player );
+    if ( !pet->melee_attack->execute_event )
+    {
+      pet->melee_attack->reset();
+      pet->melee_attack->set_target( pet->target );
+      pet->melee_attack->schedule_execute();
+    }
+  }
+};
+
 void vilefiend_t::arise()
 {
+  // Vilefiends are summoned in rows behind the warlock, further back the more imps are active
+  const double rows = std::min( 3.0, std::floor( o()->warlock_pet_list.wild_imps.n_active_pets() / 6.0 ) );
+  current.distance = o()->get_player_distance( *target ) + 3.0 * ( 1.0 + rows );
+
+  // Vilefiends summoned within melee range auto attack immediately, otherwise they start once they reach the target
+  melee_on_summon = current.distance <= 5.0;
+  if ( !melee_on_summon )
+    melee_attack->reset();
+
   warlock_simple_pet_t::arise();
+
+  // First Headbutt is also delayed from summon (randomized cooldown)
+  special_ability->cooldown->start( timespan_t::from_millis( rng().gauss( 4440.0, 640.0 ) ) );
 
   bile_spit_executes = 1;
 
@@ -1494,11 +1653,13 @@ void vilefiend_t::demise()
 }
 
 action_t* vilefiend_t::create_action( util::string_view name, util::string_view options_str )
-  {
+{
   if ( name == "bile_spit" )
     return new bile_spit_t( this );
   if ( name == "headbutt" )
     return new headbutt_t( this );
+  if ( name == "travel" )
+    return new vilefiend_travel_t( this );
 
   return warlock_simple_pet_t::create_action( name, options_str );
 }
@@ -1512,9 +1673,15 @@ demonic_tyrant_t::demonic_tyrant_t( warlock_t* owner, util::string_view name )
 {
   npc_id = owner->talents.summon_demonic_tyrant->effectN( owner->talents.antoran_armaments.ok() ? 4 : 1 ).misc_value1();
 
-  // NOTE: 2026-07-11 Demonic Tyrant do not trigger Hellbent Commander on arise/demise (must wait to player heartbeat) (bug?)
-  triggers.hellbent_commander_arise &= !bugs;
-  triggers.hellbent_commander_demise &= !bugs;
+  // NOTE: 2026-07-11 Demonic Tyrant does not trigger Hellbent Commander on arise/demise (must wait to player heartbeat) (bug?)
+  pet_triggers.hellbent_commander_arise &= !bugs;
+  pet_triggers.hellbent_commander_demise &= !bugs;
+  // NOTE: 2026-12-12 Demonic Tyrant (melee version) does not count toward Sacrificed Souls (caster version does) (bug?)
+  if ( o()->talents.antoran_armaments.ok() )
+    pet_triggers.sacrificed_souls &= !bugs;
+
+  // Demonic Tyrant is summoned 5 yards in front of the warlock, to the left
+  set_diagonal_spawn( owner->talents.summon_demonic_tyrant->effectN( owner->talents.antoran_armaments.ok() ? 4 : 1 ).radius() );
 
   resource_regeneration = regen_type::DISABLED;
   if ( o()->talents.antoran_armaments.ok() )
@@ -1547,6 +1714,8 @@ struct burning_cleave_t : public warlock_pet_spell_t
 
     aoe = -1;
     reduced_aoe_targets = as<int>( data().effectN( 2 ).base_value() );
+    // NOTE: 2026-12-09 One target takes unreduced damage (observed at 20 targets)
+    full_amount_targets = 1;
   }
 };
 
@@ -1554,13 +1723,19 @@ struct demonic_tyrant_leap_t : warlock_pet_t::travel_t
 {
   demonic_tyrant_leap_t( demonic_tyrant_t* p ) : warlock_pet_t::travel_t( p, "leap" )
   {
-    speed = 32.0;
+    speed = 60.0;
   }
 
   bool ready() override
   {
-    // Demonic Tyrants will not do a leap if are summoned too close to the target. In addition, the leap can only occur once.
+    // Demonic Tyrants do not leap when summoned too close to the target. In addition, the leap can only occur once.
     return ( ( !debug_cast<demonic_tyrant_t*>( player )->melee_on_summon ) && ( debug_cast<demonic_tyrant_t*>( player )->leap_executes > 0 ) && ( warlock_pet_t::travel_t::ready() ) );
+  }
+
+  timespan_t execute_time() const override
+  {
+    // NOTE: 2026-12-12 Demonic Tyrant waits a short time before leaping quickly to the target
+    return warlock_pet_t::travel_t::execute_time() + 400_ms;
   }
 
   void execute() override
@@ -1587,12 +1762,20 @@ action_t* demonic_tyrant_t::create_action( util::string_view name, util::string_
 
 void demonic_tyrant_t::arise()
 {
-  if ( o()->get_player_distance( *target ) <= 5.0 )
+  if ( spawn_distance( target ) <= 5.0 )
     melee_on_summon = true; // Within this range, Demonic Tyrant will not do a leap, so it immediately starts to attack
   else
-    melee_on_summon = false; // Demonic Tyrant leaps from the player location to target, which has a non-negligible travel time
+    melee_on_summon = false; // Demonic Tyrant leaps from its summon location to target, which has a non-negligible travel time
 
   warlock_pet_t::arise();
+
+  // Already in melee range, so no travel is needed before the first attack
+  if ( o()->talents.antoran_armaments.ok() && melee_on_summon )
+    current.distance = 1.0;
+
+  // Set initial timers for Improved Demonic Tactics sequence of events
+  periodic_update_ev_ts = sim->current_time() + 5045_ms;
+  periodic_update_ev_offset = o()->pet_periodic_update_shared_offset;
 
   leap_executes = 1;
 }
@@ -1624,8 +1807,13 @@ doomguard_t::doomguard_t( warlock_t* owner )
 {
   npc_id = owner->talents.summon_doomguard->effectN( 1 ).misc_value1();
 
-  // NOTE: 2026-07-11 Doomguard do not trigger Hellbent Commander on arise (must wait to player heartbeat) (bug?)
-  triggers.hellbent_commander_arise &= !bugs;
+  // Doomguard is summoned 5 yards in front of the warlock, to the left
+  set_diagonal_spawn( owner->talents.summon_doomguard->effectN( 1 ).radius() );
+
+  // NOTE: 2026-07-11 Doomguard does not trigger Hellbent Commander on arise (must wait to player heartbeat) (bug?)
+  pet_triggers.hellbent_commander_arise &= !bugs;
+  // NOTE: 2026-12-12 Doomguard does not count toward Sacrificed Souls (bug?)
+  pet_triggers.sacrificed_souls &= !bugs;
 
   action_list_str = "doom_bolt_volley";
 
@@ -1674,18 +1862,28 @@ struct greater_felbolt_t : public warlock_pet_spell_t
   greater_felbolt_t( warlock_pet_t* p, util::string_view options_str )
     : warlock_pet_spell_t( "Greater Felbolt", p, p->find_spell( 1277116 ) )
   { parse_options( options_str ); }
+
+  void execute() override
+  {
+    warlock_pet_spell_t::execute();
+
+    // NOTE: 2026-12-12 Imp Lord waits a short time before starting the next cast, even with enough energy
+    cooldown->start( 130_ms );
+  }
 };
 
 grimoire_imp_lord_t::grimoire_imp_lord_t( warlock_t* owner )
   : warlock_pet_t( owner, "grimoire_imp_lord", PET_SERVICE_IMP ),
-    max_energy_threshold( 125 )
+    max_energy_threshold( 133 ) // Empirical in-game value: usable at 125 energy, but the pet reacts with certain delay
 {
   npc_id = owner->talents.grimoire_imp_lord->effectN( 2 ).misc_value1();
   npc_suffix = "grimoire";
 
-  // NOTE: 2026-07-11 Grimoire: Imp Lord do not trigger Hellbent Commander on arise/demise (must wait to player heartbeat) (bug?)
-  triggers.hellbent_commander_arise &= !bugs;
-  triggers.hellbent_commander_demise &= !bugs;
+  // NOTE: 2026-07-11 Grimoire: Imp Lord does not trigger Hellbent Commander on arise/demise (must wait to player heartbeat) (bug?)
+  pet_triggers.hellbent_commander_arise &= !bugs;
+  pet_triggers.hellbent_commander_demise &= !bugs;
+  // NOTE: 2026-12-12 Grimoire: Imp Lord does not count toward Sacrificed Souls (bug?)
+  pet_triggers.sacrificed_souls &= !bugs;
 
   action_list_str = "greater_felbolt,if=energy>=" + util::to_string( max_energy_threshold );
 }
@@ -1701,6 +1899,8 @@ void grimoire_imp_lord_t::init_base_stats()
   owner_coeff.ap_from_sp = 1.375; // not validated
   owner_coeff.sp_from_sp = 2.75;
   owner_coeff.health = 0.45;
+
+  greater_felbolt_cd = get_cooldown( "greater_felbolt" );
 }
 
 action_t* grimoire_imp_lord_t::create_action( util::string_view name, util::string_view options_str )
@@ -1713,7 +1913,13 @@ action_t* grimoire_imp_lord_t::create_action( util::string_view name, util::stri
 
 void grimoire_imp_lord_t::arise()
 {
+  // Grimoire: Imp Lord is summoned at a random position around the warlock (3 to 8 yards)
+  current.distance = random_spawn_distance( target, o()->talents.grimoire_imp_lord->effectN( 2 ).radius() );
+
   warlock_pet_t::arise();
+
+  // NOTE: 2026-12-12 Singe Magic on summon appears to interrupt the initial Greater Felbolt cast, delaying its restart
+  greater_felbolt_cd->start( rng().gauss<300, 350>() );
 
   buffs.grimoire_of_service->trigger();
 
@@ -1755,16 +1961,23 @@ struct abyssal_bite_t : public warlock_pet_spell_t
 
 grimoire_fel_ravager_t::grimoire_fel_ravager_t( warlock_t* owner )
   : warlock_pet_t( owner, "grimoire_fel_ravager", PET_SERVICE_FELHUNTER ),
-    max_energy_threshold( 160 )
+    max_energy_threshold( 167 ) // Empirical in-game value: usable at 160 energy, but the pet reacts with certain delay
 {
   npc_id = owner->talents.grimoire_fel_ravager->effectN( 2 ).misc_value1();
   npc_suffix = "grimoire";
 
-  // NOTE: 2026-07-11 Grimoire: Fel Ravager do not trigger Hellbent Commander on arise/demise (must wait to player heartbeat) (bug?)
-  triggers.hellbent_commander_arise &= !bugs;
-  triggers.hellbent_commander_demise &= !bugs;
+  // Grimoire: Fel Ravager is summoned 5 yards behind the warlock, to the left
+  set_diagonal_spawn( -owner->talents.grimoire_fel_ravager->effectN( 2 ).radius() );
+
+  // NOTE: 2026-07-11 Grimoire: Fel Ravager does not trigger Hellbent Commander on arise/demise (must wait to player heartbeat) (bug?)
+  pet_triggers.hellbent_commander_arise &= !bugs;
+  pet_triggers.hellbent_commander_demise &= !bugs;
+  // NOTE: 2026-12-12 Grimoire: Fel Ravager does not count toward Sacrificed Souls (bug?)
+  pet_triggers.sacrificed_souls &= !bugs;
 
   action_list_str = "travel/abyssal_bite,if=energy>=" + util::to_string( max_energy_threshold );
+
+  abyssal_bite_cd = get_cooldown( "abyssal_bite" );
 }
 
 void grimoire_fel_ravager_t::init_base_stats()
@@ -1793,7 +2006,29 @@ action_t* grimoire_fel_ravager_t::create_action( util::string_view name, util::s
 
 void grimoire_fel_ravager_t::arise()
 {
+  // Grimoire: Fel Ravager summoned within melee range attacks and uses
+  // Abyssal Bite immediately, otherwise it first needs to move to the target
+  melee_on_summon = spawn_distance( target ) <= 5.0;
+  if ( !melee_on_summon )
+    melee_attack->reset();
+
   warlock_pet_t::arise();
+
+  // Already in melee range, so no travel is needed before the first attack
+  if ( melee_on_summon )
+    current.distance = 1.0;
+
+  // Grimoire: Fel Ravager casts Devour Magic on summon, spending its energy cost
+  resource_loss( RESOURCE_ENERGY, find_spell( 19505 )->cost( POWER_ENERGY ) );
+
+  if ( !melee_on_summon )
+  {
+    // The first auto attack is scheduled here so that it uses the haste inherited from the owner on summon
+    debug_cast<warlock_pet_melee_t*>( melee_attack )->first = false;
+    melee_attack->schedule_execute();
+    // The first Abyssal Bite is delayed after summoning
+    abyssal_bite_cd->start( rng().gauss<1120, 310>() );
+  }
 
   buffs.grimoire_of_service->trigger();
 
@@ -1829,12 +2064,14 @@ struct dominion_of_argus_spell_base_t : public warlock_pet_spell_t
   dominion_of_argus_spell_base_t( std::string_view name, dominion_of_argus_pet_t* p, const spell_data_t* data )
     : warlock_pet_spell_t( name, p, data )
   {
-    background = repeating = true;
+    background = repeating = false;
+    // DoA pets have unhasted GCD
+    gcd_type = gcd_haste_type::NONE;
   }
 };
 
 dominion_of_argus_pet_t::dominion_of_argus_pet_t( warlock_t* owner, std::string_view n, pet_e type )
-  : warlock_pet_t( owner, n, type, true ), main_action( nullptr )
+  : warlock_pet_t( owner, n, type, true ), main_action( nullptr ), gcd_ai_delay( false ), gcd_wait_event( nullptr )
 {
   resource_regeneration = regen_type::DISABLED;
 
@@ -1842,11 +2079,13 @@ dominion_of_argus_pet_t::dominion_of_argus_pet_t( warlock_t* owner, std::string_
   owner_coeff.sp_from_sp = 1.0;
   owner_coeff.health = 0.75;
 
-  affected_by.demonic_brutality = false;
+  pet_affected_by.demonic_brutality = false;
   is_implosion_candidate = false;
   // NOTE: 2026-07-11 DoA guardians do not trigger Hellbent Commander on arise/demise (must wait to player heartbeat) (bug?)
-  triggers.hellbent_commander_arise &= !bugs;
-  triggers.hellbent_commander_demise &= !bugs;
+  pet_triggers.hellbent_commander_arise &= !bugs;
+  pet_triggers.hellbent_commander_demise &= !bugs;
+  // NOTE: 2026-12-12 DoA guardians do not count toward Sacrificed Souls (bug?)
+  pet_triggers.sacrificed_souls &= !bugs;
 }
 
 void dominion_of_argus_pet_t::set_main_action( action_t* a )
@@ -1854,19 +2093,30 @@ void dominion_of_argus_pet_t::set_main_action( action_t* a )
   this->main_action = a;
 }
 
+void dominion_of_argus_pet_t::create_buffs()
+{
+  warlock_pet_t::create_buffs();
+
+  // Resume casting once a stun ends
+  player_t::buffs.stunned->add_stack_change_callback( [ this ]( buff_t*, int, int cur ) {
+    if ( cur == 0 )
+      reschedule_main_action();
+  } );
+}
+
 // Use APL-less logic to schedule the action executes since they only cast one spell.
 // This significantly speeds up sim time when the pet is active, since we don't have to evaluate the APL every GCD.
 void dominion_of_argus_pet_t::reschedule_main_action()
 {
-  if ( executing || is_sleeping() || player_t::buffs.movement->check() || player_t::buffs.stunned->check() )
+  if ( executing || channeling || gcd_wait_event || is_sleeping() || player_t::buffs.movement->check() || player_t::buffs.stunned->check() )
     return;
 
   timespan_t gcd_adjust = gcd_ready - sim->current_time();
   if ( gcd_adjust > 0_ms )
   {
-    make_event( sim, gcd_adjust, [ this ]() {
-      main_action->set_target( o()->target );
-      main_action->schedule_execute();
+    gcd_wait_event = make_event( sim, gcd_adjust + gcd_reaction_delay(), [ this ]() {
+      gcd_wait_event = nullptr;
+      reschedule_main_action();
     } );
   }
   else
@@ -1876,6 +2126,12 @@ void dominion_of_argus_pet_t::reschedule_main_action()
   }
 }
 
+timespan_t dominion_of_argus_pet_t::gcd_reaction_delay()
+{
+  // NOTE: 2026-12-12 After waiting for the GCD, some DoA pets react on ~0.4s AI ticks, modeled as a shifted exponential
+  return gcd_ai_delay ? 50_ms + rng().exponential( 280_ms ) : 0_ms;
+}
+
 resource_e dominion_of_argus_pet_t::primary_resource() const
 {
   return RESOURCE_NONE;
@@ -1883,7 +2139,19 @@ resource_e dominion_of_argus_pet_t::primary_resource() const
 
 void dominion_of_argus_pet_t::schedule_ready( timespan_t /* delta_time */, bool /* waiting */ )
 {
+  // Clear the finished foreground action, as player_t::schedule_ready() would do
+  if ( executing && !executing->execute_event )
+    executing = nullptr;
+
   reschedule_main_action();
+}
+
+void dominion_of_argus_pet_t::acquire_target( retarget_source event, player_t* context )
+{
+  warlock_pet_t::acquire_target( event, context );
+  // Resume casting if the previous attempt found no valid target (on arise, the pet stats are not updated yet)
+  if ( event != retarget_source::SELF_ARISE )
+    reschedule_main_action();
 }
 
 void dominion_of_argus_pet_t::finish_moving()
@@ -1896,9 +2164,16 @@ void dominion_of_argus_pet_t::finish_moving()
 void dominion_of_argus_pet_t::arise()
 {
   warlock_pet_t::arise();
+
   // Start casting their main action
-  main_action->set_target( o()->target );
-  main_action->schedule_execute();
+  reschedule_main_action();
+}
+
+void dominion_of_argus_pet_t::demise()
+{
+  event_t::cancel( gcd_wait_event );
+
+  warlock_pet_t::demise();
 }
 /// Dominion of Argus Pet Base end
 
@@ -1910,6 +2185,8 @@ struct shadow_nova_t : public dominion_of_argus_spell_base_t
   {
     aoe                 = -1;
     reduced_aoe_targets = as<int>( data().effectN( 2 ).base_value() );
+    // NOTE: 2026-12-09 One target takes unreduced damage (observed at 20 targets)
+    full_amount_targets = 1;
   }
 };
 
@@ -1917,6 +2194,15 @@ lady_sacrolash_t::lady_sacrolash_t( warlock_t* owner )
   : dominion_of_argus_pet_t( owner, "lady_sacrolash", PET_LADY_SACROLASH )
 {
   npc_id = owner->talents.doa_lady_sacrolash_summon->effectN( 1 ).misc_value1();
+  gcd_ai_delay = true;
+}
+
+void lady_sacrolash_t::arise()
+{
+  // DoA Lady Sacrolash is summoned at a random position around the warlock (3 to 8 yards)
+  current.distance = random_spawn_distance( target, o()->talents.doa_lady_sacrolash_summon->effectN( 1 ).radius() );
+
+  dominion_of_argus_pet_t::arise();
 }
 
 void lady_sacrolash_t::create_actions()
@@ -1932,9 +2218,11 @@ struct blaze_t : public warlock_pet_spell_t
   blaze_t( dominion_of_argus_pet_t* p )
     : warlock_pet_spell_t( "Blaze", p, p->find_spell( 1282534 ) )
   {
-    aoe                 = -1;
-    background          = true;
-    reduced_aoe_targets = as<int>( data().effectN( 2 ).base_value() );
+    aoe = -1;
+    background = dual = true;
+    // NOTE: 2026-12-09 Despite its effect #2 (8), Blaze does not deal reduced damage beyond 8 targets (bug?)
+    if ( !p->bugs )
+      reduced_aoe_targets = as<int>( data().effectN( 2 ).base_value() );
   }
 };
 
@@ -1943,11 +2231,23 @@ struct blaze_missile_t : public dominion_of_argus_spell_base_t
   blaze_missile_t( dominion_of_argus_pet_t* p )
     : dominion_of_argus_spell_base_t( "Blaze Missile", p, p->find_spell( 1282533 ) )
   {
+    // Grand Warlock Alythess casts Blaze every 2.0s regardless of haste or distance, modeled as an unhasted 2s GCD
+    trigger_gcd = 2_s;
+
     impact_action = new blaze_t( p );
     // Merge the two actions in the HTML report for cleaner reporting
     impact_action->stats = stats;
     stats->action_list.push_back( impact_action );
     name_str_reporting = "blaze";
+  }
+
+  void impact( action_state_t* s ) override
+  {
+    // NOTE: 2026-12-12 Blaze deals no damage if Grand Warlock Alythess has despawned when the missile lands (bug?)
+    if ( p()->o()->bugs && !p()->is_source_spawn_alive( s ) )
+      return;
+
+    dominion_of_argus_spell_base_t::impact( s );
   }
 };
 
@@ -1955,6 +2255,14 @@ grand_warlock_alythess_t::grand_warlock_alythess_t( warlock_t* owner )
   : dominion_of_argus_pet_t( owner, "grand_warlock_alythess", PET_GRAND_WARLOCK_ALYTHESS )
 {
   npc_id = owner->talents.doa_grand_warlock_alythess_summon->effectN( 1 ).misc_value1();
+}
+
+void grand_warlock_alythess_t::arise()
+{
+  // DoA Grand Warlock Alythess is summoned at a random position around the warlock (3 to 8 yards)
+  current.distance = random_spawn_distance( target, o()->talents.doa_grand_warlock_alythess_summon->effectN( 1 ).radius() );
+
+  dominion_of_argus_pet_t::arise();
 }
 
 void grand_warlock_alythess_t::create_actions()
@@ -1982,10 +2290,30 @@ struct mind_sear_channel_t : public dominion_of_argus_spell_base_t
   {
     tick_action  = new mind_sear_t( p );
     hasted_ticks = false;
-    tick_zero = channeled = true;
-    base_tick_time        = data().effectN( 1 ).period();
-    base_execute_time     = data().duration();
-    name_str_reporting    = "mind_sear";
+    tick_zero    = false;
+    channeled    = true;
+    base_tick_time     = data().effectN( 1 ).period();
+    dot_duration       = data().duration();
+    // NOTE: 2026-12-12 Antoran Inquisitor waits ~1s before starting each channel (also on summon), not affected by haste
+    base_execute_time  = 1_s;
+    name_str_reporting = "mind_sear";
+  }
+
+  double execute_time_pct_multiplier() const override
+  { return 1.0; }
+
+  void tick( dot_t* d ) override
+  {
+    // NOTE: 2026-12-12 The last tick coincides with the end of the channel and it is lost in-game
+    if ( d->remains() > 0_ms )
+      dominion_of_argus_spell_base_t::tick( d );
+  }
+
+  void last_tick( dot_t* d ) override
+  {
+    dominion_of_argus_spell_base_t::last_tick( d );
+
+    debug_cast<dominion_of_argus_pet_t*>( player )->reschedule_main_action();
   }
 };
 
@@ -1993,6 +2321,14 @@ antoran_inquisitor_t::antoran_inquisitor_t( warlock_t* owner )
   : dominion_of_argus_pet_t( owner, "antoran_inquisitor", PET_ANTORAN_INQUISITOR )
 {
   npc_id = owner->talents.doa_antoran_inquisitor_summon->effectN( 1 ).misc_value1();
+}
+
+void antoran_inquisitor_t::arise()
+{
+  // DoA Antoran Inquisitor is summoned at a random position around the warlock (3 to 8 yards)
+  current.distance = random_spawn_distance( target, o()->talents.doa_antoran_inquisitor_summon->effectN( 1 ).radius() );
+
+  dominion_of_argus_pet_t::arise();
 }
 
 void antoran_inquisitor_t::create_actions()
@@ -2007,7 +2343,7 @@ struct soul_barrage_t : public warlock_pet_spell_t
 {
   soul_barrage_t( dominion_of_argus_pet_t* p ) : warlock_pet_spell_t( "Soul Barrage", p, p->find_spell( 1292391 ) )
   {
-    background = true;
+    background = dual = true;
   }
 };
 
@@ -2017,6 +2353,7 @@ struct soul_barrage_cast_t : public dominion_of_argus_spell_base_t
     : dominion_of_argus_spell_base_t( "Soul Barrage (Cast)", p, p->find_spell( 1292384 ) )
   {
     aoe           = as<int>( data().effectN( 1 ).base_value() );
+    radius        = data().effectN( 1 ).radius();
     impact_action = new soul_barrage_t( p );
 
     // Merge the two actions in the HTML report for cleaner reporting
@@ -2024,12 +2361,29 @@ struct soul_barrage_cast_t : public dominion_of_argus_spell_base_t
     stats->action_list.push_back( impact_action );
     name_str_reporting = "soul_barrage";
   }
+
+  void execute() override
+  {
+    dominion_of_argus_spell_base_t::execute();
+
+    // NOTE: 2026-12-12 Antoran Jailer cannot start a new cast until ~0.3s after the previous one finishes
+    player->gcd_ready = std::max( player->gcd_ready, sim->current_time() + 300_ms );
+  }
 };
 
 antoran_jailer_t::antoran_jailer_t( warlock_t* owner )
   : dominion_of_argus_pet_t( owner, "antoran_jailer", PET_ANTORAN_JAILER )
 {
   npc_id = owner->talents.doa_antoran_jailer_summon->effectN( 1 ).misc_value1();
+  gcd_ai_delay = true;
+}
+
+void antoran_jailer_t::arise()
+{
+  // DoA Antoran Jailer is summoned at a random position around the warlock (3 to 8 yards)
+  current.distance = random_spawn_distance( target, o()->talents.doa_antoran_jailer_summon->effectN( 1 ).radius() );
+
+  dominion_of_argus_pet_t::arise();
 }
 
 void antoran_jailer_t::create_actions()
@@ -2091,14 +2445,19 @@ void infernal_t::create_buffs()
   auto damage = new immolation_tick_t( this );
 
   immolation = make_buff<buff_t>( this, "immolation", o()->talents.immolation_buff )
+                   ->set_tick_behavior( buff_tick_behavior::REFRESH )
                    ->set_tick_callback( [ damage, this ]( buff_t*, int, timespan_t ) {
-                     if ( target )
+                     // Immolation only deals damage once the Infernal is within its radius of the target
+                     if ( target && current.distance <= ( damage->radius + target->combat_reach ) )
                        damage->execute_on_target( target );
                    } );
 }
 
 void infernal_t::arise()
 {
+  // Infernals are summoned at the target location
+  current.distance = 1.0;
+
   warlock_pet_t::arise();
 
   // 2024-07-18 Testing indicates there is a delay after spawn before first melee
@@ -2207,6 +2566,9 @@ struct shadow_barrage_t : public warlock_pet_spell_t
 
 void shadowy_tear_t::arise()
 {
+  // Shadowy Tear is summoned at a random position around the warlock, 3 to 10 yards
+  current.distance = random_spawn_distance( target, o()->talents.shadowy_tear_summon->effectN( 1 ).radius() );
+
   warlock_pet_t::arise();
 
   barrages = 1;
@@ -2265,6 +2627,12 @@ struct chaos_barrage_t : public warlock_pet_spell_t
 
 void unstable_tear_t::arise()
 {
+  // Unstable Tear is summoned 8 yards directly behind the warlock
+  current.distance = o()->get_player_distance( *target ) + o()->talents.unstable_tear_summon->effectN( 1 ).radius();
+
+  // NOTE: 2026-12-12 Unstable Tear waits ~1.5 seconds after being summoned before casting Chaos Barrage
+  gcd_ready = sim->current_time() + 1500_ms;
+
   warlock_pet_t::arise();
 
   barrages = 1;
@@ -2339,6 +2707,12 @@ struct rift_chaos_bolt_t : public warlock_pet_spell_t
 
 void chaos_tear_t::arise()
 {
+  // Chaos Tear is summoned at a random position around the warlock, 3 to 10 yards
+  current.distance = random_spawn_distance( target, o()->talents.chaos_tear_summon->effectN( 1 ).radius() );
+
+  // NOTE: 2026-12-12 Chaos Tear waits ~1.5 seconds after being summoned before casting Chaos Bolt
+  gcd_ready = sim->current_time() + 1500_ms;
+
   warlock_pet_t::arise();
 
   bolts = 1;
@@ -2360,6 +2734,9 @@ overfiend_t::overfiend_t( warlock_t* owner, util::string_view name )
   : warlock_pet_t( owner, name, PET_WARLOCK_RANDOM, true )
 {
   npc_id = owner->talents.summon_overfiend->effectN( 1 ).misc_value1();
+
+  // Overfiend is summoned 5 yards behind the warlock, to the left
+  set_diagonal_spawn( -owner->talents.summon_overfiend->effectN( 1 ).radius() );
 
   resource_regeneration = regen_type::DISABLED;
 
@@ -2424,45 +2801,60 @@ namespace affliction
 darkglare_t::darkglare_t( warlock_t* owner, util::string_view name )
   : warlock_pet_t( owner, name, PET_DARKGLARE, true )
 {
-  npc_id = owner->talents.summon_darkglare->effectN( 1 ).misc_value1();
+  npc_id = owner->talents.darkglare_summon->effectN( 1 ).misc_value1();
 
   action_list_str += "eye_beam";
 }
 
 struct eye_beam_t : public warlock_pet_spell_t
 {
-  player_t* last_chain_target;
+  player_t* last_chain_target = nullptr;
 
   eye_beam_t( warlock_pet_t* p ) : warlock_pet_spell_t( "Eye Beam", p, p->o()->talents.eye_beam )
   {
-    if ( p->o()->talents.nether_plating.ok() )
-      radius = p->o()->talents.nether_plating->effectN( 2 ).base_value();
+    if ( sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+    {
+      if ( p->o()->talents.nether_plating.ok() )
+        radius = p->o()->talents.nether_plating->effectN( 2 ).base_value();
+    }
   }
 
   double composite_target_multiplier( player_t* target ) const override
   {
     double m = warlock_pet_spell_t::composite_target_multiplier( target );
 
-    double dot_multiplier = p()->o()->talents.summon_darkglare->effectN( 3 ).percent();
-    // NOTE: 2026-02-17 Darkglare Eye Beam target multipliers when using Nether Plating
-    // Expected behavior: Each target hit in AoE takes damage based on their DoT count
-    // Ingame real behavior (bug?): Only the last target hit in the AoE chain receives increased damage,
-    // and it does so based on the DoT count of the first target hit (the target of the Darkglare).
-    if ( !p()->o()->bugs || !p()->o()->talents.nether_plating.ok() )
+    double dot_multiplier = p()->o()->talents.darkglare_summon->effectN( 3 ).percent();
+    if ( sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
     {
-      double dots = p()->o()->get_target_data( target )->count_affliction_dots();
-
-      m *= 1.0 + ( dots * dot_multiplier );
-    }
-    else
-    {
-      assert( last_chain_target && "Darkglare has no valid AoE last chain target" );
-      if ( target == last_chain_target )
+      // NOTE: 2026-02-17 Darkglare Eye Beam target multipliers when using Nether Plating
+      // Expected behavior: Each target hit in AoE takes damage based on their DoT count
+      // Ingame real behavior (bug?): Only the last target hit in the AoE chain receives increased damage,
+      // and it does so based on the DoT count of the first target hit (the target of the Darkglare).
+      if ( !p()->o()->bugs || !p()->o()->talents.nether_plating.ok() )
       {
-        double dots = p()->o()->get_target_data( p()->target )->count_affliction_dots();
+        // NOTE: 2026-12-09 Seed of Corruption does not count toward the damage per dot bonus for Darkglare Eye Beam (bug?)
+        double dots = p()->o()->get_target_data( target )->count_affliction_dots( p()->bugs );
 
         m *= 1.0 + ( dots * dot_multiplier );
       }
+      else
+      {
+        assert( last_chain_target && "Darkglare has no valid AoE last chain target" );
+        if ( target == last_chain_target )
+        {
+          // NOTE: 2026-12-09 Seed of Corruption does not count toward the damage per dot bonus for Darkglare Eye Beam (bug?)
+          double dots = p()->o()->get_target_data( p()->target )->count_affliction_dots( p()->bugs );
+
+          m *= 1.0 + ( dots * dot_multiplier );
+        }
+      }
+    }
+    else
+    {
+      // NOTE: 2026-12-09 Seed of Corruption does not count toward the damage per dot bonus for Darkglare Eye Beam (bug?)
+      double dots = p()->o()->get_target_data( target )->count_affliction_dots( p()->bugs );
+
+      m *= 1.0 + ( dots * dot_multiplier );
     }
 
     return m;
@@ -2470,13 +2862,16 @@ struct eye_beam_t : public warlock_pet_spell_t
 
   void execute() override
   {
-    int num_targets = n_targets();
-    if ( p()->o()->bugs && p()->o()->talents.nether_plating.ok() && ( num_targets == -1 || num_targets > 0 ) )
+    if ( sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
     {
-      std::vector<player_t*>& tl = target_list();
-      const int max_targets = as<int>( tl.size() );
-      num_targets = ( num_targets < 0 ) ? max_targets : std::min( max_targets, num_targets );
-      last_chain_target = ( num_targets > 0 ) ? tl[ num_targets - 1 ] : nullptr;
+      int num_targets = n_targets();
+      if ( p()->o()->bugs && p()->o()->talents.nether_plating.ok() && ( num_targets == -1 || num_targets > 0 ) )
+      {
+        std::vector<player_t*>& tl = target_list();
+        const int max_targets = as<int>( tl.size() );
+        num_targets = ( num_targets < 0 ) ? max_targets : std::min( max_targets, num_targets );
+        last_chain_target = ( num_targets > 0 ) ? tl[ num_targets - 1 ] : nullptr;
+      }
     }
 
     warlock_pet_spell_t::execute();
@@ -2494,7 +2889,28 @@ void darkglare_t::demise()
 {
   if ( !current.sleeping )
   {
-    o()->buffs.darkglare_presence->expire();
+    if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+    {
+      buffs.summoning_sickness->expire();
+
+      if ( o()->talents.malefic_grasp.ok() )
+        o()->buffs.malefic_grasp_override->trigger( as<int>( o()->talents.malefic_grasp->effectN( 1 ).base_value() ) );
+
+      // NOTE: 2026-12-08 Darkglare Presence expires when one darkglare despawns, even if any other darkglare is still present (bug)
+      if ( o()->bugs )
+      {
+        o()->buffs.darkglare_presence->expire();
+      }
+      else
+      {
+        if ( o()->warlock_pet_list.darkglares.n_active_pets() <= 1 )
+          o()->buffs.darkglare_presence->expire();
+      }
+    }
+    else
+    {
+      o()->buffs.darkglare_presence->expire();
+    }
   }
 
   warlock_pet_t::demise();
@@ -2506,6 +2922,18 @@ action_t* darkglare_t::create_action( util::string_view name, util::string_view 
     return new eye_beam_t( this );
 
   return warlock_pet_t::create_action( name, options_str );
+}
+
+double darkglare_t::composite_player_multiplier( school_e school ) const
+{
+  double m = warlock_pet_t::composite_player_multiplier( school );
+
+  if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+  {
+    m *= 1.0 + buffs.summoning_sickness->check_value();
+  }
+
+  return m;
 }
 
 /// Darkglare End
@@ -2525,8 +2953,25 @@ struct wrath_of_nathreza_t : public warlock_pet_spell_t
   wrath_of_nathreza_t( warlock_pet_t* p )
     : warlock_pet_spell_t( "Wrath of Nathreza", p, p->o()->talents.wrath_of_nathreza_impact )
   {
+    background = dual = true;
     aoe = -1;
     reduced_aoe_targets = as<int>( p->o()->talents.wrath_of_nathreza->effectN( 2 ).base_value() );
+    // NOTE: 2026-12-09 One target takes unreduced damage (observed at 20 targets)
+    full_amount_targets = 1;
+  }
+};
+
+struct wrath_of_nathreza_cast_t : public warlock_pet_spell_t
+{
+  wrath_of_nathreza_cast_t( warlock_pet_t* p )
+    : warlock_pet_spell_t( "Wrath of Nathreza (Cast)", p, p->o()->talents.wrath_of_nathreza )
+  {
+    impact_action = new wrath_of_nathreza_t( p );
+
+    // Merge the two actions in the HTML report for cleaner reporting
+    impact_action->stats = stats;
+    stats->action_list.push_back( impact_action );
+    name_str_reporting = "wrath_of_nathreza";
   }
 
   bool ready() override
@@ -2553,6 +2998,12 @@ struct wrath_of_nathreza_t : public warlock_pet_spell_t
 
 void desperate_soul_t::arise()
 {
+  // Desperate Soul is summoned at a random position around the warlock (3 to 5 yards)
+  current.distance = random_spawn_distance( target, o()->talents.summon_desperate_soul->effectN( 1 ).radius() );
+
+  // NOTE: 2026-12-12 Desperate Soul waits 1 second (unhasted) before casting Wrath of Nathreza
+  gcd_ready = sim->current_time() + 1_s;
+
   warlock_pet_t::arise();
 
   wraths = 1;
@@ -2561,7 +3012,7 @@ void desperate_soul_t::arise()
 action_t* desperate_soul_t::create_action( util::string_view name, util::string_view options_str )
 {
   if ( name == "wrath_of_nathreza" )
-    return new wrath_of_nathreza_t( this );
+    return new wrath_of_nathreza_cast_t( this );
 
   return warlock_pet_t::create_action( name, options_str );
 }
@@ -2579,13 +3030,17 @@ namespace diabolist
   {
     npc_id = owner->hero.summon_overlord->effectN( 1 ).misc_value1();
 
-    is_diabolist_guardian = true;
+    // Overlord is summoned 8 yards behind the warlock, to the left
+    set_diagonal_spawn( -owner->hero.summon_overlord->effectN( 1 ).radius() );
+
     is_implosion_candidate = false;
-    affected_by.demonic_brutality = false;
+    pet_affected_by.demonic_brutality = false;
     // NOTE: 2026-07-11 Diabolist guardians do not trigger Hellbent Commander (bug?)
-    triggers.hellbent_commander_heartbeat &= !bugs;
-    triggers.hellbent_commander_arise &= !bugs;
-    triggers.hellbent_commander_demise &= !bugs;
+    pet_triggers.hellbent_commander_heartbeat &= !bugs;
+    pet_triggers.hellbent_commander_arise &= !bugs;
+    pet_triggers.hellbent_commander_demise &= !bugs;
+    // NOTE: 2026-12-12 Diabolist guardians do not count toward Sacrificed Souls (bug?)
+    pet_triggers.sacrificed_souls &= !bugs;
     resource_regeneration = regen_type::DISABLED;
 
     owner_coeff.ap_from_sp = 1.0;
@@ -2597,7 +3052,7 @@ namespace diabolist
   {
     overlord_charge_t( overlord_t* p ) : warlock_pet_t::travel_t( p, "charge" )
     {
-      speed = 25.0;
+      speed = 32.0;
     }
 
     bool ready() override
@@ -2703,13 +3158,17 @@ namespace diabolist
   {
     npc_id = owner->hero.summon_mother->effectN( 1 ).misc_value1();
 
-    is_diabolist_guardian = true;
+    // Mother of Chaos is summoned 8 yards behind the warlock, to the right
+    set_diagonal_spawn( -owner->hero.summon_mother->effectN( 1 ).radius() );
+
     is_implosion_candidate = false;
-    affected_by.demonic_brutality = false;
+    pet_affected_by.demonic_brutality = false;
     // NOTE: 2026-07-11 Diabolist guardians do not trigger Hellbent Commander (bug?)
-    triggers.hellbent_commander_heartbeat &= !bugs;
-    triggers.hellbent_commander_arise &= !bugs;
-    triggers.hellbent_commander_demise &= !bugs;
+    pet_triggers.hellbent_commander_heartbeat &= !bugs;
+    pet_triggers.hellbent_commander_arise &= !bugs;
+    pet_triggers.hellbent_commander_demise &= !bugs;
+    // NOTE: 2026-12-12 Diabolist guardians do not count toward Sacrificed Souls (bug?)
+    pet_triggers.sacrificed_souls &= !bugs;
 
     action_list_str = "chaos_salvo";
   }
@@ -2723,6 +3182,15 @@ namespace diabolist
       aoe = -1;
 
       travel_speed = p->o()->hero.chaos_salvo_missile->missile_speed();
+    }
+
+    void impact( action_state_t* s ) override
+    {
+      // NOTE: 2026-12-12 Chaos Salvo missiles still in flight when Mother of Chaos despawns deal no damage (bug)
+      if ( p()->o()->bugs && !p()->is_source_spawn_alive( s ) )
+        return;
+
+      warlock_pet_spell_t::impact( s );
     }
 
     double composite_da_multiplier( const action_state_t* s ) const override
@@ -2751,8 +3219,25 @@ namespace diabolist
       : warlock_pet_spell_t( "Chaos Salvo", p, p->o()->hero.chaos_salvo )
     {
       channeled = true;
-      // TOCHECK: Does Mother of Chaos have any cap with haste scaling?
-      tick_action = new chaos_salvo_tick_t( p ); }
+      // NOTE: 2026-12-12 Chaos Salvo tick period (0.2s) and channel duration (4s) scale linearly with haste,
+      // verified in-game between ~17% and ~70% haste. No cap observed in that range (higher values not tested)
+      hasted_dot_duration = true;
+      // Model Chaos Salvo as a fixed-tick, haste-scaled channel, without energy limiting its duration
+      base_costs_per_tick[ RESOURCE_ENERGY ] = 0.0;
+      tick_action = new chaos_salvo_tick_t( p );
+    }
+
+    void tick( dot_t* d ) override
+    {
+      warlock_pet_spell_t::tick( d );
+
+      // NOTE: 2026-12-12 Each Chaos Salvo tick launches two missiles in-game
+      // Mirror action_t::tick() for the second missile so both share the same state, result type (tick damage) and proc type
+      action_state_t* s = tick_action->get_state( tick_action->execute_state );
+      s->target = d->target;
+      tick_action->update_state( s, tick_action->amount_type( s, tick_action->direct_tick ) );
+      tick_action->schedule_execute( s );
+    }
 
     bool ready() override
     {
@@ -2774,7 +3259,13 @@ namespace diabolist
       warlock_pet_spell_t::last_tick( d );
 
       if ( debug_cast<mother_of_chaos_t*>( p() )->salvos <= 0 )
-        make_event( sim, 0_ms, [ this ]() { player->cast_pet()->dismiss(); } );
+      {
+        // NOTE: 2026-12-12 Mother of Chaos despawns ~600ms after the last tick
+        make_event( sim, 600_ms, [ this, spawn_index = player->actor_spawn_index ]() {
+          if ( p()->is_spawn_alive( spawn_index ) )
+            p()->dismiss();
+        } );
+      }
     }
   };
 
@@ -2798,13 +3289,17 @@ namespace diabolist
   {
     npc_id = owner->hero.summon_pit_lord->effectN( 1 ).misc_value1();
 
-    is_diabolist_guardian = true;
+    // Pit Lord is summoned 8 yards behind the warlock, to the right
+    set_diagonal_spawn( -owner->hero.summon_pit_lord->effectN( 1 ).radius() );
+
     is_implosion_candidate = false;
-    affected_by.demonic_brutality = false;
+    pet_affected_by.demonic_brutality = false;
     // NOTE: 2026-07-11 Diabolist guardians do not trigger Hellbent Commander (bug?)
-    triggers.hellbent_commander_heartbeat &= !bugs;
-    triggers.hellbent_commander_arise &= !bugs;
-    triggers.hellbent_commander_demise &= !bugs;
+    pet_triggers.hellbent_commander_heartbeat &= !bugs;
+    pet_triggers.hellbent_commander_arise &= !bugs;
+    pet_triggers.hellbent_commander_demise &= !bugs;
+    // NOTE: 2026-12-12 Diabolist guardians do not count toward Sacrificed Souls (bug?)
+    pet_triggers.sacrificed_souls &= !bugs;
     resource_regeneration = regen_type::DISABLED;
 
     action_list_str = "felseeker";
@@ -2819,6 +3314,16 @@ namespace diabolist
       aoe = -1;
 
       base_costs[ RESOURCE_ENERGY ] = 0.0;
+    }
+
+    void update_state( action_state_t* s, unsigned flags, result_amount_type rt ) override
+    {
+      warlock_pet_spell_t::update_state( s, flags, rt );
+
+      // NOTE: 2026-12-12 The last Felseeker tick loses Demonic Brutality's crit bonus (bug),
+      // presumably because Pit Lord despawns when its energy runs out
+      if ( p()->o()->bugs && p()->resources.current[ RESOURCE_ENERGY ] <= p()->o()->hero.felseeker_dmg->cost( POWER_ENERGY ) )
+        debug_cast<warlock_pet_action_state_t*>( s )->source_spawn_index = -1;
     }
 
     double composite_da_multiplier( const action_state_t* s ) const override
@@ -2847,8 +3352,14 @@ namespace diabolist
       : warlock_pet_spell_t( "Felseeker", p, p->o()->hero.felseeker )
     {
       channeled = true;
-      tick_zero = tick_on_application = false;
+      // Felseeker ticks on cast completion and its channel duration scales with haste (4 ticks total)
+      tick_zero = true;
+      tick_on_application = false;
+      hasted_dot_duration = true;
       tick_action = new felseeker_tick_t( p );
+      // 25 energy is consumed on cast completion and 25 energy per tick, despawning Pit Lord at 0 energy
+      resource_current = RESOURCE_ENERGY;
+      base_costs[ RESOURCE_ENERGY ] = p->o()->hero.felseeker_dmg->cost( POWER_ENERGY );
       base_costs_per_tick[ RESOURCE_ENERGY ] = p->o()->hero.felseeker_dmg->cost( POWER_ENERGY );
     }
 
@@ -2887,7 +3398,7 @@ namespace diabolist
   {
     warlock_pet_t::init_base_stats();
 
-    resources.base[ RESOURCE_ENERGY ] = 99; // Fudge this so that Felseeker only does 4 ticks instead of an extra one at zero resources
+    resources.base[ RESOURCE_ENERGY ] = 100;
   }
 
   action_t* pit_lord_t::create_action( util::string_view name, util::string_view options_str )
@@ -2920,6 +3431,9 @@ namespace diabolist
     : warlock_pet_t( owner, name, PET_WARLOCK_RANDOM, true )
   {
     npc_id = owner->hero.diabolic_imp->effectN( 1 ).misc_value1();
+
+    // Diabolic Imp is summoned 3 yards in front of the warlock, to the left (the radius is not in spell data)
+    set_diagonal_spawn( 3.0 );
 
     resource_regeneration = regen_type::DISABLED;
 
@@ -2988,7 +3502,7 @@ struct soul_swipe_aoe_t : public soul_swipe_base_t
     spell_power_mod.direct = data().effectN( 2 ).sp_coeff();
     aoe                    = -1;
     background             = true;
-    // NOTE: 2026-02-17: The AoE also seems to affect the main target (bug?)
+    // NOTE: 2026-02-17 The AoE also seems to affect the main target (bug?)
     if ( !p->bugs )
       target_filter_callback = secondary_targets_only();
   }
@@ -3014,22 +3528,31 @@ rampaging_demonic_soul_t::rampaging_demonic_soul_t( warlock_t* owner, std::strin
 {
   npc_id = owner->hero.manifested_avarice_spell->effectN( 1 ).misc_value1();
 
-  resource_regeneration         = regen_type::DISABLED;
-  affected_by.demonic_brutality = false;
-  action_list_str               = "soul_swipe";
+  resource_regeneration             = regen_type::DISABLED;
+  pet_affected_by.demonic_brutality = false;
+  action_list_str                   = "soul_swipe";
 
   // 2026-08-26: Validated coefficients
   owner_coeff.sp_from_sp        = 1.0;
 
   is_implosion_candidate = false;
   // NOTE: 2026-07-11 Demonic Soul does not trigger Hellbent Commander (bug?)
-  triggers.hellbent_commander_heartbeat &= !bugs;
-  triggers.hellbent_commander_arise  &= !bugs;
-  triggers.hellbent_commander_demise &= !bugs;
+  pet_triggers.hellbent_commander_heartbeat &= !bugs;
+  pet_triggers.hellbent_commander_arise  &= !bugs;
+  pet_triggers.hellbent_commander_demise &= !bugs;
+  // NOTE: 2026-12-12 Demonic Soul does not count toward Sacrificed Souls (bug?)
+  pet_triggers.sacrificed_souls &= !bugs;
 }
 
 void rampaging_demonic_soul_t::arise()
 {
+  // NOTE: 2026-12-12 Demonic Soul teleports to targets out of melee range (Soul Step), delaying its first Soul Swipe
+  if ( o()->get_player_distance( *target ) > 5.0 )
+    gcd_ready = sim->current_time() + rng().range( 0_ms, 850_ms );
+
+  // In both cases it attacks from melee range
+  current.distance = 1.0;
+
   warlock_pet_t::arise();
 }
 

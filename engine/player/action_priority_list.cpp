@@ -25,6 +25,28 @@ action_priority_t* add_perform_action_list( action_priority_list_t* list, util::
 }  // namespace
 
 /**
+ * @brief remove action from all action lists
+ *
+ * Remove an action from all action lists. This is generally for optimization purposes where an action is known to never execute.
+ */
+bool action_priority_list_t::remove_action_from_lists( const action_t* a )
+{
+  bool removed = false;
+
+  for ( auto list : { &foreground_action_list, &off_gcd_actions, &cast_while_casting_actions } )
+  {
+    auto it = range::find( *list, a );
+    if ( it != list->end() )
+    {
+      list->erase( it );
+      removed = true;
+    }
+  }
+
+  return removed;
+}
+
+/**
  * @brief add to action list without restriction
  *
  * Anything goes to action priority list.

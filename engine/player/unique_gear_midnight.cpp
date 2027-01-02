@@ -5069,6 +5069,860 @@ void coiled_fangstone( special_effect_t& effect )
 
   effect.execute_action = create_proc_action<coiled_fangstone_t>( "coiled_fangstone", effect );
 }
+
+// 1319397 Everything???
+// TODO: is this 50/50 primary/secondary? or 1 in 5 for each stat?
+void experimental_azerite_infuser( special_effect_t& effect )
+{
+  std::unordered_map<stat_e, buff_t*> buffs;
+  std::vector<stat_e> available_ratings;
+
+  create_all_stat_buffs( effect, effect.driver(), 0.0, [ &buffs, &available_ratings, effect ]( stat_e s, buff_t* b ) {
+    b->set_cooldown( 0_ms );  // Handled by the special effect
+    b->set_rppm( RPPM_DISABLE );  // Handled by the special effect
+      buffs[ s ] = b;
+      available_ratings.emplace_back( s );
+  } );
+
+  auto primary      = effect.player->convert_hybrid_stat( STAT_STR_AGI );
+  auto primary_name = primary == STAT_STRENGTH ? "Strength" : "Agility";
+  auto primary_idx  = primary == STAT_STRENGTH ? 1 : 2;
+  auto primary_buff =
+      create_buff<stat_buff_t>( effect.player, fmt::format( "unstable_infusion_{}", primary_name ), effect.driver() )
+          ->set_stat_from_effect( primary_idx, effect.driver()->effectN( primary_idx ).average( effect ) )
+          ->set_cooldown( 0_ms )
+          ->set_rppm( RPPM_DISABLE )
+          ->set_name_reporting( primary_name );
+
+  buffs[ primary ] = primary_buff;
+  available_ratings.emplace_back( primary );
+
+  struct unstable_infusion_proxy_t : public generic_proc_t
+  {
+    std::unordered_map<stat_e, buff_t*> buffs;
+    std::vector<stat_e> available_ratings;
+    unstable_infusion_proxy_t( const special_effect_t& e, std::unordered_map<stat_e, buff_t*> buffs,
+                               std::vector<stat_e> ratings )
+      : generic_proc_t( e, "unstable_infusion_proxy", e.driver() ), buffs( std::move( buffs ) ), available_ratings( std::move( ratings ) )
+    {
+      cooldown->duration = 0_ms;  // Handled by the special effect
+    }
+
+    void execute() override
+    {
+      generic_proc_t::execute();
+
+      buffs.at( rng().range( available_ratings ) )->trigger();
+    }
+  };
+
+  struct unstable_infusion_cb_t : public dbc_proc_callback_t
+  {
+    std::unordered_map<stat_e, buff_t*> buffs;
+    std::vector<stat_e> available_ratings;
+    unstable_infusion_cb_t( const special_effect_t& e, std::unordered_map<stat_e, buff_t*> buffs,
+                            std::vector<stat_e> ratings )
+      : dbc_proc_callback_t( e.player, e ), buffs( std::move( buffs ) ), available_ratings( std::move( ratings ) )
+    {
+    }
+
+    void execute( const spell_data_t*, player_t*, action_state_t* ) override
+    {
+      stat_e chosen_stat = rng().range( available_ratings );
+
+      timespan_t remaining_duration = 0_s;
+
+      for ( stat_e stat : available_ratings )
+      {
+        auto buff = buffs.at( stat );
+        if ( buff->check() && stat != chosen_stat )
+        {
+          remaining_duration = buff->remains();
+          buff->expire();
+        }
+      }
+
+      if ( remaining_duration > 0_s )
+        buffs.at( chosen_stat )->trigger( remaining_duration );
+    }
+  };
+
+  auto buff_rppm = new special_effect_t( effect.player );
+  buff_rppm->name_str = "unstable_infusion_swap";
+  buff_rppm->spell_id = effect.driver()->id();
+  buff_rppm->cooldown_ = 0_ms; // Handled by the use effect
+  buff_rppm->cooldown_category_ = 0; // Handled by the use effect
+  buff_rppm->proc_flags2_       = PF2_ALL_HIT;
+  buff_rppm->disable_buff();  // The callback swaps between the buffs created above
+  effect.player->special_effects.push_back( buff_rppm );
+
+  auto buff_cb = new unstable_infusion_cb_t( *buff_rppm, buffs, available_ratings );
+  buff_cb->initialize();
+  buff_cb->activate();
+
+  effect.execute_action = create_proc_action<unstable_infusion_proxy_t>( "unstable_infusion_proxy", effect, buffs, available_ratings );
+  effect.disable_buff();
+}
+
+// 1319731 Driver
+// 1328290 Player Buff
+// 1328274 Pet Auto
+// 1328230 Pet Summon
+// 1328270 Pet Aura
+void scyphozoan_proliferator( special_effect_t& effect )
+{
+  create_buff<stat_buff_t>( effect.player, effect.player->find_spell( 1328290 ) )
+                  ->add_stat_from_effect_type( A_MOD_RATING, effect.driver()->effectN( 2 ).average( effect ) )
+                  ->set_refresh_behavior( buff_refresh_behavior::DISABLED );
+
+  struct proliferated_double_pet_t : public unique_gear_pet_t
+  {
+    struct devour_essence_t : public spell_t
+    {
+      devour_essence_t( proliferated_double_pet_t* p, const special_effect_t& e, const spell_data_t* s, action_t* a )
+        : spell_t( "devour_essence", p, s )
+      {
+        auto proxy = a;
+        auto it    = range::find( proxy->child_action, data().id(), &action_t::id );
+        if ( it != proxy->child_action.end() )
+          stats = ( *it )->stats;
+        else
+          proxy->add_child( this );
+
+        background = true;
+        repeating  = true;
+        base_dd_min = base_dd_max = e.driver()->effectN( 1 ).average( e );
+      }
+
+      void schedule_execute( action_state_t* state ) override
+      {
+        spell_t::schedule_execute( state );
+        // This pet uses a background repeating event with a ready type of READY_TRIGGER. Without constantly re-updating
+        // the started waiting trigger_ready would never function.
+        player->started_waiting = sim->current_time();
+      }
+
+      void impact( action_state_t* s ) override
+      {
+        spell_t::impact( s );
+        debug_cast<proliferated_double_pet_t*>( player )->player_buff->trigger();
+      }
+
+      timespan_t execute_time() const override
+      {
+        // Unhasted, and they seem to afk about half a second between casts
+        return base_execute_time + rng().range( 400_ms, 600_ms );
+      }
+    };
+
+    proliferated_double_pet_t( const special_effect_t& e, action_t* parent = nullptr )
+      : unique_gear_pet_t( "proliferated_double", e, &parent->data() )
+    {
+      use_auto_attack = false;
+      parent_action   = parent;
+      player_buff     = buff_t::find( e.player, "stolen_essence" );
+    }
+
+    void create_actions() override
+    {
+      unique_gear_pet_t::create_actions();
+      devour_essence = new devour_essence_t( this, effect, find_spell( 1328274 ), parent_action );
+    }
+
+    void acquire_target( retarget_source event, player_t* context ) override
+    {
+      if ( devour_essence->execute_event && devour_essence->target->is_sleeping() )
+      {
+        event_t::cancel( devour_essence->execute_event );
+        started_waiting = sim->current_time();
+      }
+
+      unique_gear_pet_t::acquire_target( event, context );
+
+      if ( !devour_essence->execute_event )
+        trigger_ready();
+    }
+
+    resource_e primary_resource() const override
+    {
+      return RESOURCE_NONE;
+    }
+
+    void reschedule_double()
+    {
+      // Have to check the presecnce of a devour_essence->execute_event because this acts as our "executing" due to
+      // using a background repeating action. We do not wish to have multiple of these.
+      if ( executing || devour_essence->execute_event || buffs.movement->check() || buffs.stunned->check() )
+        return;
+
+      devour_essence->set_target( owner->target );
+      devour_essence->schedule_execute( nullptr );
+    }
+
+    void arise() override
+    {
+      unique_gear_pet_t::arise();
+      reschedule_double();
+    }
+
+    void schedule_ready( timespan_t /* delta_time */, bool /* waiting */ ) override
+    {
+      reschedule_double();
+    }
+
+  private:
+    devour_essence_t* devour_essence;
+    buff_t* player_buff;
+  };
+
+  struct scyphozoan_proliferator_t : public generic_proc_t
+  {
+    spawner::pet_spawner_t<proliferated_double_pet_t> proliferated_double;
+
+    scyphozoan_proliferator_t( const special_effect_t& e )
+      : generic_proc_t( e, "scyphozoan_proliferator", e.player->find_spell( 1328230 ) ),
+        proliferated_double( "proliferated_double", e.player )
+    {
+      proliferated_double.set_creation_callback(
+          [ &e, this ]( player_t* ) { return new proliferated_double_pet_t( e, this ); } );
+      proliferated_double.set_default_duration( data().duration() );
+    }
+
+    void execute() override
+    {
+      generic_proc_t::execute();
+      proliferated_double.spawn();
+    }
+  };
+
+  effect.execute_action = create_proc_action<scyphozoan_proliferator_t>( "scyphozoan_proliferator", effect );
+  new dbc_proc_callback_t( effect.player, effect );
+}
+
+// 1326533 Effect Driver
+// 1319385 Use Driver & Debuff
+// 1326645 Stat Buff
+void enigmatic_constellation_carver( special_effect_t& effect )
+{
+  unsigned equip_id = 1326533;
+  unsigned buff_id  = 1326645;
+  auto equip        = find_special_effect( effect.player, equip_id );
+  assert( equip && "Enigmatic Constellation Carver missing equip effect" );
+
+  auto stats       = equip->driver()->effectN( 1 ).average( effect );
+  auto extra_stats = equip->driver()->effectN( 2 ).average( effect );
+
+  auto buff_spell = effect.player->find_spell( buff_id );
+
+  struct enigmatic_constellation_carver_t : public generic_proc_t
+  {
+    stat_buff_t* player_buff;
+    double base_haste;
+    double extra_haste;
+    enigmatic_constellation_carver_t( const special_effect_t& e, stat_buff_t* buff, double base_stats, double extra_stats )
+      : generic_proc_t( e, "enigmatic_constellation_carver", e.driver() ),
+        player_buff( buff ),
+        base_haste( base_stats ),
+        extra_haste( extra_stats )
+    {
+      target_debuff = e.driver();
+    }
+
+    buff_t* create_debuff( player_t* t ) override
+    {
+      if ( auto debuff = buff_t::find( t, "enigmatic_constellation_carver", player ) )
+        return debuff;
+
+      auto buff = make_buff( actor_pair_t( t, player ), "enigmatic_constellation_carver", target_debuff )
+                      ->set_expire_at_max_stack( true )
+                      ->set_stack_change_callback( [ this ]( buff_t* b, int old, int ) {
+                        if ( old == b->max_stack() )
+                        {
+                          if ( player_buff->check() && player_buff->stats.size() > 0 )
+                          {
+                            player_buff->stats[ 0 ].amount += extra_haste;
+                            player_buff->update_player_buff_stat( player_buff->stats[ 0 ], player_buff->stack() );
+                          }
+                        }
+                      } )
+                      ->set_cooldown( 0_s );
+
+      auto proc          = new special_effect_t( t );
+      proc->name_str     = "enigmatic_constellation_carver_debuff";
+      proc->spell_id     = data().id();
+      proc->proc_flags2_ = PF2_ALL_HIT;
+      proc->custom_buff  = buff;
+      proc->cooldown_    = 0_ms;
+      t->special_effects.push_back( proc );
+
+      auto damage_cb = new dbc_proc_callback_t( t, *proc );
+      damage_cb->activate_with_buff( buff, true );
+
+      return buff;
+    }
+
+    void impact( action_state_t* s ) override
+    {
+      proc_spell_t::impact( s );
+      get_debuff( s->target )->trigger();
+    }
+
+    void execute() override
+    {
+      generic_proc_t::execute();
+
+      player_buff->expire();
+      player_buff->stats[ 0 ].amount = base_haste;
+      player_buff->trigger();
+    }
+  };
+
+  auto buff = create_buff<stat_buff_t>( effect.player, buff_spell )->set_stat_from_effect_type( A_MOD_RATING, stats );
+  effect.execute_action = new enigmatic_constellation_carver_t( effect, buff, stats, extra_stats );
+}
+
+// 1319363 Effect Driver
+// 1326770 Stacking Stat Buff
+// 1326778 Stacked Stat Buff
+void harbingers_eclipsing_onyx( special_effect_t& effect )
+{
+  auto stats = effect.driver()->effectN( 1 ).average( effect );
+  auto procced_stats =
+      effect.driver()->effectN( 1 ).average( effect ) * 6 + effect.driver()->effectN( 2 ).average( effect );
+
+  auto stacking_buff_spell = effect.player->find_spell( 1326770 );
+  auto stacked_buff_spell  = effect.player->find_spell( 1326778 );
+
+  auto stacked_buff = create_buff<stat_buff_t>( effect.player, "void_infusion_trinket", stacked_buff_spell )
+                          ->set_stat_from_effect_type( A_MOD_STAT, procced_stats );
+
+  auto stacking_buff = create_buff<stat_buff_t>( effect.player, stacking_buff_spell )
+                           ->set_stat_from_effect_type( A_MOD_STAT, stats )
+                           ->set_expire_at_max_stack( true )
+                           ->add_stack_change_callback( [ stacked_buff ]( buff_t* b, int old, int ) {
+                             if ( old == b->max_stack() )
+                             {
+                               stacked_buff->trigger();
+                             }
+                           } );
+
+  effect.custom_buff = stacking_buff;
+
+  auto cb = new dbc_proc_callback_t( effect.player, effect );
+  cb->deactivate_with_buff( stacked_buff );
+}
+
+
+// 1319363 Effect Driver
+// 1312060 Use Driver & Debuff
+// 1318859 Stacking Stat Buff
+void flickering_azerite_corestone( special_effect_t& effect )
+{
+  unsigned equip_id = 1312057;
+  unsigned buff_id  = 1318859;
+  auto equip        = find_special_effect( effect.player, equip_id );
+  assert( equip && "Flickering Azerite Corestone missing equip effect" );
+
+  auto stats = equip->driver()->effectN( 1 ).average( effect );
+  auto stacking_buff_spell = effect.player->find_spell( buff_id );
+
+  auto stacking_buff = create_buff<stat_buff_t>( effect.player, stacking_buff_spell )
+                           ->set_stat_from_effect_type( A_MOD_STAT, stats )
+                           ->set_constant_behavior( buff_constant_behavior::NEVER_CONSTANT )
+                           ->set_period( effect.driver()->effectN( 1 ).period() );
+
+  effect.custom_buff = stacking_buff;
+}
+
+// Worldsong Emitter
+// 1319600 Driver
+// 1323882 Area Trigger
+// 1323899 Stat Buff
+void worldsong_emitter( special_effect_t& effect )
+{
+  auto buff = create_buff<stat_buff_t>( effect.player, effect.player->find_spell( 1323899 ) )
+                  ->set_stat_from_effect_type( A_MOD_STAT, effect.driver()->effectN( 1 ).average( effect ) )
+                  ->set_stack_behavior( buff_stack_behavior::ASYNCHRONOUS )
+                  ->set_refresh_behavior( buff_refresh_behavior::DISABLED )
+                  ->set_duration( effect.trigger()->duration() )
+                  ->disable_ticking( true );
+
+  struct worldsong_emitter_t : public dbc_proc_callback_t
+  {
+    buff_t* buff;
+    timespan_t base_duration;
+    worldsong_emitter_t( const special_effect_t& e, buff_t* b )
+      : dbc_proc_callback_t( e.player, e ), buff( b ), base_duration( e.trigger()->duration() )
+    {
+    }
+
+    void execute( const spell_data_t*, player_t*, action_state_t* ) override
+    {
+      timespan_t rng_duration = rng().gauss_ab( base_duration * listener->midnight_opts.worldsong_emitter_uptime,
+                                                base_duration * 0.15, 100_ms, base_duration );
+      // Trinket checks every 1s if youre still in range of crystals, make sure the buff expires at the next check.
+      timespan_t duration = std::ceil( rng_duration.total_seconds() ) * 1_s;
+      buff->trigger( duration );
+    }
+  };
+
+  new worldsong_emitter_t( effect, buff );
+}
+
+// Overloaded Titancore
+// 1319654 Driver
+// 1327463 ???
+// 1327217 Damage
+// 1327171 Buff & crit driver
+void overloaded_titancore( special_effect_t& effect )
+{
+  struct overheat_buff_t : public stat_buff_t
+  {
+    action_t* titanic_strike;
+    int titanic_strike_stacks;
+    int titanic_strikes_cast;
+
+    overheat_buff_t( const special_effect_t& e )
+      : stat_buff_t( e.player, "overheat", e.player->find_spell( 1327171 ) ),
+        titanic_strike( nullptr ),
+        titanic_strike_stacks( 0 ),
+        titanic_strikes_cast( 0 )
+    {
+      set_stat_from_effect_type( A_MOD_RATING, e.driver()->effectN( 1 ).average( e ) );
+      set_refresh_behavior( buff_refresh_behavior::DISABLED );
+      set_cooldown( 0_ms );  // Handled by the special effect
+
+      titanic_strike = create_proc_action<generic_proc_t>( "titanic_strike", e, e.player->find_spell( 1327217 ) );
+      titanic_strike->base_dd_min = titanic_strike->base_dd_max = e.driver()->effectN( 2 ).average( e );
+
+      titanic_strike_stacks = as<int>( e.driver()->effectN( 3 ).base_value() );
+    }
+
+    void bump( int s, double v ) override
+    {
+      // First proc isnt til the 11th stack. then it seems to increase.
+      if( check() <= titanic_strike_stacks )
+        stat_buff_t::bump( s, v );
+
+      else
+      {
+        // Resets back to 1 stack after the proc.
+        stat_buff_t::bump( -( check() - 1 ), v );
+
+        titanic_strikes_cast++;
+        titanic_strike_stacks++; // Oddly increases the stacks required by 1 every time.
+        titanic_strike->execute_on_target( player->target );
+      }
+    }
+
+    void expire_override( int s, timespan_t r ) override
+    {
+      stat_buff_t::expire_override( s, r );
+      if ( titanic_strikes_cast > 0 )
+      {
+        titanic_strike_stacks -= titanic_strikes_cast;
+        titanic_strikes_cast = 0;
+      }
+    }
+  };
+
+  auto buff = make_buff<overheat_buff_t>( effect );
+
+  auto crit_effect = new special_effect_t( effect.player );
+  crit_effect->name_str = "overheat_crit";
+  crit_effect->spell_id = 1327171;
+  crit_effect->custom_buff  = buff;
+  crit_effect->proc_flags2_ = PF2_CRIT;
+
+  effect.player->special_effects.push_back( crit_effect );
+  auto overheat_cb = new dbc_proc_callback_t( effect.player, *crit_effect );
+  overheat_cb->activate_with_buff( buff );
+
+  effect.custom_buff = buff;
+  new dbc_proc_callback_t( effect.player, effect );
+}
+
+// World Soul's Fleeting Splinter
+// 1324896 Driver
+// 1325815 Soul-Splinter trigger cooldown buff
+// 1325134 Buff
+void world_souls_fleeting_splinter( special_effect_t& effect )
+{
+  static const std::array<std::string, 3> ss_names = { "mending", "warding", "burning" };
+
+  struct fleeting_splinter_cb_t : public dbc_proc_callback_t
+  {
+    buff_t* cooldown_buff;
+    buff_t* other_buff;
+    buff_t* buff;
+
+    fleeting_splinter_cb_t( const special_effect_t& e, const std::array<std::string, 3>& ss_names )
+      : dbc_proc_callback_t( e.player, e ), cooldown_buff( nullptr ), other_buff( nullptr ), buff( nullptr )
+    {
+      cooldown_buff =
+          create_buff<buff_t>( e.player, "dormant_world_souls_fleeting_splinter", e.player->find_spell( 1325815 ) );
+
+      e.player->register_init_finished_callback( [ & ]( player_t* p ) {
+        // Try to find the buffs from the other 3 soul-splinters
+        for ( auto name : ss_names )
+        {
+          if ( auto b = buff_t::find( p, fmt::format( "{}_soulsplinter", name ) ) )
+          {
+            other_buff = b;
+          }
+        }
+      } );
+
+      buff = create_buff<stat_buff_t>( e.player, "world_souls_fleeting_splinter", e.player->find_spell( 1325134 ) )
+                 ->set_stat_from_effect_type( A_MOD_RATING, e.driver()->effectN( 1 ).average( e ) );
+    }
+
+    void execute( const spell_data_t*, player_t*, action_state_t* ) override
+    {
+      buff->trigger();
+
+      if ( other_buff && !cooldown_buff->check() )
+      {
+        other_buff->trigger();
+        cooldown_buff->trigger();
+      }
+    }
+  };
+
+  new fleeting_splinter_cb_t( effect, ss_names );
+}
+
+// Mending Soul-Splinter
+// 1324898 Driver
+// 1325133 Stat Buff
+// 1325048 Heal
+// TODO: Investigate how overheal effects stat value.
+void mending_soulsplinter( special_effect_t& effect )
+{
+  auto buff = create_buff<stat_buff_t>( effect.player, "mending_soulsplinter", effect.player->find_spell( 1325133 ) )
+                  ->set_stat_from_effect_type( A_MOD_RATING, effect.driver()->effectN( 2 ).average( effect ) )
+                  ->set_expire_callback( [ &effect ]( buff_t* b, int, timespan_t ) {
+                    // Reset the stat value to the original value when the buff expires, since the heal amount may have
+                    // changed.
+                    stat_buff_t* buff_cast = debug_cast<stat_buff_t*>( b );
+                    make_event( *b->sim, 1_ms, [ buff_cast, &effect ]() {
+                      for ( auto& s : buff_cast->stats )
+                      {
+                        s.amount = effect.driver()->effectN( 2 ).average( effect );
+                      }
+                    } );
+                  } );
+
+  struct mending_soulsplinter_heal_t : public generic_heal_t
+  {
+    buff_t* buff;
+    double max_stat_value;
+
+    mending_soulsplinter_heal_t( const special_effect_t& e, const spell_data_t* s, buff_t* b )
+      : generic_heal_t( e, "mending_soulsplinter_heal", s ), buff( b ), max_stat_value( 0.0 )
+    {
+      base_dd_min = base_dd_max = e.driver()->effectN( 1 ).average( e );
+      max_stat_value            = e.driver()->effectN( 2 ).average( e );
+    }
+
+    // This will maybe be useful eventually.
+    // void impact( action_state_t* s ) override
+    //{
+    //  generic_heal_t::impact( s );
+    //  double overheal = s->result_total - s->result_amount;
+    //  double overheal_pct = overheal / s->result_total;
+    //  for( auto& stat : buff->stats )
+    //  {
+    //    stat.amount = max_stat_value * overheal_pct; // Maybe?
+    //  }
+    //  buff->trigger();
+    //}
+  };
+
+  struct mending_soulsplinter_cb_t : public dbc_proc_callback_t
+  {
+    action_t* heal;
+
+    mending_soulsplinter_cb_t( const special_effect_t& e, buff_t* b )
+      : dbc_proc_callback_t( e.player, e ), heal( nullptr )
+    {
+      heal = create_proc_action<mending_soulsplinter_heal_t>( "mending_soulsplinter_heal", e,
+                                                              e.player->find_spell( 1325048 ), b );
+    }
+
+    void execute( const spell_data_t*, player_t*, action_state_t* ) override
+    {
+      heal->execute_on_target( listener );
+    }
+  };
+
+  new mending_soulsplinter_cb_t( effect, buff );
+}
+
+// Warding Soul-Splinter
+// 1324898 Driver
+// 1325135 Stat Buff
+// 1325218 Absorb
+// TODO: Investigate how remaining absorb effects stat value.
+void warding_soulsplinter( special_effect_t& effect )
+{
+  auto buff = create_buff<stat_buff_t>( effect.player, "warding_soulsplinter", effect.player->find_spell( 1325135 ) )
+                  ->set_stat_from_effect_type( A_MOD_RATING, effect.driver()->effectN( 2 ).average( effect ) )
+                  ->set_expire_callback( [ &effect ]( buff_t* b, int, timespan_t ) {
+                    // Reset the stat value to the original value when the buff expires, since the absorb amount may
+                    // have changed.
+                    stat_buff_t* buff_cast = debug_cast<stat_buff_t*>( b );
+                    make_event( *b->sim, 1_ms, [ buff_cast, &effect ]() {
+                      for ( auto& s : buff_cast->stats )
+                      {
+                        s.amount = effect.driver()->effectN( 2 ).average( effect );
+                      }
+                    } );
+                  } );
+
+  struct warding_soulsplinter_absorb_buff_t : public absorb_buff_t
+  {
+    double remaining_absorb;
+    buff_t* stat_buff;
+    double max_stat_amount;
+
+    warding_soulsplinter_absorb_buff_t( player_t* p, std::string_view n, const spell_data_t* s,
+                                        const special_effect_t& e, buff_t* b )
+      : absorb_buff_t( p, n, s ), remaining_absorb( 0.0 ), stat_buff( b ), max_stat_amount( 0.0 )
+    {
+      max_stat_amount = e.driver()->effectN( 2 ).average( e );
+      set_default_value( e.driver()->effectN( 1 ).average( e ) );
+    }
+
+    void start( int stacks, double val, timespan_t duration ) override
+    {
+      absorb_buff_t::start( stacks, val, duration );
+      remaining_absorb = val;
+    }
+
+    void absorb_used( double absorbed, player_t* source ) override
+    {
+      absorb_buff_t::absorb_used( absorbed, source );
+      remaining_absorb -= absorbed;
+    }
+
+    // Might be useful eventually
+    // void expire_override( int s, timespan_t r ) override
+    //{
+    //   absorb_buff_t::expire_override( s, r );
+    //   // Reset the absorb amount to the original value when the buff expires, since the remaining absorb amount may
+    //   // have changed.
+    //   if (remaining_absorb > 0)
+    //   {
+    //     stat_buff_t* stat_buff_cast = debug_cast<stat_buff_t*>( stat_buff );
+    //     for ( auto& stat : stat_buff_cast->stats )
+    //     {
+    //       stat.amount = max_stat_amount * ( remaining_absorb / default_value ); // Maybe?
+    //     }
+    //   }
+    // }
+  };
+
+  struct warding_soulsplinter_absorb_t : public absorb_t
+  {
+    buff_t* stat_buff;
+    const special_effect_t& effect;
+
+    warding_soulsplinter_absorb_t( const special_effect_t& e, const spell_data_t* s, buff_t* b )
+      : absorb_t( "warding_soulsplinter_absorb", e.player, s ), stat_buff( b ), effect( e )
+    {
+      base_dd_min = base_dd_max = e.driver()->effectN( 1 ).average( e );
+    }
+
+    void execute() override
+    {
+      if ( target->is_enemy() )
+        target = player;
+
+      absorb_t::execute();
+    }
+
+    absorb_buff_t* create_buff( const action_state_t* s ) override
+    {
+      buff_t* buff = buff_t::find( s->target, name_str, player );
+      if ( buff )
+        return debug_cast<absorb_buff_t*>( buff );
+
+      return make_buff<warding_soulsplinter_absorb_buff_t>( s->target, "warding_soulsplinter_absorb", &data(),
+                                                                effect, stat_buff );
+    }
+  };
+
+  effect.execute_action = create_proc_action<warding_soulsplinter_absorb_t>(
+      "warding_soulsplinter_absorb", effect, effect.player->find_spell( 1325218 ), buff );
+
+  new dbc_proc_callback_t( effect.player, effect );
+}
+
+// Burning Soul-Splinter
+// 1324898 Driver
+// 1325136 Stat Buff
+// 1325774 Damage
+// TODO: Investigate how overkill damage effects stat value.
+void burning_soulsplinter( special_effect_t& effect )
+{
+  auto buff = create_buff<stat_buff_t>( effect.player, "burning_soulsplinter", effect.player->find_spell( 1325136 ) )
+                  ->set_stat_from_effect_type( A_MOD_RATING, effect.driver()->effectN( 2 ).average( effect ) )
+                  ->set_expire_callback( [ &effect ]( buff_t* b, int, timespan_t ) {
+                    // Reset the stat value to the original value when the buff expires, since the overkill damage may
+                    // have changed.
+                    stat_buff_t* buff_cast = debug_cast<stat_buff_t*>( b );
+                    make_event( *b->sim, 1_ms, [ buff_cast, &effect ]() {
+                      for ( auto& s : buff_cast->stats )
+                      {
+                        s.amount = effect.driver()->effectN( 2 ).average( effect );
+                      }
+                    } );
+                  } );
+
+  struct burning_soulsplinter_t : public generic_proc_t
+  {
+    buff_t* stat_buff;
+    double max_stat_value;
+    burning_soulsplinter_t( const special_effect_t& e, buff_t* b )
+      : generic_proc_t( e, "burning_soulsplinter", e.player->find_spell( 1325774 ) ), stat_buff( b ), max_stat_value( 0.0 )
+    {
+      base_dd_min = base_dd_max = e.driver()->effectN( 1 ).average( e );
+      max_stat_value            = e.driver()->effectN( 2 ).average( e );
+    }
+
+    // Will be useful eventually
+    // void impact( action_state_t* s ) override
+    //{
+    //  generic_proc_t::impact( s );
+    //  // Reset the stat value to the original value when the proc occurs, since the overkill damage may have changed.
+    //  double overkill        = s->result_total - s->result_amount;
+    //  if ( overkill > 0 && s->result_total > 0 )
+    //  {
+    //    double overkill_pct    = overkill / s->result_total;
+    //    stat_buff_t* buff_cast = debug_cast<stat_buff_t*>( stat_buff );
+    //    for ( auto& stat : buff_cast->stats )
+    //    {
+    //      stat.amount = max_stat_value * overkill_pct;  // Maybe?
+    //    }
+
+    //    stat_buff->trigger();
+    //  }
+    //}
+  };
+
+  effect.execute_action = create_proc_action<burning_soulsplinter_t>( "burning_soulsplinter", effect, buff );
+
+  new dbc_proc_callback_t( effect.player, effect );
+}
+
+// Oblivions Severed Claw
+// 1319843 Driver
+// 1324592 Damage
+// 1324601 Buff
+void oblivions_severed_claw( special_effect_t& effect )
+{
+  auto buff = create_buff<stat_buff_t>( effect.player, "abyssal_might", effect.player->find_spell( 1324601 ) )
+                  ->set_stat_from_effect_type( A_MOD_RATING, effect.driver()->effectN( 2 ).average( effect ) );
+
+  struct abyssal_crush_t : public generic_proc_t
+  {
+    buff_t* buff;
+    double pct_increase;
+
+    abyssal_crush_t( const special_effect_t& e, buff_t* b )
+      : generic_proc_t( e, "abyssal_crush", e.player->find_spell( 1324592 ) ), buff( b ), pct_increase( 0.0 )
+    {
+      base_dd_min = base_dd_max = e.driver()->effectN( 1 ).average( e );
+      aoe                       = -1;
+      pct_increase              = e.driver()->effectN( 3 ).percent();
+    }
+
+    double composite_da_multiplier( const action_state_t* s ) const override
+    {
+      double mult = generic_proc_t::composite_da_multiplier( s );
+      if ( s->n_targets == 1 )
+        mult *= 1.0 + pct_increase;
+      return mult;
+    }
+
+    void impact( action_state_t* s ) override
+    {
+      generic_proc_t::impact( s );
+      if ( s->n_targets == 1 )
+        buff->trigger();
+    }
+  };
+
+  effect.execute_action = create_proc_action<abyssal_crush_t>( "abyssal_crush", effect, buff );
+
+  new dbc_proc_callback_t( effect.player, effect );
+}
+
+// Prism of the Endless Cosmos
+// 1319472 Values
+// 1327566 Driver/Area Trigger
+// 1327596 DoT
+// 1327671 Buff
+void prism_of_the_endless_cosmos( special_effect_t& effect )
+{
+  auto equip = effect.player->find_spell( 1319472 );
+
+  assert( equip && "Prism of the Endless Cosmos missing equip effect" );
+
+  struct prism_of_the_endless_cosmos_dot_t : public generic_proc_t
+  {
+    int max_stat_targets;
+    buff_t* buff;
+    bool triggered;
+
+    prism_of_the_endless_cosmos_dot_t( const special_effect_t& e, const spell_data_t* equip )
+      : generic_proc_t( e, "prism_of_the_endless_cosmos", e.player->find_spell( 1327596 ) ),
+        max_stat_targets( 0 ),
+        buff( nullptr ),
+        triggered( false )
+    {
+      base_td            = equip->effectN( 1 ).average( e );
+      base_td_multiplier = role_mult( e );
+      aoe                = -1;
+      hasted_ticks       = false;
+      max_stat_targets   = as<int>( equip->effectN( 4 ).base_value() );
+
+      buff = create_buff<stat_buff_t>( e.player, "lingering_power", e.player->find_spell( 1327671 ) )
+                 ->set_stat_from_effect_type( A_MOD_STAT, equip->effectN( 2 ).average( e ) );
+    }
+
+    void tick( dot_t* d ) override
+    {
+      generic_proc_t::tick( d );
+      if ( !triggered && d->state->n_targets <= as<unsigned int>( max_stat_targets ) )
+      {
+        triggered = true;
+        // Buff seems to trigger ~3s after the first tick where the conditions were met
+        make_event( *sim, 3_s, [ & ]() { buff->trigger(); } );
+      }
+    }
+
+    void last_tick( dot_t* d ) override
+    {
+      generic_proc_t::last_tick( d );
+      triggered = false;
+    }
+
+    void reset() override
+    {
+      generic_proc_t::reset();
+      triggered = false;
+    }
+  };
+
+  auto dot = create_proc_action<prism_of_the_endless_cosmos_dot_t>( "prism_of_the_endless_cosmos", effect, equip );
+  auto cast = create_proc_action<generic_proc_t>( "prism_of_the_endless_cosmos_cast", effect, effect.driver() );
+  cast->execute_action = dot;
+
+  effect.execute_action = cast;
+}
+
 }  // namespace trinkets
 
 namespace weapons
@@ -5309,6 +6163,163 @@ void lights_justice( special_effect_t& effect )
 
   new dbc_proc_callback_t( effect.player, effect );
 }
+
+// Midnight's Edge
+// 1318080 Passive Driver
+// 1318081 Passive Buff
+// 1318086 Use Driver
+// 1322111 Stat Buff
+// 1322195 Missile Spell
+// 1318120 Damage Spell
+void midnights_edge( special_effect_t& effect )
+{
+  if ( unique_gear::create_fallback_buffs( effect, { "umbral_infinity" } ) )
+    return;
+
+  effect.player->sim->error( UNVERIFIED_IMPLEMENTATION,
+                             "Midnights Edge: Fight Club rules apply until publicly revealed" );
+
+  auto passive_driver = find_special_effect( effect.player, 1318080 );
+  assert( passive_driver && "Midnight's Edge missing passive driver effect" );
+
+  auto passive_buff_spell = effect.player->find_spell( 1318081 );
+  passive_driver->custom_buff = create_buff<buff_t>( effect.player, passive_buff_spell )
+                                    ->set_default_value( passive_driver->driver()->effectN( 3 ).average( effect ) );
+
+  new dbc_proc_callback_t( effect.player, *passive_driver );
+
+  struct midnights_edge_t : public generic_proc_t
+  {
+    struct cosmic_outburst_t : public generic_proc_t
+    {
+      buff_t* stacking_buff;
+      cosmic_outburst_t( const special_effect_t& e, const special_effect_t* passive_driver, const spell_data_t* s,
+                         buff_t* stacking_buff )
+        : generic_proc_t( e, "cosmic_outburst", s ), stacking_buff( stacking_buff )
+      {
+        aoe                 = -1;
+        reduced_aoe_targets = 8;
+        base_dd_min = base_dd_max = passive_driver->driver()->effectN( 2 ).average( e );
+        //base_multiplier *= role_mult( e );
+      }
+
+      double composite_da_multiplier( const action_state_t* s ) const override
+      {
+        double m = generic_proc_t::composite_da_multiplier( s );
+
+        m *= stacking_buff->check();
+
+        return m;
+      }
+    };
+
+    buff_t* stacking_buff;
+    stat_buff_t* player_buff;
+    midnights_edge_t( const special_effect_t& e, const special_effect_t* passive_driver )
+      : generic_proc_t( e, "ascend", e.driver() )
+    {
+      stacking_buff        = passive_driver->custom_buff;
+
+      impact_action        = new cosmic_outburst_t( e, passive_driver, e.player->find_spell( 1318120 ), stacking_buff );
+      add_child( impact_action );
+
+      auto stat_buff_spell = e.player->find_spell( 1322111 );
+      player_buff          = create_buff<stat_buff_t>( e.player, stat_buff_spell )->set_stat_from_effect_type( A_MOD_STAT, stacking_buff->default_value );
+      player_buff->set_max_stack( stacking_buff->max_stack() );
+    }
+
+    bool ready() override
+    {
+      if ( !stacking_buff->check() )
+        return false;
+
+      return generic_proc_t::ready();
+    }
+
+    void execute() override
+    {
+      generic_proc_t::execute();
+
+      player_buff->expire();
+      player_buff->trigger( stacking_buff->stack() );
+      stacking_buff->expire();
+    }
+  };
+
+  effect.execute_action = new midnights_edge_t( effect, passive_driver );
+}
+
+// Echoes of Midnight
+// 1323362 Driver, e1: damage per tick
+// 1323699 Missile
+// 1323577 DoT
+// 1323468 Vestiges of the Void 2pc
+void echoes_of_midnight( special_effect_t& effect )
+{
+  auto missile = effect.player->find_spell( 1323699 );
+  auto dot     = create_proc_action<generic_proc_t>( "lingering_infinity", effect, missile->effectN( 1 ).trigger() );
+
+  dot->school       = SCHOOL_COSMIC;  // spelldata says physical, tooltip says cosmic
+  dot->base_td      = effect.driver()->effectN( 1 ).average( effect );
+  dot->travel_speed = missile->missile_speed();
+
+  effect.execute_action = dot;
+
+  // Midnight's Edge has no item data yet, so the experimental option stands in for wearing it
+  const bool has_2pc = effect.player->sets->has_set_bonus( effect.player->specialization(), MID_VOTV, B2 ) ||
+                       effect.player->midnight_opts.experimental_midnights_edge;
+
+  if ( !has_2pc )
+  {
+    new dbc_proc_callback_t( effect.player, effect );
+    return;
+  }
+
+  struct echoes_of_midnight_cb_t final : public dbc_proc_callback_t
+  {
+    double base_ppm;
+    double ascended_mult;
+    buff_t* ascension = nullptr;
+
+    echoes_of_midnight_cb_t( const special_effect_t& e )
+      : dbc_proc_callback_t( e.player, e ),
+        base_ppm( e.rppm() ),
+        ascended_mult( 1.0 + e.player->find_spell( 1323468 )->effectN( 1 ).percent() )
+    {
+    }
+
+    void initialize() override
+    {
+      dbc_proc_callback_t::initialize();
+
+      // Midnight's Edge creates the buff
+      ascension = buff_t::find( listener, "ascension" );
+    }
+
+    void trigger( const proc_data_t& source_data, player_t* target, action_state_t* state,
+                  proc_trigger_type_e type ) override
+    {
+      rppm->set_frequency( base_ppm * ( ascension && ascension->check() ? ascended_mult : 1.0 ) );
+
+      dbc_proc_callback_t::trigger( source_data, target, state, type );
+    }
+  };
+
+  new echoes_of_midnight_cb_t( effect );
+}
+
+// 1323376 Driver
+// 1323455 Buff
+void celestial_earthshaper( special_effect_t& effect )
+{
+  auto idx     = effect.player->convert_hybrid_stat( STAT_STR_AGI ) == STAT_STRENGTH ? 1 : 3;
+
+  effect.custom_buff = create_buff<stat_buff_t>( effect.player, "stellar_might", effect.trigger() )
+                           ->set_stat_from_effect( idx, effect.driver()->effectN( 1 ).average( effect ) );
+
+  new dbc_proc_callback_t( effect.player, effect );
+}
+
 }  // namespace weapons
 
 namespace armors
@@ -5729,7 +6740,8 @@ void call_the_swarm( special_effect_t& effect )
   effect.player->sim->error( UNVERIFIED_IMPLEMENTATION,
     "Band of the Swarmcaller: Damage is assumed to not be split amongst targets hit." );
 
-  auto missile = create_proc_action<generic_proc_t>( "call_the_swarm", effect, effect.trigger() );
+  // The driver no longer links to the missile in spell data.
+  auto missile = create_proc_action<generic_proc_t>( "call_the_swarm", effect, effect.player->find_spell( 1310083 ) );
 
   // assumed to not split so use generic_proc_t and just set aoe = -1;
   // possible 5 target DR based on driver effect#2?
@@ -5983,17 +6995,20 @@ static constexpr unsigned OMNIUM_ITEM_LEVEL = 289;
 // Rune of Critical Mass: 1324904 driver
 struct critical_mass_spell_t
 {
+  unsigned core_driver_id;
   unsigned core_id;
   unsigned spell_id;
   bool orbs;
 };
 
-static constexpr std::array<critical_mass_spell_t, 4> critical_mass_spells = { {
-    { 1286970, 1325140, false },  // Rune of Unleashed Fire damage
-    { 1263002, 1325540, false },  // Rune of Unleashed Fire heal
-    { 1286716, 1325431, true },   // Rune of Void-Touched Orbs damage
-    { 1286721, 1325432, true },   // Rune of Void-Touched Orbs heal
+// Only the damage versions are modeled
+static constexpr std::array<critical_mass_spell_t, 2> critical_mass_spells = { {
+    { 1279599, 1286970, 1325140, false },  // Rune of Unleashed Fire damage
+    { 1279596, 1286716, 1325431, true },   // Rune of Void-Touched Orbs damage
 } };
+
+// The spell's description variables multiply effect #2 by 3 ($fireAOEDmg = basePoints * s2 * 3)
+static constexpr double CRITICAL_MASS_MULT = 3.0;
 
 struct rune_of_echoes_debuff_t : public buff_t
 {
@@ -6076,9 +7091,6 @@ struct omnium_core_rune_t : public BASE
   bool has_echoes;
   double echo_coeff;
   action_t* echo;
-  action_t* critical_mass;
-  real_ppm_t* critical_mass_rppm;
-  unsigned critical_mass_orbs;
 
   omnium_core_rune_t( const special_effect_t& e, std::string_view n, unsigned id )
     : BASE( e, n, id ),
@@ -6087,10 +7099,7 @@ struct omnium_core_rune_t : public BASE
       stat_coeff( std::floor( coeff->effectN( 3 ).average_no_item( BASE::player, OMNIUM_ITEM_LEVEL ) ) * 0.01 ),
       has_echoes( false ),
       echo_coeff( 0 ),
-      echo( nullptr ),
-      critical_mass( nullptr ),
-      critical_mass_rppm( nullptr ),
-      critical_mass_orbs( 1 )
+      echo( nullptr )
   {
     constexpr bool heal = std::is_base_of_v<heal_t, BASE>;
 
@@ -6135,40 +7144,6 @@ struct omnium_core_rune_t : public BASE
     // Rune of Overload: 1279614 driver
     if ( auto overload = find_special_effect( e.player, 1279614 ) )
       BASE::base_multiplier *= 1.0 + overload->driver()->effectN( 1 ).percent();
-
-    // Rune of Critical Mass: 1324904 driver
-    if ( auto critical = find_special_effect( e.player, 1324904 ) )
-    {
-      if ( !heal )
-      {
-        e.player->sim->error(
-            UNVERIFIED_IMPLEMENTATION,
-            "Rune of Critical Mass: RPPM is assumed to be rolled on every core rune hit or heal, "
-            "rather than on every player ability." );
-      }
-
-      for ( const auto& cm : critical_mass_spells )
-      {
-        if ( cm.core_id != id )
-          continue;
-
-        if ( cm.orbs )
-          critical_mass_orbs =
-              as<unsigned>( std::max( 1, e.player->find_spell( 1325431 )->effectN( 1 ).misc_value1() ) );
-
-        critical_mass              = create_proc_action<BASE>( fmt::format( "{}_critical_mass", n ), e, cm.spell_id );
-        critical_mass->base_dd_min = critical_mass->base_dd_max =
-            dmg_coeff * critical_mass->data().effectN( 2 ).base_value() / critical_mass_orbs;
-        critical_mass->split_aoe_damage   = true;
-        critical_mass->name_str_reporting = "rune_of_critical_mass";
-
-        if ( !critical_mass->stats->parent )
-          BASE::add_child( critical_mass );
-
-        critical_mass_rppm = e.player->get_rppm( "rune_of_critical_mass", critical->driver() );
-        break;
-      }
-    }
   }
 
   buff_t* create_debuff( player_t* t ) override
@@ -6187,12 +7162,6 @@ struct omnium_core_rune_t : public BASE
   void impact( action_state_t* s ) override
   {
     BASE::impact( s );
-
-    if ( critical_mass && critical_mass_rppm->trigger() )
-    {
-      for ( unsigned i = 0; i < critical_mass_orbs; i++ )
-        critical_mass->execute_on_target( s->target );
-    }
 
     if ( !has_echoes )
       return;
@@ -6339,6 +7308,81 @@ void rune_of_voidtouched_orbs( special_effect_t& effect )
   auto orb_cb = new dbc_proc_callback_t( effect.player, *orb );
   orb_cb->activate_with_buff( orb_buff );
 }
+
+// 1324904 driver
+// 1325478 armed aura
+// 1325140 unleashed fire damage
+// 1325553 unleashed fire landing timer
+// 1325431 void-touched orbs damage
+// 1325357 void-touched orbs area spell
+void rune_of_critical_mass( special_effect_t& effect )
+{
+  for ( const auto& cm : critical_mass_spells )
+  {
+    auto core = find_special_effect( effect.player, cm.core_driver_id );
+    if ( !core )
+      continue;
+
+    const spelleffect_data_t& coeff_effect = core->driver()->effectN( 2 ).trigger()->effectN( 1 );
+    const double coeff = std::floor( coeff_effect.average_no_item( effect.player, OMNIUM_ITEM_LEVEL ) ) * 0.01;
+
+    // The damage is split evenly amongst enemies hit, and the total goes up 30% per extra target like other generic
+    // AOE procs. The tooltip doesn't mention this scaling.
+    const unsigned orbs =
+        cm.orbs ? as<unsigned>( std::max( 1, effect.player->find_spell( 1325431 )->effectN( 1 ).misc_value1() ) ) : 1;
+
+    auto action         = create_proc_action<generic_aoe_proc_t>( "rune_of_critical_mass", effect, cm.spell_id );
+    action->base_dd_min = action->base_dd_max =
+        coeff * CRITICAL_MASS_MULT * action->data().effectN( 2 ).base_value() / orbs;
+
+    timespan_t orb_interval = 0_ms;
+    if ( cm.orbs )
+      orb_interval = timespan_t::from_millis( effect.player->find_spell( 1325357 )->effectN( 1 ).misc_value2() );
+    else
+      action->travel_delay = effect.player->find_spell( 1325553 )->duration().total_seconds();
+
+    // Class abilities roll the RPPM and arm the rune, the next core rune hit triggers it
+    auto armed = create_buff<buff_t>( effect.player, effect.player->find_spell( 1325478 ) );
+
+    effect.custom_buff = armed;
+    new dbc_proc_callback_t( effect.player, effect );
+
+    auto release          = new special_effect_t( effect.player );
+    release->name_str     = "rune_of_critical_mass_release";
+    release->spell_id     = cm.core_id;
+    release->proc_flags_  = effect.driver()->proc_flags();
+    release->proc_flags2_ = PF2_LANDED;
+    release->proc_chance_ = 1.0;
+    release->disable_action();  // its driver is the core rune's damage spell
+    release->set_can_proc_from_procs( true );
+    release->set_can_only_proc_from_class_abilities( false );
+    effect.player->special_effects.push_back( release );
+
+    effect.player->callbacks.register_callback_trigger_function(
+        release->spell_id, dbc_proc_callback_t::trigger_fn_type::CONDITION,
+        [ id = cm.core_id ]( auto, const auto&, auto, action_state_t* s, auto ) {
+          return s && s->action->data().id() == id;
+        } );
+
+    effect.player->callbacks.register_callback_execute_function(
+        release->spell_id, [ action, armed, orbs, orb_interval ]( auto, auto, player_t* t, auto ) {
+          armed->expire();
+          action->execute_on_target( t );
+
+          for ( unsigned i = 1; i < orbs; i++ )
+          {
+            make_event( *action->sim, i * orb_interval, [ action, t ] {
+              if ( !t->is_sleeping() )
+                action->execute_on_target( t );
+            } );
+          }
+        } );
+
+    auto release_cb = new dbc_proc_callback_t( effect.player, *release );
+    release_cb->activate_with_buff( armed );
+    return;
+  }
+}
 }  // namespace omnium
 
 namespace bite_of_zuljan
@@ -6446,6 +7490,150 @@ void venomfang( special_effect_t& effect )
   new dbc_proc_callback_t( effect.player, effect );
 }
 }  // namespace bite_of_zuljan
+namespace fabled
+{
+
+// 1328946 Driver
+void readiness( special_effect_t& effect )
+{
+  effect.player->register_init_finished_callback( [ &effect ]( player_t* ) {
+    for ( auto action : effect.player->action_list )
+    {
+      if ( action->item && action->cooldown &&
+           ( action->item->slot == slot_e::SLOT_TRINKET_1 || action->item->slot == slot_e::SLOT_TRINKET_2 ) )
+      {
+        effect.player->sim->print_debug( "{} {} item recharge rate modified by {}% by {}", effect.player->name(),
+                                         *action, effect.driver()->effectN( 1 ).base_value(), *effect.driver() );
+
+        action->base_recharge_rate_multiplier /= 1.0 + effect.driver()->effectN( 1 ).percent();
+        action->cooldown->adjust_recharge_multiplier();
+        continue;
+      }
+
+      for ( size_t i = 1; i <= effect.driver()->effect_count(); i++ )
+      {
+        const auto& eff = effect.driver()->effectN( i );
+
+        if ( eff.type() != E_APPLY_AURA )
+          continue;
+
+        bool is_cdr = ( eff.subtype() == A_MOD_CHARGE_RECHARGE_RATE || eff.subtype() == A_MOD_RECHARGE_RATE ||
+                        eff.subtype() == A_MOD_RECHARGE_RATE_LABEL );
+
+        if ( !is_cdr )
+          continue;
+
+        if ( action->data().affected_by_all( eff ) && action->cooldown )
+        {
+          effect.player->sim->print_debug( "{} {} recharge rate modified by {}% by {}", effect.player->name(), *action,
+                                           eff.base_value(), eff );
+          action->base_recharge_rate_multiplier /= 1.0 + eff.percent();
+          action->cooldown->adjust_recharge_multiplier();
+        }
+      }
+    }
+  } );
+}
+
+// 1328806 Driver
+// 1328807 Buff
+void chronosurge( special_effect_t& effect )
+{
+  effect.proc_flags2_ = PF2_ALL_HIT;
+  effect.custom_buff = create_buff<stat_buff_t>( effect.player, effect.driver()->effectN( 1 ).trigger() )
+                           ->add_stat_from_effect_type( A_MOD_RATING, effect.driver()->effectN( 1 ).average( effect ) );
+
+  new dbc_proc_callback_t( effect.player, effect );
+}
+
+// 1328805 Driver
+// 1329517 Damage/Heal
+void critical_overpower( special_effect_t& effect )
+{
+  effect.proc_flags2_ = PF2_CRIT;
+  auto dmg  = create_proc_action<generic_proc_t>( "critical_overpower",      effect, effect.player->find_spell( 1329517 ) );
+  auto heal = create_proc_action<generic_heal_t>( "critical_overpower_heal", effect, effect.player->find_spell( 1329517 ) );
+
+  auto multiplier = effect.driver()->effectN( 1 ).percent();
+
+  effect.player->callbacks.register_callback_execute_function(
+      effect.spell_id,
+      [ dmg, heal, multiplier ]( dbc_proc_callback_t*, const spell_data_t*, player_t* t, action_state_t* s ) {
+        auto amount = s->result_amount * multiplier;
+        if ( t->is_enemy() )
+          dmg->execute_on_target( t, amount );
+        else
+          heal->execute_on_target( t, amount );
+      } );
+
+  new dbc_proc_callback_t( effect.player, effect );
+}
+
+// 1328804 Driver
+// 1329460 Damage/Heal
+void reaping( special_effect_t& effect )
+{
+  auto dmg  = create_proc_action<generic_proc_t>( "reaping",      effect, effect.player->find_spell( 1329460 ) );
+  auto heal = create_proc_action<generic_heal_t>( "reaping_heal", effect, effect.player->find_spell( 1329460 ) );
+
+  effect.proc_flags2_ = PF2_ALL_HIT;
+
+  double health_threshold = effect.driver()->effectN( 1 ).base_value();
+
+  effect.player->callbacks.register_callback_trigger_function(
+      effect.spell_id, dbc_proc_callback_t::trigger_fn_type::CONDITION,
+      [ health_threshold ]( dbc_proc_callback_t* e, const proc_data_t&, player_t* t, action_state_t*,
+                            proc_trigger_type_e ) {
+        return t->health_percentage() <= health_threshold;
+      } );
+
+  auto dmg_multiplier  = effect.driver()->effectN( 2 ).percent();
+  auto heal_multiplier = effect.driver()->effectN( 3 ).percent();
+
+  effect.player->callbacks.register_callback_execute_function(
+      effect.spell_id, [ dmg, heal, dmg_multiplier, heal_multiplier ]( dbc_proc_callback_t* e, const spell_data_t*, player_t* t, action_state_t* s ) {
+        auto is_dmg = t->is_enemy();
+
+        if ( is_dmg )
+          dmg->execute_on_target( t, dmg_multiplier * s->result_amount );
+        else
+          heal->execute_on_target( t, heal_multiplier * s->result_amount );
+      } );
+
+  new dbc_proc_callback_t( effect.player, effect );
+}
+
+// 1329564 Driver.
+// 1332547 Periodic Healing Effect.
+void spirit( special_effect_t& effect )
+{
+  struct spirit_heal_t : public generic_heal_t
+  {
+    double pct_mana_gain;
+    spirit_heal_t( const special_effect_t& e, const spell_data_t* s )
+      : generic_heal_t( e, "spirit", s ), pct_mana_gain( e.driver()->effectN( 2 ).percent() / 100 )
+    {
+      harmful      = false;
+      dot_duration = e.player->sim->max_time * 2 * ( 1.0 + e.player->sim->vary_combat_length );
+      base_td      = e.driver()->effectN( 1 ).average( e );
+    }
+
+    void tick( dot_t* d ) override
+    {
+      generic_heal_t::tick( d );
+
+      if ( player->resources.active_resource[ RESOURCE_MANA ] )
+        player->resource_gain( RESOURCE_MANA, player->resources.max[ RESOURCE_MANA ] * pct_mana_gain, gain, this );
+    }
+  };
+
+  auto heal = create_proc_action<spirit_heal_t>( "spirit", effect, effect.player->find_spell( 1332547 ) );
+
+  effect.player->register_on_arise_callback( effect.player,
+                                             [ heal, player = effect.player ] { heal->execute_on_target( player ); } );
+}
+
+}  // namespace fabled
 
 void register_special_effects()
 {
@@ -6639,6 +7827,22 @@ void register_special_effects()
   set_min_version( "12.1.5" );
   register_special_effect( 1310404, trinkets::twisted_horrors_tendril );
   register_special_effect( 1310446, DISABLED_EFFECT );  // twisted horror's tendril new target driver
+  set_min_version( "12.2.0" );
+  register_special_effect( 1319397, trinkets::experimental_azerite_infuser );
+  register_special_effect( 1319731, trinkets::scyphozoan_proliferator );
+  register_special_effect( 1326533, DISABLED_EFFECT ); // Enigmatic Constellation Carver's Effect Driver
+  register_special_effect( 1319385, trinkets::enigmatic_constellation_carver );
+  register_special_effect( 1319363, trinkets::harbingers_eclipsing_onyx );
+  register_special_effect( 1312057, DISABLED_EFFECT );  // Flickering Azerite Corestone's Effect Driver
+  register_special_effect( 1312060, trinkets::flickering_azerite_corestone );
+  register_special_effect( 1319600, trinkets::worldsong_emitter );
+  register_special_effect( 1319654, trinkets::overloaded_titancore );
+  register_special_effect( 1324896, trinkets::world_souls_fleeting_splinter );
+  register_special_effect( 1324898, trinkets::mending_soulsplinter );
+  register_special_effect( 1324899, trinkets::warding_soulsplinter );
+  register_special_effect( 1324900, trinkets::burning_soulsplinter );
+  register_special_effect( 1319843, trinkets::oblivions_severed_claw );
+  register_special_effect( 1327566, trinkets::prism_of_the_endless_cosmos );
   reset_version_check();
   // Weapons
   register_special_effect( { 1253357, 1253359 }, weapons::torments_duality );  // umbral sabre & radiant foil
@@ -6652,6 +7856,12 @@ void register_special_effects()
   register_special_effect( 1291718, bite_of_zuljan::venomfang );
   set_min_version( "12.1.5" );
   register_special_effect( 1309762, weapons::lights_justice );
+  set_min_version( "12.2.0" );
+  register_special_effect( 1318080, DISABLED_EFFECT ); // Midnight's Edge Passive
+  register_special_effect( 1318086, weapons::midnights_edge, true );  // Midnight's Edge Active
+  register_special_effect( 1323362, weapons::echoes_of_midnight );
+  register_special_effect( 1323468, DISABLED_EFFECT );  // Vestiges of the Void 2pc, handled by echoes_of_midnight
+  register_special_effect( 1323376, weapons::celestial_earthshaper );
   reset_version_check();
   // Armor
   register_special_effect( 1271211, armors::eternal_voidsong_chain );
@@ -6696,8 +7906,17 @@ void register_special_effects()
   register_special_effect( 1279616, DISABLED_EFFECT );  // rune of echoes
   set_min_version( "12.1.7" );
   register_special_effect( 1324888, DISABLED_EFFECT );  // Rune of Empowerment
-  register_special_effect( 1324904, DISABLED_EFFECT );  // Rune of Critical Mass
+  register_special_effect( 1324904, omnium::rune_of_critical_mass );
   reset_version_check();
+  // Fabled
+  set_min_version( "12.2.0" );
+  register_special_effect( 1328804, fabled::reaping );
+  register_special_effect( 1328805, fabled::critical_overpower );
+  register_special_effect( 1328806, fabled::chronosurge );
+  register_special_effect( 1328946, fabled::readiness );
+  register_special_effect( 1329564, fabled::spirit );  
+  reset_version_check();
+
 }
 
 void register_target_data_initializers( sim_t& )

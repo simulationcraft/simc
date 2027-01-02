@@ -65,17 +65,19 @@ static std::function<int( actor_target_data_t* )> pet_d_fn( T d, bool stack = tr
 
 struct warlock_pet_t : public pet_t
 {
-  struct affected_by_t
+  struct pet_affected_by_t
   {
     bool demonic_brutality;
-  } affected_by;
+    bool improved_demonic_tactics_delayed;
+  } pet_affected_by;
 
-  struct triggers_t
+  struct pet_triggers_t
   {
     bool hellbent_commander_heartbeat;
     bool hellbent_commander_arise;
     bool hellbent_commander_demise;
-  } triggers;
+    bool sacrificed_souls;
+  } pet_triggers;
 
   action_t* special_action; // Used for pet interrupts (Axe Toss, Spell Lock)
   melee_attack_t* melee_attack;
@@ -83,6 +85,7 @@ struct warlock_pet_t : public pet_t
 
   struct buffs_t
   {
+    propagate_const<buff_t*> summoning_sickness;
     propagate_const<buff_t*> embers; // Infernal Shard Generation
     propagate_const<buff_t*> imp_gang_boss; // Aura applied to some Wild Imps for increased damage (and size)
     propagate_const<buff_t*> infernal_command; // Aura applied to Wild Imps periodically
@@ -93,9 +96,9 @@ struct warlock_pet_t : public pet_t
   } buffs;
 
   bool is_main_pet = false;
-  bool is_diabolist_guardian = false;
   bool is_implosion_candidate = true;
   bool melee_on_summon = true; // Set this to false for a pet to prevent t=0 melees. You MUST schedule a new auto attack manually elsewhere in the implementation if this is disabled
+  double spawn_offset = 0.0; // Yards in front (+) or behind (-) the warlock, and also sideways, for pets with a fixed diagonal summon position
 
   warlock_pet_t( warlock_t*, util::string_view, pet_e, bool = false );
   void init_base_stats() override;
@@ -111,8 +114,14 @@ struct warlock_pet_t : public pet_t
   void demise() override;
 
   virtual void heartbeat_update_event();
+  double spawn_distance( const player_t* ) const;
+  double random_spawn_distance( const player_t*, double ) const;
+  void set_diagonal_spawn( double );
 
   target_specific_t<warlock_pet_td_t> target_data;
+
+  bool is_spawn_alive( int spawn_index ) const
+  { return !is_sleeping() && actor_spawn_index == spawn_index; }
 
   const warlock_pet_td_t* find_target_data( const player_t* target ) const override
   { return target_data[ target ]; }
@@ -132,6 +141,8 @@ struct warlock_pet_t : public pet_t
 
   warlock_t* o();
   const warlock_t* o() const;
+
+  bool is_source_spawn_alive( const action_state_t* s ) const;
 
   // Pet action to simulate travel time. Places actor at distance 1.0.
   // "Executes" for a length of time it would take to travel from current distance to 1.0 at 33 yds/sec
@@ -175,6 +186,36 @@ struct warlock_pet_t : public pet_t
   }
 };
 
+// Custom action state shared by all warlock pet actions
+struct warlock_pet_action_state_t : public action_state_t
+{
+  int source_spawn_index;
+
+  warlock_pet_action_state_t( action_t* action, player_t* target )
+    : action_state_t( action, target ),
+    source_spawn_index( -1 )
+  { }
+
+  void initialize() override
+  {
+    action_state_t::initialize();
+    source_spawn_index = -1;
+  }
+
+  std::ostringstream& debug_str( std::ostringstream& s ) override
+  {
+    action_state_t::debug_str( s );
+    s << " source_spawn_index=" << source_spawn_index;
+    return s;
+  }
+
+  void copy_state( const action_state_t* s ) override
+  {
+    action_state_t::copy_state( s );
+    source_spawn_index = debug_cast<const warlock_pet_action_state_t*>( s )->source_spawn_index;
+  }
+};
+
 namespace pets
 {
 /**
@@ -203,8 +244,19 @@ private:
 public:
   using base_t = warlock_pet_action_t;
 
+  struct affected_by_t
+  {
+    bool demonic_brutality = false;
+    bool ruin = false;
+    bool xalans_cruelty_effect_6 = false;
+    bool xalans_cruelty_effect_9 = false;
+    bool xalans_ferocity_effect_6 = false;
+    bool xalans_ferocity_effect_7 = false;
+  } affected_by;
+
   warlock_pet_action_t( util::string_view n, warlock_pet_t* p, const spell_data_t* s = spell_data_t::nil() )
-    : ab( n, p, s )
+    : ab( n, p, s ),
+      affected_by()
   {
     if ( !this->data().flags( spell_attribute::SX_CANNOT_CRIT ) && this->harmful )
       this->may_crit = true;
@@ -236,6 +288,9 @@ public:
       {
         apply_pet_target_effects();
       }
+
+      affected_by.demonic_brutality = this->p()->o()->talents.demonic_brutality.ok() && this->data().affected_by( this->p()->o()->talents.demonic_brutality->effectN( 1 ) );
+      affected_by.ruin = this->p()->o()->talents.ruin.ok() && this->data().affected_by( this->p()->o()->talents.ruin->effectN( 1 ) );
     }
   }
 
@@ -262,6 +317,15 @@ public:
   const warlock_pet_t* p() const
   { return static_cast<warlock_pet_t*>( ab::player ); }
 
+  action_state_t* new_state() override
+  { return new warlock_pet_action_state_t( this, ab::target ); }
+
+  void snapshot_state( action_state_t* s, result_amount_type rt ) override
+  {
+    ab::snapshot_state( s, rt );
+    debug_cast<warlock_pet_action_state_t*>( s )->source_spawn_index = p()->actor_spawn_index;
+  }
+
   void execute() override
   {
     ab::execute();
@@ -269,6 +333,21 @@ public:
     // Some aoe pet abilities can actually reduce to 0 targets, so bail out early if we hit that situation
     if ( ab::n_targets() != 0 && ab::target_list().size() == 0 )
       return;
+  }
+
+  double total_crit_bonus( const action_state_t* s ) const override
+  {
+    double b = ab::total_crit_bonus( s );
+
+    // NOTE: 2026-12-12 Demonic Brutality's whitelisted crit bonus (#1) is lost if the pet despawned before the damage is calculated (bug)
+    if ( affected_by.demonic_brutality && p()->o()->bugs && !p()->is_source_spawn_alive( s ) )
+      b /= 1.0 + p()->o()->talents.demonic_brutality->effectN( 1 ).percent();
+
+    // NOTE: 2026-12-12 Ruin's whitelisted crit bonus (#1) is lost if the pet despawned before the damage is calculated (bug)
+    if ( affected_by.ruin && p()->o()->bugs && !p()->is_source_spawn_alive( s ) )
+      b /= 1.0 + p()->o()->talents.ruin->effectN( 1 ).percent();
+
+    return b;
   }
 
   warlock_td_t* owner_td( player_t* t )
@@ -321,12 +400,15 @@ struct warlock_pet_melee_t : public warlock_pet_action_t<melee_attack_t>
   timespan_t execute_time() const override
   { return first ? 0_ms : warlock_pet_action_t::execute_time(); }
 
+  virtual bool can_swing() const
+  { return !player->executing && !player->channeling; }
+
   void execute() override
   {
     if ( first )
       first = false;
 
-    if ( !player->executing && !player->channeling )
+    if ( can_swing() )
     {
       melee_attack_t::execute();
       if ( oh )
@@ -363,14 +445,6 @@ public:
 struct warlock_pet_spell_t : public warlock_pet_action_t<spell_t>
 {
 public:
-  struct affected_by_t
-  {
-    bool xalans_cruelty_effect_6 = false;
-    bool xalans_cruelty_effect_9 = false;
-    bool xalans_ferocity_effect_6 = false;
-    bool xalans_ferocity_effect_7 = false;
-  } affected_by;
-
   warlock_pet_spell_t( util::string_view token, warlock_pet_t* p, const spell_data_t* s = spell_data_t::nil() );
 
   warlock_pet_spell_t( warlock_pet_t* p, util::string_view n );
@@ -433,22 +507,27 @@ struct felguard_pet_t : public warlock_pet_t
 struct wild_imp_pet_t : public warlock_pet_t
 {
   action_t* firebolt;
+  event_t* gcd_wait_event;
   bool is_hog_imp;
   bool power_siphon;
   bool imploded;
   bool isolated_imploded;
-  timespan_t infernal_command_ev_ts;
-  timespan_t infernal_command_ev_offset;
+  bool demoniac_proc;
+  timespan_t periodic_update_ev_ts;
+  timespan_t periodic_update_ev_offset;
   accumulated_rng_t* prd_rng_infernal_rapidity;
 
   wild_imp_pet_t( warlock_t* );
   void init_base_stats() override;
   void create_actions() override;
+  void create_buffs() override;
   void schedule_ready( timespan_t, bool ) override;
+  void acquire_target( retarget_source, player_t* = nullptr ) override;
   void arise() override;
   void demise() override;
   void finish_moving() override;
   double composite_player_multiplier( school_e ) const override;
+  bool can_be_consumed() const;
 
 private:
   void reschedule_firebolt();
@@ -491,6 +570,8 @@ struct vilefiend_t : public warlock_simple_pet_t
 struct demonic_tyrant_t : public warlock_pet_t
 {
   int leap_executes;
+  timespan_t periodic_update_ev_ts;
+  timespan_t periodic_update_ev_offset;
 
   demonic_tyrant_t( warlock_t*, util::string_view = "demonic_tyrant" );
   action_t* create_action( util::string_view, util::string_view ) override;
@@ -510,6 +591,7 @@ struct doomguard_t : public warlock_simple_pet_t
 struct grimoire_imp_lord_t : public warlock_pet_t
 {
   double max_energy_threshold;
+  cooldown_t* greater_felbolt_cd;
 
   grimoire_imp_lord_t( warlock_t* );
   void init_base_stats() override;
@@ -522,6 +604,7 @@ struct grimoire_imp_lord_t : public warlock_pet_t
 struct grimoire_fel_ravager_t : public warlock_pet_t
 {
   double max_energy_threshold;
+  cooldown_t* abyssal_bite_cd;
 
   grimoire_fel_ravager_t( warlock_t* );
   void init_base_stats() override;
@@ -534,38 +617,48 @@ struct grimoire_fel_ravager_t : public warlock_pet_t
 struct dominion_of_argus_pet_t : public warlock_pet_t
 {
   action_t* main_action;
+  bool gcd_ai_delay;
+  event_t* gcd_wait_event;
 
   dominion_of_argus_pet_t( warlock_t*, std::string_view n, pet_e type );
   void set_main_action( action_t* a );
+  void create_buffs() override;
   void reschedule_main_action();
+  timespan_t gcd_reaction_delay();
   resource_e primary_resource() const override;
   void schedule_ready( timespan_t = 0_ms, bool = false ) override;
+  void acquire_target( retarget_source, player_t* = nullptr ) override;
   void finish_moving() override;
   void arise() override;
+  void demise() override;
 };
 
 struct lady_sacrolash_t : public dominion_of_argus_pet_t
 {
   lady_sacrolash_t( warlock_t* );
   void create_actions() override;
+  void arise() override;
 };
 
 struct grand_warlock_alythess_t : public dominion_of_argus_pet_t
 {
   grand_warlock_alythess_t( warlock_t* );
   void create_actions() override;
+  void arise() override;
 };
 
 struct antoran_inquisitor_t : public dominion_of_argus_pet_t
 {
   antoran_inquisitor_t( warlock_t* );
   void create_actions() override;
+  void arise() override;
 };
 
 struct antoran_jailer_t : public dominion_of_argus_pet_t
 {
   antoran_jailer_t( warlock_t* );
   void create_actions() override;
+  void arise() override;
 };
 
 }  // namespace demonology
@@ -636,6 +729,7 @@ struct darkglare_t : public warlock_pet_t
   void arise() override;
   void demise() override;
   action_t* create_action( util::string_view, util::string_view ) override;
+  double composite_player_multiplier( school_e ) const override;
 };
 
 struct desperate_soul_t : public warlock_pet_t

@@ -25,7 +25,9 @@ struct power_word_radiance_t final : public priest_heal_t
 
     aoe = 1 + as<int>( data().effectN( 3 ).base_value() );
 
-    atonement_duration = data().effectN( 4 ).percent() * p.talents.discipline.atonement_buff->duration();
+    atonement_duration = data().effectN( p.sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) ? 1 : 4 ).percent() *
+                         ( p.talents.discipline.atonement_buff->duration() +
+                           p.talents.oracle.preemptive_care->effectN( 1 ).time_value() );
   }
 
   power_word_radiance_t( priest_t& p, util::string_view options_str )
@@ -163,7 +165,7 @@ struct pain_suppression_t final : public priest_spell_t
 
 struct evangelism_t final : public priest_heal_t
 {
-  action_t* evangelism_radiance;
+  power_word_radiance_t* evangelism_radiance;
   double radiance_effectiveness;
   evangelism_t( priest_t& p, util::string_view options_str )
     : priest_heal_t( "evangelism", p, p.talents.discipline.evangelism ),
@@ -176,11 +178,18 @@ struct evangelism_t final : public priest_heal_t
     evangelism_radiance =
         priest().get_secondary_action<power_word_radiance_t>( "evangelism_radiance", "evangelism_radiance", "" );
 
+
     if ( !evangelism_radiance->stats->parent )
     {
       evangelism_radiance->proc = true;
       evangelism_radiance->dual = true;
       evangelism_radiance->base_multiplier *= radiance_effectiveness;
+
+      if ( priest().dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+      {
+        evangelism_radiance->atonement_duration *= radiance_effectiveness;
+      }
+
       add_child( evangelism_radiance );
     }
   }
@@ -219,6 +228,7 @@ struct searing_light_t : public periodic_base_t
     : residual_action_t( n, p, p.talents.discipline.searing_light_dot )
   {
     triggers_atonement = true;
+    tick_may_crit = may_crit = false;
   }
 };
 
@@ -229,6 +239,49 @@ struct searing_light_t : public periodic_base_t
 // Dark Reprimand:
 // - Base(373129) -> (373130)
 // ==========================================================================
+struct contrition_t final : public priest_heal_t
+{
+  contrition_t( priest_t& p, std::string_view name ) : priest_heal_t( name, p, p.specs.contrition_heal )
+  {
+    aoe       = -1;
+    may_dodge = may_parry = may_block = harmful = false;
+    background                                  = true;
+    disc_mastery                                = true;
+    divine_aegis                                = true;
+  }
+
+  void init() override
+  {
+    priest_heal_t::init();
+    snapshot_flags |= STATE_TGT_MUL_DA | STATE_MUL_SPELL_DA | STATE_MUL_PLAYER_DAM;
+    snapshot_flags &= ~( STATE_CRIT | STATE_VERSATILITY );
+  }
+
+  int num_targets() const override
+  {
+    return as<int>( p().allies_with_atonement.size() );
+  }
+
+  size_t available_targets( std::vector<player_t*>& target_list ) const override
+  {
+    target_list.clear();
+
+    for ( auto t : p().allies_with_atonement )
+    {
+      target_list.push_back( t );
+    }
+
+    return target_list.size();
+  }
+
+  void activate() override
+  {
+    priest_heal_t::activate();
+
+    priest().allies_with_atonement.register_callback( [ this ]( player_t* ) { target_cache.is_valid = false; } );
+  }
+};
+
 
 // Penance channeled spell
 struct penance_base_t : public priest_spell_t
@@ -304,11 +357,6 @@ protected:
     {
       priest_spell_t::execute();
 
-      if ( priest().talents.discipline.holy_ray.enabled() )
-      {
-        priest().buffs.holy_ray->trigger();
-      }
-
       if ( priest().talents.discipline.weal_and_woe.enabled() )
       {
         priest().buffs.weal_and_woe->trigger();
@@ -318,10 +366,14 @@ protected:
 
   struct penance_heal_t : public priest_heal_t
   {
-    // TODO: implement contrition
-    penance_heal_t( priest_t& p, util::string_view n, const spell_data_t* s ) : priest_heal_t( n, p, s )
+    action_t* contrition_heal;
+    penance_heal_t( priest_t& p, util::string_view n, const spell_data_t* s )
+      : priest_heal_t( n, p, s ), contrition_heal( nullptr )
     {
       background = dual = direct_tick = tick_may_crit = may_crit = true;
+
+      contrition_heal = new contrition_t( p, std::string( n ) + "_contrition" );
+      add_child( contrition_heal );
     }
 
     action_state_t* new_state() override
@@ -348,14 +400,20 @@ protected:
       return d;
     }
 
+    void impact( action_state_t* s ) override
+    {
+      priest_heal_t::impact( s );
+
+      auto* state = contrition_heal->get_state();
+      contrition_heal->snapshot_state( state, contrition_heal->amount_type( state ) );
+      state->target      = s->target;
+      state->crit_chance = s->result == RESULT_CRIT ? 1.0 : 0.0;
+      contrition_heal->schedule_execute( state );
+    }
+  
     void execute() override
     {
       priest_heal_t::execute();
-
-      if ( priest().talents.discipline.holy_ray.enabled() )
-      {
-        priest().buffs.holy_ray->trigger();
-      }
 
       if ( priest().talents.discipline.weal_and_woe.enabled() )
       {
@@ -463,10 +521,10 @@ public:
   {
     priest_spell_t::tick( d );
 
-
     if ( d->get_tick_factor() >= 1.0 )
     {
-      if ( p().talents.oracle.twinsight.enabled() && d->current_tick <= 3 )
+      // There is a tick zero, so < 3 is 3 bolts.
+      if ( p().talents.oracle.twinsight.enabled() && d->current_tick < 3 )
       {
         heal->set_target( rng().range( heal->target_list() ) );
 
@@ -476,10 +534,15 @@ public:
         heal->snapshot_state( state, heal->amount_type( state ) );
 
         heal->schedule_execute( state );
+
+        if ( priest().talents.discipline.holy_ray.enabled() )
+        {
+          priest().buffs.holy_ray->trigger();
+        }
       }
 
       priest().expand_entropic_rift();
-
+            
       damage->set_target( d->state->target );
 
       state_t* state       = damage->cast_state( damage->get_state() );
@@ -494,6 +557,12 @@ public:
       }
 
       damage->schedule_execute( state );
+      
+      if ( priest().talents.discipline.holy_ray.enabled() )
+      {
+        priest().buffs.holy_ray->trigger();
+      }
+
     }
   }
 
@@ -656,6 +725,11 @@ protected:
       priest_spell_t::impact( s );
       priest_td_t& td = get_td( s->target );
       td.dots.shadow_word_pain->adjust_duration( dot_extension );
+      if ( p().talents.discipline.searing_light->ok() )
+      {
+        residual_action::trigger( p().background_actions.searing_light_dot, s->target,
+                                  s->result_amount * p().talents.discipline.searing_light->effectN( 1 ).percent() );
+      }
     }
   };
 
@@ -755,6 +829,18 @@ void priest_t::create_buffs_discipline()
   buffs.dark_transference =
       make_buff_fallback( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ), this, "dark_transference", find_spell( 1307795 ) );
 
+  buffs.atonement_tracker = make_buff( this, "atonement_tracker" )
+                                ->set_max_stack( 99 )
+                                ->set_proc_callbacks( false )
+                                ->set_constant_behavior( buff_constant_behavior::NEVER_CONSTANT );
+
+  buffs.deathspeaker =
+      make_buff_fallback( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) && sets->has_set_bonus( PRIEST_DISCIPLINE, MID3, B4 ),
+                          this, "deathspeaker", find_spell( 1327562 ) )
+          ->set_stack_change_callback(
+              [ this ]( buff_t*, int old, int cur ) { cooldowns.shadow_word_death->adjust_max_charges( cur - old ); } )
+          ->set_constant_behavior( buff_constant_behavior::NEVER_CONSTANT );
+
   if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) )
   {
     buffs.dark_transference->set_default_value_from_effect( 1, 0.01 );
@@ -792,6 +878,7 @@ void priest_t::create_buffs_discipline()
 
 void priest_t::init_rng_discipline()
 {
+  rppm.power_of_the_dark_side = get_rppm( "power_of_the_dark_side", talents.discipline.power_of_the_dark_side );
   deck_rng.master_of_darkness = get_shuffled_rng( "master_of_darkness", 1, 4 );
 }
 
@@ -822,7 +909,7 @@ void priest_t::init_spells_discipline()
   talents.discipline.pain_transformation    = ST( "Pain Transformation" );
   talents.discipline.protector_of_the_frail = ST( "Protector of the Frail" );
   talents.discipline.dark_indulgence        = ST( "Dark Indulgence" );
-  talents.discipline.encroaching_shadows    = ST( "Encroaching Shadows" );  // NYI
+  talents.discipline.encroaching_shadows    = ST( "Encroaching Shadows" );
   // Row 4
   talents.discipline.bright_pupil          = ST( "Bright Pupil" );
   talents.discipline.enduring_luminescence = ST( "Enduring Luminescence" );
@@ -832,17 +919,17 @@ void priest_t::init_spells_discipline()
   talents.discipline.painful_punishment    = ST( "Painful Punishment" );
   talents.discipline.revel_in_darkness     = ST( "Revel in Darkness" );
   // Row 5
-  talents.discipline.holy_ray            = ST( "Holy Ray" );  // NYI
+  talents.discipline.holy_ray            = ST( "Holy Ray" );
   talents.discipline.holy_ray_buff       = find_spell( 1235193 );
   talents.discipline.lenience            = ST( "Lenience" );
-  talents.discipline.shadow_tap          = ST( "Shadow Tap" );  // NYI
+  talents.discipline.shadow_tap          = ST( "Shadow Tap" );
   talents.discipline.encroaching_shadows = ST( "Encroaching Shadows" );
   // Row 6
   talents.discipline.purge_the_wicked   = ST( "Purge the Wicked" );
   talents.discipline.castigation        = ST( "Castigation" );
   talents.discipline.indemnity          = ST( "Indemnity" );
   talents.discipline.pain_and_suffering = ST( "Pain and Suffering" );
-  talents.discipline.occultist          = ST( "Occultist" );  // NYI
+  talents.discipline.occultist          = ST( "Occultist" );
   // Row 7
   talents.discipline.harsh_discipline      = ST( "Harsh Discipline" );
   talents.discipline.harsh_discipline_buff = find_spell( 373183 );
@@ -853,9 +940,9 @@ void priest_t::init_spells_discipline()
   talents.discipline.inner_focus       = ST( "Inner Focus" );
   talents.discipline.archangel         = ST( "Archangel" );
   talents.discipline.archangel_buff    = find_spell( 81700 );
-  talents.discipline.shadow_mend       = ST( "Shadow Mend" );  // NYI
+  talents.discipline.shadow_mend       = ST( "Shadow Mend" );
   // Row 9
-  talents.discipline.greater_smite      = ST( "Greater Smite" );  // NYI
+  talents.discipline.greater_smite      = ST( "Greater Smite" );
   talents.discipline.greater_smite_buff = find_spell( 1253725 );
   talents.discipline.divine_aegis       = ST( "Divine Aegis" );
   talents.discipline.divine_aegis_buff  = find_spell( 47753 );
@@ -865,7 +952,7 @@ void priest_t::init_spells_discipline()
   talents.discipline.eternal_barrier   = ST( "Eternal Barrier" );
   talents.discipline.weal_and_woe      = ST( "Weal and Woe" );
   talents.discipline.weal_and_woe_buff = find_spell( 390787 );
-  talents.discipline.searing_light     = ST( "Searing Light" );  // NYI
+  talents.discipline.searing_light     = ST( "Searing Light" );
   talents.discipline.searing_light_dot = find_spell( 1280134 );
   talents.discipline.expiation         = ST( "Expiation" );
   // Apex
@@ -880,7 +967,7 @@ void priest_t::init_spells_discipline()
   specs.penance_channel = find_spell( 47758 );  // Channel spell, triggered by 47540, executes 47666 every tick
   specs.penance_tick    = find_spell( 47666 );  // Not triggered from 47540, only 47758
 
-  specs.plea = find_spell( 200829 );
+  specs.plea = find_specialization_spell( 200829, PRIEST_DISCIPLINE );
 
   specs.contrition_heal      = find_spell( 270501 );
   specs.contrition_heal_crit = find_spell( 281469 );

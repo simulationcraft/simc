@@ -2211,6 +2211,23 @@ void player_t::create_special_effects()
     }
   }
 
+  if ( midnight_opts.experimental_midnights_edge && items[ SLOT_MAIN_HAND ].active() )
+  {
+    for ( auto id : { 1318080, 1318086 } )
+    {
+      if ( unique_gear::find_special_effect( this, id ) )
+        continue;
+
+      special_effect_t effect( &items[ SLOT_MAIN_HAND ] );
+      effect.reset();
+
+      effect.type   = id == 1318086 ? SPECIAL_EFFECT_USE : SPECIAL_EFFECT_EQUIP;
+      effect.source = SPECIAL_EFFECT_SOURCE_ITEM;
+      unique_gear::initialize_special_effect( effect, id );
+      items[ SLOT_MAIN_HAND ].parsed.special_effects.push_back( new special_effect_t( effect ) );
+    }
+  }
+
   unique_gear::initialize_racial_effects( this );
 
   if ( sim->overrides.skyfury && may_benefit_from_skyfury() )
@@ -4948,10 +4965,10 @@ void player_t::create_buffs()
   // Infinite-Stacking Buffs and De-Buffs for everyone
   buffs.stunned = make_buff( this, "stunned" )
     ->set_max_stack( 1 )
-    ->set_expire_callback( [ this ]( buff_t*, int, timespan_t d )
+    ->set_expire_callback( [ this ]( buff_t*, int, timespan_t )
       {
-        if ( !sim->event_mgr.canceled && d == timespan_t::zero() )
-          trigger_ready();
+        if ( !sim->event_mgr.canceled )
+          schedule_ready();
       } );
 
   buffs.rooted = make_buff( this, "rooted" )->set_max_stack( 1 )->set_quiet( true );
@@ -6744,6 +6761,10 @@ void player_t::merge( player_t& other )
   if ( trajectory )
   {
     assert( other.trajectory );
+    // The first iteration of every thread is a warm-up without a datacollection_end(). With many threads and few
+    // iterations, a thread may get no other one, and its warm-up is still unfinished here.
+    trajectory->discard_unfinished();
+    other.trajectory->discard_unfinished();
     trajectory->append( *other.trajectory );
   }
 }
@@ -10009,7 +10030,6 @@ struct wait_until_ready_t : public wait_fixed_t
 
 struct use_item_t : public action_t
 {
-  item_t* item;
   std::string use_name;
   action_t* action;
   buff_t* buff;
@@ -10019,7 +10039,6 @@ struct use_item_t : public action_t
 
   use_item_t( player_t* player, util::string_view options_str ) :
     action_t( ACTION_OTHER, "use_item", player ),
-    item( nullptr ),
     action( nullptr ),
     buff( nullptr ),
     cooldown_group( nullptr ),
@@ -10147,6 +10166,7 @@ struct use_item_t : public action_t
 
       if ( action )
       {
+        action->item        = item;
         action->action_list = action_list;
 
         // if the action is the same as the driver, has a direct/periodic damage effect, and the driver has a cast time,
@@ -13855,6 +13875,10 @@ void player_t::create_options()
                             midnight_opts.permafrost_essence_shield_proc_chance, 0.0, 1.0 ) );
   add_option(     opt_bool( "midnight.permafrost_essence_use_health_threshold",
                             midnight_opts.permafrost_essence_use_health_threshold ) );
+  add_option(    opt_float( "midnight.worldsong_emitter_uptime", 
+                            midnight_opts.worldsong_emitter_uptime, 0.0, 1.0 ) );
+  add_option(     opt_bool( "midnight.experimental_midnights_edge",
+                            midnight_opts.experimental_midnights_edge ) );
 }
 
 player_t* player_t::create( sim_t*, const player_description_t& )
@@ -14456,6 +14480,7 @@ action_t* player_t::select_policy_action( execute_type et )
   std::size_t available_count = 0;
   std::size_t available_pos = 0;
   std::size_t first_wait = n_act;
+  bool any_action = false;  // is anything besides waiting possible?
   for ( std::size_t a = 0; a < n_act; a++ )
   {
     if ( policy_actions[ a ] == nullptr )
@@ -14473,6 +14498,7 @@ action_t* player_t::select_policy_action( execute_type et )
       if ( et == execute_type::CAST_WHILE_CASTING && !policy_actions[ a ]->use_while_casting )
         et_ok = false;
       available[ a ] = et_ok && !policy_actions[ a ]->background && policy_actions[ a ]->action_ready() ? 1 : 0;
+      any_action = any_action || available[ a ];
     }
 
     if ( available[ a ] )
@@ -14496,14 +14522,15 @@ action_t* player_t::select_policy_action( execute_type et )
     return policy_actions[ ix ];
   };
 
-  if ( available_count == 0 )
+  // If there is nothing to do but wait, there is no decision either: all kinds of waiting have the same effect.
+  if ( !any_action )
     return pick( n_act );
   if ( available_count == 1 )  // forced: nothing to decide, nothing to learn; don't record
     return pick( available_pos );
 
   // Features: raw values are stored, normalized values feed the network.
   std::vector<float> raw( n_in );
-  std::vector<double> cur( n_in );
+  std::vector<float> cur( n_in );
   for ( std::size_t i = 0; i < n_in; i++ )
   {
     const nn_input_t& input = parsed_policy->inputs[ i ];
@@ -14511,33 +14538,45 @@ action_t* player_t::select_policy_action( execute_type et )
     if ( std::isnan( v ) )
       throw std::runtime_error( fmt::format( "policy input '{}' evaluated to NaN", input.expression ) );
     raw[ i ] = static_cast<float>( std::clamp( v, -RAW_LIMIT, RAW_LIMIT ) );  // also maps +-inf
-    cur[ i ] = std::clamp( ( static_cast<double>( raw[ i ] ) - input.offset ) / input.scale, -NORM_LIMIT, NORM_LIMIT );
+    cur[ i ] = std::clamp( ( raw[ i ] - input.offset ) / input.scale, -NORM_LIMIT, NORM_LIMIT );
   }
 
   // Forward pass: y = act(W x + b) for each layer; the last layer gives one logit per action.
-  std::vector<double> next;
+  // The loops use local variables only. Otherwise MSVC assumes that writing to out may change, for instance,
+  // layer.n_out, and does not vectorize.
+  std::vector<float> next;
   for ( const nn_layer_t& layer : parsed_policy->layers )
   {
-    next.assign( layer.n_out, 0.0 );
-    for ( std::size_t o = 0; o < layer.n_out; o++ )
+    next = layer.bias;
+    const std::size_t n_layer_in  = layer.n_in;
+    const std::size_t n_layer_out = layer.n_out;
+    const float* in = cur.data();
+    const float* w  = layer.weights.data();
+    float* out      = next.data();
+    for ( std::size_t k = 0; k < n_layer_in; k++, w += n_layer_out )
     {
-      const double* w = &layer.weights[ o * layer.n_in ];
-      double s = layer.bias[ o ];
-      for ( std::size_t k = 0; k < layer.n_in; k++ )
-        s += w[ k ] * cur[ k ];
-      switch ( layer.activation )
-      {
-        case nn_activation_e::RELU:   s = std::max( s, 0.0 ); break;
-        case nn_activation_e::TANH:   s = std::tanh( s );     break;
-        case nn_activation_e::LINEAR: break;
-      }
-      next[ o ] = s;
+      const float x = in[ k ];
+      for ( std::size_t o = 0; o < n_layer_out; o++ )
+        out[ o ] += w[ o ] * x;
+    }
+    switch ( layer.activation )
+    {
+      case nn_activation_e::RELU:
+        for ( std::size_t o = 0; o < n_layer_out; o++ )
+          out[ o ] = out[ o ] > 0.0f ? out[ o ] : 0.0f;
+        break;
+      case nn_activation_e::TANH:
+        for ( std::size_t o = 0; o < n_layer_out; o++ )
+          out[ o ] = std::tanh( out[ o ] );
+        break;
+      case nn_activation_e::LINEAR:
+        break;
     }
     std::swap( cur, next );
   }
-  const std::vector<double>& logits = cur;
 
-  // Masked softmax (max-subtracted for numerical stability).
+  // Masked softmax (max-subtracted for numerical stability), in double precision: it is too small to matter for speed.
+  const std::vector<double> logits( cur.begin(), cur.end() );
   double max_logit = -std::numeric_limits<double>::infinity();
   for ( std::size_t a = 0; a < n_act; a++ )
     if ( available[ a ] )

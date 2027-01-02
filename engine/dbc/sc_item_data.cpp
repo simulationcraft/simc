@@ -59,11 +59,13 @@ void dbc::init_item_data()
   flask_data_index.init( dbc_item_data_t::data( false ), false );
   food_data_index.init( dbc_item_data_t::data( false ), false );
   gem_index.init( dbc_item_data_t::data( false ), false );
+  curve_point_t::init_index( false );
 #if SC_USE_PTR
   potion_data_index.init( dbc_item_data_t::data( true ), true );
   flask_data_index.init( dbc_item_data_t::data( true ), true );
   food_data_index.init( dbc_item_data_t::data( true ), true );
   gem_index.init( dbc_item_data_t::data( true ), true );
+  curve_point_t::init_index( true );
 #endif
 }
 

@@ -163,7 +163,7 @@ constexpr double fp_epsilon = 1e-9;
 #endif
 
 constexpr int MAX_LEVEL = 90;
-constexpr int MAX_SCALING_LEVEL = 90;
+constexpr int MAX_SCALING_LEVEL = 93;
 constexpr int MAX_ILEVEL = 1300;
 constexpr int MAX_CLASS = 14;
 #if SC_USE_PTR

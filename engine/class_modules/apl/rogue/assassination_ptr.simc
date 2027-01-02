@@ -1,0 +1,117 @@
+# Executed before combat begins. Accepts non-harmful actions only.
+# Weapon poisons.
+actions.precombat=apply_poison
+# Sim bookkeeping.
+actions.precombat+=/snapshot_stats
+# Main trinket is the on-use buff with the longer cooldown.
+actions.precombat+=/variable,name=trinket_sync_slot,value=1,if=trinket.1.has_use_buff&(!trinket.2.has_use_buff|trinket.1.cooldown.duration>=trinket.2.cooldown.duration)
+# Same for trinket 2.
+actions.precombat+=/variable,name=trinket_sync_slot,value=2,if=trinket.2.has_use_buff&(!trinket.1.has_use_buff|trinket.2.cooldown.duration>trinket.1.cooldown.duration)
+# Talents favor Mutilate over Fan of Knives on 2 targets.
+actions.precombat+=/variable,name=prefer_mutilate,value=talent.blindside+talent.doomblade>talent.thrown_precision
+# Open from Stealth.
+actions.precombat+=/stealth
+# Slice and Dice before the pull.
+actions.precombat+=/slice_and_dice,precombat_seconds=1
+
+# Executed every time the actor is available.
+# Restealth between Mythic+ packs.
+actions=stealth
+# Interrupt on cooldown.
+actions+=/kick
+# Only one enemy in range.
+actions+=/variable,name=single_target,value=spell_targets.fan_of_knives=1
+# Targets needed for Fan of Knives, 2 or 3 depending on talents.
+actions+=/variable,name=fok_targets,value=2+(variable.prefer_mutilate&(!talent.clear_the_witnesses|buff.unshakeable_drive.up))
+# Finish at 5 combo points, 6 with Darkest Night or Unstable Toxin.
+actions+=/variable,name=finish,value=combo_points>=5+(buff.darkest_night.up|talent.unstable_toxin)
+# Enemy lives long enough for cooldowns.
+actions+=/variable,name=lives,value=target.time_to_die>10|fight_remains<20
+# Thistle Tea at low energy or the end of the fight.
+actions+=/thistle_tea,if=energy.pct<30|fight_remains<10
+# Manual Thistle Tea at 3 charges.
+actions+=/thistle_tea,if=talent.thistle_tea_2&charges=3&energy.deficit>=120
+# Single target Ambush opener for Blindside with Improved Ambush.
+actions+=/ambush,if=stealthed.rogue&variable.single_target&talent.blindside&talent.improved_ambush&!talent.shrouded_suffocation
+# Cooldowns.
+actions+=/call_action_list,name=cds
+# Bleeds.
+actions+=/call_action_list,name=core_dot,if=target.time_to_die>10
+# Build combo points.
+actions+=/call_action_list,name=generate,if=!variable.finish
+# Spend them.
+actions+=/call_action_list,name=spend,if=variable.finish
+
+# Deathmark with Envenom up.
+actions.cds=deathmark,if=buff.envenom.up&variable.lives
+# Power Infusion with Deathmark.
+actions.cds+=/invoke_external_buff,name=power_infusion,if=dot.deathmark.ticking
+# Trinkets.
+actions.cds+=/call_action_list,name=items
+# Potion and racials.
+actions.cds+=/call_action_list,name=misc_cds
+# Kingsbane with Envenom up.
+actions.cds+=/kingsbane,if=buff.envenom.up&variable.lives
+# Vanish in Deathmark for an empowered Garrote.
+actions.cds+=/vanish,if=talent.improved_garrote&dot.garrote.pmultiplier<=1&dot.deathmark.ticking
+
+# Empowered Garrote after Stealth or Vanish.
+actions.core_dot=garrote,if=stealthed.improved_garrote&pmultiplier<=1
+# Refresh it late in the Improved Garrote window.
+actions.core_dot+=/garrote,if=stealthed.improved_garrote&remains<=14+6*talent.razor_wire
+# Normal Garrote, without overwriting an empowered one.
+actions.core_dot+=/garrote,if=refreshable&pmultiplier<=1
+# Normal Garrote in AoE, overwrites an empowered one.
+actions.core_dot+=/garrote,if=refreshable&!variable.single_target
+# Rupture if missing.
+actions.core_dot+=/rupture,if=!ticking&combo_points>=5
+# Refresh Rupture without Darkest Night.
+actions.core_dot+=/rupture,if=refreshable&combo_points>=5&!buff.darkest_night.up
+# Refresh Rupture early in huge packs (10+ targets).
+actions.core_dot+=/rupture,if=remains<=spell_targets.fan_of_knives&combo_points>=5&!buff.darkest_night.up
+# Tab Garrote without Crimson Tempest.
+actions.core_dot+=/garrote,cycle_targets=1,if=!talent.crimson_tempest&!variable.single_target&refreshable&target.time_to_die>10
+# Tab Rupture without Crimson Tempest.
+actions.core_dot+=/rupture,cycle_targets=1,if=!talent.crimson_tempest&refreshable&combo_points>=5&!buff.darkest_night.up&target.time_to_die>10
+
+# 3+ targets: Crimson Tempest when bleeds are missing or more than 6 seconds apart.
+actions.generate=crimson_tempest,target_if=max:dot.rupture.remains,if=spell_targets.fan_of_knives>=3&action.crimson_tempest.max_spread_duration>6
+# 2 targets: Crimson Tempest when a bleed is missing.
+actions.generate+=/crimson_tempest,target_if=max:dot.rupture.remains,if=spell_targets.fan_of_knives=2&(active_dot.garrote<2|active_dot.rupture<2)
+# Shiv on cooldown.
+actions.generate+=/shiv
+# Fan of Knives for the sixth combo point with Darkest Night.
+actions.generate+=/fan_of_knives,if=buff.darkest_night.up&combo_points=5
+# Fan of Knives in AoE.
+actions.generate+=/fan_of_knives,if=spell_targets.fan_of_knives>=variable.fok_targets
+# Ambush on low target counts.
+actions.generate+=/ambush,if=spell_targets.fan_of_knives<variable.fok_targets
+# Mutilate targets without Deadly Poison.
+actions.generate+=/mutilate,target_if=!dot.deadly_poison_dot.ticking
+# Mutilate on low target counts.
+actions.generate+=/mutilate
+# Fan of Knives without two daggers.
+actions.generate+=/fan_of_knives,if=!(main_hand.dagger&off_hand.dagger)
+
+# Puzzle Box right before Deathmark.
+actions.items=use_item,name=algethar_puzzle_box,use_off_gcd=1,if=buff.envenom.up&variable.lives&(cooldown.deathmark.remains<2|dot.deathmark.ticking)
+# Main trinket with Deathmark, the other one after it.
+actions.items+=/use_items,slots=trinket1,if=variable.trinket_sync_slot=1&(dot.deathmark.ticking|cooldown.deathmark.remains>=trinket.1.cooldown.duration-10)|variable.trinket_sync_slot=2&!trinket.2.cooldown.ready&cooldown.deathmark.remains>20|!variable.trinket_sync_slot|fight_remains<=20
+# Same for trinket 2.
+actions.items+=/use_items,slots=trinket2,if=variable.trinket_sync_slot=2&(dot.deathmark.ticking|cooldown.deathmark.remains>=trinket.2.cooldown.duration-10)|variable.trinket_sync_slot=1&!trinket.1.cooldown.ready&cooldown.deathmark.remains>20|!variable.trinket_sync_slot|fight_remains<=20
+
+# Potion with Deathmark or at the end of the fight.
+actions.misc_cds=potion,if=debuff.deathmark.up|fight_remains<30
+# Orc racial with Deathmark.
+actions.misc_cds+=/blood_fury,use_off_gcd=1,if=debuff.deathmark.up
+# Troll racial with Deathmark.
+actions.misc_cds+=/berserking,use_off_gcd=1,if=debuff.deathmark.up
+# Dark Iron Dwarf racial with Deathmark.
+actions.misc_cds+=/fireblood,use_off_gcd=1,if=debuff.deathmark.up
+# Mag'har Orc racial with Deathmark.
+actions.misc_cds+=/ancestral_call,use_off_gcd=1,if=debuff.deathmark.up
+
+# Envenom without the Season 2 set.
+actions.spend=envenom,if=!set_bonus.midnight_season_2_4pc
+# Envenom above 30% energy, before it drops or at the end of the fight.
+actions.spend+=/envenom,if=energy.pct>30|buff.envenom.remains<=1|fight_remains<15

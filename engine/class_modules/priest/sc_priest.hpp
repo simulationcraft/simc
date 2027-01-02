@@ -101,6 +101,7 @@ public:
     propagate_const<dot_t*> void_torrent;
     propagate_const<dot_t*> holy_fire;
     propagate_const<dot_t*> searing_light;
+    propagate_const<dot_t*> void_tear;
   } dots;
 
   struct buffs_t
@@ -199,6 +200,8 @@ public:
     propagate_const<buff_t*> greater_smite;
     propagate_const<buff_t*> master_the_darkness;
     propagate_const<buff_t*> dark_transference;  // MID2 4pc 1307795
+    propagate_const<buff_t*> deathspeaker;  // MID3 4pc 1327562
+    propagate_const<buff_t*> atonement_tracker;
     // Holy
     propagate_const<buff_t*> apotheosis;
     propagate_const<buff_t*> empyreal_blaze;
@@ -380,6 +383,7 @@ public:
       player_talent_t mind_devourer;
       player_talent_t auspicious_spirits;
       player_talent_t maddening_tentacles;
+      player_talent_t swarm_of_tentacles;
       // Row 9
       player_talent_t madness_weaving;
       // Death's Torment (Shared)
@@ -555,6 +559,7 @@ public:
       const spell_data_t* halo_dmg_holy;
       const spell_data_t* halo_heal_shadow;
       const spell_data_t* halo_dmg_shadow;
+      player_talent_t consistent_form;
       player_talent_t perfected_form;
       player_talent_t power_surge;
       const spell_data_t* power_surge_buff;
@@ -592,7 +597,7 @@ public:
       player_talent_t assured_safety;
       player_talent_t divine_feathers;
       player_talent_t save_the_day;
-      player_talent_t forseen_circumstances;
+      player_talent_t foreseen_circumstances;
       player_talent_t prophets_insight;
       player_talent_t prophets_will;
       player_talent_t desperate_measures;
@@ -682,6 +687,7 @@ public:
     const spell_data_t* shadow_word_pain;
     const spell_data_t* vampiric_touch;
     const spell_data_t* holy_fire;
+    const spell_data_t* void_tear;
     player_talent_t shadow_word_madness;
   } dot_spells;
 
@@ -719,6 +725,7 @@ public:
   {
     propagate_const<real_ppm_t*> idol_of_cthun;
     propagate_const<real_ppm_t*> power_of_the_dark_side;
+    propagate_const<real_ppm_t*> idol_of_yshaarj;
   } rppm;
 
   struct threshold_rngs_t
@@ -771,6 +778,7 @@ public:
     propagate_const<proc_t*> shadowy_apparition_swp;
     propagate_const<proc_t*> shadowy_apparition_swm;
     propagate_const<proc_t*> shadowy_apparition_mb;
+    propagate_const<proc_t*> mid3_void_apparitions;
     propagate_const<proc_t*> shadowy_apparition_mfi;
     propagate_const<proc_t*> shadowy_apparition_yshaarj;
     propagate_const<proc_t*> shadowy_apparition_nzoth;
@@ -830,6 +838,7 @@ public:
     propagate_const<actions::spells::entropic_rift_t*> entropic_rift;
     propagate_const<actions::spells::collapsing_void_damage_t*> collapsing_void;
     propagate_const<actions::spells::halo_t*> halo;
+    propagate_const<action_t*> automatic_halo;
     propagate_const<actions::heals::crystalline_reflection_heal_t*> crystalline_reflection_heal;
     propagate_const<actions::heals::crystalline_reflection_damage_t*> crystalline_reflection_damage;
     propagate_const<action_t*> echo_of_light;
@@ -906,7 +915,7 @@ public:
     bool no_channel_macro_mfi                 = false;
 
     // Controls whether Discipline is "in a raid" or not.
-    bool discipline_in_raid = false;
+    bool discipline_in_raid = true;
 
     // 30% Chance that a Fire Mage steals the proc because you are slow or you just dont hit it or it just bugs out.
     double synergistic_brewterializer_tof_chance = 0.7;
@@ -1018,13 +1027,14 @@ public:
                          bool affected_by_naaru = true );
   double generate_insanity( double num_amount, gain_t* g, action_t* action );
   double tick_damage_over_time( timespan_t duration, const dot_t* dot ) const;
-  void trigger_inescapable_torment( player_t* target, bool echo = false, double mod = 1.0 );
-  void idol_of_yshaarj_check_and_expire();
+  void trigger_inescapable_torment( player_t* target, double duration_mod = 1.0, double dmg_mod = 1.0 );
   void trigger_idol_of_cthun( action_state_t* );
-  void trigger_atonement( action_state_t*, double );
+  void trigger_atonement( action_state_t*, double, bool apply_sqrt = true );
   void trigger_divine_aegis( action_state_t* );
   void spawn_idol_of_cthun( action_state_t* );
-  void trigger_shadowy_apparitions( proc_t* proc, player_t* target, double apparition_damage_mod = 1.0 );
+  void trigger_shadowy_apparitions( proc_t* proc, player_t* target, double apparition_damage_mod = 1.0, bool triggers_shadeburst = true );
+  void trigger_mid3_void_apparitions( player_t* target );
+  void trigger_automatic_halo();
   void trigger_psychic_link( action_state_t* );
   void trigger_shadow_weaving( action_state_t* );
   void trigger_ancient_madness( int stacks );
@@ -1071,25 +1081,6 @@ public:
     a->background = true;
     secondary_action_list.push_back( a );
     return a;
-  }
-
-  unsigned int specialization_aura_id()
-  {
-    switch ( specialization() )
-    {
-      case PRIEST_SHADOW:
-        return specs.shadow_priest->id();
-        break;
-      case PRIEST_DISCIPLINE:
-        return specs.discipline_priest->id();
-        break;
-      case PRIEST_HOLY:
-        return specs.holy_priest->id();
-        break;
-      default:
-        return specs.priest->id();
-        break;
-    }
   }
 
   std::string default_potion() const override;
@@ -1239,11 +1230,12 @@ public:
     // DISCIPLINE BUFF EFFECTS
     if ( p().specialization() == PRIEST_DISCIPLINE )
     {
-      parse_effects( p().buffs.weal_and_woe );
       parse_effects( p().buffs.archangel );
-      parse_effects( p().buffs.holy_ray );
       parse_effects( p().buffs.evangelism );
       parse_effects( p().buffs.greater_smite );
+      parse_effects( p().buffs.holy_ray );
+      parse_effects( p().buffs.voidheart );
+      parse_effects( p().buffs.weal_and_woe );
     }
 
     // HOLY BUFF EFFECTS
@@ -1262,6 +1254,7 @@ public:
   //   (unsigned)       ignore_mask: Bitmask to skip effect# n corresponding to the n'th bit
   void apply_debuffs_effects()
   {
+    parse_target_effects( d_fn( &priest_td_t::dots_t::void_tear, false ), p().dot_spells.void_tear );
   }
 
   template <typename... Ts>
@@ -1546,7 +1539,10 @@ struct priest_spell_t : public priest_action_t<spell_t>
 
   virtual double composite_atonement_multiplier( action_state_t* s )
   {
-    double mul = p().talents.discipline.atonement->effectN( 1 ).percent();
+    double mul = 1.0;
+
+    if ( !p().options.discipline_in_raid )
+      mul *= 1 + p().talents.discipline.atonement->effectN( 3 ).percent();
 
     if ( p().talents.discipline.abyssal_reverie.enabled() &&
          ( dbc::get_school_mask( s->action->school ) & SCHOOL_MASK_SHADOW ) == SCHOOL_MASK_SHADOW )
@@ -1555,9 +1551,6 @@ struct priest_spell_t : public priest_action_t<spell_t>
     if ( p().talents.oracle.prophets_insight.enabled() &&
          ( dbc::get_school_mask( s->action->school ) & SCHOOL_MASK_HOLY ) == SCHOOL_MASK_HOLY )
       mul *= 1.0 + p().talents.oracle.prophets_insight->effectN( 4 ).percent();
-
-    if ( p().talents.voidweaver.voidheart.enabled() && p().buffs.voidheart->check() )
-      mul *= 1.0 + p().talents.voidweaver.voidheart->effectN( 2 ).percent();
 
     return mul;
   }
@@ -1569,6 +1562,11 @@ struct priest_spell_t : public priest_action_t<spell_t>
     if ( priest().talents.shadow.idol_of_nzoth.enabled() && idol_of_nzoth_execute_stacks > 0 )
     {
       priest().trigger_idol_of_nzoth( target, idol_of_nzoth_execute_stacks );
+    }
+
+    if ( priest().talents.shadow.idol_of_yshaarj.enabled() && priest().rppm.idol_of_yshaarj->trigger() )
+    {
+      priest().buffs.idol_of_yshaarj->trigger();
     }
   }
 

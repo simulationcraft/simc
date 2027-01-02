@@ -145,7 +145,7 @@ void devourer( player_t* p )
   voidscarred_meta->add_action( "void_ray,if=variable.no_ray_this_window&(!talent.eradicate|active_enemies=1)" );
   voidscarred_meta->add_action( "eradicate,if=cooldown.void_ray.remains<gcd.max&!buff.soulburst.up" );
   voidscarred_meta->add_action( "void_ray,if=talent.eradicate&!buff.eradicate.up&active_enemies>1" );
-  voidscarred_meta->add_action( "reapers_toll,if=active_enemies>1&buff.hungering_slash.remains<gcd.max*2" );
+  voidscarred_meta->add_action( "reapers_toll,if=active_enemies>1&buff.reapers_toll.remains<gcd.max*2" );
   voidscarred_meta->add_action( "predators_wake,if=buff.collapsing_star.up" );
   voidscarred_meta->add_action( "reapers_toll,if=talent.voidrush&buff.collapsing_star.up&cooldown.voidblade.remains<gcd.max" );
   voidscarred_meta->add_action( "pierce_the_veil,if=talent.voidrush&buff.collapsing_star.up" );
@@ -157,7 +157,7 @@ void devourer( player_t* p )
   voidscarred_meta->add_action( "soul_immolation,if=active_enemies=1&!active_dot.soul_immolation&fury>=void_metamorphosis_base_drain_ps*2&buff.impending_apocalypse.stack>=2" );
   voidscarred_meta->add_action( "reapers_toll,if=soul_fragments<=8|active_enemies=1&buff.impending_apocalypse.stack>=3" );
   voidscarred_meta->add_action( "pierce_the_veil,if=active_enemies<4" );
-  voidscarred_meta->add_action( "predators_wake,if=!buff.hungering_slash.up" );
+  voidscarred_meta->add_action( "predators_wake,if=!buff.reapers_toll.up" );
   voidscarred_meta->add_action( "eradicate,if=active_enemies>3&buff.collapsing_star_stacking.stack+action.reap.souls_consumed>=30" );
   voidscarred_meta->add_action( "pierce_the_veil" );
   voidscarred_meta->add_action( "call_action_list,name=reaps,if=action.reap.souls_consumed>=4+4*(active_enemies>1&buff.eradicate.up)&!buff.soulburst.up&(active_enemies>1|buff.impending_apocalypse.stack<3|buff.collapsing_star_stacking.stack+action.reap.souls_consumed>=30|cooldown.void_ray.remains<action.void_ray.execute_time)" );
@@ -174,6 +174,7 @@ void devourer( player_t* p )
   voidscarred_out->add_action( "metamorphosis,if=buff.eradicate.up|!talent.eradicate|active_enemies=1|fight_remains<15" );
   voidscarred_out->add_action( "void_ray,if=talent.eradicate&active_enemies>1&!buff.eradicate.up" );
   voidscarred_out->add_action( "call_action_list,name=reaps,if=fury<100&fury+4*action.reap.souls_consumed+10*talent.scythes_embrace>=100&action.reap.souls_consumed>=1&!buff.soulburst.up" );
+  voidscarred_out->add_action( "reapers_toll" );
   voidscarred_out->add_action( "hungering_slash" );
   voidscarred_out->add_action( "soul_immolation,if=active_enemies>1&active_dot.soul_immolation=0" );
   voidscarred_out->add_action( "call_action_list,name=reaps,if=action.reap.souls_consumed>=4+4*(active_enemies>1&buff.eradicate.up)&!buff.soulburst.up" );

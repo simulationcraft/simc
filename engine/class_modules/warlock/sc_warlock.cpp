@@ -14,8 +14,8 @@ namespace warlock
 warlock_td_t::warlock_td_t( player_t* target, warlock_t& p )
   : actor_target_data_t( target, &p ),
     soc_threshold( 0.0 ),
-    ua_regular_stacks( 0 ),
-    ua_seed_stacks( 0 ),
+    soc_effectiveness( 1.0 ),
+    ua_stacks(),
     ua_stack_drop_events(),
     warlock( p )
 {
@@ -36,12 +36,23 @@ warlock_td_t::warlock_td_t( player_t* target, warlock_t& p )
                       ->set_cooldown( 0_ms )
                       ->set_stack_change_callback( [ &p ]( buff_t* b, int, int cur ) {
                         p.haunt_target = ( cur == 0 ) ? nullptr : b->player;
+                        if ( p.sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+                        {
+                          // NOTE: 2026-12-16 Haunt resets its cooldown when removed with Shatter Soul (bug?)
+                          if ( p.bugs && p.talents.shatter_soul.ok() )
+                          {
+                            if ( cur == 0 )
+                              make_event( p.sim, 0_ms, [ &p ] { p.cooldowns.haunt->reset( true ); } );
+                          }
+                        }
                       } );
 
   if ( p.talents.shadow_of_nathreza_1.ok() )
   {
     debuffs.haunt->set_tick_zero( false )
+        ->set_partial_tick( true )
         ->set_period( p.talents.haunt->effectN( 5 ).period() )
+        ->set_tick_behavior( buff_tick_behavior::REFRESH )
         ->set_tick_callback( [ target, &p ]( buff_t*, int, timespan_t ) {
           p.proc_actions.shadow_of_nathreza->execute_on_target( target );
           if ( p.talents.shadow_of_nathreza_3.ok() )
@@ -51,10 +62,26 @@ warlock_td_t::warlock_td_t( player_t* target, warlock_t& p )
 
   // Demonology
   debuffs.doom = make_buff( *this, "doom", p.talents.doom_debuff )
-                     ->set_stack_change_callback( [ &p ]( buff_t* b, int, int cur ) {
-                       if ( cur == 0 )
+                     ->set_refresh_behavior( buff_refresh_behavior::DISABLED )
+                     ->set_stack_change_callback( [ &p ]( buff_t* b, int old, int cur ) {
+                       if ( p.sim->event_mgr.canceled )
+                         return;
+
+                       if ( p.sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
                        {
-                         p.proc_actions.doom_proc->execute_on_target( b->player );
+                         if ( cur == 0 )
+                           p.proc_actions.doom_proc->execute_on_target( b->player );
+                       }
+                       else
+                       {
+                         if ( cur == 0 )
+                         {
+                           helpers::trigger_doom_proc( &p, b->player, old );
+                         }
+                         else if ( p.active_4pc<MID3>() && cur >= as<int>( p.tier.wl_demonology_12_2_class_set_4pc->effectN( 1 ).base_value() ) )
+                         {
+                           b->expire( 15_ms );
+                         }
                        }
                      } );
 
@@ -68,7 +95,7 @@ warlock_td_t::warlock_td_t( player_t* target, warlock_t& p )
                              ->set_proc_callbacks( false );
 
   debuffs.shadowburn = make_buff( *this, "shadowburn", p.talents.shadowburn_debuff )
-                           ->set_default_value( p.talents.shadowburn_2->effectN( 1 ).base_value() / 10 );
+                           ->set_default_value( p.talents.shadowburn_2->effectN( 1 ).resource() );
 
   debuffs.dark_titans_mark = make_buff( *this, "dark_titans_mark", p.tier.dark_titans_mark_debuff )
                                  ->set_default_value_from_effect( 1 );
@@ -104,6 +131,7 @@ warlock_td_t::warlock_td_t( player_t* target, warlock_t& p )
                                ->set_duration( 0_ms )
                                ->set_tick_zero( false )
                                ->set_period( p.hero.blackened_soul_trigger->effectN( 1 ).period() )
+                               ->set_tick_behavior( buff_tick_behavior::REFRESH )
                                ->set_tick_callback( [ &p, target ]( buff_t* blackened_soul_debuff, int, timespan_t ) {
                                   auto tdata = p.get_target_data( target );
                                   if ( tdata->dots.wither->is_ticking() )
@@ -121,7 +149,6 @@ warlock_td_t::warlock_td_t( player_t* target, warlock_t& p )
                                     blackened_soul_debuff->expire();
                                   }
                                } )
-                               ->set_tick_behavior( buff_tick_behavior::REFRESH )
                                ->set_freeze_stacks( true )
                                ->set_max_stack( 99 );
 
@@ -137,38 +164,37 @@ warlock_td_t::warlock_td_t( player_t* target, warlock_t& p )
   target->register_on_demise_callback( &p, [ this ]( player_t* ) { target_demise(); } );
 }
 
-void warlock_td_t::ua_stack_applied( bool is_seed_ua )
+void warlock_td_t::ua_stack_applied( ua_application_e application )
 {
-  if ( is_seed_ua )
-    ua_seed_stacks++;
-  else
-    ua_regular_stacks++;
+  ua_stacks[ application ]++;
 }
 
-void warlock_td_t::ua_stack_expired( bool is_seed_ua )
+void warlock_td_t::ua_stack_expired( ua_application_e application )
 {
-  if ( is_seed_ua )
-  {
-    assert( ua_seed_stacks > 0 );
-    ua_seed_stacks--;
-  }
-  else
-  {
-    assert( ua_regular_stacks > 0 );
-    ua_regular_stacks--;
-  }
+  auto& stacks = ua_stacks[ application ];
+  assert( stacks > 0 );
+  stacks--;
 }
 
 void warlock_td_t::reset_ua_stack_tracking()
 {
-  ua_regular_stacks = 0;
-  ua_seed_stacks = 0;
+  ua_stacks.fill( 0 );
   ua_stack_drop_events.clear();
+}
+
+bool warlock_td_t::ua_has_reduced_stacks() const
+{
+  const int shared_suffering_stacks = ua_stacks[ UA_APPLICATION_SHARED_SUFFERING ];
+  const int seed_stacks = ua_stacks[ UA_APPLICATION_SEED ];
+  return shared_suffering_stacks > 0 || seed_stacks > 0;
 }
 
 double warlock_td_t::ua_calculate_damage_stacks() const
 {
-  return as<double>( ua_regular_stacks ) + as<double>( ua_seed_stacks ) * warlock.tier.wl_affliction_12_1_class_set_4pc->effectN( 1 ).percent();
+  const double regular_stacks_dmg = as<double>( ua_stacks[ UA_APPLICATION_REGULAR ] );
+  const double shared_suffering_stacks_dmg = as<double>( ua_stacks[ UA_APPLICATION_SHARED_SUFFERING ] ) * warlock.talents.shared_suffering->effectN( 2 ).percent();
+  const double seed_stacks_dmg = as<double>( ua_stacks[ UA_APPLICATION_SEED ] ) * warlock.tier.wl_affliction_12_1_class_set_4pc->effectN( 1 ).percent();
+  return regular_stacks_dmg + shared_suffering_stacks_dmg + seed_stacks_dmg;
 }
 
 timespan_t warlock_td_t::ua_stack_remains( int min_stacks ) const
@@ -190,7 +216,7 @@ timespan_t warlock_td_t::ua_stack_remains( int min_stacks ) const
 
 void warlock_td_t::target_demise()
 {
-  if ( !( target->is_enemy() ) )
+  if ( warlock.sim->event_mgr.canceled || !( target->is_enemy() ) )
     return;
 
   // Warlock gains only one shard at most per enemy that dies with UA, regardless of UA stacks
@@ -240,7 +266,7 @@ void warlock_td_t::target_demise()
   }
 }
 
-int warlock_td_t::count_affliction_dots() const
+int warlock_td_t::count_affliction_dots( bool exclude_soc, bool exclude_ua, bool exclude_haunt ) const
 {
   // NOTE: [Drain Soul, Malefic Grasp, Shared Fate, Soul Anathema] DoTs do not count (they do not affect effects influenced by this count)
   int count = 0;
@@ -254,11 +280,15 @@ int warlock_td_t::count_affliction_dots() const
   if ( dots.wither->is_ticking() )
     count++;
 
-  if ( dots.seed_of_corruption->is_ticking() )
+  if ( !exclude_soc && dots.seed_of_corruption->is_ticking() )
     count++;
 
   // NOTE: UA counts as 1 dot does not matter how many stacks
-  if ( dots.unstable_affliction->is_ticking() )
+  if ( !exclude_ua && dots.unstable_affliction->is_ticking() )
+    count++;
+
+  // NOTE: Haunt counts when acting as DoT because of Shadow of Nathreza I
+  if ( !exclude_haunt && warlock.talents.shadow_of_nathreza_1.ok() && debuffs.haunt->check() )
     count++;
 
   return count;
@@ -270,7 +300,7 @@ warlock_t::warlock_t( sim_t* sim, util::string_view name, race_e r )
     havoc_spells(),
     diabolic_ritual( 0 ),
     demonic_art_buff_replaced( false ),
-    wild_imp_ic_shared_offset(),
+    pet_periodic_update_shared_offset(),
     n_active_pets( 0 ),
     warlock_pet_list( this ),
     talents(),
@@ -292,6 +322,8 @@ warlock_t::warlock_t( sim_t* sim, util::string_view name, race_e r )
 {
   cooldowns.haunt = get_cooldown( "haunt" );
   cooldowns.dark_harvest = get_cooldown( "dark_harvest" );
+  cooldowns.shared_suffering_ua = get_cooldown( "shared_suffering_ua" );
+  cooldowns.cull_the_weak_icd = get_cooldown( "cull_the_weak_icd" );
   cooldowns.soul_fire = get_cooldown( "soul_fire" );
   cooldowns.summon_doomguard = get_cooldown( "summon_doomguard" );
   cooldowns.felstorm_icd = get_cooldown( "felstorm_icd" );
@@ -302,7 +334,7 @@ warlock_t::warlock_t( sim_t* sim, util::string_view name, race_e r )
   regen_caches[ CACHE_SPELL_HASTE ] = true;
 
   sim->register_heartbeat_event_callback( [ this ]( sim_t* ) {
-    // NOTE (2026-07-11): Some pets are currently bugged when updating Hellbent Commander stacks on arise/demise.
+    // NOTE: 2026-07-11 Some pets are currently bugged when updating Hellbent Commander stacks on arise/demise.
     // Hellbent Commander's stacks are refreshed on each heartbeat update, but not all pets are correctly accounted for.
     if ( bugs && talents.hellbent_commander.ok() )
     {
@@ -317,7 +349,7 @@ warlock_t::warlock_t( sim_t* sim, util::string_view name, race_e r )
         if ( lock_pet->is_sleeping() )
           continue;
 
-        if ( lock_pet->triggers.hellbent_commander_heartbeat )
+        if ( lock_pet->pet_triggers.hellbent_commander_heartbeat )
           expected_stacks++;
       }
 
@@ -430,28 +462,56 @@ void warlock_t::init_finished()
   // In-game testing suggests this can be modeled fairly closely using a global periodic window (~0.42s) and some variance.
   // The current value of this buff is 0, so it does not provide any damage increase.
   // It is still relevant, however, because applying the buff can trigger trinkets and other proc effects.
+  //
+  // Improved Demonic Tactics is also applied to Wild Imps after approximately 5.75 seconds,
+  // consistent with the same periodic update followed by the hidden aura's periodic dummy interval.
+  // Tests suggest a similar delayed application for caster Demonic Tyrants.
   if ( demonology() )
   {
     register_combat_begin( [ this ]( player_t* ) {
-      timespan_t initial_delay = rng().range( 0_ms, 420_ms );
-      make_event( sim, initial_delay, [ this ]() {
-        make_repeating_event( sim, 420_ms, [ this ]() {
-          auto active_pet = warlock_pet_list.active;
-          if ( active_pet && active_pet->pet_type == PET_FELGUARD )
+      const timespan_t initial_delay = rng().range( 0_ms, 420_ms );
+      const bool has_idt_talent = talents.improved_demonic_tactics.ok();
+      const bool tyrant_idt = has_idt_talent && !talents.antoran_armaments.ok();
+      const timespan_t idt_delay = talents.improved_demonic_tactics_2->effectN( 2 ).period();
+      make_event( sim, initial_delay, [ this, has_idt_talent, tyrant_idt, idt_delay ]() {
+        make_repeating_event( sim, 420_ms, [ this, has_idt_talent, tyrant_idt, idt_delay ]() {
+          const timespan_t current_time = sim->current_time();
+          pet_periodic_update_shared_offset = timespan_t::from_millis( rng().range( -267, 267 ) );
+          for ( auto imp : warlock_pet_list.wild_imps )
           {
-            wild_imp_ic_shared_offset = timespan_t::from_millis( rng().range( -267, 267 ) );
-            auto imps = warlock_pet_list.wild_imps.active_pets();
-            for ( auto imp : imps )
+            if ( current_time >= ( imp->periodic_update_ev_ts + imp->periodic_update_ev_offset ) )
             {
-              if ( sim->current_time() >= ( imp->infernal_command_ev_ts + imp->infernal_command_ev_offset ) )
+              auto active_pet = warlock_pet_list.active;
+              if ( active_pet && active_pet->pet_type == PET_FELGUARD )
               {
                 if ( imp->buffs.infernal_command->check() )
                   imp->buffs.infernal_command->expire();
                 else
                   imp->buffs.infernal_command->trigger();
-
-                imp->infernal_command_ev_ts += 5250_ms;
-                imp->infernal_command_ev_offset = wild_imp_ic_shared_offset;
+              }
+              if ( has_idt_talent && !imp->pet_affected_by.improved_demonic_tactics_delayed )
+              {
+                make_event( sim, idt_delay, [ imp, spawn_index = imp->actor_spawn_index ] {
+                  if ( imp->is_spawn_alive( spawn_index ) )
+                    imp->pet_affected_by.improved_demonic_tactics_delayed = true;
+                } );
+              }
+              imp->periodic_update_ev_ts += 5250_ms;
+              imp->periodic_update_ev_offset = pet_periodic_update_shared_offset;
+            }
+          }
+          if ( tyrant_idt )
+          {
+            for ( auto tyrant : warlock_pet_list.demonic_tyrants )
+            {
+              if ( !tyrant->pet_affected_by.improved_demonic_tactics_delayed && ( current_time >= ( tyrant->periodic_update_ev_ts + tyrant->periodic_update_ev_offset ) ) )
+              {
+                make_event( sim, idt_delay, [ tyrant, spawn_index = tyrant->actor_spawn_index ] {
+                  if ( tyrant->is_spawn_alive( spawn_index ) )
+                    tyrant->pet_affected_by.improved_demonic_tactics_delayed = true;
+                } );
+                tyrant->periodic_update_ev_ts += 5250_ms;
+                tyrant->periodic_update_ev_offset = pet_periodic_update_shared_offset;
               }
             }
           }
@@ -541,7 +601,7 @@ timespan_t warlock_t::time_to_imps( int count )
   }
 }
 
-int warlock_t::active_demon_count( bool include_diabolist ) const
+int warlock_t::sacrificed_souls_demon_count() const
 {
   int count = 0;
 
@@ -554,8 +614,27 @@ int warlock_t::active_demon_count( bool include_diabolist ) const
     if ( lock_pet->is_sleeping() )
       continue;
 
-    // NOTE: 2026-07-11 Diabolist guardians seem to not count for some effects/talents (Sacrificed Souls)
-    if ( !include_diabolist && lock_pet->is_diabolist_guardian )
+    // NOTE: 2026-07-11 Some pet/guardians do not count for Sacrificed Souls damage bonus (bug?)
+    if ( !lock_pet->pet_triggers.sacrificed_souls )
+      continue;
+
+    count++;
+  }
+
+  return count;
+}
+
+int warlock_t::active_demon_count() const
+{
+  int count = 0;
+
+  for ( auto pet : active_pets )
+  {
+    auto lock_pet = dynamic_cast<warlock_pet_t*>( pet );
+
+    if ( lock_pet == nullptr )
+      continue;
+    if ( lock_pet->is_sleeping() )
       continue;
 
     count++;
@@ -598,7 +677,7 @@ static std::string append_rng_option( warlock_t::rng_settings_t::rng_setting_t s
   std::string str = "";
 
   if ( setting.setting_value != setting.default_value )
-    str += "rng_" + setting.option_name + util::to_string( setting.setting_value ) + "\n";
+    str += fmt::format( "warlock.rng_{}={}\n", setting.option_name, setting.setting_value );
 
   return str;
 }
@@ -694,11 +773,19 @@ pet_t* warlock_t::create_main_pet( util::string_view pet_name, util::string_view
 
 std::unique_ptr<expr_t> warlock_t::create_pet_expression( util::string_view name_str )
 {
-  if ( name_str == "last_cast_imps" )
+  if ( name_str == "available_imps" )
+  {
+    return make_fn_expr( "available_imps", [ this ]() {
+      return warlock_pet_list.wild_imps.n_active_pets( []( const pets::demonology::wild_imp_pet_t* pet ) {
+        return pet->can_be_consumed();
+      } );
+    } );
+  }
+  else if ( name_str == "last_cast_imps" )
   {
     return make_fn_expr( "last_cast_imps", [ this ]() {
       return warlock_pet_list.wild_imps.n_active_pets( []( const pets::demonology::wild_imp_pet_t* pet ) {
-        return pet->resources.current[ RESOURCE_ENERGY ] < 32;
+        return pet->can_be_consumed() && pet->resources.current[ RESOURCE_ENERGY ] < 32;
       } );
     } );
   }
@@ -706,7 +793,7 @@ std::unique_ptr<expr_t> warlock_t::create_pet_expression( util::string_view name
   {
     return make_fn_expr( "two_cast_imps", [ this ]() {
       return warlock_pet_list.wild_imps.n_active_pets( []( const pets::demonology::wild_imp_pet_t* pet ) {
-        return pet->resources.current[ RESOURCE_ENERGY ] < 48;
+        return pet->can_be_consumed() && pet->resources.current[ RESOURCE_ENERGY ] < 48;
       } );
     } );
   }
@@ -714,7 +801,7 @@ std::unique_ptr<expr_t> warlock_t::create_pet_expression( util::string_view name
   {
     return make_fn_expr( "last_cast_igb_imps", [ this ]() {
       return warlock_pet_list.wild_imps.n_active_pets( []( const pets::demonology::wild_imp_pet_t* pet ) {
-        return pet->resources.current[ RESOURCE_ENERGY ] < 32 && pet->buffs.imp_gang_boss->check();
+        return pet->can_be_consumed() && pet->resources.current[ RESOURCE_ENERGY ] < 32 && pet->buffs.imp_gang_boss->check();
       } );
     } );
   }
@@ -722,19 +809,25 @@ std::unique_ptr<expr_t> warlock_t::create_pet_expression( util::string_view name
   {
     return make_fn_expr( "two_cast_igb_imps", [ this ]() {
       return warlock_pet_list.wild_imps.n_active_pets( []( const pets::demonology::wild_imp_pet_t* pet ) {
-        return pet->resources.current[ RESOURCE_ENERGY ] < 48 && pet->buffs.imp_gang_boss->check();
+        return pet->can_be_consumed() && pet->resources.current[ RESOURCE_ENERGY ] < 48 && pet->buffs.imp_gang_boss->check();
       } );
     } );
   }
   else if ( name_str == "igb_ratio" )
   {
     return make_fn_expr( "igb_ratio", [ this ]() {
-      auto igb_count = warlock_pet_list.wild_imps.n_active_pets( []( const pets::demonology::wild_imp_pet_t* pet ) {
-        return pet->buffs.imp_gang_boss->check();
-        } );
+      const double wi_count = as<double>( warlock_pet_list.wild_imps.n_active_pets( []( const pets::demonology::wild_imp_pet_t* pet ) {
+        return pet->can_be_consumed();
+      } ) );
+      if ( !wi_count )
+        return 0.0;
 
-      return igb_count / as<double>( buffs.wild_imps->stack() );
+      auto igb_count = warlock_pet_list.wild_imps.n_active_pets( []( const pets::demonology::wild_imp_pet_t* pet ) {
+        return pet->can_be_consumed() && pet->buffs.imp_gang_boss->check();
       } );
+
+      return igb_count / wi_count;
+    } );
   }
 
   return player_t::create_expression( name_str );
@@ -782,6 +875,10 @@ std::unique_ptr<expr_t> warlock_t::create_expression( util::string_view name_str
   else if ( name_str == "pet_count" )
   {
     return make_ref_expr( name_str, n_active_pets );
+  }
+  else if ( name_str == "available_imps" )
+  {
+    return create_pet_expression( name_str );
   }
   else if ( name_str == "last_cast_imps" )
   {
@@ -1154,7 +1251,20 @@ void warlock_t::parse_player_effects()
     // Affliction Debuffs/DoTs
     // NOTE: Shadow of Nathreza II (rank 2) only increases by 2% (as if it were rank 1) the
     // effect #2 and #3 (pet and guardian damage) of the Haunt debuff damage bonus (bug)
-    parse_target_effects( d_fn( &warlock_td_t::debuffs_t::haunt ), talents.haunt );
+    parse_target_effects( d_fn( &warlock_td_t::debuffs_t::haunt ), talents.haunt ); // 48181
+
+    if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+    {
+      parse_target_effects( d_fn( &warlock_td_t::dots_t::corruption ), warlock_base.corruption->effectN( 1 ).trigger() ); // 146739
+      parse_target_effects( d_fn( &warlock_td_t::dots_t::agony, false ), talents.agony ); // 980
+
+      // NOTE: 2026-12-08 Spell data indicates 0%, but in-game the correct 1% is effectively applied
+      parse_target_effects( d_fn( &warlock_td_t::dots_t::unstable_affliction ), talents.unstable_affliction,
+                            talents.mystic_vulnerability->effectN( 5 ).percent(), effect_mask_t( false ).enable( 6 ) ); // 1259790
+      // NOTE: 2026-12-08 Spell data indicates 0%, but in-game the correct 1% is effectively applied
+      parse_target_effects( d_fn( &warlock_td_t::dots_t::unstable_affliction ), talents.unstable_affliction,
+                            talents.mystic_vulnerability->effectN( 6 ).percent(), effect_mask_t( false ).enable( 7 ) ); // 1259790
+    }
   }
 
   // Demonology
@@ -1186,6 +1296,14 @@ void warlock_t::parse_player_effects()
   // Hellcaller
   if ( hellcaller() )
   {
+    if ( sim->dbc->wowv() >= wowv_t( 12, 2, 0 ) )
+    {
+      // NOTE: 2026-12-08 The damage bonus from Mystic Vulnerability applied by Wither scales with the number of stacks (bug)
+      if ( bugs )
+        parse_target_effects( d_fn( &warlock_td_t::dots_t::wither ), hero.wither_dot, effect_mask_t( false ).enable( 4, 5 ) ); // 445474
+      else
+        parse_target_effects( d_fn( &warlock_td_t::dots_t::wither, false ), hero.wither_dot, effect_mask_t( false ).enable( 4, 5 ) ); // 445474
+    }
   }
 
   // Soul Harvester
@@ -1243,10 +1361,14 @@ void warlock_t::summon_dominion_of_argus_pet( dominion_of_argus_pet_e pet )
     static constexpr std::array<dominion_of_argus_pet_e, 4> pets = { DOA_PET_JAILER, DOA_PET_INQUISITOR, DOA_PET_GRAND_WARLOCK, DOA_PET_SACROLASH };
     actual_pet = rng().range( pets );
 
-    if ( actual_pet == DOA_PET_GRAND_WARLOCK && warlock_pet_list.grand_warlock_alythess.n_active_pets() > 0 )
-      actual_pet = DOA_PET_JAILER;
-    else if ( actual_pet == DOA_PET_SACROLASH && warlock_pet_list.lady_sacrolash.n_active_pets() > 0 )
-      actual_pet = DOA_PET_INQUISITOR;
+    // NOTE: 2026-12-09 On PTR, Grand Warlock and Sacrolash can have multiple instances active; no redirection observed
+    if ( sim->dbc->wowv() < wowv_t( 12, 2, 0 ) )
+    {
+      if ( actual_pet == DOA_PET_GRAND_WARLOCK && warlock_pet_list.grand_warlock_alythess.n_active_pets() > 0 )
+        actual_pet = DOA_PET_JAILER;
+      else if ( actual_pet == DOA_PET_SACROLASH && warlock_pet_list.lady_sacrolash.n_active_pets() > 0 )
+        actual_pet = DOA_PET_INQUISITOR;
+    }
   }
 
   switch ( actual_pet )

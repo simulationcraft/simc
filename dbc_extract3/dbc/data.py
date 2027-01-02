@@ -521,6 +521,7 @@ class DBCRecord(RawDBCRecord):
             s = s[0:-1]
         return s
 
+# TODO: Remove after 12.2
 class SpellName(DBCRecord):
     __slots__ = ( '_effects', 'max_effect_index' )
 
@@ -551,6 +552,52 @@ class SpellName(DBCRecord):
     def __getattr__(self, name):
         # Hack to get effect default values if spell has no effect_x, as those fields 
         # are the only ones that may be missing in Spellxxx. Just in case raise an 
+        # attributeerror if something else is being accessed
+        if 'effect_' in name:
+            return SpellEffect.default(self._dbcp)
+
+        return DBCRecord.__getattr__(self, name)
+
+    def __str__(self):
+        s = DBCRecord.__str__(self)
+
+        for i in range(len(self._effects)):
+            if not self._effects[i]:
+                continue
+            s += 'effect_%d={ %s} ' % (i + 1, str(self._effects[i]))
+
+        return s
+
+class Spell(DBCRecord):
+    __slots__ = ( '_effects', 'max_effect_index' )
+
+    def __init__(self, dbc_parser, dbc_id, data, key_id):
+        super().__init__(dbc_parser, dbc_id, data, key_id)
+
+        self._effects = []
+        self.max_effect_index = -1
+
+    def has_effect(self, field, value):
+        for effect in self._effects:
+            if not effect:
+                continue
+
+            if effect.has_value(field, value):
+                return True
+
+        return False
+
+    def add_effect(self, spell_effect):
+        if spell_effect.index > self.max_effect_index:
+            self.max_effect_index = spell_effect.index
+            for i in range(0, (self.max_effect_index + 1) - len(self._effects)):
+                self._effects.append( None )
+
+        self._effects[ spell_effect.index ] = spell_effect
+
+    def __getattr__(self, name):
+        # Hack to get effect default values if spell has no effect_x, as those fields
+        # are the only ones that may be missing in Spellxxx. Just in case raise an
         # attributeerror if something else is being accessed
         if 'effect_' in name:
             return SpellEffect.default(self._dbcp)
@@ -689,7 +736,7 @@ def initialize_data_model(options):
         SpellName.link('azerite_power', AzeritePower)
         SpellName.link('label', SpellLabel)
         SpellName.link('misc', SpellMisc)
-        SpellName.link('text', Spell)
+        SpellName.link('text', SpellName)
 
         if options.build >= 25600:
             SpellName.link('desc_var_link', SpellXDescriptionVariables)
@@ -697,11 +744,35 @@ def initialize_data_model(options):
         if options.build >= dbc.WowVersion(8, 2, 0, 30080):
             SpellName.link('azerite_essence', AzeriteEssencePower)
 
+    if 'Spell' in dir(this_module):
+        Spell.link('level', SpellLevels)
+        Spell.link('power', SpellPower)
+        Spell.link('categories', SpellCategories)
+        Spell.link('cooldown', SpellCooldowns)
+        Spell.link('aura_option', SpellAuraOptions)
+        Spell.link('equipped_item', SpellEquippedItems)
+        Spell.link('class_option', SpellClassOptions)
+        Spell.link('shapeshift', SpellShapeshift)
+        Spell.link('scaling', SpellScaling)
+        Spell.link('azerite_power', AzeritePower)
+        Spell.link('label', SpellLabel)
+        Spell.link('misc', SpellMisc)
+        Spell.link('text', Spell)
+
+        if options.build >= 25600:
+            Spell.link('desc_var_link', SpellXDescriptionVariables)
+
+        if options.build >= dbc.WowVersion(8, 2, 0, 30080):
+            Spell.link('azerite_essence', AzeriteEssencePower)
+
     if 'SpellEffect' in dir(this_module) and options.build < 25600:
         SpellEffect.link('scaling', SpellEffectScaling)
 
     if 'SpellItemEnchantment' in dir(this_module):
-        SpellItemEnchantment.link('spells', SpellName)
+        if 'SpellName' in dir(this_module):
+            SpellItemEnchantment.link('spells', SpellName)
+        elif 'Spell' in dir(this_module):
+            SpellItemEnchantment.link('spells', Spell)
         SpellItemEnchantment.link('gem_property', GemProperties)
 
     if 'Item_sparse' in dir(this_module):

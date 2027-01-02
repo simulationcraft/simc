@@ -64,4 +64,6 @@ struct action_priority_list_t
 
   action_priority_t* add_call_action_list(action_priority_list_t* run_action_list, util::string_view action_options = {}, util::string_view comment = {});
   action_priority_t* add_call_action_list(const player_t* p, const spell_data_t* s, action_priority_list_t* run_action_list, util::string_view action_options = {}, util::string_view comment = {});
+
+  bool remove_action_from_lists( const action_t* a );
 };
