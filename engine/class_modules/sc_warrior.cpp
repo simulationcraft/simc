@@ -5734,7 +5734,7 @@ struct rampage_attack_t : public rampage_attack_base_t
 
     // Set up reap to trigger off the 4th hit
     if( p->talents.fury.rampage->effectN( 5 ).trigger()->id() == data().id() &&
-        sim->dbc->wowv() >= wowv_t( 12, 0, 5 )  && p->talents.slayer.reap_the_storm.ok() &&
+        p->talents.slayer.reap_the_storm.ok() &&
         p->talents.fury.improved_whirlwind.ok() )
     {
       reap_the_storm = get_action<reap_the_storm_t>( "reap_the_storm_rampage", p );
@@ -5755,7 +5755,7 @@ struct rampage_attack_t : public rampage_attack_base_t
       if ( p()->talents.fury.frenzy->ok() )
         p()->buff.frenzy->trigger();
 
-      if ( sim->dbc->wowv() >= wowv_t( 12, 0, 5 ) && p()->talents.fury.improved_whirlwind.ok() &&
+      if ( p()->talents.fury.improved_whirlwind.ok() &&
           p()->cooldown.reap_the_storm_icd->is_ready() && reap_the_storm &&
           execute_state->n_targets >= p()->talents.slayer.reap_the_storm->effectN( 2 ).base_value() &&
           p()->pseudo_random.reap_the_storm->trigger() )
@@ -5764,10 +5764,15 @@ struct rampage_attack_t : public rampage_attack_base_t
         p()->cooldown.reap_the_storm_icd->start();
       }
     }
+  }
 
-    if ( first_attack && sim->dbc->wowv() >= wowv_t( 12, 0, 5 )  &&
-          p()->talents.fury.hack_and_slash.ok() &&
-          p()->cooldown.hack_and_slash_icd->up() && rng().roll( hack_and_slash_chance ) )
+  void impact( action_state_t* s ) override
+  {
+    rampage_attack_base_t::impact( s );
+
+    if ( first_attack &&
+         p()->talents.fury.hack_and_slash.ok() && p()->cooldown.hack_and_slash_icd->up() &&
+         rng().roll( hack_and_slash_chance ) )
     {
       p()->cooldown.raging_blow->reset( true );
       p()->cooldown.crushing_blow->reset( true );
@@ -5783,54 +5788,6 @@ struct rampage_attack_t : public rampage_attack_base_t
       return aoe_targets + 1;
     }
     return warrior_attack_t::n_targets();
-  }
-};
-
-struct rampage_attack_aoe_t : public rampage_attack_base_t
-{
-  action_t* reap_the_storm;
-  rampage_attack_aoe_t( util::string_view name, warrior_t* p, const spell_data_t* rampage )
-    : rampage_attack_base_t( name, p, rampage ),
-    reap_the_storm( nullptr )
-  {
-    if ( p->talents.fury.rampage->effectN( 6 ).trigger() == rampage )
-      first_attack = true;
-
-    aoe = -1;
-    reduced_aoe_targets = p->talents.fury.rampage->effectN( 10 ).base_value();
-
-     // Set up reap to trigger off the 4th hit
-    if( p->talents.fury.rampage->effectN( 9 ).trigger()->id() == data().id() &&
-        sim->dbc->wowv() >= wowv_t( 12, 0, 5 )  && p->talents.slayer.reap_the_storm.ok() &&
-        p->talents.fury.improved_whirlwind.ok() )
-    {
-      reap_the_storm = get_action<reap_the_storm_t>( "reap_the_storm_rampage_aoe", p );
-      add_child( reap_the_storm );
-    }
-  }
-
-  void execute() override
-  {
-    rampage_attack_base_t::execute();
-    // Expire buffs after the fourth attack triggers
-    // Also fire frenzy buff after the 4th attack triggers
-    if ( p()->talents.fury.rampage->effectN( 9 ).trigger()->id() == data().id() )
-    {
-      p()->buff.whirlwind->decrement();
-      p()->buff.brutal_finish->expire();
-
-      if ( p()->talents.fury.frenzy->ok() )
-        p()->buff.frenzy->trigger();
-
-      if ( sim->dbc->wowv() >= wowv_t( 12, 0, 5 ) && p()->talents.fury.improved_whirlwind.ok() &&
-          p()->cooldown.reap_the_storm_icd->is_ready() && reap_the_storm &&
-          execute_state->n_targets >= p()->talents.slayer.reap_the_storm->effectN( 2 ).base_value() &&
-          p()->pseudo_random.reap_the_storm->trigger() )
-      {
-        reap_the_storm->execute();
-        p()->cooldown.reap_the_storm_icd->start();
-      }
-    }
   }
 };
 
@@ -5867,10 +5824,6 @@ struct rampage_parent_t : public warrior_attack_t
   rampage_attack_t* rampage2_mh;
   rampage_attack_t* rampage3_oh;
   rampage_attack_t* rampage4_mh;
-  rampage_attack_aoe_t* rampage1_aoe_oh;
-  rampage_attack_aoe_t* rampage2_aoe_mh;
-  rampage_attack_aoe_t* rampage3_aoe_oh;
-  rampage_attack_aoe_t* rampage4_aoe_mh;
   rampaging_ruin_attack_t* rampaging_ruin_aoe;
 
   rampage_parent_t( warrior_t* p, util::string_view options_str )
@@ -5881,10 +5834,6 @@ struct rampage_parent_t : public warrior_attack_t
     rampage2_mh( nullptr ),
     rampage3_oh( nullptr ),
     rampage4_mh( nullptr ),
-    rampage1_aoe_oh( nullptr ),
-    rampage2_aoe_mh( nullptr ),
-    rampage3_aoe_oh( nullptr ),
-    rampage4_aoe_mh( nullptr ),
     rampaging_ruin_aoe( nullptr )
   {
     parse_options( options_str );
@@ -5905,27 +5854,8 @@ struct rampage_parent_t : public warrior_attack_t
 
     if ( p->talents.fury.rampaging_ruin->ok() )
     {
-      if ( sim->dbc->wowv() < wowv_t( 12, 1, 0 ) )
-      {
-      // AOE attacks
-        rampage1_aoe_oh = new rampage_attack_aoe_t( "rampage1_aoe", p, p->talents.fury.rampage->effectN( 6 ).trigger() );
-        rampage1_aoe_oh->weapon = &(p->off_hand_weapon);
-        add_child( rampage1_aoe_oh );
-        rampage2_aoe_mh = new rampage_attack_aoe_t( "rampage2_aoe", p, p->talents.fury.rampage->effectN( 7 ).trigger() );
-        rampage2_aoe_mh->weapon = &(p->main_hand_weapon);
-        add_child( rampage2_aoe_mh );
-        rampage3_aoe_oh = new rampage_attack_aoe_t( "rampage3_aoe", p, p->talents.fury.rampage->effectN( 8 ).trigger() );
-        rampage3_aoe_oh->weapon = &(p->off_hand_weapon);
-        add_child( rampage3_aoe_oh );
-        rampage4_aoe_mh = new rampage_attack_aoe_t( "rampage4_aoe", p, p->talents.fury.rampage->effectN( 9 ).trigger() );
-        rampage4_aoe_mh->weapon = &(p->main_hand_weapon);
-        add_child( rampage4_aoe_mh );
-      }
-      else if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) )
-      {
-        rampaging_ruin_aoe = new rampaging_ruin_attack_t( "rampaging_ruin", p );
-        add_child( rampaging_ruin_aoe );
-      }
+      rampaging_ruin_aoe = new rampaging_ruin_attack_t( "rampaging_ruin", p );
+      add_child( rampaging_ruin_aoe );
     }
     track_cd_waste = false;
 
@@ -5959,26 +5889,14 @@ struct rampage_parent_t : public warrior_attack_t
 
     // Berserk triggers after the first hit of rampage lands, so add 1_ms to it
 
-    if( sim->dbc->wowv() < wowv_t( 12, 1, 0 ) && p()->talents.fury.rampaging_ruin.ok() && p()->buff.whirlwind->up() )
-    {
-      make_event<delayed_execute_event_t>( *sim, p(), rampage1_aoe_oh, p()->target, timespan_t::from_millis(p()->talents.fury.rampage->effectN( 6 ).misc_value1()) );
-      if ( p()->talents.fury.rampaging_berserker_1->ok() )
-        make_event( sim, timespan_t::from_millis(p()->talents.fury.rampage->effectN( 6 ).misc_value1()) + 1_ms, [ this ]() { p()->buff.berserk->trigger(); } );
-      make_event<delayed_execute_event_t>( *sim, p(), rampage2_aoe_mh, p()->target, timespan_t::from_millis(p()->talents.fury.rampage->effectN( 7 ).misc_value1()) );
-      make_event<delayed_execute_event_t>( *sim, p(), rampage3_aoe_oh, p()->target, timespan_t::from_millis(p()->talents.fury.rampage->effectN( 8 ).misc_value1()) );
-      make_event<delayed_execute_event_t>( *sim, p(), rampage4_aoe_mh, p()->target, timespan_t::from_millis(p()->talents.fury.rampage->effectN( 9 ).misc_value1()) );
-    }
-    else
-    {
-      make_event<delayed_execute_event_t>( *sim, p(), rampage1_oh, p()->target, timespan_t::from_millis(p()->talents.fury.rampage->effectN( 2 ).misc_value1()) );
-      if ( p()->talents.fury.rampaging_berserker_1->ok() )
-        make_event( sim, timespan_t::from_millis(p()->talents.fury.rampage->effectN( 2 ).misc_value1()) + 1_ms, [ this ]() { p()->buff.berserk->trigger(); } );
-      make_event<delayed_execute_event_t>( *sim, p(), rampage2_mh, p()->target, timespan_t::from_millis(p()->talents.fury.rampage->effectN( 3 ).misc_value1()) );
-      make_event<delayed_execute_event_t>( *sim, p(), rampage3_oh, p()->target, timespan_t::from_millis(p()->talents.fury.rampage->effectN( 4 ).misc_value1()) );
-      make_event<delayed_execute_event_t>( *sim, p(), rampage4_mh, p()->target, timespan_t::from_millis(p()->talents.fury.rampage->effectN( 5 ).misc_value1()) );
-      if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) && p()->talents.fury.rampaging_ruin.ok() && p()->buff.whirlwind->up() )
-        make_event<delayed_execute_event_t>( *sim, p(), rampaging_ruin_aoe, p()->target, timespan_t::from_millis(p()->talents.fury.rampage->effectN( 6 ).misc_value1() ) );
-    }
+    make_event<delayed_execute_event_t>( *sim, p(), rampage1_oh, p()->target, timespan_t::from_millis(p()->talents.fury.rampage->effectN( 2 ).misc_value1()) );
+    if ( p()->talents.fury.rampaging_berserker_1->ok() )
+      make_event( sim, timespan_t::from_millis(p()->talents.fury.rampage->effectN( 2 ).misc_value1()) + 1_ms, [ this ]() { p()->buff.berserk->trigger(); } );
+    make_event<delayed_execute_event_t>( *sim, p(), rampage2_mh, p()->target, timespan_t::from_millis(p()->talents.fury.rampage->effectN( 3 ).misc_value1()) );
+    make_event<delayed_execute_event_t>( *sim, p(), rampage3_oh, p()->target, timespan_t::from_millis(p()->talents.fury.rampage->effectN( 4 ).misc_value1()) );
+    make_event<delayed_execute_event_t>( *sim, p(), rampage4_mh, p()->target, timespan_t::from_millis(p()->talents.fury.rampage->effectN( 5 ).misc_value1()) );
+    if ( p()->talents.fury.rampaging_ruin.ok() && p()->buff.whirlwind->up() )
+      make_event<delayed_execute_event_t>( *sim, p(), rampaging_ruin_aoe, p()->target, timespan_t::from_millis(p()->talents.fury.rampage->effectN( 6 ).misc_value1() ) );
 
     if ( p()->sets->has_set_bonus( WARRIOR_FURY, MID3, B2 ) )
     {
