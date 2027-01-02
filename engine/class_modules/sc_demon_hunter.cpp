@@ -10559,7 +10559,7 @@ void demon_hunter_t::create_buffs()
       make_buff( this, "seething_anger", spec.seething_anger_buff )->set_default_value_from_effect( 1 );
 
   buff.fiery_brand = make_buff( this, "fiery_brand", spec.fiery_brand_debuff )
-                         ->set_default_value_from_effect_type( A_MOD_DAMAGE_PERCENT_TAKEN )
+                         ->set_default_value_from_effect( 1 )  // changes types in 12.2
                          ->set_refresh_behavior( buff_refresh_behavior::DURATION )
                          ->disable_ticking( true );
 
@@ -13222,9 +13222,18 @@ void demon_hunter_t::parse_player_effects()
     parse_effects( buff.demon_spikes );
     parse_effects( buff.seething_anger );
     parse_effects( mastery.fel_blood_rank_2 );
-    parse_effects( buff.fiery_brand );
     parse_effects( buff.painbringer );
     parse_effects( buff.immolation_aura );
+
+    parse_effects( buff.fiery_brand );
+    if ( sim->dbc->wowv() >= "12.2.0" )
+    {
+      add_parse_entry( mitigation_multiplier_effects )
+          .set_buff( buff.fiery_brand )
+          .set_value( spec.fiery_brand_debuff->effectN( 1 ).percent() )
+          .set_eff( &spec.fiery_brand_debuff->effectN( 1 ) )
+          .print_debug( this );
+    }
 
     if ( talent.vengeance.void_reaver.ok() )
     {
