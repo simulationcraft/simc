@@ -2805,7 +2805,7 @@ struct death_knight_pet_t : public pet_t
     double value() override
     {
       double v = ( pet()->dk()->mastery.dreadblade->effectN( 6 ).percent() +
-                   ( pet()->dk()->mastery.dreadblade->effectN( 6 ).sp_coeff() * pet()->dk()->cache.mastery() ) );
+                   ( pet()->dk()->mastery.dreadblade->effectN( 6 ).mastery_value() * pet()->dk()->cache.mastery() ) );
 
       return v;
     }
@@ -2813,7 +2813,7 @@ struct death_knight_pet_t : public pet_t
     double check_value() const override
     {
       double v = ( pet()->dk()->mastery.dreadblade->effectN( 6 ).percent() +
-                   ( pet()->dk()->mastery.dreadblade->effectN( 6 ).sp_coeff() * pet()->dk()->cache.mastery() ) );
+                   ( pet()->dk()->mastery.dreadblade->effectN( 6 ).mastery_value() * pet()->dk()->cache.mastery() ) );
 
       return v;
     }
@@ -5590,6 +5590,14 @@ struct nazgrim_pet_t final : public horseman_pet_t
     {
       parse_options( options_str );
       impact_action = scourge_strike_shadow;
+    }
+
+    void execute() override
+    {
+      if ( dk()->bugs )
+        cooldown->duration = std::max( data().cooldown(), rng().range( 0_ms, 7_s ) );
+
+      horseman_melee_t::execute();
     }
 
   private:
