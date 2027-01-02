@@ -1352,8 +1352,8 @@ struct greater_pyroblast_t final : public arcane_phoenix_spell_t
 
 struct meteorite_impact_t final : public arcane_phoenix_spell_t
 {
-  meteorite_impact_t( std::string_view n, arcane_phoenix_pet_t* p, bool bug = false ) :
-    arcane_phoenix_spell_t( n, p, p->find_spell( bug ? 449569 : 456139 ) )
+  meteorite_impact_t( std::string_view n, arcane_phoenix_pet_t* p ) :
+    arcane_phoenix_spell_t( n, p, p->find_spell( 456139 ) )
   {
     aoe = -1;
     reduced_aoe_targets = 8; // TODO: Verify this
@@ -1363,18 +1363,12 @@ struct meteorite_impact_t final : public arcane_phoenix_spell_t
 
 struct meteorite_t final : public arcane_phoenix_spell_t
 {
-  action_t* damage_action = nullptr;
-  action_t* damage_action_bug = nullptr;
-  int exceptional_impact_counter;
   bool exceptional;
 
   meteorite_t( std::string_view n, arcane_phoenix_pet_t* p, bool exceptional_ = false ) :
-    arcane_phoenix_spell_t( n, p, p->find_spell( 449559 ) ),
-    exceptional_impact_counter( 0 ), exceptional( exceptional_ )
+    arcane_phoenix_spell_t( n, p, p->find_spell( 456137 ) ), exceptional( exceptional_ )
   {
-    damage_action = get_action<meteorite_impact_t>( "meteorite_impact", p );
-    damage_action_bug = get_action<meteorite_impact_t>( "meteorite_bug_impact", p, true );
-    travel_delay = p->find_spell( exceptional_ ? 456137 : 449560 )->missile_speed();
+    impact_action = get_action<meteorite_impact_t>( "meteorite_impact", p );
   }
 
   const arcane_phoenix_pet_t* p() const
@@ -1387,20 +1381,6 @@ struct meteorite_t final : public arcane_phoenix_spell_t
     if ( exceptional )
       // TODO: Test the delay more rigorously
       make_repeating_event( *sim, 75_ms, [ this, t = target ] { target = t; arcane_phoenix_spell_t::execute(); }, 3 );
-  }
-
-  void impact( action_state_t* s ) override
-  {
-    arcane_phoenix_spell_t::impact( s );
-
-    // When an exceptional Meteorite proc happens, the first Meteorite will use
-    // the correct spell ID and the remaining three will use the bugged spell ID.
-    // TODO: Check this later
-    bool bugged = exceptional && o()->bugs && ( exceptional_impact_counter % 4 != 0 );
-    action_t* a = bugged ? damage_action_bug : damage_action;
-    a->execute_on_target( s->target );
-    if ( exceptional )
-      exceptional_impact_counter++;
   }
 };
 
