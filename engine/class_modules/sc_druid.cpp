@@ -2815,10 +2815,11 @@ struct cat_attack_t : public druid_attack_t<melee_attack_t>
 
     if ( p()->active.unseen_swipe->target_list().size() > UNSEEN_SWIPE_TARGETS )
     {
-      snapshot_and_execute( p()->active.unseen_swipe, nullptr, false, [ this, cp, energy_mod ]( auto, auto to ) {
+      snapshot_and_execute( p()->active.unseen_swipe, nullptr, false, [ this, cp, energy_mod, _tar ]( auto, auto to ) {
         auto state = cast_state( to );
         state->combo_points = cp;
         state->energy_mod = energy_mod;
+        state->target = _tar;
       } );
     }
     else
@@ -6228,6 +6229,17 @@ struct efflorescence_t final : public druid_heal_t
       return tl;
     }
 
+    std::vector<player_t*>& check_distance_targeting( std::vector<player_t*>& tl ) const override
+    {
+      if ( pre_execute_state )
+      {
+        range::erase_remove( tl, [ this ]( player_t* t ) {
+          return t->get_ground_aoe_distance( *pre_execute_state ) > radius + t->combat_reach;
+        } );
+      }
+      return tl;
+    }
+
     void execute() override
     {
       // force re-evaluation of targets every tick
@@ -6265,7 +6277,9 @@ struct efflorescence_t final : public druid_heal_t
     druid_heal_t::execute();
 
     params.start_time( timespan_t::min() )  // reset start time
-      .target( target );
+      .target( p() )  // Keep the blossom active if the selected ally dies.
+      .x( target->x_position )
+      .y( target->y_position );
 
     make_event<ground_aoe_event_t>( *sim, p(), params );
   }
@@ -7612,8 +7626,12 @@ struct lunar_bolt_t final : public druid_spell_t
 
   void execute() override
   {
-    // hits random target
-    set_target( rng().range( target_list() ) );
+    // The last enemy can die between bolts.
+    const auto& targets = target_list();
+    if ( targets.empty() )
+      return;
+
+    set_target( rng().range( targets ) );
 
     druid_spell_t::execute();
   }
@@ -9025,7 +9043,7 @@ struct wild_mushroom_t final : public druid_spell_t
     wild_mushroom_damage_t( druid_t* p, std::string_view n, const spell_data_t* s, const spell_data_t* sd, flag_e f )
       : druid_spell_t( n, p, s, f ), ap_max( data().effectN( 2 ).base_value() )
     {
-      background = proc = dual = true;
+      background = proc = dual = ground_aoe = true;
       aoe = -1;
 
       // TODO: determine if AP per hit is affected by dryad's dance + sylvan beckoning
@@ -9039,11 +9057,28 @@ struct wild_mushroom_t final : public druid_spell_t
       return std::min( ap_max, ( targets_hit + 1 ) * WILD_MUSHROOM_AP_PER_HIT );
     }
 
+    std::vector<player_t*>& check_distance_targeting( std::vector<player_t*>& tl ) const override
+    {
+      if ( pre_execute_state )
+      {
+        range::erase_remove( tl, [ this ]( player_t* t ) {
+          return ( t->debuffs.flying && t->debuffs.flying->check() ) ||
+                 t->get_ground_aoe_distance( *pre_execute_state ) > radius + t->combat_reach;
+        } );
+      }
+      return tl;
+    }
+
     void execute() override
     {
+      // Each explosion has its own coordinates, even when several mushrooms overlap.
+      if ( sim->distance_targeting_enabled )
+        target_cache.is_valid = false;
+
       druid_spell_t::execute();
 
-      gain_energize_resource( RESOURCE_ASTRAL_POWER, ap_gain( num_targets_hit ), gain );
+      if ( num_targets_hit )
+        gain_energize_resource( RESOURCE_ASTRAL_POWER, ap_gain( num_targets_hit ), gain );
     }
 
     void impact( action_state_t* s ) override
@@ -9084,7 +9119,7 @@ struct wild_mushroom_t final : public druid_spell_t
     druid_spell_t::execute();
 
     params.start_time( timespan_t::min() )  // reset start time
-      .target( target )
+      .target( p() )  // The mushroom stays at the cast location if the enemy dies.
       .x( target->x_position )
       .y( target->y_position );
 
@@ -11679,6 +11714,8 @@ void druid_t::create_buffs()
     ->set_quiet( true )
     ->set_tick_zero( true )
     ->set_tick_callback( [this]( buff_t*, int, timespan_t ) {
+        // The previous recipient may have died. Choose the next one in execute().
+        active.yseras_gift->set_target( this );
         active.yseras_gift->schedule_execute();
       } );
 
