@@ -41,7 +41,7 @@ actions+=/run_action_list,name=thane_aoe,if=hero_tree.mountain_thane&spell_targe
 actions+=/run_action_list,name=colossus_st,if=talent.demolish
 actions+=/run_action_list,name=thane_st,if=talent.lightning_strikes
 
-actions.colossus_aoe=thunder_clap,if=buff.ravager.up&!dot.rend_dot.ticking
+actions.colossus_aoe=thunder_clap,if=!dot.rend_dot.ticking
 actions.colossus_aoe+=/revenge,if=buff.revenge.up
 actions.colossus_aoe+=/shield_slam,if=buff.phalanx.up&(buff.violent_outburst.up|rage<30)
 actions.colossus_aoe+=/thunder_clap,if=rage<30
