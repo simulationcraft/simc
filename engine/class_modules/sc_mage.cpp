@@ -1107,6 +1107,7 @@ namespace arcane_phoenix {
 struct arcane_phoenix_spell_t : public mage_pet_spell_t
 {
   bool is_mage_spell; // TODO: Check if these spells also scale with target multipliers.
+  timespan_t action_delay;
 
   arcane_phoenix_spell_t( std::string_view n, mage_pet_t* p, const spell_data_t* s ) :
     mage_pet_spell_t( n, p, s ),
@@ -1115,6 +1116,7 @@ struct arcane_phoenix_spell_t : public mage_pet_spell_t
     background = true;
     cooldown->duration = 0_ms;
     base_costs[ RESOURCE_MANA ] = 0;
+    action_delay = 400_ms; // For some reason, most of the Phoenix spells have a delayed cast.
   }
 
   double action_multiplier() const override
@@ -1208,15 +1210,31 @@ struct arcane_phoenix_pet_t final : public mage_pet_t
   double composite_damage_versatility() const override
   { return 0.0; }
 
-  void trigger_mana_cascade( bool exceptional = false )
+  void trigger_mana_cascade( bool is_exceptional = false )
   {
     const auto& aoi = o()->talents.ashes_of_inspiration;
     if ( aoi.ok() )
     {
       int stacks = as<int>( aoi->effectN( 1 ).base_value() );
-      if ( exceptional )
+      if ( is_exceptional )
         stacks += as<int>( aoi->effectN( 2 ).base_value() );
       o()->buffs.mana_cascade->trigger( stacks );
+    }
+  }
+
+  action_t* select_phoenix_action( size_t num_targets, bool is_exceptional ) const
+  {
+    if ( is_exceptional )
+      return rng().range( exceptional_actions );
+
+    switch ( o()->options.arcane_phoenix_rotation_override )
+    {
+      case arcane_phoenix_rotation::ST:
+        return rng().range( st_actions );
+      case arcane_phoenix_rotation::AOE:
+        return rng().range( aoe_actions );
+      default:
+        return rng().range( num_targets > 1 ? aoe_actions : st_actions );
     }
   }
 
@@ -1224,7 +1242,6 @@ struct arcane_phoenix_pet_t final : public mage_pet_t
   {
     assert( !execute_event );
     cast_event = nullptr;
-    action_t* action;
     const auto& tl = sim->target_non_sleeping_list;
     // TODO: Check what actually happens when there are no valid targets for part of the Phoenix duration.
     if ( !tl.empty() )
@@ -1232,29 +1249,40 @@ struct arcane_phoenix_pet_t final : public mage_pet_t
       // TODO: Is this based on casts scheduled or actual spells successfully cast? In most cases, they are the same.
       bool is_exceptional = casts_scheduled % 2 == 1 && exceptional_spells_remaining > 0;
       if ( is_exceptional )
-      {
-        action = rng().range( exceptional_actions );
         exceptional_spells_remaining--;
-      }
-      else
-      {
-        if ( ( o()->options.arcane_phoenix_rotation_override == arcane_phoenix_rotation::DEFAULT && tl.size() > 1 )
-          || o()->options.arcane_phoenix_rotation_override == arcane_phoenix_rotation::AOE )
-        {
-          action = rng().range( aoe_actions );
-        }
-        else
-        {
-          action = rng().range( st_actions );
-        }
-      }
-
       trigger_mana_cascade( is_exceptional );
-      execute_event = make_event( *sim, 400_ms, [ this, a = action, t = rng().range( tl ) ] { a->execute_on_target( t ); execute_event = nullptr; } );
+      action_t* action = select_phoenix_action( tl.size(), is_exceptional );
+      player_t* target = rng().range( tl );
+      timespan_t action_delay = debug_cast<arcane_phoenix_spell_t*>( action )->action_delay;
+      execute_event = make_event( *sim, action_delay, [ this, a = action, t = target ] { a->execute_on_target( t ); execute_event = nullptr; } );
     }
 
     casts_scheduled++;
     cast_event = make_event( *sim, cast_period, [ this ] { schedule_cast(); } );
+  }
+
+  void summon( timespan_t summon_duration ) override
+  {
+    // The Arcane Phoenix will die on a heartbeat of around 400_ms (this could be slightly higher like 405_ms for example).
+    // There is around a 50% chance it will despawn on the first heartbeat and if not it dies on the next one.
+    // TODO: If it ever becomes relevant, this can be more accurately modeled with random heartbeat progress at the start of combat.
+    if ( o()->bugs )
+      summon_duration += rng().range( 0_ms, 800_ms );
+
+    mage_pet_t::summon( summon_duration );
+  }
+
+  void extend_duration( timespan_t duration )
+  {
+    if ( duration <= 0_ms )
+      return;
+
+    // TODO: For some reason extensions before the first cast is scheduled will not extend the duration.
+    if ( o()->bugs && casts_scheduled < 1 )
+      return;
+
+    is_extended = true;
+    adjust_duration( duration );
   }
 
   void arise() override
@@ -1363,24 +1391,22 @@ struct meteorite_impact_t final : public arcane_phoenix_spell_t
 
 struct meteorite_t final : public arcane_phoenix_spell_t
 {
-  bool exceptional;
+  bool is_exceptional;
 
-  meteorite_t( std::string_view n, arcane_phoenix_pet_t* p, bool exceptional_ = false ) :
-    arcane_phoenix_spell_t( n, p, p->find_spell( 456137 ) ), exceptional( exceptional_ )
+  meteorite_t( std::string_view n, arcane_phoenix_pet_t* p, bool is_exceptional_ = false ) :
+    arcane_phoenix_spell_t( n, p, p->find_spell( 456137 ) ), is_exceptional( is_exceptional_ )
   {
     impact_action = get_action<meteorite_impact_t>( "meteorite_impact", p );
+    if ( is_exceptional )
+      action_delay = 0_ms;
   }
-
-  const arcane_phoenix_pet_t* p() const
-  { return static_cast<arcane_phoenix_pet_t*>( player ); }
 
   void execute() override
   {
-    arcane_phoenix_spell_t::execute();
-
-    if ( exceptional )
-      // TODO: Test the delay more rigorously
-      make_repeating_event( *sim, 75_ms, [ this, t = target ] { target = t; arcane_phoenix_spell_t::execute(); }, 3 );
+    if ( is_exceptional )
+      make_repeating_event( *sim, 75_ms, [ this, t = target ] { target = t; arcane_phoenix_spell_t::execute(); }, 4 );
+    else
+      arcane_phoenix_spell_t::execute();
   }
 };
 
@@ -1990,11 +2016,11 @@ public:
     if ( !p()->talents.glorious_incandescence.ok() || count <= 0 )
       return;
 
-    // TODO: Test the delay more rigorously
-    auto fn = [ a = p()->action.meteorite, t ] { a->execute_on_target( t ); };
-    make_event( *sim, fn );
+    auto execute_meteorite = [ a = p()->action.meteorite, t ] { a->execute_on_target( t ); };
     if ( count > 1 )
-      make_repeating_event( *sim, 75_ms, fn, count - 1 );
+      make_repeating_event( *sim, 75_ms, execute_meteorite, count );
+    else
+      execute_meteorite();
   }
 };
 
@@ -3396,9 +3422,9 @@ struct arcane_surge_t final : public arcane_mage_spell_t
 
     p()->trigger_clearcasting( clearcasting_source );
 
+    // This is bugged and doesn't include the extra duration from Spellfire Spheres.
     if ( p()->pets.arcane_phoenix )
-      // The Arcane Phoenix will demise on a 400_ms heartbeat. There is around a 50% chance it will despawn on the first one.
-      p()->pets.arcane_phoenix->summon( buff->buff_duration() + rng().range( 0_ms, 800_ms ) );
+      p()->pets.arcane_phoenix->summon( p()->bugs ? buff->buff_duration() : duration );
 
     arcane_mage_spell_t::execute();
   }
@@ -3574,9 +3600,10 @@ struct combustion_t final : public fire_mage_spell_t
 
     buff->trigger( -1, value, -1.0, duration );
     p()->cooldowns.fire_blast->reset( false, as<int>( p()->talents.spontaneous_combustion->effectN( 1 ).base_value() ) );
+
+    // This is bugged and doesn't include the extra duration from Spellfire Spheres.
     if ( p()->pets.arcane_phoenix )
-      // The Arcane Phoenix will demise on a 400_ms heartbeat. There is around a 50% chance it will despawn on the first one.
-      p()->pets.arcane_phoenix->summon( buff->buff_duration() + rng().range( 0_ms, 800_ms ) );
+      p()->pets.arcane_phoenix->summon( p()->bugs ? buff->buff_duration() : duration );
   }
 };
 
@@ -7410,12 +7437,8 @@ void mage_t::trigger_fired_up()
     buffs.combustion->extend_duration( talents.fired_up_1->effectN( 3 ).time_value() );
 
     auto phoenix = debug_cast<pets::arcane_phoenix::arcane_phoenix_pet_t*>( pets.arcane_phoenix );
-    if ( phoenix && !phoenix->is_sleeping() && phoenix->casts_scheduled > 0 )
-    {
-      // TODO: For some reason, a Fired Up used before the first cast is scheduled will not extend the duration.
-      phoenix->is_extended = true;
-      phoenix->adjust_duration( talents.fired_up_1->effectN( 3 ).time_value() );
-    }
+    if ( phoenix && !phoenix->is_sleeping() )
+      phoenix->extend_duration( talents.fired_up_1->effectN( 3 ).time_value() );
 
     if ( buffs.combustion->check() )
       state.fired_up_count++;
