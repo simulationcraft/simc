@@ -132,7 +132,6 @@ struct warrior_td_t : public actor_target_data_t
   buff_t* debuffs_taunt;
   buff_t* debuffs_punish;
   buff_t* debuffs_ravaged;
-  buff_t* debuffs_callous_reprisal;
   buff_t* debuffs_overwhelmed;
   buff_t* debuffs_wrecked;  // Dominance of the Colossus
   buff_t* debuffs_devastating_focus;
@@ -201,7 +200,6 @@ struct warrior_t : public parse_player_effects_t
 public:
   bool non_dps_mechanics, warrior_fixed_time;
   int into_the_fray_friends;
-  int never_surrender_percentage;
   bool first_rampage_attack_missed;
   int fury_mid2_2pc_extensions;
 
@@ -263,7 +261,6 @@ public:
     buff_t* last_stand;
     buff_t* martial_prowess;
     buff_t* rallying_cry;
-    buff_t* ravager;
     buff_t* recklessness;
     buff_t* revenge;
     buff_t* shield_block;
@@ -272,7 +269,6 @@ public:
     buff_t* spell_reflection;
     buff_t* sudden_death;
     buff_t* sweeping_strikes;
-    buff_t* tactical_edge;
     buff_t* whirlwind;
     buff_t* wild_strikes;
 
@@ -289,7 +285,6 @@ public:
     buff_t* phalanx;
 
     buff_t* seeing_red;
-    buff_t* seeing_red_tracking;
     buff_t* violent_outburst;
 
     // Colossus
@@ -352,7 +347,6 @@ public:
     cooldown_t* enraged_regeneration;
     cooldown_t* execute;
     cooldown_t* heroic_leap;
-    cooldown_t* iron_fortress_icd;
     cooldown_t* impending_victory;
     cooldown_t* last_stand;
     cooldown_t* mortal_strike;
@@ -361,7 +355,6 @@ public:
     cooldown_t* pummel;
     cooldown_t* rage_from_auto_attack;
     cooldown_t* rage_from_crit_block;
-    cooldown_t* rage_of_the_valarjar_icd;
     cooldown_t* raging_blow;
     cooldown_t* crushing_blow;
     cooldown_t* ravager;
@@ -420,7 +413,6 @@ public:
     gain_t* ceannar_rage;
     gain_t* cold_steel_hot_blood;
     gain_t* lord_of_war;
-    gain_t* simmering_rage;
   } gain;
 
   // Spells
@@ -466,7 +458,6 @@ public:
     const spell_data_t* recklessness_buff;
     const spell_data_t* shield_block_buff;
     const spell_data_t* whirlwind_buff;
-    const spell_data_t* aftershock_duration;
     const spell_data_t* shield_wall;
     const spell_data_t* devastator;
     const spell_data_t* bloodsurge_energize;
@@ -898,7 +889,6 @@ public:
         true;  // When set to false, disables stuff that isn't important, such as second wind, bloodthirst heal, etc.
     warrior_fixed_time    = true;
     into_the_fray_friends = -1;
-    never_surrender_percentage = 70;
     fury_mid2_2pc_extensions = 0;
     resource_regeneration = regen_type::DISABLED;
   }
@@ -5610,13 +5600,12 @@ struct overpower_t : public warrior_attack_t
 struct rampage_attack_base_t : public warrior_attack_t
 {
   int aoe_targets;
-  bool first_attack, simmering_rage;
+  bool first_attack;
   double hack_and_slash_chance;
   rampage_attack_base_t( util::string_view name, warrior_t* p, const spell_data_t* rampage )
     : warrior_attack_t( name, p, rampage ),
       aoe_targets( as<int>( p->spell.whirlwind_buff->effectN( 1 ).base_value() ) ),
       first_attack( false ),
-      simmering_rage( false ),
       hack_and_slash_chance( p->talents.fury.hack_and_slash->proc_chance() )
   {
     background = true;
@@ -7938,7 +7927,6 @@ void warrior_t::init_spells()
   cooldown.rage_from_crit_block->duration   = timespan_t::from_seconds( 3.0 );
   cooldown.raging_blow                      = get_cooldown( "raging_blow" );
   cooldown.crushing_blow                    = get_cooldown( "raging_blow" );
-  cooldown.ravager                          = get_cooldown( "ravager" );
   cooldown.shield_charge                    = get_cooldown( "shield_charge" );
   cooldown.shield_slam                      = get_cooldown( "shield_slam" );
   cooldown.shield_wall                      = get_cooldown( "shield_wall" );
@@ -8407,11 +8395,6 @@ void warrior_t::create_buffs()
 
   buff.ignore_pain = new ignore_pain_buff_t( this );
 
-  buff.ravager = make_buff( this, "ravager", find_spell( 228920 ) )
-                    ->set_refresh_behavior( buff_refresh_behavior::DURATION )
-                    ->set_cooldown( timespan_t::zero() )
-                    ->set_tick_time_behavior( buff_tick_time_behavior::HASTED );
-
   buff.martial_prowess = make_buff( this, "martial_prowess", talents.arms.martial_prowess->effectN( 1 ).trigger() )
                             ->set_cooldown( talents.arms.martial_prowess->internal_cooldown() );
 
@@ -8698,7 +8681,6 @@ void warrior_t::init_gains()
   gain.lord_of_war            = get_gain( "lord_of_war" );
   gain.rage_from_damage_taken = get_gain( "rage_from_damage_taken" );
   gain.ravager                = get_gain( "ravager" );
-  gain.simmering_rage         = get_gain( "simmering_rage" );
   gain.execute_refund         = get_gain( "execute_refund" );
   gain.thorims_might          = get_gain( "thorims_might" );
   gain.burst_of_power         = get_gain( "burst_of_power" );
@@ -9447,7 +9429,7 @@ double warrior_t::resource_gain( resource_e r, double a, gain_t* g, action_t* ac
   {
     bool do_not_double_rage = false;
 
-    do_not_double_rage      = ( g == gain.ceannar_rage || g == gain.simmering_rage ||
+    do_not_double_rage      = ( g == gain.ceannar_rage ||
                                   g == gain.frothing_berserker || g == gain.thorims_might );
 
     if ( !do_not_double_rage )  // FIXME: remove this horror after BFA launches, keep Simmering Rage
@@ -9604,7 +9586,6 @@ void warrior_t::create_options()
   add_option( opt_bool( "non_dps_mechanics", non_dps_mechanics ) );
   add_option( opt_bool( "warrior_fixed_time", warrior_fixed_time ) );
   add_option( opt_int( "into_the_fray_friends", into_the_fray_friends ) );
-  add_option( opt_int( "never_surrender_percentage", never_surrender_percentage ) );
 }
 
 // warrior_t::create_profile ================================================
@@ -9630,7 +9611,6 @@ void warrior_t::copy_from( player_t* source )
   non_dps_mechanics     = p->non_dps_mechanics;
   warrior_fixed_time    = p->warrior_fixed_time;
   into_the_fray_friends = p->into_the_fray_friends;
-  never_surrender_percentage = p -> never_surrender_percentage;
 }
 
 void warrior_t::parse_player_effects()
