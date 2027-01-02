@@ -371,7 +371,6 @@ public:
     cooldown_t* shockwave;
     cooldown_t* storm_bolt;
     cooldown_t* sudden_death_icd;
-    cooldown_t* tough_as_nails_icd;
     cooldown_t* thunder_clap;
     cooldown_t* champions_spear;
     cooldown_t* cold_steel_hot_blood_icd;
@@ -1097,8 +1096,6 @@ public:
         parse_effects( p()->mastery.master_of_arms );
 
       parse_effects( p()->buff.collateral_damage );
-      if ( ab::sim->dbc->wowv() < wowv_t( 12, 1, 0 ) )
-        parse_effects( p()->buff.ravager, effect_mask_t( false ).enable( 4 ) );
       parse_effects( p()->buff.executioners_precision );
       parse_effects( p()->buff.martial_prowess );
       parse_effects( p()->buff.master_of_warfare );
@@ -1150,12 +1147,7 @@ public:
       if ( p()->buff.best_served_cold )
         parse_effects( p()->buff.best_served_cold );
 
-      if ( ab::sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) )
-        parse_effects( p()->buff.vengeful_shield );
-
-      if ( ab::sim->dbc->wowv() < wowv_t( 12, 1, 0 ) && ( p()->talents.protection.ravager.ok() || p()->talents.protection.whirling_blade.ok() ) )
-        parse_effects( p()->buff.ravager, effect_mask_t( false ).enable( 5 ) );
-
+      parse_effects( p()->buff.vengeful_shield );
       parse_effects( p()->buff.shield_block, effect_mask_t( false ).enable( 2, 4 ) );
 
       // Apex
@@ -1205,12 +1197,10 @@ public:
     // Shared
 
     // Arms and Prot both benefit from ravaged debuff
-    if ( ab::sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) )
-      parse_target_effects( d_fn( &warrior_td_t::debuffs_ravaged ), p()->spell.ravager->effectN( 3 ).trigger() );
+    parse_target_effects( d_fn( &warrior_td_t::debuffs_ravaged ), p()->spell.ravager->effectN( 3 ).trigger() );
 
     // Arms
-    if ( ab::sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) )
-      parse_target_effects( d_fn( &warrior_td_t::dots_rend ), p()->spell.rend_dot );
+    parse_target_effects( d_fn( &warrior_td_t::dots_rend ), p()->spell.rend_dot );
 
     // Fury
 
@@ -1498,8 +1488,6 @@ public:
       // Brute forces causes Slam (1464) and heroic strike (1269383) to have a 10% increase proc rate
       if ( p()->talents.arms.brute_force.ok() && ( ab::id == 1464 || ab::id == 1269383 ) )
         proc_chance += 0.10;
-      if ( ab::sim->dbc->wowv() < wowv_t( 12, 1, 0 ) && p()->talents.arms.tactical_edge.ok() && p()->buff.tactical_edge->check() && ab::id == p()->talents.arms.mortal_strike->id() )
-        proc_chance += p()->buff.tactical_edge->value();
       if ( ab::rng().roll( proc_chance ) )
       {
         p()->cooldown.overpower->reset( true );
@@ -1715,13 +1703,6 @@ struct warrior_attack_t : public warrior_action_t<melee_attack_t>
   {
     warrior_action_t::impact( s );
 
-    if ( sim->dbc->wowv() < wowv_t( 12, 1, 0 ) && 
-            p()->talents.protection.whirling_blade->ok() &&
-            s->target == p()->target && p()->rppm.whirling_blade->trigger() )
-    {
-      p()->active.ravager_whirling_blade->execute_on_target( s->target );
-    }
-
     if ( !special )  // Procs below only trigger on special attacks, not autos
       return;
 
@@ -1751,10 +1732,9 @@ struct warrior_attack_t : public warrior_action_t<melee_attack_t>
     }
 
     // Tested July 4th 2026 on ptr
-    if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) &&
-            !background &&
-            p()->talents.protection.whirling_blade->ok() &&
-            s->target == p()->target && p()->rppm.whirling_blade->trigger() )
+    if ( !background &&
+          p()->talents.protection.whirling_blade->ok() &&
+          s->target == p()->target && p()->rppm.whirling_blade->trigger() )
     {
       p()->active.ravager_whirling_blade->execute_on_target( s->target );
     }
@@ -2199,7 +2179,7 @@ struct melee_t : public warrior_attack_t
       p()->buff.wild_strikes->trigger();
     }
 
-    if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) && p()->specialization() == WARRIOR_PROTECTION && p()->rppm.revenge->trigger() )
+    if ( p()->specialization() == WARRIOR_PROTECTION && p()->rppm.revenge->trigger() )
         p()->buff.revenge->trigger();
   }
 
@@ -2371,12 +2351,6 @@ struct rend_t : public warrior_attack_t
     hasted_ticks  = true;
     rend_dot      = new rend_dot_t( p );
     radius = 5;
-    if ( sim->dbc->wowv() < wowv_t( 12, 1, 0 ) )
-    {
-      radius = 8;
-      aoe = -1;
-      reduced_aoe_targets = data().effectN( 2 ).base_value();
-    }
   }
 
   void impact( action_state_t* s ) override
@@ -3189,9 +3163,6 @@ struct mortal_strike_t : public warrior_attack_t
     p()->buff.executioners_precision->expire();
     p()->buff.martial_prowess->expire();
 
-    if( sim->dbc->wowv() < wowv_t( 12, 1, 0 ) && !background )
-      p()->buff.tactical_edge->decrement();
-
     if ( !background )
       p()->buff.battlelord->expire();
 
@@ -3218,18 +3189,10 @@ struct mortal_strike_t : public warrior_attack_t
       // Gain 2 stacks on a crit with precise might, 1 otherwise.
       if ( p()->talents.colossus.precise_might->ok() && s->result == RESULT_CRIT )
       {
-        if ( sim->dbc->wowv() < wowv_t( 12, 1, 0 ) && p()->talents.colossus.dominance_of_the_colossus->ok() && p()->buff.colossal_might->at_max_stacks() )
-        {
-          p()->cooldown.demolish->adjust( - timespan_t::from_seconds( p()->talents.colossus.dominance_of_the_colossus->effectN( 2 ).base_value() * 2 ) );
-        }
         p()->buff.colossal_might->trigger( 2 );
       }
       else
       {
-        if ( sim->dbc->wowv() < wowv_t( 12, 1, 0 ) && p()->talents.colossus.dominance_of_the_colossus->ok() && p()->buff.colossal_might->at_max_stacks() )
-        {
-          p()->cooldown.demolish->adjust( - timespan_t::from_seconds( p()->talents.colossus.dominance_of_the_colossus->effectN( 2 ).base_value() ) );
-        }
         p()->buff.colossal_might->trigger();
       }
     }
@@ -3608,7 +3571,7 @@ struct slam_base_t : public warrior_attack_t
       p()->buff.master_of_warfare_proc->trigger();
     }
 
-    if ( state->result == RESULT_CRIT && p()->talents.arms.mortal_wounds->ok() && sim->dbc->wowv() >= wowv_t( 12, 0, 5 ) )
+    if ( state->result == RESULT_CRIT && p()->talents.arms.mortal_wounds->ok() )
       p()->active.deep_wounds->execute_on_target( state->target );
   }
 
@@ -3745,7 +3708,7 @@ struct cleave_t : public warrior_attack_t
       add_child( reap_the_storm );
     }
 
-    if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) && p->talents.warrior.rend.ok() )
+    if ( p->talents.warrior.rend.ok() )
       rend = new rend_dot_t( p );
   }
 
@@ -3782,7 +3745,7 @@ struct cleave_t : public warrior_attack_t
       target_data->debuffs_colossus_smash->extend_duration_or_trigger( p()->sets->set( WARRIOR_ARMS, MID1, B4 )->effectN( 1 ).time_value() );
     }
 
-    if ( rend && p()->dbc->wowv() >= wowv_t( 12, 1, 0 ) && p()->talents.warrior.rend.ok() )
+    if ( rend && p()->talents.warrior.rend.ok() )
       rend->execute_on_target( s->target );
   }
 
@@ -3803,13 +3766,7 @@ struct cleave_t : public warrior_attack_t
       fervor_slam->execute_on_target( target );
 
     if ( p()->talents.colossus.colossal_might->ok() && execute_state -> n_targets >= p()->talents.colossus.colossal_might->effectN( 1 ).base_value() )
-    {
-      if ( sim->dbc->wowv() < wowv_t( 12, 1, 0 ) && p()->talents.colossus.dominance_of_the_colossus->ok() && p()->buff.colossal_might->at_max_stacks() )
-      {
-        p()->cooldown.demolish->adjust( - timespan_t::from_seconds( p()->talents.colossus.dominance_of_the_colossus->effectN( 2 ).base_value() ) );
-      }
       p()->buff.colossal_might->trigger();
-    }
 
     if ( p()->talents.slayer.reap_the_storm->ok() )
     {
@@ -3858,7 +3815,7 @@ struct colossus_smash_t : public warrior_attack_t
   {
     warrior_attack_t::execute();
 
-    if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) && p()->talents.arms.tactical_edge.ok() )
+    if ( p()->talents.arms.tactical_edge.ok() )
       p()->buff.sudden_death->trigger( as<int>( p()->talents.arms.tactical_edge->effectN( 1 ).base_value() ) );
 
     if ( p()->talents.arms.master_of_warfare_3.ok() && p()->buff.heroic_might_accumulator->up() )
@@ -3867,19 +3824,11 @@ struct colossus_smash_t : public warrior_attack_t
       p()->buff.heroic_might_accumulator->expire();
     }
 
-    if ( sim->dbc->wowv() < wowv_t( 12, 1, 0 ) && p()->talents.arms.tactical_edge.ok() )
-      p()->buff.tactical_edge->trigger();
-
     if ( p()->talents.arms.crushing_combo.ok() )
       p()->buff.crushing_combo->trigger( p()->talents.arms.crushing_combo->effectN( 1 ).trigger()->max_stacks() );
 
     if ( p()->talents.arms.broad_strokes.ok() )
-    {
-      if ( sim->dbc->wowv() < wowv_t( 12, 1, 0 ) )
-        p()->buff.sweeping_strikes->trigger( p()->spec.sweeping_strikes->max_stacks() );
-      else if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) )
-        p()->buff.sweeping_strikes->trigger( as<int>( p()->talents.arms.broad_strokes->effectN( 1 ).base_value() ) );
-    }
+      p()->buff.sweeping_strikes->trigger( as<int>( p()->talents.arms.broad_strokes->effectN( 1 ).base_value() ) );
 
     if ( p()->talents.arms.just_warming_up.ok() )
       p()->resource_gain(RESOURCE_RAGE, p()->talents.arms.just_warming_up->effectN( 1 ).resource( RESOURCE_RAGE ), p()->gain.just_warming_up );
@@ -4114,15 +4063,12 @@ struct thunder_blast_t : public warrior_attack_t
 
     energize_type = action_energize::NONE;
 
-    if ( sim->dbc->wowv() < wowv_t( 12, 1, 0 ) && p->talents.warrior.rend.ok() )
-      rend = new rend_dot_t( p );
-
     // Protection
-    if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) && p->talents.warrior.blood_and_thunder.ok() )
+    if ( p->talents.warrior.blood_and_thunder.ok() )
       rend = new rend_dot_t( p );
 
     // Fury
-    if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) && p->talents.warrior.storm_of_blood.ok() && p->talents.mountain_thane.crashing_thunder.ok() )
+    if ( p->talents.warrior.storm_of_blood.ok() && p->talents.mountain_thane.crashing_thunder.ok() )
       rend = new rend_dot_t( p );
 
     if ( p->talents.mountain_thane.lightning_strikes->ok() )
@@ -4208,15 +4154,12 @@ struct thunder_blast_t : public warrior_attack_t
   {
     warrior_attack_t::impact( state );
 
-    if ( sim->dbc->wowv() < wowv_t( 12, 1, 0 ) && p()->talents.warrior.rend.ok() && rend )
-      rend->execute_on_target( state->target );
-
     // Protection
-    if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) && p()->talents.warrior.blood_and_thunder.ok() && rend )
+    if ( p()->talents.warrior.blood_and_thunder.ok() && rend )
       rend->execute_on_target( state->target );
 
     // Fury Mountain Thane
-    if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) && p()->talents.warrior.storm_of_blood.ok() && p()->talents.mountain_thane.crashing_thunder.ok() && rend )
+    if ( p()->talents.warrior.storm_of_blood.ok() && p()->talents.mountain_thane.crashing_thunder.ok() && rend )
       rend->execute_on_target( state->target );
   }
 
@@ -4253,15 +4196,12 @@ struct thunder_clap_t : public warrior_attack_t
 
     energize_type = action_energize::NONE;
 
-    if ( sim->dbc->wowv() < wowv_t( 12, 1, 0 ) && p->talents.warrior.rend.ok() )
-      rend = new rend_dot_t( p );
-
     // Protection
-    if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) && p->talents.warrior.blood_and_thunder.ok() )
+    if ( p->talents.warrior.blood_and_thunder.ok() )
       rend = new rend_dot_t( p );
 
     // Fury
-    if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) && p->talents.warrior.storm_of_blood.ok() && p->talents.mountain_thane.crashing_thunder.ok() )
+    if ( p->talents.warrior.storm_of_blood.ok() && p->talents.mountain_thane.crashing_thunder.ok() )
       rend = new rend_dot_t( p );
 
     if ( p->talents.mountain_thane.lightning_strikes->ok() )
@@ -4337,15 +4277,12 @@ struct thunder_clap_t : public warrior_attack_t
   {
     warrior_attack_t::impact( state );
 
-    if ( sim->dbc->wowv() < wowv_t( 12, 1, 0 ) && p()->talents.warrior.rend.ok() && rend )
-      rend->execute_on_target( state->target );
-
     // Protection
-    if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) && p()->talents.warrior.blood_and_thunder.ok() && rend )
+    if ( p()->talents.warrior.blood_and_thunder.ok() && rend )
       rend->execute_on_target( state->target );
 
     // Fury Mountain Thane
-    if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) && p()->talents.warrior.storm_of_blood.ok() && p()->talents.mountain_thane.crashing_thunder.ok() && rend )
+    if ( p()->talents.warrior.storm_of_blood.ok() && p()->talents.mountain_thane.crashing_thunder.ok() && rend )
       rend->execute_on_target( state->target );
   }
 
@@ -5456,10 +5393,7 @@ struct sweeping_strikes_t : public warrior_spell_t
   {
     warrior_spell_t::execute();
 
-    if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) )
-      p()->buff.sweeping_strikes->trigger( as<int>( p()->spec.sweeping_strikes->effectN( 4 ).base_value() ) );
-    else if ( sim->dbc->wowv() < wowv_t( 12, 1, 0 ) )
-      p()->buff.sweeping_strikes->trigger( p()->spec.sweeping_strikes->max_stacks() );
+    p()->buff.sweeping_strikes->trigger( as<int>( p()->spec.sweeping_strikes->effectN( 4 ).base_value() ) );
   }
 };
 
@@ -5578,8 +5512,7 @@ struct dreadnaught_t : warrior_attack_t
     reduced_aoe_targets = 5.0;
     background  = true;
     applies_void_burn = false;
-    if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) )
-      target_filter_callback = secondary_targets_only();
+    target_filter_callback = secondary_targets_only();
   }
 
   double composite_target_multiplier( player_t* target ) const override
@@ -5628,9 +5561,7 @@ struct overpower_t : public warrior_attack_t
     // Dreadnaught fires off per target hit by overpower.  SS will cause casts
     if ( dreadnaught && result_is_hit( s->result ) )
     {
-      if ( sim->dbc->wowv() < wowv_t( 12, 1, 0 ) )
-        dreadnaught->execute_on_target( s->target );
-      else if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) && sim->target_non_sleeping_list.size() > 1 )
+      if ( sim->target_non_sleeping_list.size() > 1 )
         dreadnaught->execute_on_target( s->target );
     }
 
@@ -5958,13 +5889,10 @@ struct ravager_tick_t : public warrior_attack_t
   {
     warrior_attack_t::impact( state );
 
-    if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) )
-    {
-      td( state->target )->debuffs_ravaged->trigger( ravaged_debuff_duration );
+    td( state->target )->debuffs_ravaged->trigger( ravaged_debuff_duration );
 
-      if ( p()->specialization() == WARRIOR_PROTECTION && p()->sets->has_set_bonus( WARRIOR_PROTECTION, MID2, B4 ) )
-        p()->active.bloody_rebuke->execute_on_target( state->target );
-    }
+    if ( p()->specialization() == WARRIOR_PROTECTION && p()->sets->has_set_bonus( WARRIOR_PROTECTION, MID2, B4 ) )
+      p()->active.bloody_rebuke->execute_on_target( state->target );
   }
 
   void execute() override
@@ -5973,9 +5901,7 @@ struct ravager_tick_t : public warrior_attack_t
 
     if ( execute_state->n_targets > 0 )
     {
-      if( sim->dbc->wowv() < wowv_t( 12, 1, 0 ) )
-        p()->resource_gain( RESOURCE_RAGE, rage_from_ravager, p()->gain.ravager, this );
-      else if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) && p()->specialization() == WARRIOR_PROTECTION )
+      if ( p()->specialization() == WARRIOR_PROTECTION )
         p()->resource_gain( RESOURCE_RAGE, rage_from_ravager, p()->gain.ravager, this );
     }
   }
@@ -5993,25 +5919,11 @@ struct ravager_t : public warrior_attack_t
       num_ticks( 0 )
   {
     parse_options( options_str );
-    if ( sim->dbc->wowv() < wowv_t( 12, 1, 0 ) )
-    {
-      ignore_false_positive   = true;
-      hasted_ticks            = true;
-      ground_aoe              = true;
-      base_tick_time = dot_duration = 0_ms;  // Handled by event
-      radius     = data().effectN( 2 ).radius_max();
-      internal_cooldown->duration = 0_s; // allow Anger Management to reduce the cd properly due to having both charges and cooldown entries
-      attack_power_mod.direct = attack_power_mod.tick = 0;
-      duration = p->buff.ravager->data().duration();
-      num_ticks = 6;  // Not in spelldata, can be found in the variables in 228920
-    }
-    if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) )
-    {
-      ground_aoe = true;
-      internal_cooldown->duration = 0_s;
-      duration = p->spell.ravager->duration();
-      base_tick_time = dot_duration = 0_ms; // Handled by the event
-    }
+
+    ground_aoe = true;
+    internal_cooldown->duration = 0_s;
+    duration = p->spell.ravager->duration();
+    base_tick_time = dot_duration = 0_ms; // Handled by the event
 
     add_child( ravager );
   }
@@ -6021,28 +5933,11 @@ struct ravager_t : public warrior_attack_t
     : warrior_attack_t( name, p, p->spell.ravager ),
     ravager( new ravager_tick_t( p, "ravager_tick_whirling_blade", p->talents.protection.whirling_blade->effectN( 1 ).time_value() ) )
     {
-      if ( sim->dbc->wowv() < wowv_t( 12, 1, 0 ) )
-      {
-        ignore_false_positive = true;
-        hasted_ticks = true;
-        ground_aoe = true;
-        base_tick_time = dot_duration = 0_ms; // Handled by the event
-        radius = data().effectN( 2 ).radius_max();
-        internal_cooldown->duration = 0_s;
-        attack_power_mod.direct = attack_power_mod.tick = 0;
-        duration = p->talents.protection.whirling_blade->effectN( 1 ).time_value();
-        num_ticks = 2;  // Not in spelldata, but we get 2 ticks from the 4s buff.
-        cooldown->duration = 0_ms;  // No cooldown for whirling blade
-      }
-
-      if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) )
-      {
-        ground_aoe = true;
-        internal_cooldown->duration = 0_s;
-        cooldown->duration = 0_ms;  // No cooldown for whirling blade
-        duration = p->talents.protection.whirling_blade->effectN( 1 ).time_value();
-        base_tick_time = dot_duration = 0_ms; // Handled by the event
-      }
+      ground_aoe = true;
+      internal_cooldown->duration = 0_s;
+      cooldown->duration = 0_ms;  // No cooldown for whirling blade
+      duration = p->talents.protection.whirling_blade->effectN( 1 ).time_value();
+      base_tick_time = dot_duration = 0_ms; // Handled by the event
 
       add_child( ravager );
     }
@@ -6060,44 +5955,23 @@ struct ravager_t : public warrior_attack_t
   {
     warrior_attack_t::impact( state );
 
-    if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) )
-      td( state->target )->debuffs_ravaged->trigger( duration );
+    td( state->target )->debuffs_ravaged->trigger( duration );
   }
 
   void execute() override
   {
     warrior_attack_t::execute();
 
-    if ( sim->dbc->wowv() < wowv_t( 12, 1, 0 ) )
-    {
-      p()->buff.ravager->trigger( duration * p()->cache.attack_haste() );
-
-      make_event<ground_aoe_event_t>(
-      *sim, p(),
-      ground_aoe_params_t()
-          .target( target )
-          .pulse_time( compute_tick_time() )
-          .action( ravager )
-          .n_pulses( num_ticks )
-          .hasted( ground_aoe_params_t::ATTACK_HASTE )
-          .x( target->x_position )
-          .y( target->y_position ),
-        false /* Immediate pulse */ );
-    }
-
-    if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) )
-    {
-      make_event<ground_aoe_event_t>(
-      *sim, p(),
-      ground_aoe_params_t()
-          .target( target )
-          .duration( duration )
-          .pulse_time( p()->spell.ravager->effectN( 2 ).period() )
-          .action( ravager )
-          .x( target->x_position )
-          .y( target->y_position ),
-        false /* Immediate pulse */ );
-    }
+    make_event<ground_aoe_event_t>(
+    *sim, p(),
+    ground_aoe_params_t()
+        .target( target )
+        .duration( duration )
+        .pulse_time( p()->spell.ravager->effectN( 2 ).period() )
+        .action( ravager )
+        .x( target->x_position )
+        .y( target->y_position ),
+      false /* Immediate pulse */ );
   }
 
   timespan_t compute_tick_time() const
@@ -6163,13 +6037,7 @@ struct revenge_t : public warrior_attack_t
     }
 
     if ( !background && p()->talents.colossus.colossal_might->ok() && execute_state -> n_targets >= p()->talents.colossus.colossal_might->effectN( 1 ).base_value() )
-    {
-      if ( sim->dbc->wowv() < wowv_t( 12, 1, 0 ) && p()->talents.colossus.dominance_of_the_colossus->ok() && p()->buff.colossal_might->at_max_stacks() )
-      {
-        p()->cooldown.demolish->adjust( - timespan_t::from_seconds( p()->talents.colossus.dominance_of_the_colossus->effectN( 2 ).base_value() ) );
-      }
       p()->buff.colossal_might->trigger();
-    }
 
     if ( p()->talents.mountain_thane.lightning_strikes->ok() )
     {
@@ -6453,21 +6321,9 @@ struct shield_slam_t : public warrior_attack_t
     {
       // Gain 2 stacks on a crit with precise might, 1 otherwise.
       if ( p()->talents.colossus.precise_might->ok() && state->result == RESULT_CRIT )
-      {
-        if ( sim->dbc->wowv() < wowv_t( 12, 1, 0 ) && p()->talents.colossus.dominance_of_the_colossus->ok() && p()->buff.colossal_might->at_max_stacks() )
-        {
-          p()->cooldown.demolish->adjust( - timespan_t::from_seconds( p()->talents.colossus.dominance_of_the_colossus->effectN( 2 ).base_value() * 2 ) );
-        }
         p()->buff.colossal_might->trigger( 2 );
-      }
       else
-      {
-        if ( sim->dbc->wowv() < wowv_t( 12, 1, 0 ) && p()->talents.colossus.dominance_of_the_colossus->ok() && p()->buff.colossal_might->at_max_stacks() )
-        {
-          p()->cooldown.demolish->adjust( - timespan_t::from_seconds( p()->talents.colossus.dominance_of_the_colossus->effectN( 2 ).base_value() ) );
-        }
         p()->buff.colossal_might->trigger();
-      }
     }
 
     if ( p()->talents.mountain_thane.burst_of_power->ok() && p()->buff.burst_of_power->up() && p()->cooldown.burst_of_power_icd->up() )
@@ -6571,20 +6427,10 @@ struct tough_as_nails_t : public warrior_attack_t
   {
     double m = warrior_attack_t::composite_da_multiplier( state );
 
-    if ( p()->sim->dbc->wowv() > wowv_t { 11, 2, 0 } )
-    {
-      if ( critical_block )
-        m *= 2.0;  // Not in spelldata, but critical blocks deal double damage
-    }
+    if ( critical_block )
+      m *= 2.0;  // Not in spelldata, but critical blocks deal double damage
 
     return m;
-  }
-
-  void execute() override
-  {
-    warrior_attack_t::execute();
-
-    p() -> cooldown.tough_as_nails_icd -> start();
   }
 };
 
@@ -6653,9 +6499,7 @@ struct whirlwind_fury_damage_t : public warrior_attack_t
     aoe = -1;
     reduced_aoe_targets = 5.0;
 
-    if ( sim->dbc->wowv() < wowv_t( 12, 1, 0 ) && p->talents.warrior.rend.ok() && p->talents.fury.improved_whirlwind.ok() )
-      rend = new rend_dot_t( p );
-    if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) && p->talents.warrior.storm_of_blood.ok() )
+    if ( p->talents.warrior.storm_of_blood.ok() )
       rend = new rend_dot_t( p );
   }
 
@@ -6663,11 +6507,7 @@ struct whirlwind_fury_damage_t : public warrior_attack_t
   {
     warrior_attack_t::impact( state );
 
-    if ( p()->talents.warrior.rend.ok() && p()->talents.fury.improved_whirlwind.ok() &&
-          rend && data().id() == p()->spec.whirlwind->effectN( 4 ).trigger()->id() &&
-          sim->dbc->wowv() < wowv_t( 12, 1, 0 ) )
-      rend->execute_on_target( state->target );
-    else if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) && p()->talents.warrior.storm_of_blood.ok() &&
+    if ( p()->talents.warrior.storm_of_blood.ok() &&
           rend && data().id() == p()->spec.whirlwind->effectN( 4 ).trigger()->id() )
       rend->execute_on_target( state->target );
   }
@@ -6678,7 +6518,7 @@ struct whirlwind_fury_damage_t : public warrior_attack_t
     if ( p()->talents.fury.meat_cleaver->ok() && p()->sim->target_non_sleeping_list.size() >= p()->talents.fury.meat_cleaver->effectN( 2 ).base_value() )
       m *= 1.0 + p()->talents.fury.meat_cleaver->effectN( 1 ).percent();
 
-    if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) && p()->talents.fury.carving_blades.ok() &&
+    if ( p()->talents.fury.carving_blades.ok() &&
           state->n_targets == as<unsigned int>( p()->talents.fury.carving_blades->effectN( 2 ).base_value() ) )
     {
       m *= 1.0 + p()->talents.fury.carving_blades->effectN( 1 ).percent();
@@ -6738,30 +6578,14 @@ struct fury_whirlwind_parent_t : public warrior_attack_t
   {
     warrior_attack_t::execute();
 
-    // Rage gain is a little different between 12.1 and 12.0.
-
-    if ( sim->dbc->wowv() < wowv_t( 12, 1, 0 ) )
+    double rage_gained = base_rage_gain;
+    if ( p()->talents.fury.improved_whirlwind.ok() )
     {
-      if ( p()->talents.fury.improved_whirlwind->ok() )
-      {
-        const int num_available_targets = std::min( 5, as<int>( target_list().size() ));  // Capped to 5 targets
-        p()->resource_gain( RESOURCE_RAGE, ( base_rage_gain + additional_rage_gain_per_target * num_available_targets ),
-                          p()->gain.whirlwind );
-
-        p()->buff.whirlwind->trigger( p()->buff.whirlwind->max_stack() );
-      }
+      const int num_available_targets = std::min( as<int>( p()->spec.whirlwind->effectN( 3 ).base_value() ), as<int>( target_list().size() ));  // Capped to 5 targets
+      rage_gained += ( additional_rage_gain_per_target * num_available_targets );
+      p()->buff.whirlwind->trigger( p()->buff.whirlwind->max_stack() );
     }
-    else if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) )
-    {
-      double rage_gained = base_rage_gain;
-      if ( p()->talents.fury.improved_whirlwind.ok() )
-      {
-        const int num_available_targets = std::min( as<int>( p()->spec.whirlwind->effectN( 3 ).base_value() ), as<int>( target_list().size() ));  // Capped to 5 targets
-        rage_gained += ( additional_rage_gain_per_target * num_available_targets );
-        p()->buff.whirlwind->trigger( p()->buff.whirlwind->max_stack() );
-      }
-      p()->resource_gain( RESOURCE_RAGE, rage_gained, p()->gain.whirlwind );
-    }
+    p()->resource_gain( RESOURCE_RAGE, rage_gained, p()->gain.whirlwind );
 
     mh_first_attack->execute_on_target( target );
     if ( oh_first_attack )
@@ -7621,8 +7445,7 @@ void warrior_t::init_spells()
   spec.bloodbath                = find_spell(335096);
   spec.crushing_blow            = find_spell(335097);
   spell.whirlwind_buff          = find_spell( 85739, WARRIOR_FURY );
-  if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) )
-    spell.rampaging_ruin_damage   = find_spell( 1299944 );
+  spell.rampaging_ruin_damage   = find_spell( 1299944 );
 
   // Protection Spells
   mastery.critical_block        = find_mastery_spell( WARRIOR_PROTECTION );
@@ -8001,18 +7824,9 @@ void warrior_t::init_spells()
                                        : effect_mask_t( false ).enable( 5, 6 ) );
 
 
-  if ( sim->dbc->wowv() >= wowv_t( 12, 0, 5 ) )
-  {
-    register_passive_effect_mask( talents.colossus.practiced_strikes,
-    specialization() == WARRIOR_ARMS ? effect_mask_t( true ).disable( 3, 4, 5 )
-                                     : effect_mask_t( true ).disable( 1, 2 ) );
-  }
-  else
-  {
-    register_passive_effect_mask( talents.colossus.practiced_strikes,
-    specialization() == WARRIOR_ARMS ? effect_mask_t( true ).disable( 2, 3 )
-                                     : effect_mask_t( true ).disable( 1 ) );
-  }
+  register_passive_effect_mask( talents.colossus.practiced_strikes,
+  specialization() == WARRIOR_ARMS ? effect_mask_t( true ).disable( 3, 4, 5 )
+                                    : effect_mask_t( true ).disable( 1, 2 ) );
 
   register_passive_effect_mask( talents.mountain_thane.avatar_of_the_storm,
     specialization() == WARRIOR_FURY ? effect_mask_t( true ).disable( 4 )
@@ -8132,8 +7946,6 @@ void warrior_t::init_spells()
   cooldown.storm_bolt                       = get_cooldown( "storm_bolt" );
   cooldown.sudden_death_icd                 = get_cooldown( "sudden_death" );
   cooldown.sudden_death_icd->duration       = talents.shared.sudden_death->internal_cooldown();
-  cooldown.tough_as_nails_icd               = get_cooldown( "tough_as_nails" );
-  cooldown.tough_as_nails_icd -> duration   = talents.protection.tough_as_nails-> internal_cooldown();
   cooldown.thunder_clap                     = get_cooldown( "thunder_clap" );
   cooldown.cold_steel_hot_blood_icd         = get_cooldown( "cold_steel_hot_blood" );
   cooldown.cold_steel_hot_blood_icd -> duration = talents.fury.cold_steel_hot_blood->internal_cooldown();
@@ -8144,11 +7956,8 @@ void warrior_t::init_spells()
   cooldown.burst_of_power_icd -> duration = find_spell( 437121 )->internal_cooldown();
   cooldown.slayers_dominance_icd            = get_cooldown( "slayers_dominance" );
   cooldown.slayers_dominance_icd -> duration = find_spell( 444767 )->internal_cooldown();
-  if( sim->dbc->wowv() >= wowv_t( 12, 0, 5) )
-  {
-    cooldown.hack_and_slash_icd               = get_cooldown( "hack_and_slash" );
-    cooldown.hack_and_slash_icd->duration = talents.fury.hack_and_slash->internal_cooldown();
-  }
+  cooldown.hack_and_slash_icd               = get_cooldown( "hack_and_slash" );
+  cooldown.hack_and_slash_icd->duration     = talents.fury.hack_and_slash->internal_cooldown();
 }
 
 // warrior_t::init_items ===============================================
@@ -8596,11 +8405,6 @@ void warrior_t::create_buffs()
   buff.sweeping_strikes = make_buff( this, "sweeping_strikes", spec.sweeping_strikes)
                               ->set_cooldown( 0_s );  // Handled by the action
 
-  if ( sim->dbc->wowv() < wowv_t( 12, 1, 0 ) )
-    buff.tactical_edge = make_buff( this, "tactical_edge", talents.arms.tactical_edge->effectN( 1 ).trigger() )
-                          ->set_default_value_from_effect( 1 )
-                          ->set_initial_stack( talents.arms.tactical_edge.ok() ? talents.arms.tactical_edge->effectN( 1 ).trigger()->max_stacks() : 1 );
-
   buff.ignore_pain = new ignore_pain_buff_t( this );
 
   buff.ravager = make_buff( this, "ravager", find_spell( 228920 ) )
@@ -8715,11 +8519,10 @@ void warrior_t::create_buffs()
   // Arms
   buff.winding_up = make_buff( this, "winding_up", find_spell( 1300670 ) );
   // Fury
-  if ( sim->dbc->wowv() >= wowv_t( 12, 1, 0 ) )
-    buff.fury_mid2_4pc_crit = make_buff( this, "fury_mid2_4pc_crit" )
-                                ->set_default_value( sets->set( WARRIOR_FURY, MID2, B4 )->effectN( 2 ).percent() )
-                                ->set_max_stack( as<int>( sets->set( WARRIOR_FURY, MID2, B4 )->effectN( 3 ).base_value() ) )
-                                ->set_pct_buff_type( STAT_PCT_BUFF_CRIT );
+  buff.fury_mid2_4pc_crit = make_buff( this, "fury_mid2_4pc_crit" )
+                              ->set_default_value( sets->set( WARRIOR_FURY, MID2, B4 )->effectN( 2 ).percent() )
+                              ->set_max_stack( as<int>( sets->set( WARRIOR_FURY, MID2, B4 )->effectN( 3 ).base_value() ) )
+                              ->set_pct_buff_type( STAT_PCT_BUFF_CRIT );
   // Protection
   buff.vengeful_shield = make_buff( this, "vengeful_shield", find_spell( 1300681 ) );
 
@@ -9757,7 +9560,7 @@ void warrior_t::assess_damage( school_e school, result_amount_type type, action_
     cooldown.rage_from_auto_attack->start( cooldown.rage_from_auto_attack->duration );
   }
 
-  if ( talents.protection.tough_as_nails->ok() && cooldown.tough_as_nails_icd -> up() &&
+  if ( talents.protection.tough_as_nails->ok() &&
     ( s -> block_result == BLOCK_RESULT_BLOCKED || s -> block_result == BLOCK_RESULT_CRIT_BLOCKED ) &&
     s -> action -> player -> is_enemy() )
   {
