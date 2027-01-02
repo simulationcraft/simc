@@ -5476,66 +5476,59 @@ void worldsong_emitter( special_effect_t& effect )
 // 1327171 Buff & crit driver
 void overloaded_titancore( special_effect_t& effect )
 {
-  struct overheat_buff_t : public stat_buff_t
+  struct overheat_cb_t : public dbc_proc_callback_t
   {
-    action_t* titanic_strike;
+    int crits;
     int titanic_strike_stacks;
-    int titanic_strikes_cast;
+    buff_t* buff;
+    action_t* titanic_strike;
 
-    overheat_buff_t( const special_effect_t& e )
-      : stat_buff_t( e.player, "overheat", e.player->find_spell( 1327171 ) ),
-        titanic_strike( nullptr ),
-        titanic_strike_stacks( 0 ),
-        titanic_strikes_cast( 0 )
+    overheat_cb_t( const special_effect_t& e, const special_effect_t& main_driver, buff_t* b )
+      : dbc_proc_callback_t( e.player, e ), crits( 0 ), titanic_strike_stacks( 0 ), buff( b ), titanic_strike( nullptr )
     {
-      set_stat_from_effect_type( A_MOD_RATING, e.driver()->effectN( 1 ).average( e ) );
-      set_refresh_behavior( buff_refresh_behavior::DISABLED );
-      set_cooldown( 0_ms );  // Handled by the special effect
-
       titanic_strike = create_proc_action<generic_proc_t>( "titanic_strike", e, e.player->find_spell( 1327217 ) );
-      titanic_strike->base_dd_min = titanic_strike->base_dd_max = e.driver()->effectN( 2 ).average( e );
+      titanic_strike->base_dd_min = titanic_strike->base_dd_max =
+          main_driver.driver()->effectN( 2 ).average( main_driver );
 
-      titanic_strike_stacks = as<int>( e.driver()->effectN( 3 ).base_value() );
+      titanic_strike_stacks = as<int>( main_driver.driver()->effectN( 3 ).base_value() );
+
+      buff->set_expire_callback( [ & ]( buff_t* b, int, timespan_t ) { crits = 0; } );
     }
 
-    void bump( int s, double v ) override
+    void reset() override
     {
-      // First proc isnt til the 11th stack. then it seems to increase.
-      if( check() <= titanic_strike_stacks )
-        stat_buff_t::bump( s, v );
-
-      else
-      {
-        // Resets back to 1 stack after the proc.
-        stat_buff_t::bump( titanic_strikes_cast - titanic_strike_stacks, v );
-
-        titanic_strikes_cast++;
-        titanic_strike_stacks++; // Oddly increases the stacks required by 1 every time.
-        titanic_strike->execute_on_target( player->target );
-      }
+      dbc_proc_callback_t::reset();
+      crits = 0;
     }
 
-    void expire_override( int s, timespan_t r ) override
+    void execute( const spell_data_t*, player_t*, action_state_t* ) override
     {
-      stat_buff_t::expire_override( s, r );
-      if ( titanic_strikes_cast > 0 )
+      if ( buff->check() < titanic_strike_stacks )
+        buff->increment();
+
+      else if ( crits >= titanic_strike_stacks )
       {
-        titanic_strike_stacks -= titanic_strikes_cast;
-        titanic_strikes_cast = 0;
+        titanic_strike->execute();
+        buff->increment();
+        crits -= titanic_strike_stacks;
       }
+
+      crits++;
     }
   };
 
-  auto buff = make_buff<overheat_buff_t>( effect );
+  auto buff = create_buff<stat_buff_t>( effect.player, effect.player->find_spell( 1327171 ) )
+                  ->set_stat_from_effect_type( A_MOD_RATING, effect.driver()->effectN( 1 ).average( effect ) )
+                  ->set_refresh_behavior( buff_refresh_behavior::DISABLED )
+                  ->set_cooldown( 0_ms );
 
   auto crit_effect = new special_effect_t( effect.player );
   crit_effect->name_str = "overheat_crit";
   crit_effect->spell_id = 1327171;
-  crit_effect->custom_buff  = buff;
   crit_effect->proc_flags2_ = PF2_CRIT;
 
   effect.player->special_effects.push_back( crit_effect );
-  auto overheat_cb = new dbc_proc_callback_t( effect.player, *crit_effect );
+  auto overheat_cb = new overheat_cb_t( *crit_effect, effect, buff );
   overheat_cb->activate_with_buff( buff );
 
   effect.custom_buff = buff;
