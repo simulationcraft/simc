@@ -1494,14 +1494,13 @@ struct secondary_action_trigger_t : public event_t
     }
     else
     {
-      // Update state after delay and pass in to the execute
-      action->pre_execute_state = state;
+      // Transfer ownership before updating the state so the event destructor won't release it if the action throws.
+      action->pre_execute_state = std::exchange( state, nullptr );
       action->update_state( action->pre_execute_state, update_flags,
                             action->amount_type( action->pre_execute_state ) );
     }
     
     action->execute();
-    state = nullptr;
   }
 
   ~secondary_action_trigger_t() override

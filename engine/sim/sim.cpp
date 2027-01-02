@@ -1663,6 +1663,10 @@ sim_t::~sim_t()
   assert( ( requires_cleanup() && relatives.empty() ) || ! requires_cleanup() );
   if( parent )
     parent -> remove_relative( this );
+
+  // An aborted iteration can skip combat_end(). Flush pending events while their actors are still alive,
+  // since actor_list is destroyed before event_mgr.
+  event_mgr.flush();
 }
 
 // sim_t::iteration_time_adjust =============================================
