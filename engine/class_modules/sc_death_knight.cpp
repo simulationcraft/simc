@@ -6386,15 +6386,24 @@ struct death_knight_action_t : public parse_action_effects_t<Base>
 
   timespan_t gcd() const override
   {
-    timespan_t base_gcd = action_base_t::gcd();
-    if ( base_gcd == 0_ms )
-    {
-      return 0_ms;
-    }
+    timespan_t base_gcd = timespan_t::max();
 
-    if ( base_gcd < this->min_gcd )
+    if ( !this->replacement_action )
+      base_gcd = action_base_t::gcd();
+
+    if ( this->always_replace || ( this->replacement_action_buff && this->replacement_action_buff->check() ) )
+      base_gcd = this->replacement_action->gcd();
+
+    else
     {
-      base_gcd = this->min_gcd;
+      if( base_gcd == timespan_t::max() )
+        base_gcd = action_base_t::gcd();
+
+      if ( base_gcd == 0_ms )
+        return 0_ms;
+
+      if ( base_gcd < this->min_gcd )
+        base_gcd = this->min_gcd;
     }
 
     return base_gcd;
@@ -10664,6 +10673,17 @@ struct graveyard_t final : public epidemic_base_t
     add_child( impact_action );
     add_child( impact_action->impact_action );
   }
+
+  timespan_t gcd() const override
+  {
+    timespan_t t = epidemic_base_t::gcd();
+
+    // Graveard currently double dips the hasted gcd.
+    if ( p()->bugs )
+      t *= p()->composite_melee_haste();
+
+    return t;
+  }
 };
 
 struct epidemic_t final : public epidemic_base_t
@@ -10733,18 +10753,6 @@ struct festering_scythe_t final : public festering_base_t
   {
     aoe = -1;
   }
-
-  timespan_t gcd() const override
-  {
-    timespan_t t = festering_base_t::gcd();
-
-    // Festering scythe currently double dips the hasted gcd.
-    if ( p()->bugs )
-      t *= p()->composite_melee_haste();
-
-    return t;
-  }
-
   void execute() override
   {
     festering_base_t::execute();
