@@ -547,6 +547,7 @@ public:
     cooldown_t* salvo;
     
     cooldown_t* dire_beast;
+    cooldown_t* dire_summons;
     cooldown_t* kill_command;
     cooldown_t* wild_thrash;
 
@@ -1100,6 +1101,7 @@ public:
     cooldowns.barbed_shot   = get_cooldown( "barbed_shot" );
     cooldowns.bestial_wrath = get_cooldown( "bestial_wrath" );
     cooldowns.dire_beast    = get_cooldown( "dire_beast" );
+    cooldowns.dire_summons  = get_cooldown( "dire_summons" );
     cooldowns.wild_thrash   = get_cooldown( "wild_thrash" );
 
     cooldowns.wildfire_bomb       = get_cooldown( "wildfire_bomb" );
@@ -1222,6 +1224,7 @@ public:
   void trigger_eagles_mark( player_t* target, bool sentinel, bool force = false );
   bool consume_howl_of_the_pack_leader( player_t* target );
   void trigger_howl_of_the_pack_leader();
+  void trigger_dire_summons( timespan_t duration );
   void trigger_natures_ally_3();
   void trigger_huntmasters_call();
   void spawn_dire_beast( timespan_t base_duration, bool force_hound = false );
@@ -2534,6 +2537,7 @@ public:
 
     // Pack Leader
     damage_affected_by wyverns_cry;
+    damage_affected_by takedown;
 
     // Sentinel
     bool stargazer = false;
@@ -2568,6 +2572,7 @@ public:
     affected_by.mongoose_fury = parse_damage_affecting_aura( this, o()->talents.mongoose_fury_buff );
 
     affected_by.wyverns_cry = parse_damage_affecting_aura( this, o()->talents.howl_of_the_pack_leader_wyvern_buff );
+    affected_by.takedown = parse_damage_affecting_aura( this, o()->talents.takedown );
 
     affected_by.stargazer = check_affected_by( this, o()->talents.stargazer_buff->effectN( 1 ) );
   }
@@ -2625,6 +2630,9 @@ public:
     if ( affected_by.wyverns_cry.direct )
       am *= 1 + o()->buffs.wyverns_cry->check_stack_value();
 
+    if ( affected_by.takedown.direct && o()->buffs.takedown->check() )
+      am *= 1 + o()->talents.takedown->effectN( affected_by.takedown.direct ).percent();
+
     return am;
   }
 
@@ -2648,6 +2656,9 @@ public:
     if ( affected_by.wyverns_cry.tick )
       am *= 1 + o()->buffs.wyverns_cry->check_stack_value();
 
+    if ( affected_by.takedown.tick && o()->buffs.takedown->check() )
+      am *= 1 + o()->talents.takedown->effectN( affected_by.takedown.tick ).percent();
+    
     return am;
   }
 
@@ -2974,6 +2985,14 @@ struct beast_cleave_attack_t: public hunter_pet_attack_t<hunter_pet_t>
     target_filter_callback = secondary_targets_only();
   }
 
+  void snapshot_state( action_state_t* s, result_amount_type rt ) override
+  {
+    hunter_pet_attack_t::snapshot_state( s, rt );
+
+    // 02/01/2027 - The primary target counts toward AoE reduction, though it is filtered from these hits.
+    s->n_targets++;
+  }
+
   void init() override
   {
     hunter_pet_attack_t::init();
@@ -3270,9 +3289,10 @@ struct kill_command_wildspeaker_t: public hunter_pet_attack_t<dire_critter_t>
   {
     double cm = hunter_pet_attack_t::composite_crit_damage_bonus_multiplier();
 
-    if ( o() -> talents.go_for_the_throat.ok() )
+    //02/01/2027 - Go for the Throat does not work for Wildspeaker pet kill command.
+    if ( o()->talents.go_for_the_throat.ok() && !o()->bugs )
     {
-      cm *= 1 + o() -> talents.go_for_the_throat -> effectN( 2 ).percent() * o() -> cache.attack_crit_chance();
+      cm *= 1 + o()->talents.go_for_the_throat->effectN( 2 ).percent() * o()->cache.attack_crit_chance();
     }
 
     return cm;
@@ -3922,6 +3942,16 @@ void hunter_t::trigger_howl_of_the_pack_leader()
     buffs.howl_of_the_pack_leader_bear->trigger();
   }
 }
+
+void hunter_t::trigger_dire_summons( timespan_t duration )
+{
+  if ( cooldowns.dire_summons->down() )
+    return;
+
+  buffs.howl_of_the_pack_leader_cooldown->extend_duration( duration );
+  cooldowns.dire_summons->start();
+}
+
 
 void hunter_t::trigger_natures_ally_3()
 {
@@ -4649,6 +4679,14 @@ struct black_arrow_base_t : public kill_shot_base_t
       }
     }
 
+    void snapshot_state( action_state_t* s, result_amount_type rt ) override
+    {
+      hunter_ranged_attack_t::snapshot_state( s, rt );
+
+      // 02/01/2027 - The primary target counts toward AoE reduction, though it is filtered from these hits.
+      s->n_targets++;
+    }
+
     void impact( action_state_t* s ) override
     {
       hunter_ranged_attack_t::impact( s );
@@ -4735,6 +4773,7 @@ struct black_arrow_t final : public black_arrow_base_t
   // Withering Fire (Dark Ranger) =========================================================
   struct withering_fire_t final : hunter_ranged_attack_t
   {
+    bleak_powder_t* bleak_powder = nullptr;
     black_arrow_dot_t* dot;
 
     withering_fire_t( util::string_view n, hunter_t* p ) : hunter_ranged_attack_t( n, p, p->talents.withering_fire_black_arrow ),
@@ -4742,6 +4781,20 @@ struct black_arrow_t final : public black_arrow_base_t
     {
       background = dual = true;
       impact_action = dot;
+
+      if ( p->talents.bleak_powder.ok() )
+        bleak_powder = p->get_background_action<bleak_powder_t>( "bleak_powder" );
+    }
+
+    void impact( action_state_t* s ) override
+    {
+      hunter_ranged_attack_t::impact( s );
+
+      if ( bleak_powder && p()->cooldowns.bleak_powder->up() )
+      {
+        bleak_powder->execute_on_target( s->target );
+        p()->cooldowns.bleak_powder->start();
+      }
     }
   };
 
@@ -5046,7 +5099,7 @@ struct cobra_shot_base_t: public hunter_ranged_attack_t
     if ( p()->talents.barbed_scales.ok() )
       p()->cooldowns.barbed_shot->adjust( -p()->talents.barbed_scales->effectN( 1 ).time_value() );
 
-    p()->buffs.howl_of_the_pack_leader_cooldown->extend_duration( -p()->talents.dire_summons->effectN( 3 ).time_value() );
+    p()->trigger_dire_summons( -p()->talents.dire_summons->effectN( 3 ).time_value() );
 
     p()->buffs.hogstrider->expire();
 
@@ -6077,6 +6130,14 @@ struct explosive_shot_base_t : public hunter_ranged_attack_t
       // 2026-17-07: Salvo can trigger this action without the base (212431) being talented, so grab it here unconditionally.
       reduced_aoe_targets = p->find_spell( 212431 )->effectN( 2 ).base_value();
     }
+
+    void snapshot_state( action_state_t* s, result_amount_type rt ) override
+    {
+      hunter_ranged_attack_t::snapshot_state( s, rt );
+
+      // 02/01/2027 - The primary target counts toward AoE reduction, though it is filtered from these hits.
+      s->n_targets++;
+    }
   };
 
   cleave_t* cleave = nullptr;
@@ -6253,6 +6314,11 @@ struct melee_t : public auto_attack_base_t<melee_attack_t>
       
     am *= 1 + bonus;
 
+    if ( p()->buffs.wyverns_cry->check() )
+    {
+      am *= 1 + p()->buffs.wyverns_cry->check() * p()->talents.howl_of_the_pack_leader_wyvern_buff->effectN( 4 ).percent();
+    }
+
     return am;
   }
 };
@@ -6333,7 +6399,7 @@ struct melee_focus_spender_t: hunter_melee_attack_t
   {
     hunter_melee_attack_t::execute();
 
-    p()->buffs.howl_of_the_pack_leader_cooldown->extend_duration( -p()->talents.dire_summons->effectN( 4 ).time_value() );
+    p()->trigger_dire_summons( -p()->talents.dire_summons->effectN( 4 ).time_value() );
   }
 
   bool ready() override
@@ -6385,7 +6451,8 @@ struct raptor_strike_t : public raptor_strike_base_t
     swipe_t( hunter_t* p ) : raptor_strike_base_t( "raptor_swipe", p, p->talents.raptor_swipe_spell )
     {
       aoe = -1;
-      reduced_aoe_targets = p->talents.raptor_swipe_spell->effectN( 2 ).base_value();
+      // 02/01/2027 - Never reduces damage regardless of mob count.
+      //reduced_aoe_targets = p->talents.raptor_swipe_spell->effectN( 2 ).base_value();
     }
 
     void execute() override
@@ -6505,10 +6572,12 @@ struct boomstick_t : public hunter_spell_t
         dm *= 1 + p()->talents.tip_of_the_spear_boomstick_buff->effectN( 1 ).percent();
 
       double shellshock_bonus = p()->talents.shellshock->effectN( 1 ).percent();
-      if ( s->n_targets > 1 )
+      // The primary target does not count as one of the targets.
+      int valid_n_targets = s->n_targets-1;
+      if ( valid_n_targets > 0 )
       {
         shellshock_bonus = 
-          std::max( 0.0, shellshock_bonus - s->n_targets * p()->talents.shellshock->effectN( 2 ).percent() );
+          std::max( 0.0, shellshock_bonus - valid_n_targets * p()->talents.shellshock->effectN( 2 ).percent() );
       }
       dm *= 1 + shellshock_bonus;
 
@@ -6871,7 +6940,7 @@ struct kill_command_t: public hunter_spell_t
 
     p()->cooldowns.wildfire_bomb->adjust( -p()->talents.wildfire_infusion->effectN( 1 ).time_value() );
 
-    p()->buffs.howl_of_the_pack_leader_cooldown->extend_duration( -p()->talents.dire_summons->effectN( p()->specialization() == HUNTER_BEAST_MASTERY ? 1 : 2 ).time_value() );
+    p()->trigger_dire_summons( -p()->talents.dire_summons->effectN( p()->specialization() == HUNTER_BEAST_MASTERY ? 1 : 2 ).time_value() );
     
     if ( p()->buffs.wyverns_cry->check() && p()->state.fury_of_the_wyvern_extension < fury_of_the_wyvern.cap )
     {
@@ -8234,6 +8303,8 @@ void hunter_t::init_spells()
   cooldowns.salvo->duration = talents.volley->duration();
 
   cooldowns.dire_beast->duration = talents.dire_beast->internal_cooldown();
+
+  cooldowns.dire_summons->duration = talents.dire_summons->internal_cooldown();
 
   cooldowns.strike_as_one->duration = talents.strike_as_one->internal_cooldown();
 
