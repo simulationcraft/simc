@@ -331,6 +331,7 @@ public:
   {
     accumulated_rng_t* void_blast;  // MID3 Fury
     accumulated_rng_t* raging_blow;
+    accumulated_rng_t* thunder_blast;
     accumulated_rng_t* slayers_strike;
     accumulated_rng_t* master_of_warfare;
     accumulated_rng_t* reap_the_storm;
@@ -2824,7 +2825,7 @@ struct bloodthirst_t : public warrior_attack_t
 
     p()->buff.fierce_followthrough->expire();
 
-    if ( p()->talents.mountain_thane.thunder_blast->ok() && rng().roll( p()->talents.mountain_thane.thunder_blast->effectN( 1 ).percent() ) )
+    if ( p()->talents.mountain_thane.thunder_blast->ok() && p()->pseudo_random.thunder_blast->trigger() )
     {
       p()->buff.thunder_blast->trigger();
     }
@@ -3065,7 +3066,7 @@ struct bloodbath_t : public warrior_attack_t
 
     p()->buff.fierce_followthrough->expire();
 
-    if ( p()->talents.mountain_thane.thunder_blast->ok() && rng().roll( p()->talents.mountain_thane.thunder_blast->effectN( 1 ).percent() ) )
+    if ( p()->talents.mountain_thane.thunder_blast->ok() && p()->pseudo_random.thunder_blast->trigger() )
     {
       p()->buff.thunder_blast->trigger();
     }
@@ -6421,7 +6422,7 @@ struct shield_slam_t : public warrior_attack_t
 
     p()->resource_gain( RESOURCE_RAGE, total_rage_gain, p()->gain.shield_slam, this );
 
-    if ( p()->talents.mountain_thane.thunder_blast->ok() && rng().roll( p()->talents.mountain_thane.thunder_blast->effectN( 1 ).percent() ) )
+    if ( p()->talents.mountain_thane.thunder_blast->ok() && p()->pseudo_random.thunder_blast->trigger() )
     {
       p()->buff.thunder_blast->trigger();
     }
@@ -8785,6 +8786,10 @@ void warrior_t::init_rng()
             talents.fury.wrath_and_fury->ok() && buff.enrage->check() ? enraged_reset_chance : reset_chance;
         return chance * count;
       } );
+
+  pseudo_random.thunder_blast =
+      get_accumulated_rng( "thunder_blast",
+                           prd::find_constant( talents.mountain_thane.thunder_blast->effectN( 1 ).percent() ) );
 
   pseudo_random.slayers_strike = get_accumulated_rng(
       "slayers_strike",
