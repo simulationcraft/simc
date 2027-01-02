@@ -1430,6 +1430,7 @@ public:
     buff_t* surging_elements;
     buff_t* storm_unleashed;
     buff_t* lively_totems;
+    buff_t* elemental_infusion = nullptr;
 
     buff_t* elemental_overflow; // Elemental Overflow
 
@@ -1908,6 +1909,7 @@ public:
   {
     real_ppm_t* awakening_storms;
     real_ppm_t* lively_totems;
+    real_ppm_t* void_flames = nullptr;
     real_ppm_t* totemic_rebound;
 
     shuffled_rng_t* ancient_fellowship;
@@ -1944,6 +1946,7 @@ public:
   // Weapon Enchants
   shaman_attack_t* windfury_mh;
   shaman_spell_t* flametongue;
+  shaman_spell_t* void_flames = nullptr;
 
   shaman_t( sim_t* sim, util::string_view name, race_e r = RACE_TAUREN )
     : parse_player_effects_t( sim, SHAMAN, name, r ),
@@ -4512,7 +4515,7 @@ struct lightning_rod_damage_t : public shaman_spell_t
 struct flametongue_weapon_spell_t : public shaman_spell_t  // flametongue_attack
 {
   flametongue_weapon_spell_t( util::string_view n, shaman_t* player, weapon_t* /* w */ )
-    : shaman_spell_t( n, player, player->find_spell( 10444 ) )
+    : shaman_spell_t( n, player, player->find_spell( player->sets->has_set_bonus( SHAMAN_ENHANCEMENT, MID3, B2 ) ? 1325588 : 10444 ) )
   {
     may_crit = background      = true;
 
@@ -5281,6 +5284,18 @@ struct lava_lash_t : public shaman_attack_t
 
     p()->trigger_whirling_fire( execute_state );
 
+    if ( p()->void_flames && p()->off_hand_weapon.buff_type == FLAMETONGUE_IMBUE &&
+         result_is_hit( execute_state->result ) && p()->rng_obj.void_flames->trigger() )
+    {
+      p()->void_flames->execute_on_target( execute_state->target );
+      if ( p()->buff.elemental_infusion )
+      {
+        p()->cooldown.strike->reset( true );
+        p()->cooldown.lava_lash->reset( true );
+        p()->buff.elemental_infusion->trigger();
+      }
+    }
+
     p()->trigger_splitstream( execute_state );
 
     if ( p()->talent.lively_totems.ok() && p()->rng_obj.lively_totems_ptr->trigger() )
@@ -5943,7 +5958,8 @@ struct flametongue_weapon_t : public weapon_imbue_t
                     player->specialization() == SHAMAN_ENHANCEMENT
                     ? SLOT_OFF_HAND
                     : SLOT_MAIN_HAND,
-                    player->talent.flametongue_weapon, options_str )
+                    player->sets->has_set_bonus( SHAMAN_ENHANCEMENT, MID3, B2 )
+                      ? player->find_spell( 1325576 ) : player->talent.flametongue_weapon.spell(), options_str )
   {
     imbue = FLAMETONGUE_IMBUE;
     imbue_buff = player->buff.flametongue_weapon;
@@ -10725,7 +10741,16 @@ void shaman_t::create_actions()
   }
 
   windfury_mh = new windfury_attack_t( "windfury_attack", this, find_spell( 25504 ), &( main_hand_weapon ) );
-  flametongue = new flametongue_weapon_spell_t( "flametongue_attack", this,
+  const auto* tier = sets->set( SHAMAN_ENHANCEMENT, MID3, B2 );
+  if ( tier->ok() )
+  {
+    void_flames = new shaman_spell_t( "void_flames", this, find_spell( 1325655 ) );
+    void_flames->background = true;
+    void_flames->aoe = void_flames->data().max_targets();
+    void_flames->base_aoe_multiplier = tier->effectN( 1 ).percent();
+  }
+
+  flametongue = new flametongue_weapon_spell_t( tier->ok() ? "shadowflame_attack" : "flametongue_attack", this,
       specialization() == SHAMAN_ENHANCEMENT
       ? &( off_hand_weapon )
       : &( main_hand_weapon ) );
@@ -12827,6 +12852,8 @@ void shaman_t::create_buffs()
   buff.surging_totem = make_buff( this, "surging_totem", find_spell( 1221347 ) )
     ->set_trigger_spell( talent.surging_totem );
 
+  if ( sets->has_set_bonus( SHAMAN_ENHANCEMENT, MID3, B4 ) )
+    buff.elemental_infusion = make_buff( this, "elemental_infusion", find_spell( 1325669 ) );
   buff.flametongue_weapon = make_buff( this, "flametongue_weapon", find_class_spell( "Flametongue Weapon") );
 
   //
@@ -13160,6 +13187,8 @@ void shaman_t::init_rng()
   parse_player_effects_t::init_rng();
 
   rng_obj.awakening_storms = get_rppm( "awakening_storms", talent.awakening_storms );
+  if ( sets->has_set_bonus( SHAMAN_ENHANCEMENT, MID3, B2 ) )
+    rng_obj.void_flames = get_rppm( "void_flames", sets->set( SHAMAN_ENHANCEMENT, MID3, B2 ) );
   rng_obj.lively_totems = get_rppm( "lively_totems", talent.lively_totems );
   rng_obj.totemic_rebound = get_rppm( "totemic_rebound", talent.totemic_rebound );
 
@@ -13344,6 +13373,8 @@ void shaman_t::apply_action_effects( parse_effects_t* a )
   eff::source_eff_builder_t( buff.lightning_strikes ).build( a );
   eff::source_eff_builder_t( buff.ascendance ).build( a );
   eff::source_eff_builder_t( buff.hot_hand ).build( a );
+  if ( buff.elemental_infusion )
+    eff::source_eff_builder_t( buff.elemental_infusion ).build( a );
   eff::source_eff_builder_t( buff.arc_discharge ).build( a );
   eff::source_eff_builder_t( buff.whirling_earth )
     .add_affect_list( affect_list_t( 1 ).remove_spell( 467283 ) ) // Splitstream Sundering
